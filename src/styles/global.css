@@ -20,9 +20,7 @@ html {
   font-size: 106.25%;
   line-height: 1.85;
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
@@ -103,6 +101,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 900; }
 
 /* ── 符卡 ── */
 .card {
+  scroll-margin-top: 1.5rem;
   display: grid; grid-template-columns: 7rem 1fr; gap: 1.5rem;
   padding: 1.75rem 0; border-top: 1px solid var(--line);
 }
