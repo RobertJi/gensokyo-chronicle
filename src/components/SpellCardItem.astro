@@ -1,0 +1,42 @@
+---
+import type { SpellCard, Character } from '../data/types';
+import { patternSvg } from '../lib/pattern';
+import { url } from '../lib/url';
+
+interface Props {
+  card: SpellCard;
+  owner: Character;
+  gameId: string;
+  /** 人物页里不重复显示使用者 */
+  hideOwner?: boolean;
+}
+const { card, owner, gameId, hideOwner = false } = Astro.props;
+const m = card.ja.match(/^(.*?)「(.+)」$/);
+const prefix = m ? m[1] : '';
+const name = m ? m[2] : card.ja;
+const svg = patternSvg(card.no + card.ja, card.motif, card.hue ?? owner.color);
+const ladder = ['E', 'N', 'H', 'L'] as const;
+const isMain = card.diffs.some((d) => (ladder as readonly string[]).includes(d));
+const label = /^\d+$/.test(card.no) ? `No. ${card.no}` : card.no.startsWith('P') ? '自机' : `新典 ${card.no}`;
+---
+<article class="card" id={`card-${card.no}`} data-owner={card.owner}>
+  <div class="art" set:html={svg} />
+  <div>
+    <span class="no">{label}</span>
+    <h3 lang="ja">{prefix}<span class="name">「{name}」</span></h3>
+    <p class="zh">{card.zh}{card.origin && <span class="origin" lang="en">{card.origin}</span>}</p>
+    <div class="meta">
+      {!hideOwner && <a href={url(`/${gameId}/characters/${owner.id}/`)}>{owner.name}</a>}
+      <span>{card.stage}</span>
+      {isMain && (
+        <span class="diffs" aria-label={`出现难度：${card.diffs.join('、')}`}>
+          {ladder.map((d) => <span class={card.diffs.includes(d) ? 'on' : ''}>{d}</span>)}
+        </span>
+      )}
+    </div>
+    <dl>
+      <div><dt>名字</dt><dd>{card.meaning}</dd></div>
+      {card.pattern && <div><dt>弹幕</dt><dd class="pattern">{card.pattern}</dd></div>}
+    </dl>
+  </div>
+</article>

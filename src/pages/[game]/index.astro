@@ -1,0 +1,247 @@
+---
+import Base from '../../layouts/Base.astro';
+import ImageSlot from '../../components/ImageSlot.astro';
+import Tracks from '../../components/Tracks.astro';
+import { games } from '../../data/games';
+import { content, hasContent } from '../../data';
+import { patternSvg } from '../../lib/pattern';
+import { url } from '../../lib/url';
+import { findImage } from '../../lib/images';
+
+export function getStaticPaths() {
+  return games.filter((g) => g.ready && hasContent(g.id)).map((g) => ({ params: { game: g.id } }));
+}
+
+const { game: gameId } = Astro.params;
+const game = games.find((g) => g.id === gameId)!;
+const data = content[gameId as keyof typeof content];
+const byId = Object.fromEntries(data.characters.map((c) => [c.id, c]));
+const cast = data.cast.map((id) => byId[id]);
+const o = data.overview;
+const teaser = data.spellcards.filter((c) => ['6', '38', '51', '54', '56', '58', '64'].includes(c.no));
+const mainCount = data.spellcards.filter((c) => /^\d+$/.test(c.no)).length;
+---
+<Base title={game.name} description={o.lead} theme={game.theme} current="th06">
+  <section class="g-hero">
+    <div class="moon" aria-hidden="true"></div>
+    <div class="mist" aria-hidden="true"></div>
+    <div class="wrap g-hero-inner">
+      <div>
+        <p class="g-no">东方 Project 第 {game.no} 作<span>{game.year}</span></p>
+        <h1 class="g-title">{game.name}</h1>
+        <p class="g-sub latin" lang="en">{game.subtitle}</p>
+        <p class="g-lead">{o.lead}</p>
+        <div class="g-actions">
+          <a class="btn" href="#cast">认识登场人物</a>
+          <a class="btn ghost" href={url(`/${game.id}/spellcards/`)}>读符卡释义</a>
+        </div>
+      </div>
+      <div class="g-key">
+        <ImageSlot stem={`${game.id}/scenes/key-visual`} alt="雾之湖对岸的红魔馆" kind="portrait" color={game.theme?.accent} emblem="紅" note="主视觉待补" eager />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap story">
+      <div>
+        <h2 class="section-title">故事</h2>
+        <div class="prose">
+          {o.intro.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt>发售</dt><dd>{o.release}</dd></div>
+        <div><dt>平台</dt><dd>{o.platform}</dd></div>
+        <div><dt>制作</dt><dd>{o.maker}</dd></div>
+        <div><dt>关卡</dt><dd>6 面，另有 Extra</dd></div>
+        <div><dt>符卡</dt><dd>{mainCount} 张</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="cast">
+    <div class="wrap">
+      <h2 class="section-title">登场人物</h2>
+      <p class="section-lead">两位自机，以及从神社到红魔馆深处一路上会遇到的所有 Boss。</p>
+      <ul class="cast">
+        {cast.map((c) => (
+          <li>
+            <a href={url(`/${game.id}/characters/${c.id}/`)}>
+              <ImageSlot stem={`${game.id}/characters/${c.id}`} alt={`${c.name}：${c.look}`} color={c.color} emblem={c.emblem} />
+              <span class="cast-role">{c.role}</span>
+              <strong>{c.name}</strong>
+              <span class="cast-title">{c.title.startsWith('（') ? c.species : c.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">关卡</h2>
+      <p class="section-lead">从神社出发，一路飞到洋馆的最深处。</p>
+      <ol class="stages">
+        {data.stages.map((s) => (
+          <li class="stage">
+            <div class="stage-head">
+              <span class="stage-label">{s.label}</span>
+              <span class="stage-place">{s.place}</span>
+            </div>
+            <div class="stage-body">
+              <h3><span lang="ja">{s.titleJa}</span></h3>
+              <p class="stage-sub">{s.titleZh}<span class="latin" lang="en">{s.titleEn}</span></p>
+              <p class="stage-text">{s.text}</p>
+              <p class="stage-boss">
+                {s.midboss && <span>道中<br />{s.midboss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>}
+                <span>关底<br />{s.boss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>
+              </p>
+            </div>
+            <div class="stage-side">
+              {s.scene && findImage(`${game.id}/scenes/${s.scene}`) && (
+                <div class="stage-scene"><ImageSlot stem={`${game.id}/scenes/${s.scene}`} alt={s.place} kind="scene" /></div>
+              )}
+              <Tracks tracks={s.tracks} />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="other-tracks">
+        <h3>其他曲目</h3>
+        <Tracks tracks={data.otherTracks} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap cards-teaser">
+      <div>
+        <h2 class="section-title">符卡</h2>
+        <p class="section-lead">这一作有 {mainCount} 张敌方符卡。每一张的名字是什么意思、弹幕长什么样，都写在符卡页里。</p>
+        <a class="btn" href={url(`/${game.id}/spellcards/`)}>读全部符卡释义</a>
+      </div>
+      <ul class="teaser">
+        {teaser.map((c) => (
+          <li>
+            <a href={url(`/${game.id}/spellcards/#card-${c.no}`)}>
+              <span class="teaser-art" set:html={patternSvg(c.no + c.ja, c.motif, c.hue ?? byId[c.owner].color)} />
+              <span class="teaser-name" lang="ja">{c.ja}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">玩法要点</h2>
+      <ul class="system">
+        {o.system.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap remake">
+      <div>
+        <h2 class="section-title">重制版</h2>
+        <p class="remake-name">《{o.remake.name}》</p>
+        <dl class="facts">
+          <div><dt>发售</dt><dd>{o.remake.date}</dd></div>
+          <div><dt>平台</dt><dd>{o.remake.platform}</dd></div>
+        </dl>
+      </div>
+      <div class="prose">
+        {o.remake.text.map((p) => <p>{p}</p>)}
+        <p><a href={url(`/${game.id}/spellcards/#card-EX1`)}>看新典追加的三张符卡</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .g-hero { position: relative; overflow: hidden; min-height: min(100vh, 54rem); display: grid; align-items: center; background: linear-gradient(180deg, var(--bg-deep), var(--bg) 70%); border-bottom: 1px solid var(--line); }
+  .moon {
+    position: absolute; right: -8vw; top: -14vw; width: min(62vw, 46rem); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 42% 44%, #ff8a8f 0%, var(--glow) 18%, var(--accent) 46%, #7a0b22 72%, #3a0612 100%);
+    box-shadow: 0 0 120px 40px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 320px 140px color-mix(in srgb, var(--accent) 22%, transparent);
+    opacity: .9;
+  }
+  .mist {
+    position: absolute; inset: auto -10% -1px -10%; height: 62%;
+    background:
+      radial-gradient(60% 80% at 20% 100%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%),
+      radial-gradient(50% 70% at 75% 100%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 70%),
+      linear-gradient(0deg, var(--bg) 6%, transparent);
+  }
+  .g-hero-inner { position: relative; display: grid; grid-template-columns: 1.25fr minmax(0, 21rem); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: 7.5rem 4.5rem; }
+  .g-no { font-family: var(--sans); font-size: .85rem; letter-spacing: .14em; color: var(--ink-soft); margin: 0 0 1rem; }
+  .g-no span { margin-left: 1.2em; color: var(--accent2); }
+  .g-title { font-size: clamp(3.6rem, 11vw, 8.5rem); letter-spacing: .04em; line-height: 1.05; text-shadow: 0 2px 40px rgba(14, 3, 8, .7); }
+  .g-sub { font-size: clamp(1.5rem, 3.6vw, 2.6rem); line-height: 1.3; color: var(--accent2); margin: .5rem 0 1.75rem; }
+  .g-lead { font-size: 1.15rem; max-width: 26em; }
+  .g-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .g-key { border: 1px solid var(--line-strong); padding: .5rem; background: color-mix(in srgb, var(--bg-deep) 70%, transparent); }
+
+  .story { display: grid; grid-template-columns: 1fr minmax(0, 20rem); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .story .section-title { margin-bottom: 1.25rem; }
+  .facts { margin: 0; font-size: .95rem; }
+  .facts div { display: grid; grid-template-columns: 4.5em 1fr; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+  .facts div:last-child { border-bottom: 1px solid var(--line); }
+  .facts dt { font-family: var(--sans); font-size: .82rem; color: var(--accent2); padding-top: .2em; }
+  .facts dd { margin: 0; }
+
+  .cast { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 2.25rem 1.25rem; }
+  .cast a { display: block; text-decoration: none; }
+  .cast :global(.slot) { border: 1px solid var(--line); transition: border-color .2s, transform .3s; }
+  .cast a:hover :global(.slot) { border-color: var(--accent); transform: translateY(-4px); }
+  .cast-role { display: block; margin-top: .8rem; font-family: var(--sans); font-size: .74rem; color: var(--accent2); letter-spacing: .06em; }
+  .cast strong { display: block; font-size: 1.18rem; font-weight: 900; line-height: 1.4; }
+  .cast-title { display: block; font-size: .85rem; color: var(--ink-soft); }
+  @media (prefers-reduced-motion: reduce) { .cast a:hover :global(.slot) { transform: none; } }
+
+  .stages { list-style: none; margin: 0; padding: 0; }
+  .stage { display: grid; grid-template-columns: 9rem 1.2fr 1fr; gap: 2rem; padding: 2rem 0; border-top: 1px solid var(--line); }
+  .stage-label { display: block; font-family: var(--latin), var(--serif); font-weight: 900; font-size: 2.3rem; line-height: 1; color: var(--accent); }
+  .stage-place { display: block; margin-top: .6rem; font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); }
+  .stage h3 { font-size: 1.5rem; }
+  .stage-sub { margin: .2rem 0 .8rem; color: var(--ink-soft); font-size: .95rem; }
+  .stage-sub .latin { margin-left: .8em; font-size: 1.15em; color: var(--accent2); }
+  .stage-text { margin-bottom: 1rem; }
+  .stage-boss { display: flex; gap: 2.5rem; margin: 0; font-family: var(--sans); font-size: .78rem; color: var(--ink-soft); line-height: 1.5; }
+  .stage-boss a { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--accent); }
+  .stage-boss a:hover { color: var(--accent); }
+  .stage-scene { margin-bottom: 1rem; border: 1px solid var(--line); }
+  .other-tracks { margin-top: 3rem; max-width: 34rem; }
+  .other-tracks h3 { font-size: 1.1rem; margin-bottom: .8rem; }
+
+  .cards-teaser { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .teaser { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; }
+  .teaser a { display: block; text-decoration: none; }
+  .teaser-art { display: block; aspect-ratio: 1; padding: .5rem; background: var(--bg-deep); border: 1px solid var(--line); transition: border-color .2s; }
+  .teaser a:hover .teaser-art { border-color: var(--accent); }
+  .teaser-name { display: block; margin-top: .5rem; font-size: .78rem; line-height: 1.5; color: var(--ink-soft); }
+
+  .system { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem; }
+  .system h3 { font-size: 1.2rem; margin-bottom: .6rem; padding-top: 1rem; border-top: 2px solid var(--accent); }
+  .system p { color: var(--ink-soft); margin: 0; }
+
+  .remake { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: clamp(2rem, 6vw, 5rem); }
+  .remake-name { font-size: 1.3rem; font-weight: 900; margin: .5rem 0 1.5rem; color: var(--accent2); }
+  .remake a { color: var(--accent2); text-underline-offset: 4px; }
+
+  @media (max-width: 56rem) {
+    .g-hero-inner, .story, .cards-teaser, .remake { grid-template-columns: 1fr; }
+    .g-key { max-width: 20rem; }
+    .stage { grid-template-columns: 6rem 1fr; }
+    .stage-side { grid-column: 2; }
+  }
+  @media (max-width: 34rem) {
+    .stage { grid-template-columns: 1fr; gap: 1rem; }
+    .stage-side { grid-column: 1; }
+    .cast { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

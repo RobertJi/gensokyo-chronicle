@@ -1,0 +1,138 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ImageSlot from '../../../components/ImageSlot.astro';
+import SpellCardItem from '../../../components/SpellCardItem.astro';
+import Tracks from '../../../components/Tracks.astro';
+import { games } from '../../../data/games';
+import { content, hasContent } from '../../../data';
+import { url } from '../../../lib/url';
+
+export function getStaticPaths() {
+  return games
+    .filter((g) => g.ready && hasContent(g.id))
+    .flatMap((g) => content[g.id as keyof typeof content].characters.map((c) => ({ params: { game: g.id, id: c.id } })));
+}
+
+const { game: gameId, id } = Astro.params;
+const game = games.find((g) => g.id === gameId)!;
+const data = content[gameId as keyof typeof content];
+const c = data.characters.find((x) => x.id === id)!;
+const cards = data.spellcards.filter((s) => s.owner === c.id);
+const order = data.cast;
+const i = order.indexOf(c.id);
+const prev = i > 0 ? data.characters.find((x) => x.id === order[i - 1]) : undefined;
+const next = i < order.length - 1 ? data.characters.find((x) => x.id === order[i + 1]) : undefined;
+const hasTitle = !c.title.startsWith('（');
+---
+<Base title={`${c.name}（${game.name}）`} description={c.summary} theme={game.theme} current="th06">
+  <article class="wrap ch" style={`--c:${c.color}`}>
+    <aside class="ch-side">
+      <ImageSlot stem={`${game.id}/characters/${c.id}`} alt={`${c.name}：${c.look}`} color={c.color} emblem={c.emblem} eager />
+      <p class="ch-look">{c.look}</p>
+    </aside>
+
+    <div class="ch-main">
+      <header class="ch-head">
+        <p class="ch-crumb"><a href={url(`/${game.id}/`)}>{game.name}</a><span>{c.role}</span></p>
+        {hasTitle && <p class="ch-title">{c.title}{c.titleJa && <span lang="ja">{c.titleJa}</span>}</p>}
+        <h1>{c.name.split('·').map((part, k, arr) => <span>{part}{k < arr.length - 1 ? '·' : ''}</span>)}</h1>
+        <p class="ch-names"><span lang="ja">{c.nameJa}</span><span class="latin" lang="en">{c.nameEn}</span></p>
+        <p class="ch-summary">{c.summary}</p>
+      </header>
+
+      <dl class="ch-facts">
+        <div><dt>种族</dt><dd>{c.species}</dd></div>
+        {c.ability && <div><dt>能力</dt><dd>{c.ability}{c.abilityJa && <span class="soft" lang="ja">{c.abilityJa}</span>}</dd></div>}
+        {c.residence && <div><dt>住处</dt><dd>{c.residence}</dd></div>}
+        <div><dt>本作</dt><dd>{c.role}</dd></div>
+      </dl>
+
+      <section>
+        <h2>人物</h2>
+        <div class="prose">{c.profile.map((p) => <p>{p}</p>)}</div>
+      </section>
+
+      <section>
+        <h2>在红魔乡里</h2>
+        <div class="prose">{c.story.map((p) => <p>{p}</p>)}</div>
+      </section>
+
+      {c.themes && (
+        <section>
+          <h2>乐曲</h2>
+          <div class="ch-tracks"><Tracks tracks={c.themes} /></div>
+        </section>
+      )}
+
+      {c.trivia && (
+        <section>
+          <h2>补充</h2>
+          <ul class="ch-trivia">{c.trivia.map((t) => <li>{t}</li>)}</ul>
+        </section>
+      )}
+
+      <section id="cards">
+        <h2>符卡</h2>
+        {cards.length ? (
+          <>
+            <p class="soft">{c.name}在本作里用到的 {cards.length} 张符卡。</p>
+            <div class="ch-cards">
+              {cards.map((card) => <SpellCardItem card={card} owner={c} gameId={game.id} hideOwner />)}
+            </div>
+          </>
+        ) : (
+          <p class="soft">{c.name}在本作里没有符卡，只用普通弹幕。</p>
+        )}
+      </section>
+
+      <nav class="ch-nav" aria-label="其他人物">
+        {prev ? <a href={url(`/${game.id}/characters/${prev.id}/`)}><span>上一位</span>{prev.name}</a> : <span></span>}
+        {next ? <a class="next" href={url(`/${game.id}/characters/${next.id}/`)}><span>下一位</span>{next.name}</a> : <span></span>}
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .ch { display: grid; grid-template-columns: minmax(0, 24rem) 1fr; gap: clamp(2rem, 6vw, 5rem); padding-top: 7rem; align-items: start; }
+  .ch-side { position: sticky; top: 2rem; }
+  .ch-side :global(.slot) { border: 1px solid var(--line-strong); }
+  .ch-look { margin: .9rem 0 0; font-size: .85rem; color: var(--ink-soft); line-height: 1.7; }
+
+  .ch-crumb { font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); margin: 0 0 2rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+  .ch-crumb a { text-underline-offset: 4px; }
+  .ch-crumb a:hover { color: var(--accent); }
+  .ch-title { margin: 0 0 .4rem; font-size: 1.1rem; color: var(--accent2); letter-spacing: .1em; }
+  .ch-title span { margin-left: 1em; font-size: .85em; opacity: .75; letter-spacing: .04em; }
+  .ch-head h1 { font-size: clamp(2.8rem, 7vw, 5.25rem); letter-spacing: .03em; line-height: 1.14; }
+  .ch-head h1 span { display: inline-block; }
+  .ch-names { margin: .6rem 0 1.6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.4rem; color: var(--ink-soft); }
+  .ch-names .latin { font-size: 1.5rem; color: var(--c); filter: brightness(1.25); }
+  .ch-summary { font-size: 1.2rem; max-width: 30em; padding-left: 1.1rem; border-left: 3px solid var(--c); }
+
+  .ch-facts { margin: 2.5rem 0 0; max-width: 40rem; }
+  .ch-facts div { display: grid; grid-template-columns: 4em 1fr; gap: 1.25rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+  .ch-facts div:last-child { border-bottom: 1px solid var(--line); }
+  .ch-facts dt { font-family: var(--sans); font-size: .82rem; color: var(--accent2); padding-top: .25em; }
+  .ch-facts dd { margin: 0; }
+  .ch-facts dd span { display: block; font-size: .85rem; }
+
+  .ch-main section { margin-top: 4rem; }
+  .ch-main h2 { font-size: 1.75rem; letter-spacing: .08em; margin-bottom: 1.1rem; }
+  .ch-tracks { max-width: 34rem; }
+  .ch-trivia { margin: 0; padding-left: 1.2em; max-width: 36em; }
+  .ch-trivia li { margin-bottom: .7em; }
+  .ch-trivia li::marker { color: var(--accent); }
+  .ch-cards { margin-top: 1.5rem; border-bottom: 1px solid var(--line); }
+
+  .ch-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 4rem; }
+  .ch-nav a { text-decoration: none; font-size: 1.2rem; font-weight: 900; }
+  .ch-nav a span { display: block; font-family: var(--sans); font-weight: 400; font-size: .78rem; color: var(--ink-soft); }
+  .ch-nav a.next { text-align: right; }
+  .ch-nav a:hover { color: var(--accent); }
+
+  @media (max-width: 56rem) {
+    .ch { grid-template-columns: 1fr; padding-top: 5.5rem; }
+    .ch-side { position: static; max-width: 20rem; }
+  }
+</style>

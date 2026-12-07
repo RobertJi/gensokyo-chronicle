@@ -1,0 +1,153 @@
+// 作品总表：每一作一套主题色。ready=true 的作品才会生成详情页。
+
+export interface Theme {
+  mode: 'dark' | 'light';
+  bg: string;
+  bgDeep: string;
+  surface: string;
+  ink: string;
+  inkSoft: string;
+  accent: string;
+  accent2: string;
+  glow: string;
+  /** 英文副标题用的拉丁字体 */
+  latin: string;
+}
+
+export interface Game {
+  id: string; // th06
+  no: number;
+  year: number;
+  name: string;
+  nameJa: string;
+  subtitle: string;
+  /** 一句话交代这一作的异变 */
+  incident?: string;
+  /** 作品列表里的色块：[底色, 主色] */
+  swatch: [string, string];
+  ready: boolean;
+  theme?: Theme;
+}
+
+export const games: Game[] = [
+  {
+    id: 'th06',
+    no: 6,
+    year: 2002,
+    name: '东方红魔乡',
+    nameJa: '東方紅魔郷',
+    subtitle: 'the Embodiment of Scarlet Devil',
+    incident: '盛夏，红雾遮住了幻想乡的太阳。',
+    swatch: ['#1a0710', '#e0193b'],
+    ready: true,
+    theme: {
+      mode: 'dark',
+      bg: '#1a0710',
+      bgDeep: '#0e0308',
+      surface: '#2a0d18',
+      ink: '#f4e9e1',
+      inkSoft: '#cdb0ac',
+      accent: '#e0193b',
+      accent2: '#d9b26a',
+      glow: '#ff4d6d',
+      latin: "'Pirata One', 'Cormorant Garamond', serif",
+    },
+  },
+  {
+    id: 'th07', no: 7, year: 2003, name: '东方妖妖梦', nameJa: '東方妖々夢',
+    subtitle: 'Perfect Cherry Blossom',
+    incident: '五月了，雪还在下，春天迟迟不来。',
+    swatch: ['#f6e6ec', '#d86a94'], ready: false,
+  },
+  {
+    id: 'th08', no: 8, year: 2004, name: '东方永夜抄', nameJa: '東方永夜抄',
+    subtitle: 'Imperishable Night',
+    incident: '满月被换成了假货，夜晚不再结束。',
+    swatch: ['#101a3d', '#e8d27a'], ready: false,
+  },
+  {
+    id: 'th09', no: 9, year: 2005, name: '东方花映塚', nameJa: '東方花映塚',
+    subtitle: 'Phantasmagoria of Flower View',
+    incident: '四季的花不分时节，一齐开了。',
+    swatch: ['#fbf3d0', '#d9981b'], ready: false,
+  },
+  {
+    id: 'th10', no: 10, year: 2007, name: '东方风神录', nameJa: '東方風神録',
+    subtitle: 'Mountain of Faith',
+    incident: '妖怪之山上来了新的神社，要博丽神社停业。',
+    swatch: ['#2b1a12', '#d2551f'], ready: false,
+  },
+  {
+    id: 'th11', no: 11, year: 2008, name: '东方地灵殿', nameJa: '東方地霊殿',
+    subtitle: 'Subterranean Animism',
+    incident: '间歇泉喷发，地底的怨灵跟着涌了出来。',
+    swatch: ['#14110f', '#e07a2a'], ready: false,
+  },
+  {
+    id: 'th12', no: 12, year: 2009, name: '东方星莲船', nameJa: '東方星蓮船',
+    subtitle: 'Undefined Fantastic Object',
+    incident: '春天的天空里，飞着一艘宝船。',
+    swatch: ['#dff1fa', '#2f8fc4'], ready: false,
+  },
+  {
+    id: 'th13', no: 13, year: 2011, name: '东方神灵庙', nameJa: '東方神霊廟',
+    subtitle: 'Ten Desires',
+    incident: '神灵大量涌现，都朝着同一个地方聚去。',
+    swatch: ['#0f2a2b', '#59c9b0'], ready: false,
+  },
+  {
+    id: 'th14', no: 14, year: 2013, name: '东方辉针城', nameJa: '東方輝針城',
+    subtitle: 'Double Dealing Character',
+    incident: '道具自己动了起来，弱小的妖怪开始造反。',
+    swatch: ['#2a1640', '#e3b341'], ready: false,
+  },
+  {
+    id: 'th15', no: 15, year: 2015, name: '东方绀珠传', nameJa: '東方紺珠伝',
+    subtitle: 'Legacy of Lunatic Kingdom',
+    incident: '月之都的势力出现在幻想乡。',
+    swatch: ['#0c1440', '#8fa8ff'], ready: false,
+  },
+  {
+    id: 'th16', no: 16, year: 2017, name: '东方天空璋', nameJa: '東方天空璋',
+    subtitle: 'Hidden Star in Four Seasons',
+    incident: '樱花、盛夏、红叶、大雪，四个季节同时出现。',
+    swatch: ['#eef6e4', '#4f9a57'], ready: false,
+  },
+  {
+    id: 'th17', no: 17, year: 2019, name: '东方鬼形兽', nameJa: '東方鬼形獣',
+    subtitle: 'Wily Beast and Weakest Creature',
+    incident: '动物灵从地狱涌向地上。',
+    swatch: ['#2a1210', '#c9623a'], ready: false,
+  },
+  {
+    id: 'th18', no: 18, year: 2021, name: '东方虹龙洞', nameJa: '東方虹龍洞',
+    subtitle: 'Unconnected Marketeers',
+    incident: '封存着能力的卡牌在幻想乡里流通起来。',
+    swatch: ['#f1eefc', '#7b6cf6'], ready: false,
+  },
+  {
+    id: 'th19', no: 19, year: 2023, name: '东方兽王园', nameJa: '東方獣王園',
+    subtitle: 'Unfinished Dream of All Living Ghost',
+    swatch: ['#1c1a12', '#b89a3e'], ready: false,
+  },
+  {
+    id: 'th20', no: 20, year: 2025, name: '东方锦上京', nameJa: '東方錦上京',
+    subtitle: 'Fossilized Wonders',
+    swatch: ['#f7efe0', '#b3452c'], ready: false,
+  },
+];
+
+export const homeTheme: Theme = {
+  mode: 'light',
+  bg: '#e9eeec',
+  bgDeep: '#dbe3e0',
+  surface: '#f6f8f6',
+  ink: '#18262b',
+  inkSoft: '#506268',
+  accent: '#c3272b',
+  accent2: '#2e6f6a',
+  glow: '#e2574f',
+  latin: "'Cormorant Garamond', serif",
+};
+
+export const getGame = (id: string) => games.find((g) => g.id === id);

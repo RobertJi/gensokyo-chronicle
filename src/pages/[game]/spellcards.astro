@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import SpellCardItem from '../../components/SpellCardItem.astro';
+import { games } from '../../data/games';
+import { content, hasContent } from '../../data';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return games.filter((g) => g.ready && hasContent(g.id)).map((g) => ({ params: { game: g.id } }));
+}
+
+const { game: gameId } = Astro.params;
+const game = games.find((g) => g.id === gameId)!;
+const data = content[gameId as keyof typeof content];
+const byId = Object.fromEntries(data.characters.map((c) => [c.id, c]));
+const owners = data.cast.filter((id) => data.spellcards.some((c) => c.owner === id));
+
+// 按出场顺序分组：自机 → 各面 → Extra → 新典
+const groups: { key: string; title: string; note?: string; cards: typeof data.spellcards[number][] }[] = [];
+for (const card of data.spellcards) {
+  const key = card.no.startsWith('P') ? '自机' : card.no.startsWith('EX') ? 'Extra Phantom' : card.stage.replace(/道中$/, '').trim();
+  let g = groups.find((x) => x.key === key);
+  if (!g) { g = { key, title: key, cards: [] }; groups.push(g); }
+  g.cards.push(card);
+}
+const notes: Record<string, string> = {
+  '自机': '灵梦和魔理沙的 Bomb。按下 X 键放出，放的时候全身无敌。',
+  '4 面': '帕秋莉会看对手下菜碟：你选的自机、装备和难度不同，她用的符卡也不同，一局里只会见到其中几张。五张双属性符卡，全部是五行「相生」的组合。',
+  '6 面': '每一组符卡都有 Normal 和 Hard 以上两个版本，名字跟着难度升级：天罚变神罚，冥符变狱符。',
+  'Extra': '通关正篇后开放。芙兰朵露的符名前缀从「禁忌」到「禁弹」，再到「秘弹」，最后是 QED。',
+  'Extra Phantom': '2026 年重制版《东方红魔乡：新典》追加的阶段。在 Extra 关收取六张符卡，或者收取 QED「495 年的波纹」之后出现。',
+};
+---
+<Base title={`符卡释义（${game.name}）`} description={`${game.name}全部符卡的名字含义与弹幕说明。`} theme={game.theme} current="cards">
+  <div class="wrap sc">
+    <header class="sc-head">
+      <p class="sc-crumb"><a href={url(`/${game.id}/`)}>{game.name}</a></p>
+      <h1>符卡释义</h1>
+      <p class="sc-lead">符卡是给弹幕起的名字。出招之前先宣言，名字里往往藏着神话、科学、小说和文字游戏。这一页把{game.name}的每一张都拆开来讲。</p>
+      <div class="sc-filter" role="group" aria-label="按使用者筛选">
+        <button type="button" class="on" data-owner="all" aria-pressed="true">全部<span>{data.spellcards.length}</span></button>
+        {owners.map((id) => (
+          <button type="button" data-owner={id} aria-pressed="false" style={`--c:${byId[id].color}`}>
+            {byId[id].name}<span>{data.spellcards.filter((c) => c.owner === id).length}</span>
+          </button>
+        ))}
+      </div>
+      <p class="sc-legend soft">
+        <span class="diffs" aria-hidden="true"><span class="on">E</span><span class="on">N</span><span>H</span><span>L</span></span>
+        亮起的格子表示这张符卡在哪些难度出现，依次是 Easy、Normal、Hard、Lunatic。难度以 2002 年原版为准。左侧的小图是按符名生成的纹样，只取个意思，不是游戏画面。
+      </p>
+    </header>
+
+    {groups.map((g) => (
+      <section class="sc-group" data-group>
+        <div class="sc-group-head">
+          <h2>{g.title}</h2>
+          {notes[g.key] && <p>{notes[g.key]}</p>}
+        </div>
+        <div class="sc-list">
+          {g.cards.map((card) => <SpellCardItem card={card} owner={byId[card.owner]} gameId={game.id} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .sc { padding-top: 7rem; }
+  .sc-crumb { font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); margin: 0 0 1.5rem; }
+  .sc-crumb a { text-underline-offset: 4px; }
+  .sc-head h1 { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: .06em; }
+  .sc-lead { font-size: 1.15rem; max-width: 32em; margin: 1.25rem 0 2.5rem; }
+  .sc-filter { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .sc-filter button {
+    font: inherit; font-family: var(--sans); font-size: .85rem; color: var(--ink); cursor: pointer;
+    background: transparent; border: 1px solid var(--line-strong); padding: .4em .9em;
+    transition: background .15s, border-color .15s;
+  }
+  .sc-filter button span { margin-left: .5em; font-size: .78em; color: var(--ink-soft); }
+  .sc-filter button:hover { border-color: var(--c, var(--accent)); }
+  .sc-filter button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sc-filter button.on span { color: inherit; opacity: .8; }
+  .sc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-family: var(--sans); font-size: .8rem; margin: 1.5rem 0 0; max-width: 52em; line-height: 1.7; }
+
+  .sc-group { display: grid; grid-template-columns: 13rem 1fr; gap: clamp(1.5rem, 5vw, 4rem); margin-top: 4.5rem; align-items: start; }
+  .sc-group-head { position: sticky; top: 1.5rem; }
+  .sc-group-head h2 { font-size: 2rem; color: var(--accent); letter-spacing: .04em; }
+  .sc-group-head p { margin: .9rem 0 0; font-size: .86rem; line-height: 1.8; color: var(--ink-soft); }
+  .sc-list { border-bottom: 1px solid var(--line); }
+
+  @media (max-width: 56rem) {
+    .sc-group { grid-template-columns: 1fr; gap: 1rem; margin-top: 3.5rem; }
+    .sc-group-head { position: static; }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.sc-filter button');
+  const cards = document.querySelectorAll<HTMLElement>('.card');
+  const groups = document.querySelectorAll<HTMLElement>('[data-group]');
+  const apply = (owner: string) => {
+    buttons.forEach((b) => {
+      const on = b.dataset.owner === owner;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    cards.forEach((c) => { c.hidden = owner !== 'all' && c.dataset.owner !== owner; });
+    groups.forEach((g) => { g.hidden = !g.querySelector('.card:not([hidden])'); });
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.owner!)));
+</script>

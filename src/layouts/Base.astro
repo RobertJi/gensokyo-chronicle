@@ -1,0 +1,59 @@
+---
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/600.css';
+import '@fontsource/noto-serif-sc/900.css';
+import '@fontsource/noto-serif-jp/400.css';
+import '@fontsource/noto-serif-jp/900.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/pirata-one/400.css';
+import '../styles/global.css';
+import { homeTheme, type Theme } from '../data/games';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  theme?: Theme;
+  current?: 'home' | 'th06' | 'cards';
+}
+const { title, description, theme = homeTheme, current } = Astro.props;
+const siteName = '幻想乡年代记';
+const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | 东方 Project 人物与符卡`;
+const desc = description ?? '东方 Project 爱好者整理的人物、故事与符卡释义，一作一作收录。';
+const vars = [
+  `--bg:${theme.bg}`, `--bg-deep:${theme.bgDeep}`, `--surface:${theme.surface}`,
+  `--ink:${theme.ink}`, `--ink-soft:${theme.inkSoft}`, `--accent:${theme.accent}`,
+  `--accent2:${theme.accent2}`, `--glow:${theme.glow}`, `--latin:${theme.latin}`,
+  `color-scheme:${theme.mode}`,
+].join(';');
+---
+<!doctype html>
+<html lang="zh-Hans" style={vars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={theme.bg} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+  </head>
+  <body>
+    <header class="site-head">
+      <a class="brand" href={url('/')}>{siteName}</a>
+      <nav aria-label="主导航">
+        <a href={url('/#works')} aria-current={current === 'home' ? 'page' : undefined}>作品</a>
+        <a href={url('/th06/')} aria-current={current === 'th06' ? 'page' : undefined}>红魔乡</a>
+        <a href={url('/th06/spellcards/')} aria-current={current === 'cards' ? 'page' : undefined}>符卡</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <p>幻想乡年代记是爱好者制作的非官方资料站，与上海爱丽丝幻乐团没有关系。东方 Project 及其人物、符卡名称、曲名的权利属于 ZUN 与上海爱丽丝幻乐团。</p>
+        <p>站内文字由本站撰写；图片是爱好者创作的二次创作插图，不是官方立绘。资料有误的地方欢迎指正。</p>
+      </div>
+    </footer>
+  </body>
+</html>
