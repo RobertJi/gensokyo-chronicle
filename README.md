@@ -14,7 +14,7 @@ npm run dev      # http://localhost:4321/gensokyo-chronicle/
 npm run build    # 输出到 dist/
 ```
 
-推送到 `main` 后，GitHub Actions 会自动构建并发布到 GitHub Pages。
+推送到 `main` 后，GitHub Actions 会自动构建，把产物推到 `gh-pages` 分支，由 GitHub Pages 发布。
 
 ## 目录
 
