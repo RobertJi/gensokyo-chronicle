@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+<Base title="没有这一页">
+  <section class="wrap nf">
+    <h1>这一页不在幻想乡里</h1>
+    <p class="soft">地址可能写错了，或者这部分内容还没收录。</p>
+    <a class="btn" href={url('/')}>回到首页</a>
+  </section>
+</Base>
+<style>
+  .nf { padding-block: 10rem 6rem; }
+  .nf h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin-bottom: 1rem; }
+  .nf p { margin-bottom: 2rem; }
+</style>

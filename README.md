@@ -2,19 +2,29 @@
 
 东方 Project 爱好者资料站：人物、背景故事、符卡释义。一作一作收录，每一作一套主题色。
 
-线上地址：https://robertji.github.io/gensokyo-chronicle/
-
 目前收录：东方红魔乡（TH06），11 位人物，71 张符卡（64 张敌方符卡、4 张自机符卡、新典追加 3 张）。
 
 ## 本地运行
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/gensokyo-chronicle/
+npm run dev      # http://localhost:4321/
 npm run build    # 输出到 dist/
 ```
 
-推送到 `main` 后，GitHub Actions 会自动构建，把产物推到 `gh-pages` 分支，由 GitHub Pages 发布。
+## 部署到 Cloudflare
+
+站点是纯静态的，用 Cloudflare Workers 的静态资源托管，配置在 `wrangler.jsonc`。两种方式任选：
+
+**本地一条命令**（用你已登录的 wrangler）：
+
+```bash
+npm run deploy   # astro build 之后 wrangler deploy
+```
+
+**连接 Git 仓库自动发布**：在 Cloudflare 控制台 Workers & Pages 里导入 `RobertJi/gensokyo-chronicle`，构建命令填 `npm run build`，部署命令填 `npx wrangler deploy`。之后每次 push 到 `main` 自动发布。
+
+绑定正式域名后，把构建环境变量 `SITE_URL` 设成它，例如 `https://example.com`。
 
 ## 目录
 
