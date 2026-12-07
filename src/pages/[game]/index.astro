@@ -103,7 +103,7 @@ const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moo
             </div>
             <div class="stage-body">
               <h3><span lang="ja">{s.titleJa}</span></h3>
-              <p class="stage-sub">{s.titleZh}<span class="latin" lang="en">{s.titleEn}</span></p>
+              <p class="stage-sub">{s.titleZh}{s.titleEn && <span class="latin" lang="en">{s.titleEn}</span>}</p>
               <p class="stage-text">{s.text}</p>
               <p class="stage-boss">
                 {s.midboss && <span>道中<br />{s.midboss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>}

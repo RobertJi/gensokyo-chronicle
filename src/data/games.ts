@@ -84,7 +84,7 @@ export const games: Game[] = [
     id: 'th08', no: 8, year: 2004, name: '东方永夜抄', short: '永夜抄', nameJa: '東方永夜抄',
     subtitle: 'Imperishable Night',
     incident: '满月被换成了假货，夜晚不再结束。',
-    swatch: ['#101a3d', '#e8d27a'], ready: false,
+    swatch: ['#101a3d', '#e8d27a'], ready: true,
     theme: {
       mode: 'dark',
       bg: '#0c1330',

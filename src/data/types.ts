@@ -106,7 +106,7 @@ export interface Stage {
   label: string;
   titleJa: string;
   titleZh: string;
-  titleEn: string;
+  titleEn?: string;
   place: string;
   text: string;
   midboss?: string[];

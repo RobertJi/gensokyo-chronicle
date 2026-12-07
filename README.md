@@ -4,7 +4,11 @@
 
 线上地址：https://gensokyo.robertji.com/
 
-目前收录：东方红魔乡（TH06），11 位人物，71 张符卡（64 张敌方符卡、4 张自机符卡、新典追加 3 张）。
+目前收录三作：
+
+- 东方红魔乡（TH06）：11 位人物，71 条符卡释义
+- 东方妖妖梦（TH07）：16 位人物，102 条符卡释义
+- 东方永夜抄（TH08）：16 位人物，130 条符卡释义
 
 ## 本地运行
 
@@ -26,23 +30,31 @@ npm run build    # 输出到 dist/
 
 ```
 src/data/games.ts          作品总表和每一作的主题色
-src/data/th06/             红魔乡的内容：characters.ts / spellcards.ts / game.ts
+src/data/cards/thXX.json   符卡的编号、原名、关卡、难度（数据表）
+src/data/thXX/             每一作的内容：characters.ts / spellcards.ts / game.ts
 src/data/index.ts          内容登记处
-src/pages/                 首页、作品页、人物页、符卡页
+src/lib/cards.ts           把数据表和解说合成符卡条目，缺解说会让构建失败
 src/lib/pattern.ts         按符名生成的弹幕纹样
-public/images/th06/        图片（characters/ 和 scenes/）
-docs/image-prompts.md      生图 prompt 清单
+src/pages/                 首页、作品页、人物页、符卡页
+public/images/thXX/        图片（characters/ 和 scenes/）
+docs/image-prompts*.md     生图 prompt 清单，每作一份
+scripts/card-keys.mjs      列出某一作需要写解说的符名
 ```
 
 ## 加图片
 
-按 `docs/image-prompts.md` 里的文件名把图放进 `public/images/th06/characters/` 或 `scenes/`，重新构建即可，占位图会自动换成真图。
+按 `docs/image-prompts*.md` 里的文件名把图放进 `public/images/thXX/characters/` 或 `scenes/`，重新构建即可，占位图会自动换成真图。前作登场过的人物默认沿用前作的立绘。
 
 ## 加新作品
 
-1. 在 `src/data/` 下新建 `thXX/`，照 `th06/` 写 `characters.ts`、`spellcards.ts`、`game.ts`。
-2. 在 `src/data/index.ts` 里登记。
-3. 在 `src/data/games.ts` 里把这一作的 `ready` 改成 `true`，并补上 `theme`。
+1. 把这一作的符卡表放进 `src/data/cards/thXX.json`（格式照现有的）。
+2. 在 `src/data/` 下新建 `thXX/`，照现有的写 `characters.ts`、`spellcards.ts`、`game.ts`。`node scripts/card-keys.mjs thXX` 会列出要写解说的符名。
+3. 在 `src/data/index.ts` 里登记。
+4. 在 `src/data/games.ts` 里把这一作的 `ready` 改成 `true`，并补上 `theme`。
+
+## 数据来源
+
+符卡的编号、原名、关卡和难度取自开源项目 [ThScoreFileConverter](https://github.com/y-iihoshi/ThScoreFileConverter)（BSD-2-Clause）里的定义表。译名、释义和其余文字由本站撰写。
 
 ## 声明
 
