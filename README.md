@@ -14,17 +14,11 @@ npm run build    # 输出到 dist/
 
 ## 部署到 Cloudflare
 
-站点是纯静态的，用 Cloudflare Workers 的静态资源托管，配置在 `wrangler.jsonc`。两种方式任选：
+和 chronicles-of-the-realm 同一套做法：推送到 `main` 后，GitHub Actions 构建并用 wrangler 发布，配置在 `wrangler.jsonc`。
 
-**本地一条命令**（用你已登录的 wrangler）：
+仓库需要两个 Actions secrets：`CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。
 
-```bash
-npm run deploy   # astro build 之后 wrangler deploy
-```
-
-**连接 Git 仓库自动发布**：在 Cloudflare 控制台 Workers & Pages 里导入 `RobertJi/gensokyo-chronicle`，构建命令填 `npm run build`，部署命令填 `npx wrangler deploy`。之后每次 push 到 `main` 自动发布。
-
-绑定正式域名后，把构建环境变量 `SITE_URL` 设成它，例如 `https://example.com`。
+本地也可以直接发布：`npm run deploy`。
 
 ## 目录
 
