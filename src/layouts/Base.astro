@@ -7,23 +7,25 @@ import '@fontsource/noto-serif-jp/900.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
 import '@fontsource/pirata-one/400.css';
 import '../styles/global.css';
-import { homeTheme, type Theme } from '../data/games';
+import { homeTheme, type Game } from '../data/games';
 import { url } from '../lib/url';
 
 interface Props {
   title?: string;
   description?: string;
-  theme?: Theme;
-  current?: 'home' | 'th06' | 'cards';
+  /** 作品页传入所属作品：换主题色，导航里多出这一作的入口 */
+  game?: Game;
+  current?: 'home' | 'game' | 'cards';
 }
-const { title, description, theme = homeTheme, current } = Astro.props;
+const { title, description, game, current } = Astro.props;
+const theme = game?.theme ?? homeTheme;
 const siteName = '幻想乡年代记';
 const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | 东方 Project 人物与符卡`;
 const desc = description ?? '东方 Project 爱好者整理的人物、故事与符卡释义，一作一作收录。';
 const vars = [
   `--bg:${theme.bg}`, `--bg-deep:${theme.bgDeep}`, `--surface:${theme.surface}`,
   `--ink:${theme.ink}`, `--ink-soft:${theme.inkSoft}`, `--accent:${theme.accent}`,
-  `--accent2:${theme.accent2}`, `--glow:${theme.glow}`, `--latin:${theme.latin}`,
+  `--accent2:${theme.accent2}`, `--glow:${theme.glow}`, `--latin:${theme.latin}`, `--on-accent:${theme.onAccent ?? '#fff'}`,
   `color-scheme:${theme.mode}`,
 ].join(';');
 ---
@@ -44,8 +46,8 @@ const vars = [
       <a class="brand" href={url('/')}>{siteName}</a>
       <nav aria-label="主导航">
         <a href={url('/#works')} aria-current={current === 'home' ? 'page' : undefined}>作品</a>
-        <a href={url('/th06/')} aria-current={current === 'th06' ? 'page' : undefined}>红魔乡</a>
-        <a href={url('/th06/spellcards/')} aria-current={current === 'cards' ? 'page' : undefined}>符卡</a>
+        {game && <a href={url(`/${game.id}/`)} aria-current={current === 'game' ? 'page' : undefined}>{game.short}</a>}
+        {game && <a href={url(`/${game.id}/spellcards/`)} aria-current={current === 'cards' ? 'page' : undefined}>符卡</a>}
       </nav>
     </header>
     <main><slot /></main>

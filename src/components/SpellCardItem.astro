@@ -14,15 +14,14 @@ const { card, owner, gameId, hideOwner = false } = Astro.props;
 const m = card.ja.match(/^(.*?)「(.+)」$/);
 const prefix = m ? m[1] : '';
 const name = m ? m[2] : card.ja;
-const svg = patternSvg(card.no + card.ja, card.motif, card.hue ?? owner.color);
+const svg = patternSvg(card.id + card.ja, card.motif, card.hue ?? owner.color);
 const ladder = ['E', 'N', 'H', 'L'] as const;
 const isMain = card.diffs.some((d) => (ladder as readonly string[]).includes(d));
-const label = /^\d+$/.test(card.no) ? `No. ${card.no}` : card.no.startsWith('P') ? '自机' : `新典 ${card.no}`;
 ---
-<article class="card" id={`card-${card.no}`} data-owner={card.owner}>
+<article class="card" id={`card-${card.id}`} data-owner={card.owner}>
   <div class="art" set:html={svg} />
   <div>
-    <span class="no">{label}</span>
+    <span class="no">{card.label}</span>
     <h3 lang="ja">{prefix}<span class="name">「{name}」</span></h3>
     <p class="zh">{card.zh}{card.origin && <span class="origin" lang="en">{card.origin}</span>}</p>
     <div class="meta">

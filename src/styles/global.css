@@ -31,7 +31,7 @@ a { color: inherit; }
 p { margin: 0 0 1.1em; }
 h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 900; }
 [lang='ja'] { font-family: var(--serif-ja); }
-::selection { background: var(--accent); color: #fff; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 :focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; border-radius: 2px; }
 
@@ -63,7 +63,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 900; }
 
 /* ── 按钮 ── */
 .btn {
-  display: inline-block; padding: .7em 1.6em; background: var(--accent); color: #fff;
+  display: inline-block; padding: .7em 1.6em; background: var(--accent); color: var(--on-accent);
   font-family: var(--sans); font-size: .95rem; font-weight: 600; letter-spacing: .08em;
   text-decoration: none; border: 1px solid var(--accent);
   transition: background .2s, color .2s;
@@ -128,7 +128,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 900; }
   min-width: 1.5em; padding: 0 .35em; text-align: center; font-family: var(--sans); font-size: .72rem; font-weight: 700; line-height: 1.6;
   border: 1px solid var(--line-strong); color: var(--ink-soft);
 }
-.diffs span.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.diffs span.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 @media (max-width: 34rem) {
   .card { grid-template-columns: 1fr; gap: 1rem; }

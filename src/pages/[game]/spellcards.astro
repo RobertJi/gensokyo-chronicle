@@ -15,23 +15,16 @@ const data = content[gameId as keyof typeof content];
 const byId = Object.fromEntries(data.characters.map((c) => [c.id, c]));
 const owners = data.cast.filter((id) => data.spellcards.some((c) => c.owner === id));
 
-// 按出场顺序分组：自机 → 各面 → Extra → 新典
-const groups: { key: string; title: string; note?: string; cards: typeof data.spellcards[number][] }[] = [];
+// 按出场顺序分组
+const groups: { key: string; cards: typeof data.spellcards[number][] }[] = [];
 for (const card of data.spellcards) {
-  const key = card.no.startsWith('P') ? '自机' : card.no.startsWith('EX') ? 'Extra Phantom' : card.stage.replace(/道中$/, '').trim();
-  let g = groups.find((x) => x.key === key);
-  if (!g) { g = { key, title: key, cards: [] }; groups.push(g); }
+  let g = groups.find((x) => x.key === card.group);
+  if (!g) { g = { key: card.group, cards: [] }; groups.push(g); }
   g.cards.push(card);
 }
-const notes: Record<string, string> = {
-  '自机': '灵梦和魔理沙的 Bomb。按下 X 键放出，放的时候全身无敌。',
-  '4 面': '帕秋莉会看对手下菜碟：你选的自机、装备和难度不同，她用的符卡也不同，一局里只会见到其中几张。五张双属性符卡，全部是五行「相生」的组合。',
-  '6 面': '每一组符卡都有 Normal 和 Hard 以上两个版本，名字跟着难度升级：天罚变神罚，冥符变狱符。',
-  'Extra': '通关正篇后开放。芙兰朵露的符名前缀从「禁忌」到「禁弹」，再到「秘弹」，最后是 QED。',
-  'Extra Phantom': '2026 年重制版《东方红魔乡：新典》追加的阶段。在 Extra 关收取六张符卡，或者收取 QED「495 年的波纹」之后出现。',
-};
+const notes = data.overview.groupNotes;
 ---
-<Base title={`符卡释义（${game.name}）`} description={`${game.name}全部符卡的名字含义与弹幕说明。`} theme={game.theme} current="cards">
+<Base title={`符卡释义（${game.name}）`} description={`${game.name}全部符卡的名字含义与弹幕说明。`} game={game} current="cards">
   <div class="wrap sc">
     <header class="sc-head">
       <p class="sc-crumb"><a href={url(`/${game.id}/`)}>{game.name}</a></p>
@@ -47,14 +40,14 @@ const notes: Record<string, string> = {
       </div>
       <p class="sc-legend soft">
         <span class="diffs" aria-hidden="true"><span class="on">E</span><span class="on">N</span><span>H</span><span>L</span></span>
-        亮起的格子表示这张符卡在哪些难度出现，依次是 Easy、Normal、Hard、Lunatic。难度以 2002 年原版为准。左侧的小图是按符名生成的纹样，只取个意思，不是游戏画面。
+        亮起的格子表示这张符卡在哪些难度出现，依次是 Easy、Normal、Hard、Lunatic。{data.overview.cardsNote}左侧的小图是按符名生成的纹样，只取个意思，不是游戏画面。
       </p>
     </header>
 
     {groups.map((g) => (
       <section class="sc-group" data-group>
         <div class="sc-group-head">
-          <h2>{g.title}</h2>
+          <h2>{g.key}</h2>
           {notes[g.key] && <p>{notes[g.key]}</p>}
         </div>
         <div class="sc-list">
@@ -79,7 +72,7 @@ const notes: Record<string, string> = {
   }
   .sc-filter button span { margin-left: .5em; font-size: .78em; color: var(--ink-soft); }
   .sc-filter button:hover { border-color: var(--c, var(--accent)); }
-  .sc-filter button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sc-filter button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .sc-filter button.on span { color: inherit; opacity: .8; }
   .sc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-family: var(--sans); font-size: .8rem; margin: 1.5rem 0 0; max-width: 52em; line-height: 1.7; }
 

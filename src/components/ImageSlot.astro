@@ -5,6 +5,8 @@ import { url } from '../lib/url';
 interface Props {
   /** public/images 下的路径，不含扩展名 */
   stem: string;
+  /** 这张没有时改用的另一张（比如沿用前作的立绘） */
+  fallback?: string;
   alt: string;
   kind?: 'portrait' | 'scene';
   color?: string;
@@ -12,8 +14,8 @@ interface Props {
   note?: string;
   eager?: boolean;
 }
-const { stem, alt, kind = 'portrait', color, emblem, note, eager = false } = Astro.props;
-const src = findImage(stem);
+const { stem, fallback, alt, kind = 'portrait', color, emblem, note, eager = false } = Astro.props;
+const src = findImage(stem) ?? (fallback ? findImage(fallback) : null);
 const rings = [18, 30, 42, 54];
 ---
 {src ? (

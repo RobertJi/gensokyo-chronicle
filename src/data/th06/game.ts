@@ -1,9 +1,29 @@
 import type { Stage, Track } from '../types';
 
 export const overview = {
-  release: '2002 年 8 月 11 日（Comic Market 62）',
-  platform: 'Windows',
-  maker: '上海爱丽丝幻乐团（ZUN）',
+  facts: [
+    { dt: '发售', dd: '2002 年 8 月 11 日（Comic Market 62）' },
+    { dt: '平台', dd: 'Windows' },
+    { dt: '制作', dd: '上海爱丽丝幻乐团（ZUN）' },
+    { dt: '关卡', dd: '6 面，另有 Extra' },
+    { dt: '符卡', dd: '64 张' },
+  ],
+  keyVisualAlt: '雾之湖对岸的红魔馆',
+  keyVisualEmblem: '紅',
+  castLead: '两位自机，以及从神社到红魔馆深处一路上会遇到的所有 Boss。',
+  stagesLead: '从神社出发，一路飞到洋馆的最深处。',
+  cardsLead: '这一作有 64 张敌方符卡。每一张的名字是什么意思、弹幕长什么样，都写在符卡页里。',
+  /** 作品页上展示的几张符卡（首个编号） */
+  teaser: ['6', '39', '51', '54', '56', '58', '64'],
+  /** 符卡页各组的说明 */
+  groupNotes: {
+    '自机': '灵梦和魔理沙的 Bomb。按下 X 键放出，放的时候全身无敌。',
+    '4 面': '帕秋莉会看对手下菜碟：你选的自机、装备和难度不同，她用的符卡也不同，一局里只会见到其中几张。五张双属性符卡，全部是五行「相生」的组合。',
+    '6 面': '每一组符卡都有 Normal 和 Hard 以上两个版本，名字跟着难度升级：天罚变神罚，冥符变狱符。',
+    'Extra': '通关正篇后开放。芙兰朵露的符名前缀从「禁忌」到「禁弹」，再到「秘弹」，最后是 QED。',
+    'Extra Phantom': '2026 年重制版《东方红魔乡：新典》追加的阶段。在 Extra 关收取六张符卡，或者收取 QED「495 年的波纹」之后出现。',
+  } as Record<string, string>,
+  cardsNote: '难度以 2002 年原版为准。',
   lead: '盛夏的幻想乡被红雾遮住了太阳。巫女和魔法使循着雾，找到了湖心岛上那座红色的洋馆。',
   intro: [
     '《东方红魔乡》是东方 Project 的第六作，也是系列搬到 Windows 平台之后的第一作。今天大家熟悉的幻想乡，大半是从这一作开始成形的：红魔馆的一家人在这里登场，「符卡」系统也在这里第一次出现。',
@@ -19,6 +39,7 @@ export const overview = {
     name: '东方红魔乡：新典',
     date: '2026 年 9 月 10 日',
     platform: 'Steam、Nintendo Switch、Nintendo Switch 2、PlayStation 5',
+    link: { href: '/th06/spellcards/#card-EX1', text: '看新典追加的三张符卡' },
     text: [
       '时隔 24 年的官方重制版，也是系列第一次登陆家用主机。游戏里同时收录两个版本：「新典」以高清规格重新制作了立绘、点图和界面，全部乐曲由 ZUN 重新编曲；「原典」尽量还原 2002 年的原版。',
       '新典加入了符卡练习模式和不限残机的挑战模式，并在 Extra 关的末尾追加了「Extra Phantom」阶段：芙兰朵露会再拿出三张高难度的新符卡。',

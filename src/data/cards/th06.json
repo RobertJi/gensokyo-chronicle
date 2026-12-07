@@ -1,0 +1,582 @@
+[
+{
+"no": 1,
+"ja": "月符「ムーンライトレイ」",
+"stage": "One",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 2,
+"ja": "夜符「ナイトバード」",
+"stage": "One",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 3,
+"ja": "闇符「ディマーケイション」",
+"stage": "One",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 4,
+"ja": "氷符「アイシクルフォール」",
+"stage": "Two",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 5,
+"ja": "雹符「ヘイルストーム」",
+"stage": "Two",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 6,
+"ja": "凍符「パーフェクトフリーズ」",
+"stage": "Two",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 7,
+"ja": "雪符「ダイアモンドブリザード」",
+"stage": "Two",
+"lv": [
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 8,
+"ja": "華符「芳華絢爛」",
+"stage": "Three",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 9,
+"ja": "華符「セラギネラ９」",
+"stage": "Three",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 10,
+"ja": "虹符「彩虹の風鈴」",
+"stage": "Three",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 11,
+"ja": "幻符「華想夢葛」",
+"stage": "Three",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 12,
+"ja": "彩符「彩雨」",
+"stage": "Three",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 13,
+"ja": "彩符「彩光乱舞」",
+"stage": "Three",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 14,
+"ja": "彩符「極彩颱風」",
+"stage": "Three",
+"lv": [
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 15,
+"ja": "火符「アグニシャイン」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 16,
+"ja": "水符「プリンセスウンディネ」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 17,
+"ja": "木符「シルフィホルン」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 18,
+"ja": "土符「レイジィトリリトン」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 19,
+"ja": "金符「メタルファティーグ」",
+"stage": "Four",
+"lv": [
+"Normal"
+]
+},
+{
+"no": 20,
+"ja": "火符「アグニシャイン上級」",
+"stage": "Four",
+"lv": [
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 21,
+"ja": "木符「シルフィホルン上級」",
+"stage": "Four",
+"lv": [
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 22,
+"ja": "土符「レイジィトリリトン上級」",
+"stage": "Four",
+"lv": [
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 23,
+"ja": "火符「アグニレイディアンス」",
+"stage": "Four",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 24,
+"ja": "水符「ベリーインレイク」",
+"stage": "Four",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 25,
+"ja": "木符「グリーンストーム」",
+"stage": "Four",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 26,
+"ja": "土符「トリリトンシェイク」",
+"stage": "Four",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 27,
+"ja": "金符「シルバードラゴン」",
+"stage": "Four",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 28,
+"ja": "火＆土符「ラーヴァクロムレク」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 29,
+"ja": "木＆火符「フォレストブレイズ」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 30,
+"ja": "水＆木符「ウォーターエルフ」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 31,
+"ja": "金＆水符「マーキュリポイズン」",
+"stage": "Four",
+"lv": [
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 32,
+"ja": "土＆金符「エメラルドメガリス」",
+"stage": "Four",
+"lv": [
+"Easy",
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 33,
+"ja": "奇術「ミスディレクション」",
+"stage": "Five",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 34,
+"ja": "奇術「幻惑ミスディレクション」",
+"stage": "Five",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 35,
+"ja": "幻在「クロックコープス」",
+"stage": "Five",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 36,
+"ja": "幻象「ルナクロック」",
+"stage": "Five",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 37,
+"ja": "メイド秘技「操りドール」",
+"stage": "Five",
+"lv": [
+"Easy",
+"Normal"
+]
+},
+{
+"no": 38,
+"ja": "幻幽「ジャック・ザ・ルドビレ」",
+"stage": "Five",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 39,
+"ja": "幻世「ザ・ワールド」",
+"stage": "Five",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 40,
+"ja": "メイド秘技「殺人ドール」",
+"stage": "Five",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 41,
+"ja": "奇術「エターナルミーク」",
+"stage": "Six",
+"lv": [
+"Normal",
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 42,
+"ja": "天罰「スターオブダビデ」",
+"stage": "Six",
+"lv": [
+"Normal"
+]
+},
+{
+"no": 43,
+"ja": "冥符「紅色の冥界」",
+"stage": "Six",
+"lv": [
+"Normal"
+]
+},
+{
+"no": 44,
+"ja": "呪詛「ブラド・ツェペシュの呪い」",
+"stage": "Six",
+"lv": [
+"Normal"
+]
+},
+{
+"no": 45,
+"ja": "紅符「スカーレットシュート」",
+"stage": "Six",
+"lv": [
+"Normal"
+]
+},
+{
+"no": 46,
+"ja": "「レッドマジック」",
+"stage": "Six",
+"lv": [
+"Normal"
+]
+},
+{
+"no": 47,
+"ja": "神罰「幼きデーモンロード」",
+"stage": "Six",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 48,
+"ja": "獄符「千本の針の山」",
+"stage": "Six",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 49,
+"ja": "神術「吸血鬼幻想」",
+"stage": "Six",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 50,
+"ja": "紅符「スカーレットマイスタ」",
+"stage": "Six",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 51,
+"ja": "「紅色の幻想郷」",
+"stage": "Six",
+"lv": [
+"Hard",
+"Lunatic"
+]
+},
+{
+"no": 52,
+"ja": "月符「サイレントセレナ」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 53,
+"ja": "日符「ロイヤルフレア」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 54,
+"ja": "火水木金土符「賢者の石」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 55,
+"ja": "禁忌「クランベリートラップ」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 56,
+"ja": "禁忌「レーヴァテイン」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 57,
+"ja": "禁忌「フォーオブアカインド」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 58,
+"ja": "禁忌「カゴメカゴメ」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 59,
+"ja": "禁忌「恋の迷路」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 60,
+"ja": "禁弾「スターボウブレイク」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 61,
+"ja": "禁弾「カタディオプトリック」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 62,
+"ja": "禁弾「過去を刻む時計」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 63,
+"ja": "秘弾「そして誰もいなくなるか？」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+},
+{
+"no": 64,
+"ja": "ＱＥＤ「４９５年の波紋」",
+"stage": "Extra",
+"lv": [
+"Extra"
+]
+}
+]

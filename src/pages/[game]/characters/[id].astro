@@ -18,16 +18,18 @@ const game = games.find((g) => g.id === gameId)!;
 const data = content[gameId as keyof typeof content];
 const c = data.characters.find((x) => x.id === id)!;
 const cards = data.spellcards.filter((s) => s.owner === c.id);
+// 同一个人在别的作品里的页面
+const elsewhere = games.filter((g) => g.ready && g.id !== game.id && hasContent(g.id) && content[g.id as keyof typeof content].characters.some((x) => x.id === c.id));
 const order = data.cast;
 const i = order.indexOf(c.id);
 const prev = i > 0 ? data.characters.find((x) => x.id === order[i - 1]) : undefined;
 const next = i < order.length - 1 ? data.characters.find((x) => x.id === order[i + 1]) : undefined;
 const hasTitle = !c.title.startsWith('（');
 ---
-<Base title={`${c.name}（${game.name}）`} description={c.summary} theme={game.theme} current="th06">
+<Base title={`${c.name}（${game.name}）`} description={c.summary} game={game} current="game">
   <article class="wrap ch" style={`--c:${c.color}`}>
     <aside class="ch-side">
-      <ImageSlot stem={`${game.id}/characters/${c.id}`} alt={`${c.name}：${c.look}`} color={c.color} emblem={c.emblem} eager />
+      <ImageSlot stem={`${game.id}/characters/${c.id}`} fallback={c.image} alt={`${c.name}：${c.look}`} color={c.color} emblem={c.emblem} eager />
       <p class="ch-look">{c.look}</p>
     </aside>
 
@@ -53,7 +55,7 @@ const hasTitle = !c.title.startsWith('（');
       </section>
 
       <section>
-        <h2>在红魔乡里</h2>
+        <h2>在{game.short}里</h2>
         <div class="prose">{c.story.map((p) => <p>{p}</p>)}</div>
       </section>
 
@@ -84,6 +86,15 @@ const hasTitle = !c.title.startsWith('（');
           <p class="soft">{c.name}在本作里没有符卡，只用普通弹幕。</p>
         )}
       </section>
+
+      {elsewhere.length > 0 && (
+        <section>
+          <h2>其他作品</h2>
+          <ul class="ch-else">
+            {elsewhere.map((g) => <li><a href={url(`/${g.id}/characters/${c.id}/`)}>{g.name}里的{c.name}</a></li>)}
+          </ul>
+        </section>
+      )}
 
       <nav class="ch-nav" aria-label="其他人物">
         {prev ? <a href={url(`/${game.id}/characters/${prev.id}/`)}><span>上一位</span>{prev.name}</a> : <span></span>}
@@ -123,6 +134,9 @@ const hasTitle = !c.title.startsWith('（');
   .ch-trivia { margin: 0; padding-left: 1.2em; max-width: 36em; }
   .ch-trivia li { margin-bottom: .7em; }
   .ch-trivia li::marker { color: var(--accent); }
+  .ch-else { margin: 0; padding-left: 1.2em; }
+  .ch-else a { text-underline-offset: 4px; text-decoration-color: var(--accent); }
+  .ch-else a:hover { color: var(--accent); }
   .ch-cards { margin-top: 1.5rem; border-bottom: 1px solid var(--line); }
 
   .ch-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 4rem; }

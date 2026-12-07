@@ -4,10 +4,12 @@ import { games } from '../data/games';
 import { content } from '../data';
 import { url } from '../lib/url';
 
-const th06 = content.th06;
+const ready = games.filter((g) => g.ready && g.id in content);
+const all = ready.map((g) => content[g.id as keyof typeof content]);
 const counts = {
-  characters: th06.characters.length,
-  cards: th06.spellcards.length,
+  games: ready.map((g) => g.short).join('、'),
+  characters: new Set(all.flatMap((d) => d.characters.map((c) => c.id))).size,
+  cards: all.reduce((n, d) => n + d.spellcards.length, 0),
 };
 ---
 <Base current="home">
@@ -20,7 +22,7 @@ const counts = {
           <a class="btn" href={url('/th06/')}>从红魔乡读起</a>
           <a class="btn ghost" href="#works">看全部作品</a>
         </div>
-        <p class="hero-count soft">目前收录红魔乡一作：{counts.characters} 位人物，{counts.cards} 张符卡。</p>
+        <p class="hero-count soft">目前收录{counts.games}：{counts.characters} 位人物，{counts.cards} 条符卡释义。</p>
       </div>
       <h1 class="hero-title"><span>幻想乡</span><span>年代记</span></h1>
     </div>
