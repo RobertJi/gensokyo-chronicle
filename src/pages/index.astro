@@ -37,7 +37,7 @@ const counts = {
           const Tag = g.ready ? 'a' : 'div';
           return (
             <li>
-              <Tag class={`work ${g.ready ? 'ready' : ''}`} href={g.ready ? url(`/${g.id}/`) : undefined} style={`--sw-bg:${g.swatch[0]};--sw:${g.swatch[1]}`}>
+              <Tag class={`work ${g.ready ? 'ready' : ''}`} href={g.ready ? url(`/${g.id}/`) : undefined} style={`--sw-bg:${g.swatch[0]};--sw:${g.swatch[1]};--sw-ink:${g.theme?.ink ?? '#f4e9e1'}`}>
                 <span class="work-swatch" aria-hidden="true"></span>
                 <span class="work-no">TH{String(g.no).padStart(2, '0')}<span class="work-year">{g.year}</span></span>
                 <span class="work-name">
@@ -87,8 +87,8 @@ const counts = {
   .work.ready { color: var(--ink); }
   .work.ready .work-name strong { opacity: 1; }
   .work.ready .work-state { color: var(--accent); font-weight: 700; }
-  .work.ready:hover { background: var(--sw-bg); color: #f4e9e1; padding-left: 1rem; }
-  .work.ready:hover .work-name strong { color: #fff; }
+  .work.ready:hover { background: var(--sw-bg); color: var(--sw-ink); padding-left: 1rem; }
+  .work.ready:hover .work-name strong { color: var(--sw-ink); }
   .work.ready:hover .work-state { color: var(--sw); }
 
   @media (max-width: 56rem) {

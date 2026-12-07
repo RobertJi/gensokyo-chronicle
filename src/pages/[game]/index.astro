@@ -241,7 +241,8 @@ const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moo
 
   .stages { list-style: none; margin: 0; padding: 0; }
   .stage { display: grid; grid-template-columns: 9rem 1.2fr 1fr; gap: 2rem; padding: 2rem 0; border-top: 1px solid var(--line); }
-  .stage-label { display: block; font-family: var(--latin), var(--serif); font-weight: 900; font-size: 2.3rem; line-height: 1; color: var(--accent); }
+  .stage-label { display: block; font-family: var(--serif); font-weight: 900; font-size: 2.3rem; line-height: 1; color: var(--accent); }
+  :global([data-game='th06']) .stage-label { font-family: var(--latin), var(--serif); }
   .stage-place { display: block; margin-top: .6rem; font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); }
   .stage h3 { font-size: 1.5rem; }
   .stage-sub { margin: .2rem 0 .8rem; color: var(--ink-soft); font-size: .95rem; }

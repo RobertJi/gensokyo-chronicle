@@ -65,7 +65,7 @@ export const games: Game[] = [
     id: 'th07', no: 7, year: 2003, name: '东方妖妖梦', short: '妖妖梦', nameJa: '東方妖々夢',
     subtitle: 'Perfect Cherry Blossom',
     incident: '五月了，雪还在下，春天迟迟不来。',
-    swatch: ['#f6e6ec', '#d86a94'], ready: false,
+    swatch: ['#f6e6ec', '#d86a94'], ready: true,
     theme: {
       mode: 'light',
       bg: '#fbf2f5',

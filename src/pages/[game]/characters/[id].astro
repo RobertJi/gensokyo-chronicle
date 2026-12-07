@@ -118,7 +118,8 @@ const hasTitle = !c.title.startsWith('（');
   .ch-head h1 { font-size: clamp(2.8rem, 7vw, 5.25rem); letter-spacing: .03em; line-height: 1.14; }
   .ch-head h1 span { display: inline-block; }
   .ch-names { margin: .6rem 0 1.6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.4rem; color: var(--ink-soft); }
-  .ch-names .latin { font-size: 1.5rem; color: var(--c); filter: brightness(1.25); }
+  .ch-names .latin { font-size: 1.5rem; color: color-mix(in srgb, var(--c) 78%, var(--ink)); }
+  :global([data-mode='dark']) .ch-names .latin { color: var(--c); filter: brightness(1.25); }
   .ch-summary { font-size: 1.2rem; max-width: 30em; padding-left: 1.1rem; border-left: 3px solid var(--c); }
 
   .ch-facts { margin: 2.5rem 0 0; max-width: 40rem; }
