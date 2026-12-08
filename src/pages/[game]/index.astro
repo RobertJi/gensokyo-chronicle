@@ -24,7 +24,8 @@ const hero = game.theme?.hero ?? 'none';
 let seed = game.no * 9973;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 const leafy = hero === 'blossom' || hero === 'autumn';
-const specks = Array.from({ length: leafy ? 46 : hero === 'full-moon' ? 70 : 0 }, () => ({
+const speckCount = leafy ? 46 : hero === 'full-moon' ? 70 : hero === 'ember' ? 60 : hero === 'sky' ? 15 : 0;
+const specks = Array.from({ length: speckCount }, () => ({
   x: (rnd() * 100).toFixed(2), y: (rnd() * 100).toFixed(2), r: (rnd() * 360).toFixed(0), s: (0.5 + rnd()).toFixed(2), o: (0.25 + rnd() * 0.6).toFixed(2),
 }));
 ---
@@ -34,9 +35,11 @@ const specks = Array.from({ length: leafy ? 46 : hero === 'full-moon' ? 70 : 0 }
       <div class="orb"></div>
       {specks.length > 0 && (
         <svg class="specks" viewBox="0 0 100 100" preserveAspectRatio="none">
-          {specks.map((p) => leafy
+          {specks.map((p, i) => leafy
             ? <ellipse cx={p.x} cy={p.y} rx={0.55 * +p.s} ry={0.28 * +p.s} transform={`rotate(${p.r} ${p.x} ${p.y})`} opacity={p.o} />
-            : <circle cx={p.x} cy={p.y} r={0.07 * +p.s} opacity={p.o} />)}
+            : hero === 'sky'
+              ? <ellipse class={`ufo c${i % 3}`} cx={p.x} cy={(+p.y * 0.7).toFixed(2)} rx={0.5 * +p.s} ry={0.32 * +p.s} opacity={p.o} />
+              : <circle cx={p.x} cy={p.y} r={(hero === 'ember' ? 0.11 : 0.07) * +p.s} opacity={p.o} />)}
         </svg>
       )}
       <div class="mist"></div>
@@ -228,6 +231,41 @@ const specks = Array.from({ length: leafy ? 46 : hero === 'full-moon' ? 70 : 0 }
   }
   .deco.full-moon .specks { fill: var(--ink); }
   .deco.full-moon .mist { background: linear-gradient(0deg, var(--bg) 10%, transparent); }
+
+  /* 地灵殿：地底的人工太阳和飞起的火星 */
+  .deco.ember .orb {
+    right: -10vw; top: auto; bottom: -34vw; width: min(70vw, 52rem);
+    background: radial-gradient(circle at 50% 46%, var(--glow) 0%, var(--accent) 40%, #7a2a0c 72%, #2a0f07 100%);
+    box-shadow: 0 0 140px 50px color-mix(in srgb, var(--accent) 42%, transparent), 0 0 340px 150px color-mix(in srgb, var(--glow) 14%, transparent);
+    opacity: .82;
+  }
+  .deco.ember .specks { fill: var(--glow); }
+  .deco.ember .mist {
+    height: 46%;
+    background:
+      radial-gradient(70% 90% at 30% 100%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+      linear-gradient(0deg, var(--bg) 4%, transparent);
+  }
+
+  /* 星莲船：春天的晴空、云和三色的小飞碟 */
+  .deco.sky .orb {
+    right: -10vw; top: -20vw; width: min(70vw, 52rem);
+    background: radial-gradient(circle at 48% 50%, #fff 0%, var(--glow) 30%, color-mix(in srgb, var(--glow) 40%, transparent) 55%, transparent 70%);
+    opacity: .9;
+  }
+  .deco.sky .specks .ufo { stroke: #fff; stroke-width: .12; }
+  .deco.sky .specks .c0 { fill: #e0483c; }
+  .deco.sky .specks .c1 { fill: #2f7fd9; }
+  .deco.sky .specks .c2 { fill: #3fae5c; }
+  .deco.sky .mist {
+    height: 55%;
+    background:
+      radial-gradient(38% 60% at 12% 100%, #fff, transparent 72%),
+      radial-gradient(46% 70% at 48% 108%, #fff, transparent 70%),
+      radial-gradient(40% 56% at 86% 100%, #fff, transparent 72%),
+      linear-gradient(0deg, var(--bg) 8%, transparent);
+    opacity: .9;
+  }
 
   .g-hero-inner { position: relative; display: grid; grid-template-columns: 1.25fr minmax(0, 21rem); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: 7.5rem 4.5rem; }
   .g-no { font-family: var(--sans); font-size: .85rem; letter-spacing: .14em; color: var(--ink-soft); margin: 0 0 1rem; }

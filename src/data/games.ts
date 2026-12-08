@@ -15,7 +15,7 @@ export interface Theme {
   /** 英文副标题用的拉丁字体 */
   latin: string;
   /** 作品页头图的装饰 */
-  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'none';
+  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'none';
 }
 
 export interface Game {
@@ -142,13 +142,39 @@ export const games: Game[] = [
     id: 'th11', no: 11, year: 2008, name: '东方地灵殿', short: '地灵殿', nameJa: '東方地霊殿',
     subtitle: 'Subterranean Animism',
     incident: '间歇泉喷发，地底的怨灵跟着涌了出来。',
-    swatch: ['#14110f', '#e07a2a'], ready: false,
+    swatch: ['#14110f', '#e07a2a'], ready: true,
+    theme: {
+      mode: 'dark',
+      bg: '#15100d',
+      bgDeep: '#0a0706',
+      surface: '#251a14',
+      ink: '#f4e8da',
+      inkSoft: '#c2aa94',
+      accent: '#ea7426',
+      accent2: '#8fcf7c',
+      glow: '#ffbe55',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'ember',
+    },
   },
   {
     id: 'th12', no: 12, year: 2009, name: '东方星莲船', short: '星莲船', nameJa: '東方星蓮船',
     subtitle: 'Undefined Fantastic Object',
     incident: '春天的天空里，飞着一艘宝船。',
-    swatch: ['#dff1fa', '#2f8fc4'], ready: false,
+    swatch: ['#dff1fa', '#2f8fc4'], ready: true,
+    theme: {
+      mode: 'light',
+      bg: '#eff8fd',
+      bgDeep: '#cfe8f6',
+      surface: '#fbfeff',
+      ink: '#12283a',
+      inkSoft: '#4d6577',
+      accent: '#176fa8',
+      accent2: '#8a3f9e',
+      glow: '#fff0b8',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'sky',
+    },
   },
   {
     id: 'th13', no: 13, year: 2011, name: '东方神灵庙', short: '神灵庙', nameJa: '東方神霊廟',
