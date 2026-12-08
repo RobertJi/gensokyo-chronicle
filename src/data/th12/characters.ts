@@ -38,6 +38,10 @@ export const characters: Character[] = [
     ...from10('sanae')!,
     title: '山上的新人神明',
     titleJa: '山の新人神様',
+    profile: [
+      ...from10('sanae')!.profile.slice(0, 2),
+      '她认真、有礼貌，对自己侍奉的神深信不疑。在幻想乡住下来以后，她渐渐习惯了这里的做法。',
+    ],
     themes: undefined,
     trivia: [
       '她的两种装备一种是蛇，一种是青蛙，对应守矢神社的两位神。',

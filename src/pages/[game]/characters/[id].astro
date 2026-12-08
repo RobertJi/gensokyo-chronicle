@@ -83,7 +83,7 @@ const hasTitle = !c.title.startsWith('（');
             </div>
           </>
         ) : (
-          <p class="soft">{c.name}在本作里没有符卡，只用普通弹幕。</p>
+          <p class="soft">{c.roleKind === 'player' && (data.overview as { playerCardsNote?: string }).playerCardsNote ? (data.overview as { playerCardsNote?: string }).playerCardsNote : `${c.name}在本作里没有符卡，只用普通弹幕。`}</p>
         )}
       </section>
 
