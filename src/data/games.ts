@@ -15,7 +15,7 @@ export interface Theme {
   /** 英文副标题用的拉丁字体 */
   latin: string;
   /** 作品页头图的装饰 */
-  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'spirits' | 'needle' | 'rainbow' | 'none';
+  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'spirits' | 'needle' | 'rainbow' | 'pyramid' | 'none';
 }
 
 export interface Game {
@@ -293,12 +293,40 @@ export const games: Game[] = [
   {
     id: 'th19', no: 19, year: 2023, name: '东方兽王园', short: '兽王园', nameJa: '東方獣王園',
     subtitle: 'Unfinished Dream of All Living Ghost',
-    swatch: ['#1c1a12', '#b89a3e'], ready: false,
+    incident: '土地没有了主人，畜生界的动物灵上来圈地。',
+    swatch: ['#16150d', '#d4b24a'], ready: true,
+    theme: {
+      mode: 'dark',
+      bg: '#15140d',
+      bgDeep: '#0b0a06',
+      surface: '#211f15',
+      ink: '#f0e9d3',
+      inkSoft: '#aca58a',
+      accent: '#d4b24a',
+      accent2: '#d0764e',
+      glow: '#f4dc8e',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'spirits',
+    },
   },
   {
     id: 'th20', no: 20, year: 2025, name: '东方锦上京', short: '锦上京', nameJa: '東方錦上京',
     subtitle: 'Fossilized Wonders',
-    swatch: ['#f7efe0', '#b3452c'], ready: false,
+    incident: '幻想乡悄悄地不对劲起来，异常集中在山脚的圣域。',
+    swatch: ['#e6eae4', '#8f2d4a'], ready: true,
+    theme: {
+      mode: 'light',
+      bg: '#eceee8',
+      bgDeep: '#d5dad2',
+      surface: '#f8f9f5',
+      ink: '#1d2729',
+      inkSoft: '#56646a',
+      accent: '#8f2d4a',
+      accent2: '#2c6d68',
+      glow: '#e6c76a',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'pyramid',
+    },
   },
 ];
 

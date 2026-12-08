@@ -30,8 +30,8 @@ const hasLadder = data.spellcards.some((c) => c.diffs.some((d) => ['E', 'N', 'H'
     <header class="sc-head">
       <p class="sc-crumb"><a href={url(`/${game.id}/`)}>{game.name}</a></p>
       <h1>符卡释义</h1>
-      <p class="sc-lead">符卡是给弹幕起的名字。出招之前先宣言，名字里往往藏着神话、科学、小说和文字游戏。这一页把{game.name}的每一张都拆开来讲。</p>
-      <div class="sc-filter" role="group" aria-label="按使用者筛选">
+      <p class="sc-lead">符卡是给弹幕起的名字。出招之前先宣言，名字里往往藏着神话、科学、小说和文字游戏。{data.spellcards.length > 0 ? `这一页把${game.name}的每一张都拆开来讲。` : data.overview.cardsLead}</p>
+      <div class="sc-filter" role="group" aria-label="按使用者筛选" hidden={data.spellcards.length === 0}>
         <button type="button" class="on" data-owner="all" aria-pressed="true">全部<span>{data.spellcards.length}</span></button>
         {owners.map((id) => (
           <button type="button" data-owner={id} aria-pressed="false" style={`--c:${byId[id].color}`}>
@@ -39,7 +39,7 @@ const hasLadder = data.spellcards.some((c) => c.diffs.some((d) => ['E', 'N', 'H'
           </button>
         ))}
       </div>
-      <p class="sc-legend soft">
+      <p class="sc-legend soft" hidden={data.spellcards.length === 0}>
         {hasLadder && <span class="diffs" aria-hidden="true"><span class="on">E</span><span class="on">N</span><span>H</span><span>L</span></span>}
         {hasLadder && '亮起的格子表示这张符卡在哪些难度出现，依次是 Easy、Normal、Hard、Lunatic。'}{data.overview.cardsNote}左侧的小图是按符名生成的纹样，只取个意思，不是游戏画面。
       </p>
@@ -66,6 +66,7 @@ const hasLadder = data.spellcards.some((c) => c.diffs.some((d) => ['E', 'N', 'H'
   .sc-head h1 { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: .06em; }
   .sc-lead { font-size: 1.15rem; max-width: 32em; margin: 1.25rem 0 2.5rem; }
   .sc-filter { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .sc-filter[hidden] { display: none; }
   .sc-filter button {
     font: inherit; font-family: var(--sans); font-size: .85rem; color: var(--ink); cursor: pointer;
     background: transparent; border: 1px solid var(--line-strong); padding: .4em .9em;
@@ -75,6 +76,7 @@ const hasLadder = data.spellcards.some((c) => c.diffs.some((d) => ['E', 'N', 'H'
   .sc-filter button:hover { border-color: var(--c, var(--accent)); }
   .sc-filter button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .sc-filter button.on span { color: inherit; opacity: .8; }
+  .sc-legend[hidden] { display: none; }
   .sc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-family: var(--sans); font-size: .8rem; margin: 1.5rem 0 0; max-width: 52em; line-height: 1.7; }
 
   .sc-group { display: grid; grid-template-columns: 13rem 1fr; gap: clamp(1.5rem, 5vw, 4rem); margin-top: 4.5rem; align-items: start; }

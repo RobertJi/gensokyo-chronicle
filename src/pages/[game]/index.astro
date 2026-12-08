@@ -56,7 +56,7 @@ const specks = Array.from({ length: speckCount }, () => ({
         <p class="g-lead">{o.lead}</p>
         <div class="g-actions">
           <a class="btn" href="#cast">认识登场人物</a>
-          <a class="btn ghost" href={url(`/${game.id}/spellcards/`)}>读符卡释义</a>
+          {data.spellcards.length > 0 && <a class="btn ghost" href={url(`/${game.id}/spellcards/`)}>读符卡释义</a>}
         </div>
       </div>
       <div class="g-key">
@@ -90,7 +90,7 @@ const specks = Array.from({ length: speckCount }, () => ({
               <ImageSlot stem={`${game.id}/characters/${c.id}`} fallback={c.image} alt={`${c.name}：${c.look}`} color={c.color} emblem={c.emblem} />
               <span class="cast-role">{c.role}</span>
               <strong>{c.name}</strong>
-              <span class="cast-title">{c.title.startsWith('（') ? c.species : c.title}</span>
+              <span class="cast-title">{!c.title || c.title.startsWith('（') ? c.species : c.title}</span>
             </a>
           </li>
         ))}
@@ -128,10 +128,12 @@ const specks = Array.from({ length: speckCount }, () => ({
           </li>
         ))}
       </ol>
+      {data.otherTracks.length > 0 && (
       <div class="other-tracks">
         <h3>其他曲目</h3>
         <Tracks tracks={data.otherTracks} />
       </div>
+      )}
     </div>
   </section>
 
@@ -140,7 +142,7 @@ const specks = Array.from({ length: speckCount }, () => ({
       <div>
         <h2 class="section-title">符卡</h2>
         <p class="section-lead">{o.cardsLead}</p>
-        <a class="btn" href={url(`/${game.id}/spellcards/`)}>读全部符卡释义</a>
+        {data.spellcards.length > 0 && <a class="btn" href={url(`/${game.id}/spellcards/`)}>读全部符卡释义</a>}
       </div>
       <ul class="teaser">
         {teaser.map((c) => (
@@ -299,6 +301,22 @@ const specks = Array.from({ length: speckCount }, () => ({
     box-shadow: none; opacity: .5; filter: blur(2px);
   }
   .deco.rainbow .mist { height: 40%; background: linear-gradient(0deg, var(--bg) 10%, transparent); }
+
+  /* 锦上京：地底的金字塔，一层一层的石头 */
+  .deco.pyramid .orb {
+    right: -4vw; top: auto; bottom: 0; width: min(74vw, 58rem); aspect-ratio: 1.75; border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    background:
+      linear-gradient(100deg, transparent 49.6%, color-mix(in srgb, var(--ink) 9%, transparent) 50%),
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 15%, var(--bg)) 0 1px, color-mix(in srgb, var(--ink) 5%, var(--bg)) 1px 22px);
+    box-shadow: none; opacity: .85;
+  }
+  .deco.pyramid .mist {
+    height: 100%;
+    background:
+      radial-gradient(34rem 20rem at 72% 0%, color-mix(in srgb, var(--glow) 42%, transparent), transparent 70%),
+      linear-gradient(0deg, var(--bg) 0%, transparent 22%);
+  }
 
   .g-hero-inner { position: relative; display: grid; grid-template-columns: 1.25fr minmax(0, 21rem); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: 7.5rem 4.5rem; }
   .g-no { font-family: var(--sans); font-size: .85rem; letter-spacing: .14em; color: var(--ink-soft); margin: 0 0 1rem; }
