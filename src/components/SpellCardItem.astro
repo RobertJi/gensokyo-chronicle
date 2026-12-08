@@ -26,7 +26,7 @@ const isMain = card.diffs.some((d) => (ladder as readonly string[]).includes(d))
     <p class="zh">{card.zh}{card.origin && <span class="origin" lang="en">{card.origin}</span>}</p>
     <div class="meta">
       {!hideOwner && <a href={url(`/${gameId}/characters/${owner.id}/`)}>{owner.name}</a>}
-      <span>{card.stage}</span>
+      {card.stage !== card.label && <span>{card.stage}</span>}
       {isMain && (
         <span class="diffs" aria-label={`出现难度：${card.diffs.join('、')}`}>
           {ladder.map((d) => <span class={card.diffs.includes(d) ? 'on' : ''}>{d}</span>)}

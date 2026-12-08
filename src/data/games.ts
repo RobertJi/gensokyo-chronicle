@@ -15,7 +15,7 @@ export interface Theme {
   /** 英文副标题用的拉丁字体 */
   latin: string;
   /** 作品页头图的装饰 */
-  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'none';
+  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'none';
 }
 
 export interface Game {
@@ -104,13 +104,39 @@ export const games: Game[] = [
     id: 'th09', no: 9, year: 2005, name: '东方花映塚', short: '花映塚', nameJa: '東方花映塚',
     subtitle: 'Phantasmagoria of Flower View',
     incident: '四季的花不分时节，一齐开了。',
-    swatch: ['#fbf3d0', '#d9981b'], ready: false,
+    swatch: ['#fbf3d0', '#c9730a'], ready: true,
+    theme: {
+      mode: 'light',
+      bg: '#fdf8e1',
+      bgDeep: '#f5e9b8',
+      surface: '#fffdf0',
+      ink: '#33260f',
+      inkSoft: '#756238',
+      accent: '#c2670c',
+      accent2: '#3f7d3a',
+      glow: '#ffd54a',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'blossom',
+    },
   },
   {
     id: 'th10', no: 10, year: 2007, name: '东方风神录', short: '风神录', nameJa: '東方風神録',
     subtitle: 'Mountain of Faith',
     incident: '妖怪之山上来了新的神社，要博丽神社停业。',
-    swatch: ['#2b1a12', '#d2551f'], ready: false,
+    swatch: ['#2b1a12', '#d2551f'], ready: true,
+    theme: {
+      mode: 'dark',
+      bg: '#241510',
+      bgDeep: '#150c08',
+      surface: '#37221a',
+      ink: '#f6ead9',
+      inkSoft: '#cdb39a',
+      accent: '#e0582a',
+      accent2: '#e3b341',
+      glow: '#ff9a4d',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'autumn',
+    },
   },
   {
     id: 'th11', no: 11, year: 2008, name: '东方地灵殿', short: '地灵殿', nameJa: '東方地霊殿',

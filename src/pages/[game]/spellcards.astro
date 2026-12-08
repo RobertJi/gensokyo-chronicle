@@ -23,6 +23,7 @@ for (const card of data.spellcards) {
   g.cards.push(card);
 }
 const notes = data.overview.groupNotes;
+const hasLadder = data.spellcards.some((c) => c.diffs.some((d) => ['E', 'N', 'H', 'L'].includes(d)));
 ---
 <Base title={`符卡释义（${game.name}）`} description={`${game.name}全部符卡的名字含义与弹幕说明。`} game={game} current="cards">
   <div class="wrap sc">
@@ -39,8 +40,8 @@ const notes = data.overview.groupNotes;
         ))}
       </div>
       <p class="sc-legend soft">
-        <span class="diffs" aria-hidden="true"><span class="on">E</span><span class="on">N</span><span>H</span><span>L</span></span>
-        亮起的格子表示这张符卡在哪些难度出现，依次是 Easy、Normal、Hard、Lunatic。{data.overview.cardsNote}左侧的小图是按符名生成的纹样，只取个意思，不是游戏画面。
+        {hasLadder && <span class="diffs" aria-hidden="true"><span class="on">E</span><span class="on">N</span><span>H</span><span>L</span></span>}
+        {hasLadder && '亮起的格子表示这张符卡在哪些难度出现，依次是 Easy、Normal、Hard、Lunatic。'}{data.overview.cardsNote}左侧的小图是按符名生成的纹样，只取个意思，不是游戏画面。
       </p>
     </header>
 

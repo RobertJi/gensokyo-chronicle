@@ -7,6 +7,12 @@ import * as th07Game from './th07/game';
 import { characters as th08Characters } from './th08/characters';
 import { spellcards as th08Cards } from './th08/spellcards';
 import * as th08Game from './th08/game';
+import { characters as th09Characters } from './th09/characters';
+import { spellcards as th09Cards } from './th09/spellcards';
+import * as th09Game from './th09/game';
+import { characters as th10Characters } from './th10/characters';
+import { spellcards as th10Cards } from './th10/spellcards';
+import * as th10Game from './th10/game';
 
 // 新增一作：在 src/data/thXX/ 下照着 th06 写三份数据，然后在这里登记，
 // 再把 games.ts 里这一作的 ready 改成 true。
@@ -23,6 +29,8 @@ export const content = {
   th06: pack(th06Characters, th06Cards, th06Game as unknown as typeof th07Game),
   th07: pack(th07Characters, th07Cards, th07Game),
   th08: pack(th08Characters, th08Cards, th08Game as unknown as typeof th07Game),
+  th09: pack(th09Characters, th09Cards, th09Game as unknown as typeof th07Game),
+  th10: pack(th10Characters, th10Cards, th10Game as unknown as typeof th07Game),
 };
 
 export type GameId = keyof typeof content;

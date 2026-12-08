@@ -87,6 +87,8 @@ export interface ExtraCard extends CardNote {
   diffs?: Difficulty[];
   /** 排在编号符卡之前还是之后 */
   place: 'before' | 'after';
+  /** 卡片左上角的小字，缺省按 no 推断（自机 / 新典） */
+  label?: string;
 }
 
 export interface SpellCard extends CardNote {
@@ -104,13 +106,16 @@ export interface SpellCard extends CardNote {
 export interface Stage {
   id: string;
   label: string;
-  titleJa: string;
+  /** 没有正式关卡标题的作品（如对战作）可以不填，只写 titleZh */
+  titleJa?: string;
   titleZh: string;
   titleEn?: string;
   place: string;
   text: string;
   midboss?: string[];
   boss: string[];
+  /** boss 一栏的小标题，缺省「关底」 */
+  bossLabel?: string;
   tracks: Track[];
   scene?: string; // 场景图文件名（不含扩展名）
 }

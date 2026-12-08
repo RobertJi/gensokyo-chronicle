@@ -4,11 +4,13 @@
 
 线上地址：https://gensokyo.robertji.com/
 
-目前收录三作：
+目前收录五作：
 
 - 东方红魔乡（TH06）：11 位人物，71 条符卡释义
 - 东方妖妖梦（TH07）：16 位人物，102 条符卡释义
 - 东方永夜抄（TH08）：16 位人物，130 条符卡释义
+- 东方花映塚（TH09）：16 位人物，35 条符卡释义
+- 东方风神录（TH10）：11 位人物，72 条符卡释义
 
 ## 本地运行
 
@@ -54,7 +56,7 @@ scripts/card-keys.mjs      列出某一作需要写解说的符名
 
 ## 数据来源
 
-符卡的编号、原名、关卡和难度取自开源项目 [ThScoreFileConverter](https://github.com/y-iihoshi/ThScoreFileConverter)（BSD-2-Clause）里的定义表。译名、释义和其余文字由本站撰写。
+符卡的编号、原名、关卡和难度取自开源项目 [ThScoreFileConverter](https://github.com/y-iihoshi/ThScoreFileConverter)（BSD-2-Clause）里的定义表。译名、释义和其余文字由本站撰写。花映塚是对战作，符卡没有编号，符名对照的是 THBWiki 的符卡列表。
 
 ## 声明
 

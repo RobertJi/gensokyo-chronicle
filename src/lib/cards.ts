@@ -56,11 +56,11 @@ export function buildCards(
   if (unused.length) throw new Error(`这些解说对不上任何符卡（符名写错了？）：\n${unused.join('\n')}`);
 
   const extra = (e: ExtraCard): SpellCard => {
-    const { no, place, diffs, ...rest } = e;
+    const { no, place, diffs, label, ...rest } = e;
     return {
       ...rest,
       id: no,
-      label: no.startsWith('P') ? '自机' : no.startsWith('EX') ? `新典 ${no}` : no,
+      label: label ?? (no.startsWith('P') ? '自机' : no.startsWith('EX') ? `新典 ${no}` : no),
       diffs: diffs ?? [],
     };
   };

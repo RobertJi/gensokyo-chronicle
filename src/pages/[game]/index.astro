@@ -23,7 +23,8 @@ const hero = game.theme?.hero ?? 'none';
 // 头图里的花瓣 / 星点：按作品编号定种子，每次构建位置一致
 let seed = game.no * 9973;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moon' ? 70 : 0 }, () => ({
+const leafy = hero === 'blossom' || hero === 'autumn';
+const specks = Array.from({ length: leafy ? 46 : hero === 'full-moon' ? 70 : 0 }, () => ({
   x: (rnd() * 100).toFixed(2), y: (rnd() * 100).toFixed(2), r: (rnd() * 360).toFixed(0), s: (0.5 + rnd()).toFixed(2), o: (0.25 + rnd() * 0.6).toFixed(2),
 }));
 ---
@@ -33,7 +34,7 @@ const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moo
       <div class="orb"></div>
       {specks.length > 0 && (
         <svg class="specks" viewBox="0 0 100 100" preserveAspectRatio="none">
-          {specks.map((p) => hero === 'blossom'
+          {specks.map((p) => leafy
             ? <ellipse cx={p.x} cy={p.y} rx={0.55 * +p.s} ry={0.28 * +p.s} transform={`rotate(${p.r} ${p.x} ${p.y})`} opacity={p.o} />
             : <circle cx={p.x} cy={p.y} r={0.07 * +p.s} opacity={p.o} />)}
         </svg>
@@ -92,7 +93,7 @@ const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moo
 
   <section class="section">
     <div class="wrap">
-      <h2 class="section-title">关卡</h2>
+      <h2 class="section-title">{o.stagesTitle ?? '关卡'}</h2>
       <p class="section-lead">{o.stagesLead}</p>
       <ol class="stages">
         {data.stages.map((s) => (
@@ -102,12 +103,13 @@ const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moo
               <span class="stage-place">{s.place}</span>
             </div>
             <div class="stage-body">
-              <h3><span lang="ja">{s.titleJa}</span></h3>
-              <p class="stage-sub">{s.titleZh}{s.titleEn && <span class="latin" lang="en">{s.titleEn}</span>}</p>
+              {s.titleJa
+                ? <><h3><span lang="ja">{s.titleJa}</span></h3><p class="stage-sub">{s.titleZh}{s.titleEn && <span class="latin" lang="en">{s.titleEn}</span>}</p></>
+                : <h3 class="stage-zh">{s.titleZh}</h3>}
               <p class="stage-text">{s.text}</p>
               <p class="stage-boss">
                 {s.midboss && <span>道中<br />{s.midboss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>}
-                <span>关底<br />{s.boss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>
+                {s.boss.length > 0 && <span>{s.bossLabel ?? '关底'}<br />{s.boss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>}
               </p>
             </div>
             <div class="stage-side">
@@ -204,6 +206,20 @@ const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moo
   .deco.blossom .specks { fill: var(--accent); }
   .deco.blossom .mist { background: linear-gradient(0deg, var(--bg) 8%, transparent); }
 
+  /* 风神录：秋日的山和落叶 */
+  .deco.autumn .orb {
+    right: -6vw; top: -10vw; width: min(56vw, 42rem);
+    background: radial-gradient(circle at 46% 48%, #ffe9b8 0%, var(--glow) 26%, var(--accent) 58%, #6a220d 82%, #2a0f07 100%);
+    box-shadow: 0 0 120px 40px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 300px 130px color-mix(in srgb, var(--glow) 16%, transparent);
+    opacity: .88;
+  }
+  .deco.autumn .specks { fill: var(--accent2); }
+  .deco.autumn .mist {
+    background:
+      radial-gradient(60% 80% at 25% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+      linear-gradient(0deg, var(--bg) 8%, transparent);
+  }
+
   /* 永夜抄：不落的满月与星 */
   .deco.full-moon .orb {
     right: 4vw; top: 9vh; width: min(38vw, 27rem);
@@ -245,6 +261,8 @@ const specks = Array.from({ length: hero === 'blossom' ? 46 : hero === 'full-moo
   :global([data-game='th06']) .stage-label { font-family: var(--latin), var(--serif); }
   .stage-place { display: block; margin-top: .6rem; font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); }
   .stage h3 { font-size: 1.5rem; }
+  .stage h3.stage-zh { margin-bottom: .8rem; }
+  .stage-boss a { margin-right: 1.1em; }
   .stage-sub { margin: .2rem 0 .8rem; color: var(--ink-soft); font-size: .95rem; }
   .stage-sub .latin { margin-left: .8em; font-size: 1.15em; color: var(--accent2); }
   .stage-text { margin-bottom: 1rem; }
