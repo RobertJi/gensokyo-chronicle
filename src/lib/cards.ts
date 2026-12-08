@@ -1,9 +1,9 @@
 import type { CardNote, Difficulty, ExtraCard, OwnerRange, RawCard, SpellCard } from '../data/types';
 
 const LEVEL: Record<string, Difficulty> = {
-  Easy: 'E', Normal: 'N', Hard: 'H', Lunatic: 'L', Extra: 'EX', Phantasm: 'PH', LastWord: 'LW',
+  Easy: 'E', Normal: 'N', Hard: 'H', Lunatic: 'L', Extra: 'EX', Phantasm: 'PH', LastWord: 'LW', OverDrive: 'OD',
 };
-const ORDER: Difficulty[] = ['E', 'N', 'H', 'L', 'EX', 'PH', 'LW'];
+const ORDER: Difficulty[] = ['E', 'N', 'H', 'L', 'EX', 'PH', 'LW', 'OD'];
 
 /** 去掉符名末尾的难度或副题后缀：「鳳凰卵 -Easy-」→「鳳凰卵」 */
 export const baseName = (ja: string) => ja.replace(/[ 　]+-[^-「」]+-(?=」)/, '');

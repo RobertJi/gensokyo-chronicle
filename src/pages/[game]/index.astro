@@ -24,7 +24,7 @@ const hero = game.theme?.hero ?? 'none';
 let seed = game.no * 9973;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 const leafy = hero === 'blossom' || hero === 'autumn';
-const speckCount = leafy ? 46 : hero === 'full-moon' ? 70 : hero === 'ember' ? 60 : hero === 'sky' ? 15 : 0;
+const speckCount = leafy ? 46 : hero === 'full-moon' ? 70 : hero === 'ember' ? 60 : hero === 'sky' ? 15 : hero === 'spirits' ? 54 : hero === 'needle' ? 44 : 0;
 const specks = Array.from({ length: speckCount }, () => ({
   x: (rnd() * 100).toFixed(2), y: (rnd() * 100).toFixed(2), r: (rnd() * 360).toFixed(0), s: (0.5 + rnd()).toFixed(2), o: (0.25 + rnd() * 0.6).toFixed(2),
 }));
@@ -39,6 +39,10 @@ const specks = Array.from({ length: speckCount }, () => ({
             ? <ellipse cx={p.x} cy={p.y} rx={0.55 * +p.s} ry={0.28 * +p.s} transform={`rotate(${p.r} ${p.x} ${p.y})`} opacity={p.o} />
             : hero === 'sky'
               ? <ellipse class={`ufo c${i % 3}`} cx={p.x} cy={(+p.y * 0.7).toFixed(2)} rx={0.5 * +p.s} ry={0.32 * +p.s} opacity={p.o} />
+              : hero === 'needle'
+              ? <rect x={p.x} y={p.y} width={0.07} height={(1.1 * +p.s).toFixed(2)} transform={`rotate(${18 + (i % 5) * 3} ${p.x} ${p.y})`} opacity={p.o} />
+              : hero === 'spirits'
+              ? <circle class={`sp c${i % 4}`} cx={p.x} cy={p.y} r={(0.2 * +p.s).toFixed(2)} opacity={p.o} />
               : <circle cx={p.x} cy={p.y} r={(hero === 'ember' ? 0.11 : 0.07) * +p.s} opacity={p.o} />)}
         </svg>
       )}
@@ -266,6 +270,27 @@ const specks = Array.from({ length: speckCount }, () => ({
       linear-gradient(0deg, var(--bg) 8%, transparent);
     opacity: .9;
   }
+
+  /* 神灵庙：夜色里往一处汇聚的神灵 */
+  .deco.spirits .orb {
+    right: -4vw; top: 8vw; width: min(52vw, 40rem);
+    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--glow) 55%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 34%, transparent 68%);
+    box-shadow: none; opacity: .75;
+  }
+  .deco.spirits .specks { fill: var(--glow); filter: drop-shadow(0 0 .35px var(--accent)); }
+  .deco.spirits .specks .c1 { fill: #9fc4ff; }
+  .deco.spirits .specks .c2 { fill: #d7b6ff; }
+  .deco.spirits .specks .c3 { fill: #b8f0a0; }
+
+  /* 辉针城：倒悬的满月和成排落下的针 */
+  .deco.needle .orb {
+    right: -6vw; top: auto; bottom: -22vw; width: min(60vw, 46rem);
+    background: radial-gradient(circle at 46% 44%, #fff7d6 0%, var(--glow) 36%, var(--accent) 78%, #a8791a 100%);
+    box-shadow: 0 0 120px 40px color-mix(in srgb, var(--accent) 30%, transparent);
+    opacity: .9;
+  }
+  .deco.needle .specks { fill: var(--glow); }
+  .deco.needle .mist { height: 14%; background: linear-gradient(0deg, var(--bg) 0%, transparent); }
 
   .g-hero-inner { position: relative; display: grid; grid-template-columns: 1.25fr minmax(0, 21rem); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: 7.5rem 4.5rem; }
   .g-no { font-family: var(--sans); font-size: .85rem; letter-spacing: .14em; color: var(--ink-soft); margin: 0 0 1rem; }

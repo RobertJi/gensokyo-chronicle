@@ -1,4 +1,4 @@
-export type Difficulty = 'E' | 'N' | 'H' | 'L' | 'EX' | 'PH' | 'LW';
+export type Difficulty = 'E' | 'N' | 'H' | 'L' | 'EX' | 'PH' | 'LW' | 'OD';
 
 export interface Track {
   ja: string;

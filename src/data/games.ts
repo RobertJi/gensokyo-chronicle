@@ -15,7 +15,7 @@ export interface Theme {
   /** 英文副标题用的拉丁字体 */
   latin: string;
   /** 作品页头图的装饰 */
-  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'none';
+  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'spirits' | 'needle' | 'none';
 }
 
 export interface Game {
@@ -180,13 +180,39 @@ export const games: Game[] = [
     id: 'th13', no: 13, year: 2011, name: '东方神灵庙', short: '神灵庙', nameJa: '東方神霊廟',
     subtitle: 'Ten Desires',
     incident: '神灵大量涌现，都朝着同一个地方聚去。',
-    swatch: ['#0f2a2b', '#59c9b0'], ready: false,
+    swatch: ['#0f2a2b', '#59c9b0'], ready: true,
+    theme: {
+      mode: 'dark',
+      bg: '#0c1f21',
+      bgDeep: '#061213',
+      surface: '#143031',
+      ink: '#e8f4ef',
+      inkSoft: '#9dbdb4',
+      accent: '#5fd0b4',
+      accent2: '#e3b85a',
+      glow: '#c4f7e8',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'spirits',
+    },
   },
   {
     id: 'th14', no: 14, year: 2013, name: '东方辉针城', short: '辉针城', nameJa: '東方輝針城',
     subtitle: 'Double Dealing Character',
     incident: '道具自己动了起来，弱小的妖怪开始造反。',
-    swatch: ['#2a1640', '#e3b341'], ready: false,
+    swatch: ['#2a1640', '#e3b341'], ready: true,
+    theme: {
+      mode: 'dark',
+      bg: '#1a0f2a',
+      bgDeep: '#0f081a',
+      surface: '#2a1a40',
+      ink: '#f4edf9',
+      inkSoft: '#b9a8cb',
+      accent: '#e8b93f',
+      accent2: '#e86a8f',
+      glow: '#ffe394',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'needle',
+    },
   },
   {
     id: 'th15', no: 15, year: 2015, name: '东方绀珠传', short: '绀珠传', nameJa: '東方紺珠伝',
