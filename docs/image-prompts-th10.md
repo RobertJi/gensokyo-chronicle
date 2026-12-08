@@ -54,7 +54,7 @@ A commanding, charismatic woman who appears about thirty, a goddess of wind and 
 ### suwako.webp｜洩矢诹访子
 
 ```
-A girl who looks about ten years old who is an ancient native goddess, chin-length blonde hair, grey-gold eyes, a wide-brimmed light brown hat with two round frog eyes on top, wearing a purple pinafore dress printed with frog motifs over a white long-sleeved blouse with very wide sleeves, white thigh-high socks. Crouched like a frog about to jump, playful knowing grin that hints at something much older. The moss-covered grounds behind an old shrine at dusk, stone frog statues, a pond with lily pads.
+A girl who looks about ten years old who is an ancient native goddess, chin-length blonde hair, grey-gold eyes, a wide-brimmed light brown hat with two round frog eyes on top, wearing a purple pinafore dress printed with frog motifs over a white long-sleeved blouse with very wide sleeves, white socks. Crouched like a frog about to jump, playful knowing grin that hints at something much older. The moss-covered grounds behind an old shrine at dusk, stone frog statues, a pond with lily pads.
 ```
 
 ## 主视觉
