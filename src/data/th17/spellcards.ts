@@ -1,0 +1,147 @@
+import type { CardNote, OwnerRange } from '../types';
+import raw from '../cards/th17.json';
+import { buildCards } from '../../lib/cards';
+
+// 编号、原名、关卡、难度来自 src/data/cards/th17.json。
+// 道中 Boss 与关底 Boss 的划分对过日文攻略 wiki 的各关页面（Extra 除外）：正篇的道中 Boss 都没有符卡。
+// Extra 道中的三张是润美和久侘歌的，其中第三张两人合用，登记在久侘歌名下。
+
+const ranges: OwnerRange[] = [
+  { from: 1, to: 8, owner: 'eika', stage: '1 面' },
+  { from: 9, to: 20, owner: 'urumi', stage: '2 面' },
+  { from: 21, to: 32, owner: 'kutaka', stage: '3 面' },
+  { from: 33, to: 44, owner: 'yachie', stage: '4 面' },
+  { from: 45, to: 60, owner: 'mayumi', stage: '5 面' },
+  { from: 61, to: 88, owner: 'keiki', stage: '6 面' },
+  { from: 89, to: 89, owner: 'urumi', stage: 'Extra 道中' },
+  { from: 90, to: 91, owner: 'kutaka', stage: 'Extra 道中' },
+  { from: 92, to: 101, owner: 'saki', stage: 'Extra' },
+];
+
+const notes: Record<string, CardNote> = {
+  // 1 面 璎花
+  '石符「ストーンウッズ」': { zh: '石符「石之林」', origin: 'Stone Woods', motif: 'rain',
+    meaning: 'Stone Woods，石头的树林。河原上一座座石塔立着，像一片林子。',
+    pattern: '中弹落到画面底部，从落点向上长出一串小弹。' },
+  '石符「ストーンコニファー」': { zh: '石符「石之针叶树」', origin: 'Stone Conifer', motif: 'rain',
+    meaning: 'Conifer 是松、杉这类针叶树。石塔堆得更尖更高了。上一张在 Hard 以上的版本。' },
+  '石符「チルドレンズリンボ」': { zh: '石符「孩子们的灵薄狱」', origin: "Children's Limbo", motif: 'ring',
+    meaning: 'Limbo 是天主教说的「灵薄狱」：没受洗就死去的婴儿既不上天堂也不下地狱，留在那里。和赛之河原是一个意思。' },
+  '石符「アダルトチルドレンズリンボ」': { zh: '石符「成年孩子的灵薄狱」', origin: "Adult Children's Limbo", motif: 'ring',
+    meaning: 'Adult Children 是心理学的说法，指童年受过伤、长大了还走不出来的人。上一张在 Hard 以上的版本。' },
+
+  // 2 面 润美
+  '石符「ストーンベイビー」': { zh: '石符「石婴」', origin: 'Stone Baby', motif: 'burst',
+    meaning: '牛鬼传说里那个越抱越重、最后变成石头的婴儿。' },
+  '石符「ヘビーストーンベイビー」': { zh: '石符「沉重的石婴」', origin: 'Heavy Stone Baby', motif: 'burst',
+    meaning: '更重了。上一张在 Hard 以上的版本。' },
+  '溺符「三途の淪溺」': { zh: '溺符「三途的沦溺」', motif: 'wave',
+    meaning: '「沦溺」是沉下去淹死。传说罪孽深重的人渡不过三途河，会沉进水里。',
+    pattern: '落下来的弹越变越大，和她变重的本事是一回事。' },
+  '鬼符「デーモンシージ」': { zh: '鬼符「恶鬼围城」', origin: 'Demon Siege', motif: 'cage',
+    meaning: 'Siege 是围城。',
+    pattern: '弹在画面的上边和左右两边反弹，把人围在中间。' },
+  '鬼符「ハングリーデーモンシージ」': { zh: '鬼符「饥饿的恶鬼围城」', origin: 'Hungry Demon Siege', motif: 'cage',
+    meaning: '围上来的鬼还饿着。上一张在 Hard 以上的版本。' },
+
+  // 3 面 久侘歌
+  '水符「水配りの試練」': { zh: '水符「水配的试炼」', motif: 'rain', hue: '#4aa8e0',
+    meaning: '「水配」读作 mikumari，是分水的神。庭渡神有时也被当作这样的神。三道试炼的第一道。' },
+  '水符「水配りの上級試煉」': { zh: '水符「水配的上级试炼」', motif: 'rain', hue: '#4aa8e0', meaning: 'Hard 难度的版本。' },
+  '水符「水配りの極級試煉」': { zh: '水符「水配的极级试炼」', motif: 'rain', hue: '#4aa8e0', meaning: 'Lunatic 难度的版本。' },
+  '光符「見渡しの試練」': { zh: '光符「见渡的试炼」', motif: 'beam', hue: '#e8c85a',
+    meaning: '「见渡」是放眼望去，也是庭渡神社的一种写法。第二道试炼。',
+    pattern: '激光打到画面底部，落点四周炸开一圈弹。' },
+  '光符「見渡しの上級試煉」': { zh: '光符「见渡的上级试炼」', motif: 'beam', hue: '#e8c85a', meaning: 'Hard 难度的版本。' },
+  '光符「見渡しの極級試煉」': { zh: '光符「见渡的极级试炼」', motif: 'beam', hue: '#e8c85a', meaning: 'Lunatic 难度的版本。' },
+  '鬼符「鬼渡の試練」': { zh: '鬼符「鬼渡的试炼」', motif: 'ring',
+    meaning: '「鬼渡」还是庭渡神社的写法，字面是鬼渡过去。第三道试炼。',
+    pattern: '她召来放弹的幽灵。打掉幽灵，它会朝自机还击。' },
+  '鬼符「鬼渡の上級試煉」': { zh: '鬼符「鬼渡的上级试炼」', motif: 'ring', meaning: 'Hard 难度的版本。' },
+  '鬼符「鬼渡の獄級試煉」': { zh: '鬼符「鬼渡的狱级试炼」', motif: 'ring', meaning: 'Lunatic 难度的版本。前两道叫「极级」，这一道叫「狱级」。' },
+
+  // 4 面 八千慧
+  '亀符「亀甲地獄」': { zh: '龟符「龟甲地狱」', motif: 'cage',
+    meaning: '龟甲上的六角形花纹铺成的地狱。吉吊是龟身。' },
+  '鬼符「搦手の畜生」': { zh: '鬼符「搦手的畜生」', motif: 'spiral',
+    meaning: '「搦手」是城的后门，引申为从背后下手、不走正面的手段。这正是她的作风。',
+    pattern: '火焰形的弹绕着自机转，然后慢慢追上来。' },
+  '鬼符「搦手の犬畜生」': { zh: '鬼符「搦手的犬畜生」', motif: 'spiral', meaning: '「犬畜生」是骂人不如狗。Hard 难度的版本。' },
+  '鬼符「搦手の鬼畜生」': { zh: '鬼符「搦手的鬼畜生」', motif: 'spiral', meaning: '「鬼畜」是骂人没有人性。Lunatic 难度的版本。' },
+  '龍符「龍紋弾」': { zh: '龙符「龙纹弹」', motif: 'ring',
+    meaning: '带龙纹的弹。吉吊是龙头。',
+    pattern: '鳞片形的弹排成一个个圆环甩出来，颜色依次变换。' },
+
+  // 5 面 磨弓
+  '埴輪「弓兵埴輪」': { zh: '埴轮「弓兵埴轮」', motif: 'knives', hue: '#c9a24a',
+    meaning: '拿弓的埴轮兵。古坟里出土的埴轮确实有武人的样子，披甲、佩刀、背着箭袋。',
+    pattern: '四个埴轮兵轮流朝自机和固定方向放箭。' },
+  '埴輪「熟練弓兵埴輪」': { zh: '埴轮「熟练弓兵埴轮」', motif: 'knives', hue: '#c9a24a', meaning: '练出来了的弓兵。上一张在 Hard 以上的版本。' },
+  '埴輪「剣士埴輪」': { zh: '埴轮「剑士埴轮」', motif: 'cross', hue: '#c9a24a',
+    meaning: '拿剑的埴轮兵。',
+    pattern: '四个埴轮兵散开，朝自机逼过来。' },
+  '埴輪「熟練剣士埴輪」': { zh: '埴轮「熟练剑士埴轮」', motif: 'cross', hue: '#c9a24a', meaning: '上一张在 Hard 以上的版本。' },
+  '埴輪「騎馬兵埴輪」': { zh: '埴轮「骑兵埴轮」', motif: 'rain', hue: '#c9a24a',
+    meaning: '骑马的埴轮兵。马的埴轮是出土最多的一类。',
+    pattern: '骑兵一个接一个从上方直冲下来。' },
+  '埴輪「熟練騎馬兵埴輪」': { zh: '埴轮「熟练骑兵埴轮」', motif: 'rain', hue: '#c9a24a', meaning: '上一张在 Hard 以上的版本。' },
+  '埴輪「がらんどうの無尽兵団」': { zh: '埴轮「空心的无尽兵团」', motif: 'cage', hue: '#c9a24a',
+    meaning: '「がらんどう」是里面空空的。埴轮是空心的陶，要多少可以造多少。',
+    pattern: '前面出过场的弓兵、剑士、骑兵一齐上。' },
+  '埴輪「不敗の無尽兵団」': { zh: '埴轮「不败的无尽兵团」', motif: 'cage', hue: '#c9a24a', meaning: '上一张在 Hard 以上的版本，也是磨弓的最后一张符卡。' },
+
+  // 6 面 袿姬
+  '方形「方形造形術」': { zh: '方形「方形造形术」', motif: 'cage',
+    meaning: '袿姬的符卡从最简单的形开始：方、圆、线，然后是像，最后是鬼形。',
+    pattern: '结晶形的弹排成一面面方形的墙。' },
+  '方形「スクエアクリーチャー」': { zh: '方形「方形造物」', origin: 'Square Creature', motif: 'cage', meaning: 'Creature 是被造出来的东西。上一张在 Hard 以上的版本。' },
+  '円形「真円造形術」': { zh: '圆形「真圆造形术」', motif: 'ring',
+    meaning: '画一个没有偏差的正圆。',
+    pattern: '弹在她身边展开成圆，再收回去。' },
+  '円形「サークルクリーチャー」': { zh: '圆形「圆形造物」', origin: 'Circle Creature', motif: 'ring', meaning: '上一张在 Hard 以上的版本。' },
+  '線形「線形造形術」': { zh: '线形「线形造形术」', motif: 'beam',
+    meaning: '从形到线。',
+    pattern: '方形的弹撞到画面边缘，变成一道道停着不动的激光。' },
+  '線形「リニアクリーチャー」': { zh: '线形「线形造物」', origin: 'Linear Creature', motif: 'beam', meaning: '上一张在 Hard 以上的版本。' },
+  '埴輪「偶像人馬造形術」': { zh: '埴轮「偶像人马造形术」', motif: 'rain', hue: '#c9a24a',
+    meaning: '造的是人骑着马的像。',
+    pattern: '骑马的埴轮从上方落下，放出大量的箭。' },
+  '埴輪「アイドルクリーチャー」': { zh: '埴轮「偶像造物」', origin: 'Idol Creature', motif: 'rain', hue: '#c9a24a', meaning: 'Idol 的本义是神像。上一张在 Hard 以上的版本。' },
+  '「鬼形造形術」': { zh: '「鬼形造形术」', motif: 'burst',
+    meaning: '本作的标题是「鬼形兽」。这一张造的是鬼的形。' },
+  '「ジオメトリッククリーチャー」': { zh: '「几何造物」', origin: 'Geometric Creature', motif: 'star',
+    meaning: 'Geometric 是几何的。前面的方、圆、线合在了一起。' },
+  '「イドラディアボルス」': { zh: '「偶像恶魔」', origin: 'Idola Diabolus', motif: 'spiral',
+    meaning: '拉丁语。Idola 是偶像、幻象，Diabolus 是恶魔。袿姬的最后一张符卡。',
+    pattern: '放弹的源头一边转一边增加，她的体力每少一截就多一种颜色。' },
+
+  // Extra
+  '血戦「血の分水嶺」': { zh: '血战「血的分水岭」', motif: 'wave', hue: '#c7342f',
+    meaning: '这一张是润美的。Extra 道中 Boss 战由她和久侘歌一起上。' },
+  '血戦「獄界視線」': { zh: '血战「狱界视线」', motif: 'beam', hue: '#c7342f',
+    meaning: '这一张是久侘歌的。' },
+  '血戦「全霊鬼渡り」': { zh: '血战「全灵鬼渡」', motif: 'ring', hue: '#c7342f',
+    meaning: '「全灵」是拼上全副精神。两人合用的一张。' },
+  '勁疾技「スリリングショット」': { zh: '劲疾技「惊险射击」', origin: 'Thrilling Shot', motif: 'knives',
+    meaning: '「劲疾」是又强又快，她那一派叫劲牙组。早鬼的符卡都以「劲疾技」开头。' },
+  '勁疾技「ライトニングネイ」': { zh: '劲疾技「闪电嘶鸣」', origin: 'Lightning Neigh', motif: 'beam',
+    meaning: 'Neigh 是马的嘶叫。' },
+  '勁疾技「デンスクラウド」': { zh: '劲疾技「浓云」', origin: 'Dense Cloud', motif: 'ring',
+    meaning: 'Dense Cloud，密云。天马是在云上跑的。' },
+  '勁疾技「ビーストエピデミシティ」': { zh: '劲疾技「野兽流行性」', origin: 'Beast Epidemicity', motif: 'burst',
+    meaning: 'Epidemicity 是疫病流行的程度。野兽像瘟疫一样蔓延。' },
+  '勁疾技「トライアングルチェイス」': { zh: '劲疾技「三角追逐」', origin: 'Triangle Chase', motif: 'star',
+    meaning: 'Triangle Chase，三角形的追逐。' },
+  '勁疾技「ブラックペガサス流星弾」': { zh: '劲疾技「黑天马流星弹」', motif: 'rain',
+    meaning: '黑色天马的流星弹。「天马流星拳」是漫画《圣斗士星矢》里主角的招牌招式。' },
+  '勁疾技「マッスルエクスプロージョン」': { zh: '劲疾技「肌肉爆发」', origin: 'Muscle Explosion', motif: 'burst',
+    meaning: 'Muscle Explosion，全凭肌肉。' },
+  '「フォロミーアンアフライド」': { zh: '「无畏地跟随我」', origin: 'Follow Me Unafraid', motif: 'fan',
+    meaning: 'Follow me, unafraid：别怕，跟我来。帮派头目的口气。' },
+  '「鬼形のホイポロイ」': { zh: '「鬼形的乌合之众」', origin: 'Hoi Polloi', motif: 'cage',
+    meaning: 'Hoi polloi 是希腊语的「大多数人」，英语里用来指平民、乌合之众。' },
+  '「鬼畜生の所業」': { zh: '「鬼畜生的行径」', motif: 'burst',
+    meaning: '「所业」是干出来的事。只有畜生才干得出来的事。早鬼的最后一张符卡。' },
+};
+
+export const spellcards = buildCards(raw, ranges, notes);

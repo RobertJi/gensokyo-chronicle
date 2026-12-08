@@ -15,7 +15,7 @@ export interface Theme {
   /** 英文副标题用的拉丁字体 */
   latin: string;
   /** 作品页头图的装饰 */
-  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'spirits' | 'needle' | 'none';
+  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'spirits' | 'needle' | 'rainbow' | 'none';
 }
 
 export interface Game {
@@ -256,13 +256,39 @@ export const games: Game[] = [
     id: 'th17', no: 17, year: 2019, name: '东方鬼形兽', short: '鬼形兽', nameJa: '東方鬼形獣',
     subtitle: 'Wily Beast and Weakest Creature',
     incident: '动物灵从地狱涌向地上。',
-    swatch: ['#2a1210', '#c9623a'], ready: false,
+    swatch: ['#2a1210', '#c9623a'], ready: true,
+    theme: {
+      mode: 'dark',
+      bg: '#1f0f0e',
+      bgDeep: '#120807',
+      surface: '#32191a',
+      ink: '#f6e9e2',
+      inkSoft: '#c4a79c',
+      accent: '#e0683c',
+      accent2: '#5fc9c0',
+      glow: '#ffb27a',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'ember',
+    },
   },
   {
     id: 'th18', no: 18, year: 2021, name: '东方虹龙洞', short: '虹龙洞', nameJa: '東方虹龍洞',
     subtitle: 'Unconnected Marketeers',
     incident: '封存着能力的卡牌在幻想乡里流通起来。',
-    swatch: ['#f1eefc', '#7b6cf6'], ready: false,
+    swatch: ['#f1eefc', '#7b6cf6'], ready: true,
+    theme: {
+      mode: 'light',
+      bg: '#f4f1fd',
+      bgDeep: '#e1dbf8',
+      surface: '#fdfcff',
+      ink: '#1e1a3a',
+      inkSoft: '#5e5880',
+      accent: '#5a48e0',
+      accent2: '#c2477a',
+      glow: '#ffe9a8',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'rainbow',
+    },
   },
   {
     id: 'th19', no: 19, year: 2023, name: '东方兽王园', short: '兽王园', nameJa: '東方獣王園',
