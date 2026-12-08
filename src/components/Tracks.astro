@@ -7,7 +7,7 @@ const { tracks } = Astro.props;
   {tracks.map((t) => (
     <li>
       <span class="use">{t.use}</span>
-      <span><span class="ja" lang="ja">{t.ja}</span><span class="zh">{t.zh}</span></span>
+      <span><span class="ja" lang="ja">{t.ja}</span>{t.zh.replace(/\s+/g, '') !== t.ja.replace(/\s+/g, '') && <span class="zh">{t.zh}</span>}</span>
     </li>
   ))}
 </ul>

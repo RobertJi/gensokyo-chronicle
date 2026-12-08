@@ -5,9 +5,13 @@ import { content } from '../data';
 import { url } from '../lib/url';
 
 const ready = games.filter((g) => g.ready && g.id in content);
+const eras = [
+  { key: 'pc98', title: 'PC-98 时代', note: '1996–1998 年的五作，通称「旧作」。那时还没有符卡。', list: games.filter((g) => g.era === 'pc98') },
+  { key: 'win', title: 'Windows 时代', note: '2002 年的《红魔乡》起，符卡登场。', list: games.filter((g) => g.era !== 'pc98') },
+];
 const all = ready.map((g) => content[g.id as keyof typeof content]);
 const counts = {
-  games: ready.map((g) => g.short).join('、'),
+  games: ready.length,
   characters: new Set(all.flatMap((d) => d.characters.map((c) => c.id))).size,
   cards: all.reduce((n, d) => n + d.spellcards.length, 0),
 };
@@ -22,7 +26,7 @@ const counts = {
           <a class="btn" href={url('/th06/')}>从红魔乡读起</a>
           <a class="btn ghost" href="#works">看全部作品</a>
         </div>
-        <p class="hero-count soft">目前收录{counts.games}：{counts.characters} 位人物，{counts.cards} 条符卡释义。</p>
+        <p class="hero-count soft">目前收录 {counts.games} 作：{counts.characters} 位人物，{counts.cards} 条符卡释义。</p>
       </div>
       <h1 class="hero-title"><span>幻想乡</span><span>年代记</span></h1>
     </div>
@@ -31,9 +35,12 @@ const counts = {
   <section class="section" id="works">
     <div class="wrap">
       <h2 class="section-title">作品</h2>
-      <p class="section-lead">Windows 平台的正作，按发售顺序排列。每一作有自己的颜色，收录完成后可以点进去。</p>
+      <p class="section-lead">正作二十部，按发售顺序排列。每一作有自己的颜色。</p>
+      {eras.map((era) => (
+      <div class="era">
+      <h3 class="era-title">{era.title}<span>{era.note}</span></h3>
       <ol class="works">
-        {games.map((g) => {
+        {era.list.map((g) => {
           const Tag = g.ready ? 'a' : 'div';
           return (
             <li>
@@ -51,6 +58,8 @@ const counts = {
           );
         })}
       </ol>
+      </div>
+      ))}
     </div>
   </section>
 </Base>
@@ -71,6 +80,9 @@ const counts = {
   .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.75rem 0 1.25rem; }
   .hero-count { font-family: var(--sans); font-size: .82rem; margin: 0; }
 
+  .era + .era { margin-top: 3.5rem; }
+  .era-title { font-size: 1.25rem; margin: 2.5rem 0 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.2rem; }
+  .era-title span { font-family: var(--sans); font-size: .82rem; font-weight: 400; color: var(--ink-soft); }
   .works { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
   .work {
     display: grid; grid-template-columns: 1.5rem 6.5rem minmax(14rem, 1.1fr) 1.4fr 5.5rem; gap: 1.25rem; align-items: center;

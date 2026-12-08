@@ -15,7 +15,7 @@ export interface Theme {
   /** 英文副标题用的拉丁字体 */
   latin: string;
   /** 作品页头图的装饰 */
-  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'spirits' | 'needle' | 'rainbow' | 'pyramid' | 'none';
+  hero: 'scarlet-moon' | 'blossom' | 'full-moon' | 'autumn' | 'ember' | 'sky' | 'spirits' | 'needle' | 'rainbow' | 'pyramid' | 'pc98' | 'none';
 }
 
 export interface Game {
@@ -33,9 +33,106 @@ export interface Game {
   swatch: [string, string];
   ready: boolean;
   theme?: Theme;
+  /** 平台时代：PC-98 的旧作，或 Windows 的各作。缺省 win */
+  era?: 'pc98' | 'win';
 }
 
 export const games: Game[] = [
+  {
+    id: 'th01', no: 1, year: 1996, name: '东方灵异传', short: '灵异传', nameJa: '東方靈異伝',
+    subtitle: 'Highly Responsive to Prayers',
+    incident: '神社被毁，巫女带着阴阳玉闯进魔界和地狱。',
+    swatch: ['#150f22', '#a98be8'], ready: true, era: 'pc98',
+    theme: {
+      mode: 'dark',
+      bg: '#150f22',
+      bgDeep: '#0b0714',
+      surface: '#211834',
+      ink: '#efe8f6',
+      inkSoft: '#aea2c4',
+      accent: '#a98be8',
+      accent2: '#e2553f',
+      glow: '#f0d9a0',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'pc98',
+    },
+  },
+  {
+    id: 'th02', no: 2, year: 1997, name: '东方封魔录', short: '封魔录', nameJa: '東方封魔録',
+    subtitle: 'the Story of Eastern Wonderland',
+    incident: '修行回来，神社被妖怪占了。',
+    swatch: ['#1e1220', '#f08a4a'], ready: true, era: 'pc98',
+    theme: {
+      mode: 'dark',
+      bg: '#1e1220',
+      bgDeep: '#120a14',
+      surface: '#2c1b2e',
+      ink: '#f4e9e6',
+      inkSoft: '#bda7b0',
+      accent: '#f08a4a',
+      accent2: '#c58be8',
+      glow: '#ffd9a0',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'pc98',
+    },
+  },
+  {
+    id: 'th03', no: 3, year: 1997, name: '东方梦时空', short: '梦时空', nameJa: '東方夢時空',
+    subtitle: 'Phantasmagoria of Dim.Dream',
+    incident: '神社旁冒出一座遗迹，据说能实现一个愿望。',
+    swatch: ['#fbe4e8', '#d4274a'], ready: true, era: 'pc98',
+    theme: {
+      mode: 'light',
+      bg: '#fbeef0',
+      bgDeep: '#f1d6dc',
+      surface: '#fff8f9',
+      ink: '#3a1420',
+      inkSoft: '#84596a',
+      accent: '#d4274a',
+      accent2: '#3f6fb8',
+      glow: '#ffe08a',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'pc98',
+    },
+  },
+  {
+    id: 'th04', no: 4, year: 1998, name: '东方幻想乡', short: '幻想乡', nameJa: '東方幻想郷',
+    subtitle: 'Lotus Land Story',
+    incident: '妖怪涌向神社，来路指向山里的湖和湖对面的洋馆。',
+    swatch: ['#0e1f24', '#e86a8a'], ready: true, era: 'pc98',
+    theme: {
+      mode: 'dark',
+      bg: '#0e1f24',
+      bgDeep: '#071317',
+      surface: '#162d33',
+      ink: '#e6f1ee',
+      inkSoft: '#9db6b4',
+      accent: '#e86a8a',
+      accent2: '#8ad0b0',
+      glow: '#f6e3a8',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'pc98',
+    },
+  },
+  {
+    id: 'th05', no: 5, year: 1998, name: '东方怪绮谈', short: '怪绮谈', nameJa: '東方怪綺談',
+    subtitle: 'Mystic Square',
+    incident: '魔界的人大批涌来，四个人去找魔界的神。',
+    swatch: ['#141018', '#e04a5a'], ready: true, era: 'pc98',
+    theme: {
+      mode: 'dark',
+      bg: '#141018',
+      bgDeep: '#0a080d',
+      surface: '#211a26',
+      ink: '#f1ecf2',
+      inkSoft: '#aba0b0',
+      accent: '#e04a5a',
+      accent2: '#9fb4d9',
+      glow: '#f0d9c0',
+      latin: "'Cormorant Garamond', serif",
+      hero: 'pc98',
+    },
+  },
   {
     id: 'th06',
     no: 6,

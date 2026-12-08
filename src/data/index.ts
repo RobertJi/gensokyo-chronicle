@@ -1,3 +1,18 @@
+import { characters as th01Characters } from './th01/characters';
+import { spellcards as th01Cards } from './th01/spellcards';
+import * as th01Game from './th01/game';
+import { characters as th02Characters } from './th02/characters';
+import { spellcards as th02Cards } from './th02/spellcards';
+import * as th02Game from './th02/game';
+import { characters as th03Characters } from './th03/characters';
+import { spellcards as th03Cards } from './th03/spellcards';
+import * as th03Game from './th03/game';
+import { characters as th04Characters } from './th04/characters';
+import { spellcards as th04Cards } from './th04/spellcards';
+import * as th04Game from './th04/game';
+import { characters as th05Characters } from './th05/characters';
+import { spellcards as th05Cards } from './th05/spellcards';
+import * as th05Game from './th05/game';
 import { characters as th06Characters } from './th06/characters';
 import { spellcards as th06Cards } from './th06/spellcards';
 import * as th06Game from './th06/game';
@@ -56,6 +71,11 @@ const pack = (characters: typeof th06Characters, spellcards: typeof th06Cards, g
 });
 
 export const content = {
+  th01: pack(th01Characters, th01Cards, th01Game as unknown as typeof th07Game),
+  th02: pack(th02Characters, th02Cards, th02Game as unknown as typeof th07Game),
+  th03: pack(th03Characters, th03Cards, th03Game as unknown as typeof th07Game),
+  th04: pack(th04Characters, th04Cards, th04Game as unknown as typeof th07Game),
+  th05: pack(th05Characters, th05Cards, th05Game as unknown as typeof th07Game),
   th06: pack(th06Characters, th06Cards, th06Game as unknown as typeof th07Game),
   th07: pack(th07Characters, th07Cards, th07Game),
   th08: pack(th08Characters, th08Cards, th08Game as unknown as typeof th07Game),
