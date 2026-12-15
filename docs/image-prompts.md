@@ -92,6 +92,20 @@ A young girl about ten years old as an ice fairy, short wavy light blue hair wit
 
 ### meiling.webp｜红美铃
 
+重绘版使用旧版立绘作参考，保留人物造型、红魔馆大门和暮色。下方是内置图像生成工具使用的完整提示词，无需再拼接统一构图和画风。
+
+```text
+Use case: identity-preserve. Create a single finished replacement portrait of Hong Meiling (紅美鈴) from Touhou 6 for a painted character dossier. Image 1 is the old illustration to REDRAW, a reference for character identity, colors, clothing, setting and watercolor technique ONLY. Reconstruct the entire anatomy, framing and pose from scratch. The old illustration has a disproportionate oversized head, compressed legs and faulty perspective that must be corrected.
+
+Vertical 3:4 full-bleed, eye-level portrait with a normal long portrait lens. Compose her from beret down to MID-THIGH. The bottom edge cuts through BOTH upper thighs and the flowing green dress continues out of frame. Knees, lower legs, shoes and feet are entirely OUTSIDE the frame. Let the image feel like a three-quarter length portrait of a tall and athletic woman in her mid twenties. Natural anatomy, elegant seven-and-a-half head figure proportions. A modest, beautifully detailed head in proportion to the body. Across her shoulders measure a little over two actual head widths. Natural neck and sloping shoulders with a clear collarbone line, ample ribcage, elongated waist, natural hips, long anatomically articulated arms. Top edge of her green cap at roughly 7% from the top, chin at 29%, natural waist near 64%, hips near 80% of canvas height. Keep her face high, clear of any background lines. No wide-angle distortion. No large head, no tiny torso. Do not squeeze a whole body into this crop.
+
+She is looking towards us with blue-grey eyes, warm confident closed-mouth smile and upright, grounded martial artist poise. Her shoulders turn gently in three-quarter view. Her right forearm on viewer's left rises in a relaxed graceful open palm guard at shoulder height, elbow bent visibly below and away from her ribs, all fingers together with a natural small gap before the thumb, normal hand size with minimal foreshortening. Her other hand gathered lightly near her waist. Anatomically elegant hands with one thumb and four fingers each, graceful wrists, plausible joints. A very subtle thin prismatic wisp of qi traces a soft arc around her arms. Long loose vermilion hair sweeps in a soft breeze, slim temple braids tied with black bows. Deep jade green beret, a single simple five-pointed gold star in front. High-collared jade green Chinese long dress with narrow gold piping, gold frog closures, black ribbon at throat, white short gathered sleeves, glimpse of loose white trousers in the side opening. Faithful original costume.
+
+Paint in the exquisite traditional transparent watercolor and opaque gouache technique from the reference, fine tapered warm sepia nib lines and visible layered granulation on ivory washi. A late summer apricot and mauve sunset over the Scarlet Devil Mansion, an elegant wrought iron gate flanked by old ivy-covered brick pillars, a distant Gothic turret and warm glowing windows, a few geraniums. Softer, quieter, lower contrast background than subject, rich indigo shadows and fine copper rim light in her hair. Beautiful restrained Japanese fantasy doujinshi book illustration, fine expression, calm and spirited. A single unframed painting extending to every edge, no captions, labels, letters, watermark, seal, or inset, no 3D, no photography.
+```
+
+初版场景描述
+
 ```
 A tall young woman in her early twenties, long straight scarlet red hair down to her waist with two thin braids at the temples tied with black ribbons, blue-grey eyes, a green beret with a gold star badge on the front, wearing a green Chinese-style long dress with side slits over white trousers, white short puffed sleeves, black cloth shoes. She stands in a relaxed kung fu stance with one open palm forward, friendly confident smile, faint rainbow-colored light trailing from her hands. Behind her the tall iron gate and red brick wall of a western mansion at dusk.
 ```
