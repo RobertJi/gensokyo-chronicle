@@ -1,11 +1,36 @@
 # 生图 prompt 清单（妖妖梦）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+本作共 20 张 WebP 插画。压缩和上传流程见[红魔乡插画说明](image-prompts.md)。
 
-- 目录换成 `public/images/th07/characters/` 和 `public/images/th07/scenes/`
-- 整体色调从深红改成冬末初春：雪的白、樱的粉、冥界的淡青。把风格描述里的 `deep crimson accents` 换成 `pale cherry-blossom pink accents`
+- 12 张人物立绘放在 `public/images/th07/characters/`，比例为 3:4，含三姐妹合影和各自的单人图。
+- 西行妖主视觉放在 `public/images/th07/scenes/key-visual.webp`，横幅比例约为 2.1:1，左侧留出标题空间。
+- 7 张关卡图放在 `public/images/th07/scenes/`，比例为 16:9。Extra 和 Phantasm 共用夜樱林。
 
 灵梦、魔理沙、咲夜、琪露诺四人默认沿用红魔乡的立绘，不用重画。想给她们换一张妖妖梦版的，按 `reimu.webp` 这样的文件名放进 `th07/characters/` 即可，会优先用这一张。
+
+## 构图与画风
+
+使用内置图像生成工具。每张图的提示词依次拼接构图、下方对应条目的描述和统一画风。单人立绘与关卡图沿用[红魔乡的构图说明](image-prompts.md#统一要求)，单人立绘替换为角色英文名。合影和主视觉分别使用以下构图。
+
+三姐妹合影
+
+```
+Vertical 3:4 portrait. Exactly three characters together in one ensemble portrait, the Prismriver Sisters from Touhou, stagger their heads in a shallow triangle, keep their faces clear and distinct, all three instruments visible. fully clothed in canonical costume, expressive and natural age-appropriate proportions. Wholesome storybook depiction. Medium three-quarter portrait, center focus on face and gesture, entire head and headdress in image with 8% space above, detailed eyes and hair. Keep important details inside the middle 78 percent so it works cropped on a small screen. Background visibly painted, atmospheric and softer than the figure.
+```
+
+西行妖主视觉
+
+```
+Wide cinematic landscape, 2.1:1 horizontal banner. Panoramic distant view of Hakugyokurou. The huge twisting dark trunk is at 65 percent across the canvas, its luminous canopy fills the upper right two thirds. Left third airy, light, quiet, pale pearl-pink mist over a reflective pond and distant hills, softly dissolving at the left edge. Contrast the cascading pink blossoms against a dusky indigo twilight sky on the right. Show the immense scale of this solitary sacred tree.
+```
+
+统一画风
+
+```
+An exquisite original Japanese fantasy doujinshi illustration for a literary collector’s edition of Touhou Project, Perfect Cherry Blossom. A refined hand-painted anime book plate in traditional transparent watercolors and opaque gouache on fine ivory washi. Intricate tapered sepia nib outlines, beautifully controlled edges, granulating layered washes, deep indigo shadows, snow whites, pale cherry-blossom pink accents, spectral pale cyan, tiny glints of pale gold. The otherworldly hush of winter turning to spring, fine atmosphere, graceful hand-drawn character design and architecture. Natural light and shadow, woodblock-inspired silhouettes and fine textures. A single full bleed artwork, absolutely NO text, no labels, no border, no signature, no stamp, no collage, no 3D, no photograph.
+```
+
+前三面的场景仍在冬天，将统一画风中的 `pale cherry-blossom pink accents` 换成 `subtle muted rose accents`，避免在雪原和森林中提前画出盛开的樱树。
 
 ## 人物立绘
 
@@ -75,6 +100,12 @@ A graceful young woman in her early twenties as a ghost princess, wavy shoulder-
 A dignified young woman in her mid twenties as a nine-tailed fox spirit, short golden blonde hair, golden eyes, a white cap with two pointed peaks covering fox ears and paper talismans attached, wearing a long white robe with a blue tabard front panel with purple trim, both hands tucked into her wide sleeves. Nine large fluffy golden fox tails fan out behind her. Calm intelligent expression. A grove of cherry trees at night, blossoms lit by moonlight.
 ```
 
+八云蓝的立绘生成后，以原图为参考再调整一次尾巴的数量和排列。
+
+```
+Edit the supplied portrait of Ran Yakumo, preserving her face, pose, costume, hat, dusk cherry garden, palette, washi watercolor texture and portrait framing. Change only the golden tails. Redraw the fan of tails behind her so that EXACTLY NINE golden fox tails are visible in total. On the viewer's LEFT there must be FOUR large separate tails, on the viewer's RIGHT there must be FIVE large separate tails. Each ends with a single distinctly pointed ivory tip. Arrange as two radial fans of evenly spaced tapered leaves curving outward, each tip fully inside the frame and separated from its neighbors with visible blue background. No additional partial tufts or tails at the bottom, no ambiguous overlapping tips. Keep all nine easy to count. No writing or numbers. 3:4 vertical portrait.
+```
+
 ### yukari.webp｜八云紫
 
 ```
@@ -86,7 +117,7 @@ A mysterious elegant woman who appears about thirty, very long wavy golden blond
 ### key-visual.webp｜西行妖
 
 ```
-A colossal ancient cherry tree in the garden of a Japanese mansion in the land of the dead, its countless blossoms almost in full bloom and glowing pale pink against a twilight sky, petals pouring down like snow, glowing butterflies rising from its roots, a traditional veranda and stone lanterns small in the foreground. Vertical composition, the tree filling the upper two thirds. No people.
+A colossal ancient cherry tree in the garden of a Japanese mansion in the land of the dead, its countless blossoms almost in full bloom and glowing pale pink against a twilight sky, petals pouring down like snow, glowing butterflies rising from its roots, a traditional veranda and stone lanterns small in the foreground. No people.
 ```
 
 ## 场景图
@@ -94,19 +125,19 @@ A colossal ancient cherry tree in the garden of a Japanese mansion in the land o
 ### snowfield.webp｜1 面 下着雪的山野
 
 ```
-A wide mountain snowfield in heavy snowfall under a grey sky, bare trees, deep drifts, and a few pink cherry petals mixed into the falling snow. No people.
+A wide desolate uninhabited mountain snowfield in heavy snowfall under a gray sky. A single weathered leafless tree with beautiful contorted ink branches at left, a ribbon of dark water meandering between deep untouched blue-white snowdrifts toward frosty distant mountains. Only three tiny stray pink petals against the cold gray-blue blizzard. Midwinter. No buildings, no torii, no manmade objects, absolutely NO flowering trees. No people.
 ```
 
 ### mayohiga.webp｜2 面 迷途之家
 
 ```
-A hidden abandoned village deep in snowy mountains, old Japanese wooden farmhouses with open doors, household items left as if the owners just vanished, snow on the thatched roofs, soft afternoon light. No people.
+A hidden abandoned village deep in snowy mountains in the dead of winter, old Japanese wooden farmhouses with open doors, household items left as if the owners just vanished, thick snow on the thatched roofs, soft warm late afternoon light. A kettle above an extinguished hearth, a stray paper parasol on its side and an abandoned wooden cart by a path through deep snow. Winter conifers and bare trees only. Absolutely no blossoms, no flowers. No people.
 ```
 
 ### snowy-forest.webp｜3 面 魔法森林上空
 
 ```
-A dense dark forest under snow at night seen from above the treetops, a small western-style cottage with one lit window in a clearing, snow falling. No people.
+A steep aerial view looking down from the sky onto a dense dark forest under snow at night seen from high above the treetops, a small solitary western-style cottage with one golden lit window in an isolated clearing, a curving path swallowed by the trees, snow falling. Cold cobalt blues and deep inky fir greens. Just snow-covered conifers; no flowering trees, no cherry blossoms. No horizon, no sky. No people.
 ```
 
 ### above-clouds.webp｜4 面 云层之上
@@ -130,5 +161,5 @@ The base of a colossal ancient cherry tree at twilight, its massive trunk wrappe
 ### night-sakura.webp｜Extra / Phantasm 夜里的樱花林
 
 ```
-A grove of cherry trees in full bloom at night under a bright moon, petals falling through moonbeams, deep blue shadows. No people.
+A wild, dense and mysterious grove of ancient cherry trees in full bloom at midnight under a bright moon, petals falling through slanting moonbeams, deep indigo shadows. The luminous moon seen through an opening in a cathedral of twisting tree trunks. A faint path of moonlit fallen petals vanishes into distant layers of spectral blue mist. Focus on the dark silhouettes and beauty of the trees. NO buildings, no lanterns, no bridges, no snow, no manmade objects. No people.
 ```
