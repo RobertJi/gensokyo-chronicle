@@ -1,6 +1,6 @@
 # 生图 prompt 清单（神灵庙）
 
-规格、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
 
 - 目录换成 `public/images/th13/characters/` 和 `public/images/th13/scenes/`
 - 整体色调是春夜：深青绿的夜色、发着微光的小灵、一点金色。把风格描述里的 `deep crimson accents` 换成 `deep teal night tones with small glowing spirit lights and touches of antique gold`

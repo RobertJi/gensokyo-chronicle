@@ -1,6 +1,6 @@
 # 生图 prompt 清单（辉针城）
 
-规格、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
 
 - 目录换成 `public/images/th14/characters/` 和 `public/images/th14/scenes/`
 - 整体色调是夏夜的风暴：深紫的天、金色的光。把风格描述里的 `deep crimson accents` 换成 `deep violet night sky with stormy clouds and warm gold highlights`

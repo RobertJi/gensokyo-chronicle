@@ -1,6 +1,6 @@
 # 生图 prompt 清单（PC-98 旧作：TH01–TH05）
 
-规格、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别有三点：
+规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别有三点：
 
 - 目录是 `public/images/th01/` 到 `public/images/th05/`，下面各分 `characters/` 和 `scenes/`
 - 五作各有主色，把风格描述里的 `deep crimson accents` 依次换成：TH01 `deep violet shadows with vermilion accents`；TH02 `plum night sky with dawn-orange light`；TH03 `soft strawberry pink daylight`；TH04 `dark teal lake mist with lotus-pink accents`；TH05 `near-black sky with crimson and silver-blue light`

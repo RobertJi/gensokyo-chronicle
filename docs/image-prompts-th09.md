@@ -1,6 +1,6 @@
 # 生图 prompt 清单（花映塚）
 
-规格、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
 
 - 目录换成 `public/images/th09/characters/` 和 `public/images/th09/scenes/`
 - 整体色调是开满花的春天：向日葵的金黄、嫩叶的绿、彼岸花的红。把风格描述里的 `deep crimson accents` 换成 `bright spring daylight with golden yellow flower accents`

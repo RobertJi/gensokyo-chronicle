@@ -1,6 +1,6 @@
 # 生图 prompt 清单（红魔乡）
 
-给负责生图的 agent 用。照这份清单出图，按指定文件名放进对应目录，重新构建后网站会自动换掉占位图，不用改代码。
+给负责生图的 agent 用。照这份清单出图，按指定文件名放进对应目录，用脚本传到 R2，再推送清单，网站会自动换掉占位图，不用改代码。
 
 ## 交付规格
 
@@ -10,6 +10,24 @@
 - 格式用 `.webp`（也认 `.avif` `.jpg` `.png`），单张尽量压到 400 KB 以内
 - 文件名必须和下表完全一致，全小写
 - 场景图没放就不显示，人物立绘和主视觉没放会显示占位
+
+## 存放和上传
+
+图片存在 Cloudflare R2 的桶 `gensokyo-assets` 里，线上地址是 `https://gensokyo-img.robertji.com/<key>`。图片文件不进 git 仓库。各作的文档都按这一节办。
+
+1. 出图后放进仓库里的 `public/images/thXX/characters/` 或 `public/images/thXX/scenes/`，文件名照各作清单。R2 里的 key 就是去掉 `public/images/` 之后的路径，比如 `th06/characters/reimu.webp`。
+2. 在仓库根目录运行 `npm run upload-images -- --dry-run`，核对列出的文件。没问题再运行 `npm run upload-images`。脚本只传新图和改过的图，传完会更新 `src/data/images.json`。
+3. 提交并推送 `src/data/images.json` 到 `main`。大约一分钟后线上的占位图换成真图。
+4. 打开对应的页面确认图出来了。也可以直接访问图片地址，比如 `https://gensokyo-img.robertji.com/th06/characters/reimu.webp`。
+
+要遵守的几条：
+
+- 上传一律用这个脚本。用别的办法直接往桶里传，清单不会更新，网站不会显示。
+- 不要手改 `src/data/images.json`。
+- 不要把图片文件加进 git，`.gitignore` 已经忽略了它们。
+- 换一张图：用同名文件覆盖，再跑一次脚本、推送清单。地址里带内容指纹，缓存会自动失效。
+- 沿用前作立绘的人物不用重复出图，各作文档的开头写了哪些人沿用。
+- 上传要用仓库主人的 Cloudflare 登录：机器上先跑过 `npx wrangler login`，或者设了环境变量 `CLOUDFLARE_API_TOKEN`（要有 Workers R2 Storage 的编辑权限）。凭据不要写进仓库、文档或提交信息。
 
 ## 统一要求
 

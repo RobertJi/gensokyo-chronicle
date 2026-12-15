@@ -1,6 +1,6 @@
 # 生图 prompt 清单（鬼形兽）
 
-规格、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
 
 - 目录换成 `public/images/th17/characters/` 和 `public/images/th17/scenes/`
 - 整体色调是地狱：暗红褐的天、霓虹一样的冷光。把风格描述里的 `deep crimson accents` 换成 `dark reddish-brown underworld tones with cold teal neon light`

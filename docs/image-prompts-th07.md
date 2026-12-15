@@ -1,6 +1,6 @@
 # 生图 prompt 清单（妖妖梦）
 
-规格、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
 
 - 目录换成 `public/images/th07/characters/` 和 `public/images/th07/scenes/`
 - 整体色调从深红改成冬末初春：雪的白、樱的粉、冥界的淡青。把风格描述里的 `deep crimson accents` 换成 `pale cherry-blossom pink accents`
