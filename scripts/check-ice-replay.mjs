@@ -2,15 +2,16 @@
 import assert from 'node:assert/strict';
 import {
   bossAt, bulletRadius, craneAt, fanAnglesAt, flight, front, hailWaveAt, iceBeat,
-  isHail, levels, patternAt, replayDuration, stage,
+  isHail, levels, patternAt, durationFor, stage,
 } from '../src/lib/iceTimeline.ts';
+import { freezeBeat } from '../src/lib/cirnoPatterns.ts';
 
-for (const level of levels) {
-  const { volleys, clear } = flight(level);
-  assert.ok(clear < replayDuration);
+function checkFlight(section, level) {
+  const { volleys, clear } = flight(level, section);
+  assert.ok(clear < durationFor(section));
   assert.ok(volleys.every((v, i) => v.hit > v.start && (!i || v.hit > volleys[i - 1].hit)));
   for (const { hit, endX, endY, start, x, y } of volleys) {
-    const boss = bossAt(hit, level);
+    const boss = bossAt(hit, level, section);
     assert.equal(endX, boss.x);
     assert.equal(endY, boss.y + 24);
     assert.ok(Math.abs((hit - start) * 800 - Math.hypot(endX - x, endY - y)) < 0.01);
@@ -19,23 +20,67 @@ for (const level of levels) {
   let seenGold = false;
   for (let frame = 0; frame <= Math.ceil(clear * 240); frame++) {
     const t = Math.min(frame / 240, clear);
-    const p = craneAt(t, level);
+    const p = craneAt(t, level, section);
     assert.ok(p.x > 16 && p.x < stage.width - 16 && p.y > 16 && p.y < stage.height - 16);
     patternAt(t, level, (kind, x, y, angle, scale) => {
       assert.ok(Number.isFinite(angle));
-      assert.equal(kind === 'hail', isHail(level));
+      assert.equal(kind === 'hail', section === 'opening' && isHail(level));
       if (kind === 'gold') seenGold = true;
       // 用包住整颗弹的圆验算，纸鹤中心红点半径 3。
       const radius = bulletRadius[kind] * scale;
-      if (level === 'Easy') assert.ok(Math.hypot(x - front.x, y - front.y) > radius + front.radius);
+      if (section === 'opening' && level === 'Easy') assert.ok(Math.hypot(x - front.x, y - front.y) > radius + front.radius);
       const distance = Math.hypot(x - p.x, y - p.y) - radius - 3;
-      assert.ok(distance > 0, `${level} 碰撞 ${kind} @ ${t.toFixed(3)}s`);
+      assert.ok(distance > 0, `${section} ${level} 碰撞 ${kind} @ ${t.toFixed(3)}s`);
       gap = Math.min(gap, distance);
-    });
+    }, section);
   }
-  assert.equal(seenGold, level === 'Normal');
+  assert.equal(seenGold, section === 'opening' && level === 'Normal');
   assert.ok(Number.isFinite(gap));
-  console.log(`${level} · 收取 ${clear.toFixed(2)} s · 判定点最小净距 ${gap.toFixed(1)} px`);
+  console.log(`${section} ${level} · 收取 ${clear.toFixed(2)} s · 判定点最小净距 ${gap.toFixed(1)} px`);
+}
+
+function frameAt(section, level, t) {
+  const bullets = [];
+  patternAt(t, level, (kind, x, y, angle, scale, speed) => bullets.push({ kind, x, y, angle, scale, speed }), section);
+  return bullets;
+}
+let lastSpray = 0, lastBlizzard = 0;
+for (const level of levels) {
+  checkFlight('opening', level);
+  checkFlight('freeze', level);
+  const freeze = t => frameAt('freeze', level, t);
+  const spray = freeze(2.5);
+  assert.ok(spray.length > lastSpray);
+  lastSpray = spray.length;
+  for (const offset of [0, freezeBeat.interval]) {
+    const white = freeze(offset + 4);
+    assert.ok(white.length > 20 && white.every(b => b.kind === 'frozen' && b.speed === 0));
+    // 边缘的蓝弹在末波之前就可能离场，逐波检查刚发出的部分。
+    for (let i = 0; i < 5; i++) {
+      const fan = freeze(offset + freezeBeat.fan + i * 0.15 + 0.01);
+      assert.deepEqual(fan.filter(b => b.kind === 'frozen'), white);
+      assert.equal(fan.filter(b => b.kind === 'blue' && b.scale < 1).length, 3 * (level === 'Easy' ? 6 : 8));
+    }
+    assert.deepEqual(freeze(offset + freezeBeat.thaw - 0.01), white);
+    const thawed = freeze(offset + freezeBeat.thaw);
+    assert.deepEqual(thawed.map(b => [b.x, b.y]), white.map(b => [b.x, b.y]));
+    assert.ok(thawed.every(b => b.kind === 'frozen' && b.speed > 0));
+  }
+  const overlap = freeze(freezeBeat.interval + 0.9);
+  assert.ok(overlap.some(b => b.kind === 'frozen') && overlap.some(b => b.kind !== 'frozen'));
+  assert.deepEqual(freeze(2.5), spray);
+  if (level === 'Easy') {
+    assert.throws(() => frameAt('blizzard', level, 1), RangeError);
+    continue;
+  }
+  checkFlight('blizzard', level);
+  const needles = frameAt('blizzard', level, 4.6);
+  assert.ok(needles.length > lastBlizzard && needles.every(b => b.kind === 'needle'));
+  assert.ok(needles.some(b => b.speed < 100) && needles.some(b => b.speed > 210));
+  assert.notDeepEqual(bossAt(1, level, 'blizzard'), bossAt(3, level, 'blizzard'));
+  lastBlizzard = needles.length;
+  frameAt('blizzard', level, 11);
+  assert.deepEqual(frameAt('blizzard', level, 4.6), needles);
 }
 
 // 检查同一时刻的难度差异、黄弹间隔与观察模式的方向标记。

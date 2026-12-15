@@ -1,6 +1,8 @@
 import {
-  bossAt, bulletRadius, craneAt, fanAnglesAt, flight, front, hailWaveAt, isHail, patternAt, stage, type IceLevel,
+  bossAt, bulletRadius, craneAt, fanAnglesAt, flight, front, hailWaveAt, isHail, patternAt, stage, type IceLevel, type Section,
 } from './iceTimeline';
+import { freezeBeat, freezePhase } from './cirnoPatterns';
+import { orbColors } from './iceField';
 
 const { width, height, x: x0, y: y0 } = stage;
 const tau = Math.PI * 2;
@@ -70,9 +72,9 @@ function halo(ctx: Pen, t: number, tip: Path2D) {
   ctx.restore();
 }
 
-function crane(ctx: Pen, seconds: number, level: IceLevel, after: number) {
-  const { x, y } = craneAt(seconds, level);
-  const prev = craneAt(seconds - 0.05, level);
+function crane(ctx: Pen, seconds: number, level: IceLevel, after: number, section: Section) {
+  const { x, y } = craneAt(seconds, level, section);
+  const prev = craneAt(seconds - 0.05, level, section);
   const glide = clamp((after - 0.85) / 1.15);
   ctx.save();
   ctx.translate(x + (x0 - x) * glide, y + (394 - y) * glide * glide * (3 - 2 * glide));
@@ -127,8 +129,8 @@ function crane(ctx: Pen, seconds: number, level: IceLevel, after: number) {
   ctx.restore();
 }
 
-function feathers(ctx: Pen, seconds: number, level: IceLevel) {
-  const { volleys } = flight(level);
+function feathers(ctx: Pen, seconds: number, level: IceLevel, section: Section) {
+  const { volleys } = flight(level, section);
   let hits = 0;
   ctx.save();
   ctx.lineCap = 'round';
@@ -230,14 +232,15 @@ function guides(ctx: Pen, seconds: number, level: IceLevel) {
   ctx.restore();
 }
 
-function gauge(ctx: Pen, seconds: number, hp: number, level: IceLevel) {
+function gauge(ctx: Pen, seconds: number, hp: number, level: IceLevel, section: Section) {
   ctx.save();
   ctx.fillStyle = '#061431d9';
   ctx.fillRect(23, 18, 328, 18);
   ctx.fillStyle = '#f0fcff';
   ctx.font = 'bold 13px monospace';
   // 略过宣言，直接从第一轮出弹前的倒计时开始。
-  ctx.fillText(String(Math.ceil((isHail(level) ? 33 : 28) - seconds)), 40, 32);
+  const limit = section === 'freeze' ? 38 : section === 'blizzard' ? 30 : isHail(level) ? 33 : 28;
+  ctx.fillText(String(Math.ceil(limit - seconds)), 40, 32);
   ctx.fillStyle = '#35516a';
   ctx.fillRect(80, 25, 262, 4);
   ctx.fillStyle = '#93ecff';
@@ -247,9 +250,9 @@ function gauge(ctx: Pen, seconds: number, hp: number, level: IceLevel) {
   ctx.restore();
 }
 
-function finish(ctx: Pen, after: number, level: IceLevel, clear: number) {
+function finish(ctx: Pen, after: number, level: IceLevel, clear: number, section: Section) {
   ctx.save();
-  const boss = bossAt(clear, level);
+  const boss = bossAt(clear, level, section);
   ctx.translate(boss.x, boss.y);
   if (after < 1.1) {
     ctx.globalAlpha = 1 - after / 1.1;
@@ -306,6 +309,26 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
     pen.fillStyle = '#fffef4';
     pen.fill();
   });
+  function orb(kind: keyof typeof orbColors) {
+    return sprite((pen) => {
+      const color = orbColors[kind], radius = bulletRadius[kind];
+      glow(pen, radius * 1.7, color + 'af');
+      circle(pen, radius);
+      pen.fillStyle = kind === 'frozen' ? '#35435d' : '#181c48';
+      pen.fill();
+      circle(pen, radius - 0.9);
+      pen.fillStyle = color;
+      pen.fill();
+      circle(pen, radius - 2.8);
+      pen.fillStyle = '#fff';
+      pen.fill();
+    });
+  }
+  const images = {
+    ice: blue, hail: blue, needle: blue, gold,
+    red: orb('red'), green: orb('green'), amber: orb('amber'), violet: orb('violet'),
+    frozen: orb('frozen'), blue: orb('blue'),
+  };
 
   function draw(image: HTMLCanvasElement, x: number, y: number, angle: number, scale = 1) {
     ctx.save();
@@ -316,11 +339,11 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
     ctx.restore();
   }
 
-  return (seconds: number, level: IceLevel, replay: boolean, drawBoss: (time: number) => void) => {
+  return (seconds: number, level: IceLevel, replay: boolean, drawBoss: (time: number, section: Section) => void, section: Section) => {
     const t = seconds / 8; // 背景飘雪与光环的周期
-    const { clear } = flight(level);
+    const { clear } = flight(level, section);
     const after = seconds - clear;
-    const boss = bossAt(Math.min(seconds, clear), level);
+    const boss = bossAt(Math.min(seconds, clear), level, section);
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = '#c1eaff';
@@ -339,16 +362,46 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
       halo(ctx, t, tip);
       ctx.restore();
     }
-    const hp = replay ? feathers(ctx, seconds, level) : 1;
-    if (!replay && after < 0) guides(ctx, seconds, level);
+    const hp = replay ? feathers(ctx, seconds, level, section) : 1;
+    if (section === 'freeze') {
+      const wave = (freezePhase(seconds) - freezeBeat.stop) / 0.48;
+      if (wave >= 0 && wave < 1) {
+        ctx.save();
+        ctx.translate(boss.x, boss.y);
+        ctx.globalAlpha = (1 - wave) * 0.75;
+        circle(ctx, 20 + wave * 490);
+        ctx.fillStyle = '#d8dfff55';
+        ctx.fill();
+        ctx.strokeStyle = '#eceaff';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    if (!replay && after < 0) {
+      if (section === 'opening') guides(ctx, seconds, level);
+      else {
+        // 统一取 0.14 秒的速度向量。冻结期间静止的白弹不画尾迹。
+        ctx.beginPath();
+        patternAt(seconds, level, (_, x, y, angle, scale, speed) => {
+          if (!speed) return;
+          const length = speed * 0.14 * scale;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.sin(angle) * length, y - Math.cos(angle) * length);
+        }, section);
+        ctx.strokeStyle = '#aff5ff91';
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+      }
+    }
     if (after < 1) {
       patternAt(Math.min(seconds, clear), level, (kind, x, y, angle, scale) => {
         const fade = after < 0 ? 0 : clamp((after - Math.hypot(x - boss.x, y - boss.y) / 640) / 0.15);
         if (fade >= 1) return;
-        const image = kind === 'gold' ? gold : blue;
-        const size = kind === 'hail' ? bulletRadius.hail / bulletRadius.ice : 1;
+        const image = images[kind];
+        const size = image === blue ? bulletRadius[kind] / bulletRadius.ice : 1;
         draw(image, x, y, angle, scale * size * (1 - fade));
-      });
+      }, section);
     }
     // 光环垫底，精灵盖在发射点上。密集出弹时也能看清脸和动作。
     if (after < 0.3) {
@@ -356,13 +409,13 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
       ctx.translate(boss.x, boss.y);
       ctx.scale(0.5, 0.5);
       ctx.globalAlpha = clamp(1 - after / 0.3);
-      drawBoss(seconds);
+      drawBoss(seconds, section);
       ctx.restore();
     }
     if (replay) {
-      crane(ctx, seconds, level, after);
-      if (after < 0) gauge(ctx, seconds, hp, level);
+      crane(ctx, seconds, level, after, section);
+      if (after < 0) gauge(ctx, seconds, hp, level, section);
     }
-    if (after >= 0) finish(ctx, after, level, clear);
+    if (after >= 0) finish(ctx, after, level, clear, section);
   };
 }

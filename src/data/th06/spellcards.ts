@@ -46,14 +46,14 @@ const notes: Record<string, CardNote> = {
     pattern: "冰雹向四周成束射出，每束三颗，随后交错落下。Hard 起手八向，Lunatic 起手十三向。每打完八波，琪露诺就换一次位置，下一轮弹路更多、弹速更快。",
   },
   "凍符「パーフェクトフリーズ」": {
-    zh: "冻符「完美冻结」", origin: "Perfect Freeze", motif: "burst",
+    zh: "冻符「完美冻结」", origin: "Perfect Freeze", motif: "burst", preview: "perfect-freeze",
     meaning: "Perfect Freeze，完全冻结。",
-    pattern: "先撒出满屏五颜六色的乱弹，接着所有弹同时冻住，变成白色停在原地；过一会儿解冻，各自朝新的方向散开。琪露诺的代表符卡，之后的作品里一再出现。",
+    pattern: "琪露诺撒出彩弹，突然把它们冻成白色，悬在半空。趁白弹静止，她又朝自机打出几排扇形蓝弹。解冻时，白弹各自换了方向，和下一轮彩弹交错飞过。",
   },
   "雪符「ダイアモンドブリザード」": {
-    zh: "雪符「钻石风暴」", origin: "Diamond Blizzard", motif: "burst",
+    zh: "雪符「钻石风暴」", origin: "Diamond Blizzard", motif: "burst", preview: "diamond-blizzard",
     meaning: "Diamond Blizzard，钻石般的暴风雪。严寒里空气中的水汽直接结成细小冰晶，在阳光下闪烁，叫做「钻石尘」。",
-    pattern: "冰弹在琪露诺四周接连炸开，朝各个方向乱飞。",
+    pattern: "琪露诺一边换位，一边向四周撒出快慢不一的冰针。后发的快针追上先发的慢针，从不同位置飞来的弹路交错在一起。",
   },
   "華符「芳華絢爛」": {
     zh: "华符「芳华绚烂」", motif: "ring",

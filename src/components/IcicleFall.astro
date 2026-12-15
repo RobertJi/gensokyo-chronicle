@@ -33,11 +33,10 @@ const lake = findImage('th06/scenes/misty-lake');
         </div>
         <p id="ice-note" aria-live="polite"></p>
         <div class="references">
-          <span>轨迹模拟 · 实机对照</span>
-          <a href="https://www.bilibili.com/video/BV1cTeNzXERv/?t=150" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Easy 实机，约 2 分 30 秒">Easy ↗</a>
-          <a href="https://www.bilibili.com/video/BV1NW41147DH/?t=285" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Normal 实机，约 4 分 45 秒">Normal ↗</a>
-          <a hidden href="https://www.bilibili.com/video/BV19JVZ6QEjn/?t=279" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Hard 实机，约 4 分 39 秒">Hard ↗</a>
-          <a hidden href="https://www.bilibili.com/video/BV1dfvRBPE3S/?t=245" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Lunatic 实机，约 4 分 05 秒">Lunatic ↗</a>
+          <span></span>
+          {['BV1cTeNzXERv', 'BV1NW41147DH', 'BV19JVZ6QEjn', 'BV1dfvRBPE3S'].map((id) =>
+            <a data-video={id} target="_blank" rel="noopener noreferrer"></a>
+          )}
         </div>
       </div>
       <div class="player">
@@ -74,19 +73,36 @@ const lake = findImage('th06/scenes/misty-lake');
 
 <script>
   import type { createIceScene } from '../lib/icicleFall';
-  import { bossSprites, drawPoster } from '../lib/spellPreview';
+  import { bossSprites, drawPoster, previews, previewFor, type Preview } from '../lib/spellPreview';
+  import { freezeBeat, freezePhase } from '../lib/cirnoPatterns';
   import {
-    dodgeStart, flight, hailWaveAt, iceBeat, isHail, levels, replayDuration as duration, type IceLevel,
+    dodgeStart, durationFor, flight, hailWaveAt, iceBeat, isHail, levels, type IceLevel, type Section,
   } from '../lib/iceTimeline';
+
+  const clips = {
+    opening: [150, 285, 279, 245],
+    freeze: [186, 315, 315, 271],
+    blizzard: [null, 339, 338, 288],
+  };
+  const labels = {
+    opening: ['仅蓝弹', '五路黄弹', '起手八向', '起手十三向'],
+    freeze: ['每批两颗', '每批三颗', '每批四颗', '每批六颗'],
+    blizzard: ['', '针弹较疏', '针弹加密', '密集交错'],
+  };
+  function hashFor(id: Preview, level: IceLevel) {
+    return '#' + id + (level === previews[id].level ? '' : '-' + level.toLowerCase());
+  }
 
   const dialog = document.querySelector<HTMLDialogElement>('#ice-player');
   if (dialog?.showModal) init(dialog);
 
   function init(dialog: HTMLDialogElement) {
-    const entries = new Map<string, { button: HTMLButtonElement, drawBoss: (time: number) => void }>();
+    const entries = new Map<Preview, { button: HTMLButtonElement, drawBoss: (time: number, section: Section) => void }>();
+    const hashes = new Map<string, { section: Section, level: IceLevel }>();
     const title = dialog.querySelector<HTMLElement>('#ice-title')!;
     const english = dialog.querySelector<HTMLElement>('.title i')!;
     const references = dialog.querySelectorAll<HTMLAnchorElement>('.references a');
+    const referenceLabel = dialog.querySelector('.references span')!;
     const buttons = dialog.querySelectorAll<HTMLButtonElement>('.levels button');
     const canvas = dialog.querySelector('canvas')!;
     const ctx = canvas.getContext('2d');
@@ -95,14 +111,20 @@ const lake = findImage('th06/scenes/misty-lake');
       const owner = button.closest<HTMLElement>('[data-person]')!.dataset.person!;
       const sprite = bossSprites.get(owner);
       if (!sprite) continue;
-      const id = button.dataset.preview!;
-      const start = id === 'hailstorm' ? 'Hard' : 'Normal';
-      drawPoster(button.querySelector('canvas')!, sprite, start);
+      const id = button.dataset.preview as Preview;
+      const { section: group, level: start } = previews[id];
+      drawPoster(button.querySelector('canvas')!, sprite, id);
       entries.set(id, { button, drawBoss: sprite(ctx) });
+      for (const value of levels) {
+        if (previewFor(group, value) === id) hashes.set(hashFor(id, value), { section: group, level: value });
+      }
       button.hidden = false;
-      button.addEventListener('click', () => open(isHail(level) === isHail(start) ? level : start));
+      button.addEventListener('click', () => open(group, previewFor(section, level) === id ? level : start));
     }
-    const entryFor = (value: IceLevel) => entries.get(isHail(value) ? 'hailstorm' : 'icicle-fall');
+    const entryFor = (value: IceLevel, group = section) => {
+      const id = previewFor(group, value);
+      return id && entries.get(id);
+    };
     const toggle = dialog.querySelector<HTMLButtonElement>('.toggle')!;
     const progress = dialog.querySelector('input')!;
     const time = dialog.querySelector<HTMLElement>('.time')!;
@@ -110,7 +132,8 @@ const lake = findImage('th06/scenes/misty-lake');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const fps = 60;
     let replay = true;
-    progress.max = String(duration * fps);
+    let section: Section = 'opening';
+    let duration = durationFor(section);
     let draw: ReturnType<typeof createIceScene>;
     let level: IceLevel = 'Normal';
     let playing = false, speed = 1, seconds = 0;
@@ -118,7 +141,29 @@ const lake = findImage('th06/scenes/misty-lake');
 
     const stamp = (s: number) => '0:' + Math.floor(s).toString().padStart(2, '0');
     function explain() {
-      if (seconds >= flight(level).clear) return '弹幕消散，纸鹤无伤收取' + title.textContent + '。';
+      if (seconds >= flight(level, section).clear) return replay
+        ? '弹幕消散，纸鹤无伤收取' + title.textContent + '。'
+        : '符卡收取，弹幕消散。拖动进度条可以逐帧对照。';
+      if (section === 'freeze') {
+        const phase = freezePhase(seconds);
+        if (phase < freezeBeat.stop) {
+          if (seconds > freezeBeat.interval) return '第二轮彩弹飞出时，上一轮的白弹还在场上。留意两种弹路的交点。';
+          return replay ? '琪露诺边移动边撒出彩弹。纸鹤在下方找一处空隙，准备迎接冻结。'
+            : '彩弹向四周散开，浅蓝尾迹越长，弹速越快。切换难度可以比较彩弹密度。';
+        }
+        if (phase < freezeBeat.fan) return '彩弹同时变白，停在原地。留意琪露诺接下来射出的蓝弹。';
+        if (phase < 7.9) return replay
+          ? '这一组蓝弹的扇面中央留有空隙。纸鹤稳住不动，让蓝弹从两侧穿过。'
+          : '白弹仍然静止。琪露诺移动时连发五波蓝弹，每波都朝发射时的自机位置展开。';
+        if (phase < freezeBeat.thaw) return '蓝弹已经飞过。白弹即将解冻，原来的空隙也会随之移动。';
+        return '白弹解冻，各自换了速度和方向。有些向上飞，有些重新落向下方。';
+      }
+      if (section === 'blizzard') {
+        if (!replay) return '浅蓝尾迹标出冰针的飞行方向。尾迹越长，冰针越快。试试逐帧看快针追上慢针。';
+        if (seconds < 3) return '琪露诺向四周撒出快慢不一的冰针。快针先到达纸鹤所在的下半场。';
+        if (seconds < 7) return '琪露诺换了位置，先前射出的慢针还在飞。纸鹤沿下方的空隙移动。';
+        return '留意纸鹤身前的空隙。后发的快针陆续穿过慢针，弹路也在不断交错。';
+      }
       if (isHail(level)) {
         const { angles, index, start } = hailWaveAt(seconds, level);
         const moving = index === 7 && seconds - start >= 0.3;
@@ -147,7 +192,7 @@ const lake = findImage('th06/scenes/misty-lake');
       return '纸鹤退回中下方，引开下一轮黄弹。';
     }
     function render() {
-      draw(seconds, level, replay, entryFor(level)!.drawBoss);
+      draw(seconds, level, replay, entryFor(level)!.drawBoss, section);
       const hint = explain();
       if (note.textContent !== hint) note.textContent = hint;
       progress.valueAsNumber = Math.round(seconds * fps);
@@ -182,14 +227,23 @@ const lake = findImage('th06/scenes/misty-lake');
 
     function setLevel(next: IceLevel) {
       level = next;
-      const hail = isHail(level);
       const card = entryFor(level)!.button;
       title.textContent = card.dataset.title!;
       english.textContent = card.dataset.origin!;
-      dialog.classList.toggle('hail', hail);
-      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(level === levels[i])));
+      dialog.classList.toggle('long-title', section !== 'opening' || isHail(level));
+      buttons.forEach((button, i) => {
+        button.hidden = !entryFor(levels[i]);
+        button.querySelector('span')!.textContent = labels[section][i];
+        button.setAttribute('aria-pressed', String(level === levels[i]));
+      });
+      referenceLabel.textContent = section === 'opening' ? '轨迹模拟 · 实机对照' : '轨迹模拟 · 固定随机样本';
       references.forEach((link, i) => {
-        link.hidden = isHail(levels[i]) !== hail;
+        const start = clips[section][i];
+        link.hidden = section === 'opening' ? isHail(levels[i]) !== isHail(level) : level !== levels[i];
+        if (start === null || link.hidden) return;
+        link.href = 'https://www.bilibili.com/video/' + link.dataset.video + '/?t=' + start;
+        link.textContent = levels[i] + (section === 'opening' ? '' : ' 实机') + ' ↗';
+        link.ariaLabel = '在哔哩哔哩查看 ' + levels[i] + ' 实机，约 ' + Math.floor(start / 60) + ' 分 ' + start % 60 + ' 秒';
         if (level === levels[i]) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
@@ -198,16 +252,19 @@ const lake = findImage('th06/scenes/misty-lake');
       if (dialog.open) render();
     }
 
-    async function open(next: IceLevel) {
-      if (!ctx || !entryFor(next)) return;
+    async function open(group: Section, next: IceLevel) {
+      if (!ctx || !entryFor(next, group)) return;
       if (!draw) {
         const { createIceScene } = await import('../lib/icicleFall');
         draw ??= createIceScene(canvas, ctx);
       }
+      if (!dialog.open || group !== section) seconds = 0;
+      section = group;
+      duration = durationFor(section);
+      progress.max = String(duration * fps);
       setLevel(next);
       if (dialog.open) return;
       dialog.showModal();
-      seconds = 0;
       playing = !reduced.matches;
       resize();
       sync();
@@ -220,12 +277,12 @@ const lake = findImage('th06/scenes/misty-lake');
         change(button, index);
       }));
     }
-    const hashes = ['#icicle-fall-easy', '#icicle-fall', '#hailstorm', '#hailstorm-lunatic'];
     buttons.forEach((button, i) => {
-      button.hidden = !entryFor(levels[i]);
       button.addEventListener('click', () => {
+        const id = previewFor(section, levels[i]);
+        if (!id || !entries.has(id)) return;
         setLevel(levels[i]);
-        if (hashes.includes(location.hash)) history.replaceState(null, '', hashes[i]);
+        if (hashes.has(location.hash)) history.replaceState(null, '', hashFor(id, level));
       });
     });
     options('.modes button', (_, index) => {
@@ -260,7 +317,7 @@ const lake = findImage('th06/scenes/misty-lake');
     });
     dialog.addEventListener('close', () => {
       sync();
-      if (hashes.includes(location.hash)) {
+      if (hashes.has(location.hash)) {
         const trigger = entryFor(level)!.button;
         history.replaceState(null, '', '#' + trigger.closest('article')!.id);
         trigger.focus();
@@ -269,8 +326,8 @@ const lake = findImage('th06/scenes/misty-lake');
     document.addEventListener('visibilitychange', sync);
     new ResizeObserver(resize).observe(canvas);
     function followLink() {
-      const index = hashes.indexOf(location.hash);
-      if (index >= 0) open(levels[index]);
+      const target = hashes.get(location.hash);
+      if (target) open(target.section, target.level);
       else if (dialog.open) dialog.close();
     }
     window.addEventListener('hashchange', followLink);
@@ -348,7 +405,7 @@ const lake = findImage('th06/scenes/misty-lake');
     font-size: 36px;
     letter-spacing: 0.04em;
   }
-  .hail .title h2 {
+  .long-title .title h2 {
     font-size: 30px;
     letter-spacing: 0;
   }
@@ -499,7 +556,7 @@ const lake = findImage('th06/scenes/misty-lake');
     .title h2 {
       font-size: 28px;
     }
-    .hail .title h2 {
+    .long-title .title h2 {
       font-size: 26px;
     }
     .title i {
@@ -560,7 +617,7 @@ const lake = findImage('th06/scenes/misty-lake');
     .levels button {
       height: 43px;
     }
-    .hail .title h2 {
+    .long-title .title h2 {
       font-size: clamp(16px, 5vw, 22px);
     }
   }
@@ -582,7 +639,7 @@ const lake = findImage('th06/scenes/misty-lake');
     .title h2 {
       font-size: 20px;
     }
-    .hail .title h2 {
+    .long-title .title h2 {
       font-size: 15px;
     }
     .compare p {

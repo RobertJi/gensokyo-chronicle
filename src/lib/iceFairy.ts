@@ -1,4 +1,5 @@
-import { iceBeat } from './iceTimeline';
+import { iceBeat, type Section } from './iceTimeline';
+import { freezeBeat, freezePhase } from './cirnoPatterns';
 
 // 依据本站 public/images/th06/characters/cirno.webp 的造型绘制。
 // 局部原点在领口。头、冰翼、手臂和裙摆各自绕关节活动，不移动弹幕原点。
@@ -147,11 +148,17 @@ export function createIceFairy(ctx: CanvasRenderingContext2D) {
     shape('M-36 9 -29 2 -29 9 -22 7 -29 14Z', '#c1cfee');
   }
 
-  return (seconds: number) => {
+  return (seconds: number, section: Section = 'opening') => {
     const phase = seconds * Math.PI;
     const bob = Math.sin(phase);
     const offset = seconds - iceBeat.start;
-    const delta = offset - Math.round(offset / iceBeat.interval) * iceBeat.interval;
+    let delta = offset - Math.round(offset / iceBeat.interval) * iceBeat.interval;
+    if (section === 'freeze') {
+      const time = freezePhase(seconds);
+      const { start, stop, fan, thaw } = freezeBeat;
+      const castAt = [start, stop, fan, thaw].find((t) => Math.abs(time - t) < 0.5);
+      delta = castAt === undefined ? 1 : time - castAt;
+    }
     const pulse = (t: number, radius: number) => Math.abs(t) < radius ? Math.cos(t * Math.PI / (2 * radius)) ** 2 : 0;
     const lift = pulse(delta + 0.19, 0.24);
     const cast = pulse(delta - 0.08, 0.32);
