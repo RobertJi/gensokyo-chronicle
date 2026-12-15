@@ -1,0 +1,682 @@
+/* 封面与水彩画共用一层定位，窄屏保留书名和日轮之间的留白。 */
+.spring .breeze {
+  position: absolute;
+  z-index: 1;
+  right: max(20px, calc(50% - 765px));
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #6449384d;
+  background: #fff9eddb;
+  color: #673832;
+  border-radius: 50%;
+}
+.spring .breeze::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.spring .breeze:hover {
+  background: #fffaf1;
+  color: var(--red);
+}
+.spring .cover {
+  border: 0;
+  background: linear-gradient(100deg, #f7f4ec, #f9f2e4 54%, #f8e6cc);
+}
+.spring .cover:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 11%;
+  background: linear-gradient(transparent, #f7f4ec90 78%, #f7f4ec);
+  pointer-events: none;
+}
+.spring .wash {
+  position: absolute;
+  right: 0;
+  top: 46%;
+  width: min(92%, 1540px);
+  transform: translateY(-46%);
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 2%, #0002 25%, #0006 38%, black 49%);
+}
+.wash img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wash canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.spring .lead {
+  height: clamp(370px, 33.5vw, 533px);
+  gap: clamp(30px, 3.1vw, 50px);
+}
+.spring .mast {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0.13em;
+  line-height: 1.03;
+  letter-spacing: 0.025em;
+  margin-left: 0.35vw;
+  font-size: clamp(71px, 6.6vw, 100px);
+}
+.spring .mast span {
+  position: relative;
+  writing-mode: vertical-rl;
+}
+.spring .mast span + span {
+  color: var(--red);
+  margin-top: 0.55em;
+}
+.spring .hanko {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%) rotate(-5deg);
+  width: 0.355em;
+  height: 0.37em;
+}
+.spring .preface {
+  padding: 12px 0 0;
+  max-width: 18em;
+}
+.spring .preface i {
+  display: block;
+  color: #833734;
+  font-size: clamp(22px, 2.05vw, 30px);
+  margin-bottom: 18px;
+}
+.spring .verse {
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 2.02;
+  text-wrap: nowrap;
+  letter-spacing: 0.055em;
+}
+.spring .preface .call {
+  font-size: 15px;
+  letter-spacing: 0.055em;
+  gap: 16px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid #982f39b8;
+  margin-top: 24px;
+}
+.spring .call:after,
+.spring .work em,
+.spring .mark {
+  transition: transform 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.spring .call:is(:hover, :focus-visible):after,
+.spring .work:is(:hover, :focus-visible) em {
+  transform: translateX(6px);
+}
+.spring .work:is(:hover, :focus-visible) .mark {
+  transform: rotate(18deg);
+}
+/* 作品年表 */
+.spring #works {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(276px, 28%);
+  column-gap: clamp(40px, 5vw, 74px);
+  align-items: start;
+  padding-top: 34px;
+}
+.spring .bar,
+.leaf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0 0 16px;
+}
+.spring .bar {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.spring .bar h2 {
+  letter-spacing: 0.08em;
+  font-size: 28px;
+}
+.spring .bar button.active {
+  border-color: currentColor;
+}
+.spring .totals {
+  margin-top: 24px;
+}
+.spring .bar i {
+  font-size: 19px;
+  margin-left: 15px;
+  color: var(--soft);
+  letter-spacing: 0.01em;
+}
+.spring .bar button {
+  font: 14px/1.6 var(--ui);
+  padding: 6px 0 5px;
+  margin-left: 19px;
+  border-bottom: 1px solid transparent;
+}
+.spring .contents {
+  border-top: 1px solid #a39986;
+}
+.spring .work {
+  display: grid;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 58px minmax(195px, 1fr) minmax(130px, 0.92fr) 19px;
+  gap: 18px;
+  min-height: 94px;
+  transition: background 0.3s ease;
+  padding: 15px 4px 15px 0;
+  border-bottom: 1px solid #d8d1c1;
+}
+.spring .work:before {
+  content: '';
+  position: absolute;
+  inset: 0 -14px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--tone) 9%, transparent) 16%,
+    color-mix(in srgb, var(--tone) 5%, transparent) 78%,
+    transparent
+  );
+}
+.spring .work:is(:hover, :focus-visible):before {
+  opacity: 1;
+}
+.spring .work .year {
+  font: italic 500 24px var(--roman);
+  color: #614f42;
+  letter-spacing: 0.01em;
+}
+.spring .work .work-name {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  align-items: center;
+  column-gap: 14px;
+}
+.spring .work .mark {
+  grid-row: 1/3;
+  width: 46px;
+  height: 46px;
+  color: color-mix(in srgb, var(--tone) 63%, #3e3033);
+}
+.spring .work b {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.spring .work b small {
+  display: inline-block;
+  margin-left: 10px;
+  font: 11px/1.4 var(--ui);
+  color: #706655;
+  letter-spacing: 0.06em;
+  vertical-align: 2px;
+}
+.spring .work i {
+  color: var(--soft);
+  display: block;
+  font-size: 17px;
+  font-weight: 500;
+  margin-top: 2px;
+  line-height: 1.16;
+}
+.spring .work .incident {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #514a41;
+}
+.spring .work em {
+  font: 20px Georgia;
+  color: #995448;
+}
+/* 随手一页 */
+.leaf {
+  position: sticky;
+  top: 24px;
+}
+.leaf-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 22px;
+  letter-spacing: 0.09em;
+}
+.leaf-head h2 svg {
+  color: #9e3431;
+}
+.flips {
+  display: flex;
+  gap: 4px;
+  margin-right: -4px;
+}
+.flips button {
+  width: 36px;
+  height: 36px;
+  font: 21px Georgia;
+  color: #74463a;
+  transition: background 0.25s ease;
+  border-radius: 50%;
+}
+.flips button:hover {
+  background: #e9e1cf;
+  color: var(--red);
+}
+.excerpt {
+  display: block;
+}
+.plate {
+  position: relative;
+  isolation: isolate;
+}
+.plate img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.52;
+  object-fit: cover;
+}
+.poem {
+  padding: 17px 0 21px;
+  border-bottom: 1px solid var(--line);
+}
+.poem h3 {
+  margin: 6px 0 10px;
+  line-height: 1.55;
+  text-wrap: balance;
+  font-size: clamp(18px, 1.7vw, 22px);
+}
+.poem em {
+  margin-left: 10px;
+  font: 16px/1.2 var(--ui);
+  color: var(--red);
+}
+.poem .label {
+  color: #973630;
+  font: 13px/1.5 var(--ui);
+  letter-spacing: 0.12em;
+}
+.poem p {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--soft);
+}
+@media (min-width: 1601px) {
+  .spring .wash {
+    right: calc(50% - 816px);
+    mask-image: linear-gradient(90deg, transparent 9%, #0003 29%, black 49%, black 93%, transparent);
+  }
+  .spring .cover {
+    background: var(--bg);
+  }
+}
+@media (max-width: 1180px) {
+  .spring #works {
+    column-gap: 38px;
+    grid-template-columns: minmax(0, 1fr) 27%;
+  }
+  .spring .bar button {
+    margin-left: 13px;
+  }
+  .spring .work {
+    grid-template-columns: 48px 1.18fr 1fr 15px;
+    gap: 12px;
+  }
+  .spring .work .work-name {
+    grid-template-columns: 40px 1fr;
+    column-gap: 12px;
+  }
+  .spring .work .mark {
+    width: 40px;
+    height: 40px;
+  }
+  .spring .work .year {
+    font-size: 21px;
+  }
+}
+@media (min-width: 711px) and (max-width: 1050px) {
+  .spring .wash {
+    width: 954px;
+    right: calc(50% - 505px);
+    mask-image: linear-gradient(90deg, transparent 20%, #0003 39%, #000 54%);
+  }
+  .spring .mast {
+    font-size: 68px;
+  }
+  .spring .lead {
+    gap: 25px;
+    height: 365px;
+  }
+  .spring .preface i {
+    font-size: 20px;
+  }
+  .spring .verse {
+    letter-spacing: 0;
+  }
+  .spring .work b small {
+    display: none;
+  }
+}
+@media (min-width: 851px) and (max-width: 990px) {
+  .spring .work {
+    grid-template-columns: 47px minmax(0, 1fr) 17px;
+    row-gap: 4px;
+  }
+  .spring .work .incident {
+    display: block;
+    grid-column: 2;
+    padding-left: 52px;
+    line-height: 1.55;
+  }
+  .spring .work em {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .spring .work .year {
+    grid-row: 1/3;
+  }
+  .spring .bar h2 i {
+    display: none;
+  }
+  .spring .leaf-head h2 {
+    gap: 6px;
+    font-size: 20px;
+  }
+}
+@media (min-width: 711px) and (max-width: 850px) {
+  .spring .wash {
+    width: 833px;
+    right: calc(50% - 453px);
+    mask-image: linear-gradient(90deg, transparent 16%, #0002 41%, #000 57%);
+  }
+  .spring .mast {
+    font-size: 57px;
+  }
+  .spring .lead {
+    gap: 18px;
+    height: 335px;
+  }
+  .spring .verse {
+    font-size: 15px;
+  }
+}
+@media (max-width: 850px) {
+  .spring #works {
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+    align-items: stretch;
+  }
+  .spring .leaf {
+    order: -1;
+    position: relative;
+    top: 0;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .spring .yearbook {
+    padding-top: 22px;
+  }
+  .spring .excerpt:not([hidden]) {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 18px;
+  }
+  .spring .plate img {
+    width: 130px;
+    height: 100px;
+  }
+  .spring .poem {
+    padding: 30px 0 0;
+    border: 0;
+  }
+  .spring .poem .label {
+    display: none;
+  }
+  .spring .poem h3 {
+    font-size: 19px;
+    margin: 0 0 4px;
+  }
+  .spring .leaf-head {
+    position: absolute;
+    top: 15px;
+    left: 148px;
+    height: 32px;
+    min-height: 0;
+    right: 0;
+    margin: 0;
+  }
+  .spring .leaf-head h2 {
+    color: var(--red);
+    font: 14px/1.5 var(--ui);
+    gap: 7px;
+  }
+  .spring .leaf-head svg {
+    width: 10px;
+    height: 16px;
+  }
+  .spring .poem p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+@media (max-width: 710px) {
+  .spring .lead {
+    height: auto;
+    gap: 0;
+    padding: 24px 0 0;
+  }
+  .spring .cover {
+    background: var(--bg);
+  }
+  .spring .breeze {
+    top: 10px;
+    right: 11px;
+    width: 34px;
+    height: 34px;
+  }
+  .spring .wash {
+    top: 0;
+    right: -8%;
+    width: 153%;
+    transform: none;
+    mask-image:
+      linear-gradient(90deg, transparent 34%, #0002 43%, #000 57%),
+      linear-gradient(0deg, transparent, #000 24%);
+    mask-composite: intersect;
+  }
+  .spring .mast {
+    font-size: clamp(43px, 11.7vw, 67px);
+    margin: 0;
+  }
+  .spring .verse {
+    display: none;
+  }
+  .spring .preface {
+    width: 100%;
+    margin-top: clamp(20px, calc(54vw - 3.5 * clamp(43px, 11.7vw, 67px)), 152px);
+    padding: 0;
+    max-width: 100%;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+  }
+  .spring .preface i {
+    display: block;
+    font-size: clamp(16px, 4.6vw, 21px);
+    margin: 0;
+  }
+  .spring .preface .call {
+    font-size: 13px;
+    letter-spacing: 0;
+    gap: 5px;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .spring .preface .call:after {
+    font-size: 18px;
+  }
+  .spring .leaf {
+    padding: 16px 0;
+  }
+  .spring .excerpt:not([hidden]) {
+    grid-template-columns: 86px 1fr;
+    gap: 14px;
+  }
+  .spring .plate img {
+    width: 86px;
+    height: 98px;
+  }
+  .spring .leaf-head {
+    left: 100px;
+    top: 9px;
+  }
+  .spring .poem {
+    padding-top: 26px;
+  }
+  .spring .poem h3 {
+    font-size: 17px;
+    line-height: 1.38;
+  }
+  .spring .poem p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .spring .bar {
+    margin-bottom: 9px;
+    min-height: 37px;
+    gap: 5px;
+  }
+  .spring .bar h2 {
+    font-size: 22px;
+    letter-spacing: 0.04em;
+  }
+  .spring .bar h2 i {
+    display: none;
+  }
+  .spring .bar button {
+    margin-left: 10px;
+    font-size: 13px;
+  }
+  .spring .yearbook {
+    padding-top: 16px;
+  }
+  .spring .work {
+    grid-template-columns: 41px 1fr auto;
+    gap: 3px 11px;
+    min-height: 82px;
+    padding: 11px 2px 13px 0;
+  }
+  .spring .work .year {
+    font-size: 20px;
+    align-self: start;
+    grid-row: 1;
+    grid-column: 1;
+    text-align: center;
+  }
+  .spring .work .work-name {
+    grid-column: 2;
+    grid-row: 1;
+    display: block;
+  }
+  .spring .work .incident {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 13px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .spring .work b {
+    font-size: 18px;
+  }
+  .spring .work .mark {
+    position: absolute;
+    left: 5px;
+    top: 40px;
+    height: 26px;
+    width: 26px;
+  }
+  .spring .work em {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  .spring .work i {
+    display: none;
+  }
+}
+@media (min-width: 500px) and (max-width: 710px) {
+  .spring .wash {
+    width: 136%;
+    right: -2%;
+    top: -12px;
+  }
+  .spring .preface {
+    margin-top: calc(51vw - 3.6 * clamp(43px, 11.7vw, 67px));
+  }
+  .spring .mast {
+    font-size: clamp(55px, 11vw, 67px);
+  }
+}
+@media (max-width: 360px) {
+  .spring .wash {
+    right: -12%;
+    width: 154%;
+  }
+  .spring .preface i {
+    font-size: 14px;
+  }
+  .spring .preface .call {
+    font-size: 12px;
+  }
+  .spring .bar button {
+    margin-left: 7px;
+    font-size: 12px;
+  }
+  .spring .bar h2 {
+    font-size: 19px;
+  }
+  .spring .work b small {
+    font-size: 10px;
+    margin-left: 7px;
+  }
+  .spring .poem em {
+    display: none;
+  }
+  .spring .poem h3 {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spring * {
+    transition: none !important;
+  }
+}
+@media (min-width: 711px) and (max-width: 760px) {
+  .spring .wash {
+    right: calc(50% - 433px);
+  }
+}
+@media (min-width: 851px) and (max-width: 880px) {
+  .spring .wash {
+    right: calc(50% - 480px);
+  }
+}

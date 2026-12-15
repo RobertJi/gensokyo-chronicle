@@ -1,0 +1,109 @@
+---
+import { content } from '../data';
+import { findImage } from '../lib/images';
+import { url } from '../lib/url';
+
+const { characters, stages, spellcards } = content.th06;
+function portrait(id: string, top: number) {
+  const person = characters.find((c) => c.id === id)!;
+  return {
+    type: '人物',
+    href: '/th06/characters/' + id + '/',
+    name: person.name,
+    desc: person.summary,
+    image: 'characters/' + id,
+    top,
+  };
+}
+function scene(id: string, name: string) {
+  const stage = stages.find((s) => s.id === id)!;
+  return {
+    type: '关卡',
+    href: '/th06/#stage-' + stage.id,
+    name,
+    desc: stage.text,
+    image: 'scenes/' + stage.scene,
+    top: 50,
+  };
+}
+const qed = spellcards.find((s) => s.id === '64')!;
+const entries = [
+  portrait('reimu', 19),
+  scene('st2', '雾之湖'),
+  {
+    type: '符卡',
+    href: '/th06/spellcards/#card-' + qed.id,
+    name: qed.zh,
+    desc: '芙兰朵露最后的禁弹，为什么偏偏用上了数学证明末尾的三个字母？',
+    image: 'characters/' + qed.owner,
+    top: 21,
+  },
+  portrait('marisa', 21),
+  scene('st4', '大图书馆'),
+  portrait('sakuya', 20),
+  scene('st6', '红魔馆的钟楼'),
+  portrait('remilia', 21),
+];
+---
+
+<aside class="leaf" aria-labelledby="reading-title">
+  <div class="leaf-head">
+    <h2 id="reading-title">
+      <svg aria-hidden="true" width="16" height="24" viewBox="0 0 16 24">
+        <path d="M1 1H15V23L8 18L1 23Z" fill="currentColor" />
+        <path d="M8 4L9 8L12 9L9 10L8 14L7 10L4 9L7 8Z" fill="#faf4e6" />
+      </svg>
+      随手一页
+    </h2>
+    <div class="flips" hidden>
+      <button type="button" aria-label="上一页" data-step="-1">
+        ←
+      </button>
+      <button type="button" aria-label="下一页" data-step="1">
+        →
+      </button>
+    </div>
+  </div>
+  <div class="excerpts" aria-live="polite" aria-atomic="true">
+    {entries.map((entry, i) => {
+      const image = findImage('th06/' + entry.image);
+      return (
+        <a class="excerpt" href={url(entry.href)} hidden={i !== 0}>
+          {image && (
+            <div class="plate">
+              <img
+                src={url(image)}
+                alt=""
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                style={{ objectPosition: '50% ' + entry.top + '%' }}
+              />
+            </div>
+          )}
+          <div class="poem">
+            <div class="label">红魔乡　·　{entry.type}</div>
+            <h3>
+              {entry.name}
+              <em aria-hidden="true">↗</em>
+            </h3>
+            <p>{entry.desc}</p>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</aside>
+
+<script>
+  const flips = document.querySelector<HTMLElement>('.flips')!;
+  const entries = document.querySelectorAll<HTMLAnchorElement>('.excerpt');
+  let index = 0;
+  flips.hidden = false;
+  for (const button of flips.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      entries[index].hidden = true;
+      index = (index + Number(button.dataset.step) + entries.length) % entries.length;
+      entries[index].hidden = false;
+    });
+  }
+</script>

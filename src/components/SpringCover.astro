@@ -1,0 +1,56 @@
+---
+import { findImage } from '../lib/images';
+import { url } from '../lib/url';
+import Landscape from './Landscape.astro';
+
+const image = findImage('home/spring');
+---
+
+<section class="cover" id="spring-cover">
+  {image ? (
+    <div class="wash" aria-hidden="true">
+      <img src={url(image)} width="1962" height="801" fetchpriority="high" alt="" />
+      <canvas width="1600" height="653"></canvas>
+    </div>
+  ) : (
+    <Landscape />
+  )}
+  <div class="lead w">
+    <h1 class="mast">
+      <span>
+        幻想乡
+        <svg class="hanko" viewBox="0 0 30 31" aria-hidden="true">
+          <path d="M1 3L3 1L27 2L29 4L28 29L3 30L1 27Z" fill="#ac352b" />
+          <path
+            d="M4 4L26 4L25 27L4 26ZM15 5V25M6 11H13M16 11H24M19 7L18 11L22 14L21 16M17 16H23L22 22H20M19 16Q19 22 16 23M6 14H13V19H6ZM9 7V23M6 17H13M6 23L9 19L13 23"
+            fill="none"
+            stroke="#fff1cf"
+            stroke-linejoin="round"
+            stroke-width="1.1"
+          />
+        </svg>
+      </span>
+      <span>年代记</span>
+    </h1>
+    <div class="preface">
+      <i lang="en">Gensokyo Chronicle</i>
+      <p class="verse">
+        盛夏的红雾，五月的雪。
+        <br />
+        巫女又要出门了。
+      </p>
+      <a href={url('/th06/')} class="call">
+        从《红魔乡》读起
+      </a>
+    </div>
+  </div>
+  <button type="button" class="breeze" aria-label="暂停动效" hidden>
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor">
+      <path d="M5 3H8V17H5ZM12 3H15V17H12Z" />
+    </svg>
+  </button>
+</section>
+<script>
+  import { initSpringMotion } from '../lib/springMotion';
+  initSpringMotion(document.getElementById('spring-cover')!);
+</script>

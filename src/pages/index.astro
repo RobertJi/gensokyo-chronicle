@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Landscape from '../components/Landscape.astro';
+import SpringCover from '../components/SpringCover.astro';
+import HomeReading from '../components/HomeReading.astro';
+import { workCrests } from '../lib/workCrests';
+import '../styles/home.css';
 import { games } from '../data/games';
 import { content, hasContent } from '../data';
 import { url } from '../lib/url';
@@ -11,74 +14,66 @@ const total = all.reduce((n, d) => n + d.spellcards.length, 0);
 ---
 
 <Base current="home">
-  <section class="cover">
-    <Landscape />
-    <div class="lead w">
-      <h1 class="mast">
-        <span>幻想乡</span>
-        <span>年代记</span>
-      </h1>
-      <div class="preface">
-        <i lang="en">Gensokyo Chronicle</i>
-        <p>
-          循着历代异变，读人物的来历，
-          <wbr />
-          也读符名里的故事。
+  <div class="spring">
+    <SpringCover />
+    <section id="works" class="w">
+      <div class="yearbook">
+        <div class="bar">
+          <h2>
+            作品年表
+            <i>
+              {ready[0].year} — {ready.at(-1)?.year}
+            </i>
+          </h2>
+          <div role="group" aria-label="按平台筛选" id="eras" hidden>
+            {[
+              ['all', '全部'],
+              ['pc98', 'PC-98'],
+              ['win', 'Windows'],
+            ].map(([key, name]) => (
+              <button
+                type="button"
+                data-era={key}
+                aria-pressed={key === 'all' ? 'true' : 'false'}
+                class:list={[{ active: key === 'all' }]}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="contents">
+          {ready.map((g) => (
+            <a
+              class="work"
+              data-platform={g.era ?? 'win'}
+              style={{ '--tone': g.theme?.accent }}
+              href={url('/' + g.id + '/')}
+            >
+              <span class="year">{g.year}</span>
+              <span class="work-name">
+                <svg class="mark" viewBox="-24 -24 48 48" aria-hidden="true" fill="currentColor">
+                  <circle r="22" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-width=".85" />
+                  <g set:html={workCrests[g.id]} />
+                </svg>
+                <b>
+                  {g.name}
+                  <small>{g.id.toUpperCase()}</small>
+                </b>
+                <i lang="en">{g.subtitle}</i>
+              </span>
+              <span class="incident">{g.incident}</span>
+              <em aria-hidden="true">→</em>
+            </a>
+          ))}
+        </div>
+        <p class="info totals">
+          目前收录 {ready.length} 部作品，{people} 位人物，{total} 条符卡释义。
         </p>
-        <a href={url('/th06/')} class="call">
-          从《红魔乡》读起
-        </a>
       </div>
-    </div>
-  </section>
-  <section id="works" class="w">
-    <div class="bar">
-      <h2>
-        作品年表
-        <i>
-          {ready[0].year} — {ready.at(-1)?.year}
-        </i>
-      </h2>
-      <div role="group" aria-label="按平台筛选" id="eras" hidden>
-        {[
-          ['all', '全部'],
-          ['pc98', 'PC-98'],
-          ['win', 'Windows'],
-        ].map(([key, name]) => (
-          <button
-            type="button"
-            data-era={key}
-            aria-pressed={key === 'all' ? 'true' : 'false'}
-            class:list={[{ active: key === 'all' }]}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-    </div>
-    <div class="contents">
-      {ready.map((g) => (
-        <a
-          class="work"
-          data-platform={g.era ?? 'win'}
-          style={{ '--tone': g.theme?.accent }}
-          href={url('/' + g.id + '/')}
-        >
-          <span class="small">{g.id.toUpperCase()}</span>
-          <span class="small">{g.year}</span>
-          <span>
-            <b>{g.name}</b>
-            <i lang="en">{g.subtitle}</i>
-          </span>
-          <span>{g.incident}</span>
-          <em aria-hidden="true">→</em>
-        </a>
-      ))}
-    </div>
-    <p class="info totals">
-      目前收录 {ready.length} 部作品，{people} 位人物，{total} 条符卡释义。
-    </p>
-  </section>
+      <HomeReading />
+    </section>
+  </div>
 </Base>
 <script>
   const eras = document.querySelector<HTMLElement>('#eras')!;
