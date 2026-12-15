@@ -56,14 +56,22 @@ src/data/index.ts          内容登记处
 src/lib/cards.ts           把数据表和解说合成符卡条目，缺解说会让构建失败
 src/lib/pattern.ts         按符名生成的弹幕纹样
 src/pages/                 首页、作品页、人物页、符卡页
-public/images/thXX/        图片（characters/ 和 scenes/）
+public/images/thXX/        图片的本地存放处（characters/ 和 scenes/），不进仓库
+src/data/images.json       已传到 R2 的图片清单，由上传脚本维护
 docs/image-prompts*.md     生图 prompt 清单，每作一份
 scripts/card-keys.mjs      列出某一作需要写解说的符名
+scripts/upload-images.mjs  把图片传到 R2 并更新清单
 ```
 
 ## 加图片
 
-按 `docs/image-prompts*.md` 里的文件名把图放进 `public/images/thXX/characters/` 或 `scenes/`，重新构建即可，占位图会自动换成真图。前作登场过的人物默认沿用前作的立绘。
+图片存在 Cloudflare R2 的桶 `gensokyo-assets` 里，通过 `https://gensokyo-img.robertji.com` 访问，不进仓库。
+
+1. 按 `docs/image-prompts*.md` 里的文件名把图放进 `public/images/thXX/characters/` 或 `scenes/`。这时本地 `npm run dev` 已经能看到。
+2. `npm run upload-images` 把新图和改过的图传上去，并更新 `src/data/images.json`。头一次用之前先 `npx wrangler login`。加 `-- --dry-run` 可以只看要传什么。
+3. 提交并推送 `src/data/images.json`，线上的占位图换成真图。
+
+前作登场过的人物默认沿用前作的立绘。换域名改 `src/lib/images.ts` 里的 `IMAGE_BASE`。
 
 ## 加新作品
 

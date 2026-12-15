@@ -3,3 +3,10 @@ dist/
 .astro/
 .DS_Store
 .wrangler/
+
+# 图片存在 R2（桶 gensokyo-assets），不进仓库。本地放在 public/images 下，用 npm run upload-images 上传
+public/images/**/*.webp
+public/images/**/*.avif
+public/images/**/*.jpg
+public/images/**/*.jpeg
+public/images/**/*.png
