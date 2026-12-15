@@ -119,7 +119,7 @@
   transform: translateX(6px);
 }
 .spring .work:is(:hover, :focus-visible) .mark {
-  transform: rotate(18deg);
+  transform: scale(1.08);
 }
 /* 作品年表 */
 .spring #works {
@@ -209,8 +209,10 @@
 }
 .spring .work .mark {
   grid-row: 1/3;
-  width: 46px;
-  height: 46px;
+  width: 56px;
+  height: 56px;
+  margin: -5px;
+  object-fit: contain;
   color: color-mix(in srgb, var(--tone) 63%, #3e3033);
 }
 .spring .work b {
@@ -339,8 +341,9 @@
     column-gap: 12px;
   }
   .spring .work .mark {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
+    margin: -4px;
   }
   .spring .work .year {
     font-size: 21px;
@@ -612,10 +615,12 @@
   }
   .spring .work .mark {
     position: absolute;
-    left: 5px;
-    top: 40px;
-    height: 26px;
-    width: 26px;
+    grid-row: auto;
+    left: 3px;
+    top: 38px;
+    width: 34px;
+    height: 34px;
+    margin: 0;
   }
   .spring .work em {
     grid-row: 1/3;
@@ -670,6 +675,9 @@
 @media (prefers-reduced-motion: reduce) {
   .spring * {
     transition: none !important;
+  }
+  .spring .work:is(:hover, :focus-visible) .mark {
+    transform: none;
   }
 }
 @media (min-width: 711px) and (max-width: 760px) {

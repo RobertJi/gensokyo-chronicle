@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SpringCover from '../components/SpringCover.astro';
 import HomeReading from '../components/HomeReading.astro';
+import { findImage } from '../lib/images';
 import { workCrests } from '../lib/workCrests';
 import '../styles/home.css';
 import { games } from '../data/games';
@@ -43,29 +44,50 @@ const total = all.reduce((n, d) => n + d.spellcards.length, 0);
           </div>
         </div>
         <div class="contents">
-          {ready.map((g) => (
-            <a
-              class="work"
-              data-platform={g.era ?? 'win'}
-              style={{ '--tone': g.theme?.accent }}
-              href={url('/' + g.id + '/')}
-            >
-              <span class="year">{g.year}</span>
-              <span class="work-name">
-                <svg class="mark" viewBox="-24 -24 48 48" aria-hidden="true" fill="currentColor">
-                  <circle r="22" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-width=".85" />
-                  <g set:html={workCrests[g.id]} />
-                </svg>
-                <b>
-                  {g.name}
-                  <small>{g.id.toUpperCase()}</small>
-                </b>
-                <i lang="en">{g.subtitle}</i>
-              </span>
-              <span class="incident">{g.incident}</span>
-              <em aria-hidden="true">→</em>
-            </a>
-          ))}
+          {ready.map((g, index) => {
+            const crest = findImage('crests/' + g.id);
+            return (
+              <a
+                class="work"
+                data-platform={g.era ?? 'win'}
+                style={{ '--tone': g.theme?.accent }}
+                href={url('/' + g.id + '/')}
+              >
+                <span class="year">{g.year}</span>
+                <span class="work-name">
+                  {crest ? (
+                    <img
+                      class="mark"
+                      src={url(crest)}
+                      alt=""
+                      width="56"
+                      height="56"
+                      decoding="async"
+                      loading={index < 5 ? 'eager' : 'lazy'}
+                    />
+                  ) : (
+                    <svg class="mark" viewBox="-24 -24 48 48" aria-hidden="true" fill="currentColor">
+                      <circle
+                        r="22"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-opacity=".48"
+                        stroke-width=".85"
+                      />
+                      <g set:html={workCrests[g.id]} />
+                    </svg>
+                  )}
+                  <b>
+                    {g.name}
+                    <small>{g.id.toUpperCase()}</small>
+                  </b>
+                  <i lang="en">{g.subtitle}</i>
+                </span>
+                <span class="incident">{g.incident}</span>
+                <em aria-hidden="true">→</em>
+              </a>
+            );
+          })}
         </div>
         <p class="info totals">
           目前收录 {ready.length} 部作品，{people} 位人物，{total} 条符卡释义。
