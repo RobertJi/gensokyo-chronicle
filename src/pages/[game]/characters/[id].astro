@@ -2,6 +2,8 @@
 import Base from '../../../layouts/Base.astro';
 import ImageSlot from '../../../components/ImageSlot.astro';
 import SpellCardItem from '../../../components/SpellCardItem.astro';
+import IcicleFall from '../../../components/IcicleFall.astro';
+import { hasPreview } from '../../../lib/spellPreview';
 import Tracks from '../../../components/Tracks.astro';
 import { games } from '../../../data/games';
 import { content, hasContent, type GameId } from '../../../data';
@@ -187,6 +189,7 @@ const notes = d.overview;
         </p>
       )}
     </section>
+    {cards.some(hasPreview) && <IcicleFall />}
     <nav class="siblings" aria-label="本作其他人物">
       {prev ? <a href={path + 'characters/' + prev.id + '/'}>← {prev.name}</a> : <span />}
       <a href={path + '#cast'}>人物名册</a>

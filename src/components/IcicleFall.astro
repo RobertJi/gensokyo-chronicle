@@ -1,0 +1,618 @@
+---
+import { findImage } from '../lib/images';
+import { url } from '../lib/url';
+
+const lake = findImage('th06/scenes/misty-lake');
+---
+
+<dialog id="ice-player" aria-labelledby="ice-title" aria-describedby="ice-note">
+  <div class="plate">
+    <div class="field" style={{ '--lake': lake ? 'url("' + url(lake) + '")' : 'none' }}>
+      <canvas width="432" height="504" role="img" aria-label="弹幕演示"></canvas>
+    </div>
+    <div class="notes">
+      <button type="button" class="close" aria-label="关闭演示">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="m3 3 14 14M17 3 3 17" />
+        </svg>
+      </button>
+      <div class="options modes" role="group" aria-label="演示模式">
+        <button type="button" aria-pressed="true">通关演示</button>
+        <button type="button" aria-pressed="false">弹幕观察</button>
+      </div>
+      <div class="title">
+        <h2 id="ice-title"></h2>
+        <i lang="en"></i>
+      </div>
+      <div class="compare">
+        <div class="options levels" role="group" aria-label="难度">
+          <button type="button" aria-pressed="false">Easy <span>仅蓝弹</span></button>
+          <button type="button" aria-pressed="true">Normal <span>五路黄弹</span></button>
+          <button type="button" aria-pressed="false">Hard <span>起手八向</span></button>
+          <button type="button" aria-pressed="false">Lunatic <span>起手十三向</span></button>
+        </div>
+        <p id="ice-note" aria-live="polite"></p>
+        <div class="references">
+          <span>轨迹模拟 · 实机对照</span>
+          <a href="https://www.bilibili.com/video/BV1cTeNzXERv/?t=150" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Easy 实机，约 2 分 30 秒">Easy ↗</a>
+          <a href="https://www.bilibili.com/video/BV1NW41147DH/?t=285" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Normal 实机，约 4 分 45 秒">Normal ↗</a>
+          <a hidden href="https://www.bilibili.com/video/BV19JVZ6QEjn/?t=279" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Hard 实机，约 4 分 39 秒">Hard ↗</a>
+          <a hidden href="https://www.bilibili.com/video/BV1dfvRBPE3S/?t=245" target="_blank" rel="noopener noreferrer" aria-label="在哔哩哔哩查看 Lunatic 实机，约 4 分 05 秒">Lunatic ↗</a>
+        </div>
+      </div>
+      <div class="player">
+        <div class="timeline">
+          <input type="range" min="0" step="1" value="0" aria-label="演示进度" />
+          <span class="time"></span>
+        </div>
+        <div class="controls">
+          <button type="button" class="toggle" aria-label="暂停" title="暂停" autofocus>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+              <path class="pause" d="M3 2h4v14H3zM11 2h4v14h-4z"></path>
+              <path class="play" d="M4 1 16 9 4 17Z"></path>
+            </svg>
+          </button>
+          <button type="button" class="restart" aria-label="重播" title="重播">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" />
+            </svg>
+          </button>
+          <button type="button" class="step" aria-label="下一帧" title="下一帧">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M3 3 13 10 3 17ZM14 3h2v14h-2z" />
+            </svg>
+          </button>
+          <div class="options speed" role="group" aria-label="播放速度">
+            <button type="button" aria-pressed="false" value="0.5">0.5×</button>
+            <button type="button" aria-pressed="true" value="1">1×</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import type { createIceScene } from '../lib/icicleFall';
+  import { bossSprites, drawPoster } from '../lib/spellPreview';
+  import {
+    dodgeStart, flight, hailWaveAt, iceBeat, isHail, levels, replayDuration as duration, type IceLevel,
+  } from '../lib/iceTimeline';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#ice-player');
+  if (dialog?.showModal) init(dialog);
+
+  function init(dialog: HTMLDialogElement) {
+    const entries = new Map<string, { button: HTMLButtonElement, drawBoss: (time: number) => void }>();
+    const title = dialog.querySelector<HTMLElement>('#ice-title')!;
+    const english = dialog.querySelector<HTMLElement>('.title i')!;
+    const references = dialog.querySelectorAll<HTMLAnchorElement>('.references a');
+    const buttons = dialog.querySelectorAll<HTMLButtonElement>('.levels button');
+    const canvas = dialog.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    for (const button of document.querySelectorAll<HTMLButtonElement>('button[aria-controls="ice-player"]')) {
+      const owner = button.closest<HTMLElement>('[data-person]')!.dataset.person!;
+      const sprite = bossSprites.get(owner);
+      if (!sprite) continue;
+      const id = button.dataset.preview!;
+      const start = id === 'hailstorm' ? 'Hard' : 'Normal';
+      drawPoster(button.querySelector('canvas')!, sprite, start);
+      entries.set(id, { button, drawBoss: sprite(ctx) });
+      button.hidden = false;
+      button.addEventListener('click', () => open(isHail(level) === isHail(start) ? level : start));
+    }
+    const entryFor = (value: IceLevel) => entries.get(isHail(value) ? 'hailstorm' : 'icicle-fall');
+    const toggle = dialog.querySelector<HTMLButtonElement>('.toggle')!;
+    const progress = dialog.querySelector('input')!;
+    const time = dialog.querySelector<HTMLElement>('.time')!;
+    const note = dialog.querySelector('#ice-note')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const fps = 60;
+    let replay = true;
+    progress.max = String(duration * fps);
+    let draw: ReturnType<typeof createIceScene>;
+    let level: IceLevel = 'Normal';
+    let playing = false, speed = 1, seconds = 0;
+    let request = 0, previous = 0;
+
+    const stamp = (s: number) => '0:' + Math.floor(s).toString().padStart(2, '0');
+    function explain() {
+      if (seconds >= flight(level).clear) return '弹幕消散，纸鹤无伤收取' + title.textContent + '。';
+      if (isHail(level)) {
+        const { angles, index, start } = hailWaveAt(seconds, level);
+        const moving = index === 7 && seconds - start >= 0.3;
+        if (!replay) return moving
+          ? '八波已出，琪露诺正在换位。上一轮的冰雹仍沿各自的方向落下。'
+          : `第 ${index + 1} 波 · ${angles.length} 向。浅蓝虚线标出发射方向，每束三颗冰雹。`;
+        if (seconds < 2.75) return level === 'Hard'
+          ? '八束冰雹向四周展开。纸鹤退到下方，等斜落的冰雹穿过中线。'
+          : '十三束冰雹同时展开。纸鹤沿中线后退，给两侧交叉的冰雹留出空间。';
+        if (moving) return '琪露诺换位，旧弹仍在下落。纸鹤从空隙中移向下一个发射点下方。';
+        if (seconds < 8) return level === 'Hard'
+          ? '这一轮增至九向。纸鹤先上移，再退到右下方，避开交错的弹列。'
+          : '这一轮增至十四向。纸鹤在右下方小幅折返，穿过先后落下的弹列。';
+        return `这一轮增至 ${angles.length} 向。纸鹤贴近下方，在两列冰雹之间逐步向左移。`;
+      }
+      if (!replay) return level === 'Normal'
+        ? '蓝弹向两侧散开，分批折向下方。金色虚线标出五路黄弹的方向。'
+        : '蓝弹在两侧分批拐弯，在中线交叉。青圈标出这条路线的安全位置。';
+      if (level === 'Easy') return seconds < 2
+        ? '趁蓝弹还在向外散开，纸鹤沿中线向上飞。'
+        : '纸鹤停在琪露诺正下方。两侧蓝弹从身旁掠过，在身后交叉。';
+      if (seconds < dodgeStart) return '五路黄弹瞄准发射时的自机位置。纸鹤先向左移，再往上穿。';
+      const phase = (seconds - dodgeStart) % iceBeat.interval;
+      if (phase < 1.6) return '这两波黄弹隔得更近。趁它们飞向左侧，纸鹤向右回到中线。';
+      if (phase < 3.25) return '蓝弹在下方交叉。纸鹤先向左移，再沿着两列之间的空隙上穿。';
+      return '纸鹤退回中下方，引开下一轮黄弹。';
+    }
+    function render() {
+      draw(seconds, level, replay, entryFor(level)!.drawBoss);
+      const hint = explain();
+      if (note.textContent !== hint) note.textContent = hint;
+      progress.valueAsNumber = Math.round(seconds * fps);
+      const label = stamp(seconds) + ' / ' + stamp(duration);
+      if (time.textContent !== label) time.textContent = label;
+      progress.setAttribute('aria-valuetext', seconds.toFixed(2) + ' 秒');
+    }
+
+    function tick(now: number) {
+      if (previous) seconds = (seconds + (now - previous) * speed / 1000) % duration;
+      previous = now;
+      render();
+      request = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      cancelAnimationFrame(request);
+      previous = 0;
+      toggle.title = toggle.ariaLabel = playing ? '暂停' : '播放';
+      toggle.classList.toggle('paused', !playing);
+      if (dialog.open && playing && !document.hidden) request = requestAnimationFrame(tick);
+    }
+
+    function resize() {
+      if (!dialog.open) return;
+      // 保留小尺寸精灵的发丝和眼睛细节，低分屏也先以两倍分辨率绘制。
+      const scale = 2;
+      canvas.width = Math.round(canvas.clientWidth * scale);
+      canvas.height = Math.round(canvas.clientHeight * scale);
+      render();
+    }
+
+    function setLevel(next: IceLevel) {
+      level = next;
+      const hail = isHail(level);
+      const card = entryFor(level)!.button;
+      title.textContent = card.dataset.title!;
+      english.textContent = card.dataset.origin!;
+      dialog.classList.toggle('hail', hail);
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(level === levels[i])));
+      references.forEach((link, i) => {
+        link.hidden = isHail(levels[i]) !== hail;
+        if (level === levels[i]) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      const boss = card.dataset.owner!;
+      canvas.ariaLabel = replay ? '纸鹤躲开' + boss + '的弹幕，收取' + title.textContent : boss + '的' + title.textContent + '弹幕与难度对照标记';
+      if (dialog.open) render();
+    }
+
+    async function open(next: IceLevel) {
+      if (!ctx || !entryFor(next)) return;
+      if (!draw) {
+        const { createIceScene } = await import('../lib/icicleFall');
+        draw ??= createIceScene(canvas, ctx);
+      }
+      setLevel(next);
+      if (dialog.open) return;
+      dialog.showModal();
+      seconds = 0;
+      playing = !reduced.matches;
+      resize();
+      sync();
+    }
+
+    function options(selector: string, change: (choice: HTMLButtonElement, index: number) => void) {
+      const buttons = dialog.querySelectorAll<HTMLButtonElement>(selector);
+      buttons.forEach((button, index) => button.addEventListener('click', () => {
+        buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        change(button, index);
+      }));
+    }
+    const hashes = ['#icicle-fall-easy', '#icicle-fall', '#hailstorm', '#hailstorm-lunatic'];
+    buttons.forEach((button, i) => {
+      button.hidden = !entryFor(levels[i]);
+      button.addEventListener('click', () => {
+        setLevel(levels[i]);
+        if (hashes.includes(location.hash)) history.replaceState(null, '', hashes[i]);
+      });
+    });
+    options('.modes button', (_, index) => {
+      if (replay === (index === 0)) return;
+      replay = index === 0;
+      setLevel(level);
+    });
+    options('.speed button', (button) => speed = Number(button.value));
+    toggle.addEventListener('click', () => {
+      playing = !playing;
+      sync();
+    });
+    dialog.querySelector('.restart')!.addEventListener('click', () => {
+      seconds = 0;
+      playing = true;
+      render();
+      sync();
+    });
+    function seek(frame: number) {
+      playing = false;
+      seconds = frame / fps;
+      sync();
+      render();
+    }
+    progress.addEventListener('input', () => seek(progress.valueAsNumber));
+    dialog.querySelector('.step')!.addEventListener('click', () => {
+      seek((progress.valueAsNumber + 1) % (duration * fps));
+    });
+    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      sync();
+      if (hashes.includes(location.hash)) {
+        const trigger = entryFor(level)!.button;
+        history.replaceState(null, '', '#' + trigger.closest('article')!.id);
+        trigger.focus();
+      }
+    });
+    document.addEventListener('visibilitychange', sync);
+    new ResizeObserver(resize).observe(canvas);
+    function followLink() {
+      const index = hashes.indexOf(location.hash);
+      if (index >= 0) open(levels[index]);
+      else if (dialog.open) dialog.close();
+    }
+    window.addEventListener('hashchange', followLink);
+    followLink();
+  }
+</script>
+
+<style>
+  :global(html:has(#ice-player[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    color: var(--ink);
+    background: var(--bg);
+    padding: 0;
+    border: 0;
+    max-width: 96vw;
+    max-height: 96dvh;
+    overscroll-behavior: contain;
+    box-shadow: 0 20px 90px #01071a70;
+  }
+  dialog::backdrop {
+    background: #0a101bd9;
+    backdrop-filter: blur(5px);
+  }
+  .plate {
+    --panel: clamp(274px, 47vw, 340px);
+    display: grid;
+    grid-template-columns: min(550px, 74dvh, 94vw - var(--panel)) var(--panel);
+    background: #061533;
+  }
+  .field {
+    aspect-ratio: 6 / 7;
+    position: relative;
+    align-self: center;
+    background-color: #243765;
+    background-image: linear-gradient(105deg, #11091adb, #0a1031bb 48%, #080d4fc9), var(--lake);
+    background-blend-mode: normal, luminosity;
+    background-position: 60% center;
+    background-size: cover;
+  }
+  .field::after {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid #b7efff54;
+    pointer-events: none;
+  }
+  canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+  }
+  .notes {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    padding: clamp(22px, 5dvh, 44px) 32px 28px;
+    gap: 22px;
+  }
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+  }
+  .title {
+    margin-block: auto;
+  }
+  .title h2 {
+    font-size: 36px;
+    letter-spacing: 0.04em;
+  }
+  .hail .title h2 {
+    font-size: 30px;
+    letter-spacing: 0;
+  }
+  .title i {
+    display: block;
+    font-size: 26px;
+    margin-top: 6px;
+    color: var(--soft);
+  }
+  .compare {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    margin-bottom: auto;
+  }
+  .options, .controls, .timeline {
+    display: flex;
+    align-items: center;
+    font: 14px/1.4 var(--ui);
+  }
+  .options button {
+    flex: 1;
+    height: 40px;
+  }
+  .modes {
+    gap: 22px;
+    align-self: flex-start;
+    color: var(--soft);
+  }
+  .modes button {
+    flex: none;
+    height: 34px;
+  }
+  .modes [aria-pressed='true'] {
+    color: var(--red);
+    font-weight: 600;
+    box-shadow: 0 1px var(--red);
+  }
+  .levels {
+    border: 1px solid var(--line);
+  }
+  .levels button {
+    white-space: nowrap;
+    height: 52px;
+    padding: 0;
+  }
+  .levels span {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .levels [aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--red);
+    box-shadow: 0 0 0 1px var(--red);
+  }
+  .compare p {
+    margin-top: 18px;
+    font-size: 16px;
+    min-height: 5.55em;
+    line-height: 1.85;
+  }
+  .references {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font: 12px/1.7 var(--ui);
+    color: var(--soft);
+  }
+  .references a {
+    color: var(--red);
+    text-underline-offset: 3px;
+  }
+  .references a:hover, .references a[aria-current='true'] {
+    text-decoration: underline;
+  }
+  .timeline {
+    gap: 16px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+  .timeline input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    accent-color: var(--red);
+    margin: 0;
+  }
+  .controls {
+    margin-top: 8px;
+    gap: 4px;
+  }
+  .controls > button {
+    display: grid;
+    place-items: center;
+    height: 42px;
+    width: 42px;
+    border-radius: 50%;
+  }
+  .toggle {
+    color: var(--bg);
+    background: var(--red);
+    margin-right: 6px;
+  }
+  .toggle:hover {
+    background: #781e28;
+  }
+  .toggle:focus-visible, .levels button:focus-visible {
+    outline-color: var(--red);
+  }
+  .paused .pause, .toggle:not(.paused) .play {
+    display: none;
+  }
+  .speed {
+    margin-left: auto;
+    color: var(--soft);
+    min-width: 94px;
+  }
+  .speed [aria-pressed='true'] {
+    color: var(--red);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  @media (max-width: 810px), (max-height: 550px) {
+    .levels button {
+      font-size: 13px;
+    }
+    .levels span {
+      font-size: 11px;
+    }
+    .notes {
+      padding: 20px 24px;
+      gap: 14px;
+    }
+    .compare {
+      padding-top: 16px;
+    }
+    .compare p {
+      margin-top: 10px;
+      font-size: 15px;
+      line-height: 1.65;
+      min-height: 3.3em;
+    }
+    .title h2 {
+      font-size: 28px;
+    }
+    .hail .title h2 {
+      font-size: 26px;
+    }
+    .title i {
+      font-size: 22px;
+      margin-top: 0;
+    }
+    .controls {
+      margin-top: 0;
+    }
+    .close {
+      top: 8px;
+      right: 8px;
+    }
+  }
+  @media (max-width: 710px) and (orientation: portrait), (max-width: 510px) {
+    .plate {
+      width: min(94vw, 460px, max(268px, 76dvh - 208px));
+      grid-template-columns: 100%;
+    }
+    .notes {
+      padding: 14px 18px;
+      gap: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+    .compare, .player {
+      grid-column: 1 / -1;
+    }
+    .close {
+      color: white;
+      background: #081126a6;
+      border-radius: 50%;
+    }
+    .title {
+      grid-area: 1 / 1;
+    }
+    .title h2 {
+      font-size: 22px;
+    }
+    .title i {
+      display: none;
+    }
+    .modes {
+      grid-area: 1 / 2;
+      gap: 14px;
+      font-size: 13px;
+    }
+    .compare {
+      padding: 0;
+      border: 0;
+    }
+    .compare p {
+      font-size: 14px;
+    }
+    .references {
+      font-size: 11px;
+    }
+    .levels button {
+      height: 43px;
+    }
+    .hail .title h2 {
+      font-size: clamp(16px, 5vw, 22px);
+    }
+  }
+  @media (max-height: 705px) and (orientation: portrait) {
+    .plate {
+      width: min(94vw, max(256px, 76dvh - 165px));
+    }
+    .notes {
+      padding: 8px 12px;
+      gap: 4px;
+    }
+    .modes {
+      gap: 10px;
+      font-size: 12px;
+    }
+    .modes button {
+      height: 30px;
+    }
+    .title h2 {
+      font-size: 20px;
+    }
+    .hail .title h2 {
+      font-size: 15px;
+    }
+    .compare p {
+      margin-top: 4px;
+      line-height: 1.5;
+      min-height: 3em;
+    }
+    .timeline input {
+      height: 28px;
+    }
+  }
+  @media (max-height: 385px) and (orientation: landscape) {
+    .notes {
+      padding: 10px 16px;
+      gap: 8px;
+    }
+    .modes button {
+      height: 26px;
+    }
+    .close {
+      top: 0;
+      right: 0;
+    }
+    .compare {
+      padding-top: 0;
+      border: 0;
+    }
+    .compare p {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+  }
+</style>

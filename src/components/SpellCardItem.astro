@@ -2,6 +2,8 @@
 import type { SpellCard, Character } from '../data/types';
 import { patternSvg } from '../lib/pattern';
 import { url } from '../lib/url';
+import { hasPreview } from '../lib/spellPreview';
+import { findImage } from '../lib/images';
 interface Props {
   card: SpellCard;
   owner: Character;
@@ -11,11 +13,26 @@ interface Props {
 const { card: s, owner, gameId, hideOwner = false } = Astro.props;
 const svg = patternSvg(s.id + s.ja, s.motif, 'currentColor');
 const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')));
+const playable = hasPreview(s);
+const lake = playable && findImage('th06/scenes/misty-lake');
 ---
 
 <article class="entry" id={'card-' + s.id} data-person={s.owner}>
   <div class="sigil" style={{ '--tone': s.hue ?? owner.color }} set:html={svg} />
-  <div>
+  {playable && (
+    <button type="button" class="watch" hidden aria-haspopup="dialog" aria-controls="ice-player"
+      aria-label={'观看' + owner.name + '的' + s.zh + '弹幕演示'}
+      data-preview={s.preview} data-owner={owner.name} data-title={s.zh} data-origin={s.origin}>
+      <span class="stamp" aria-hidden="true" style={{ '--scene': lake ? 'url("' + url(lake) + '")' : 'none' }}>
+        <canvas width="432" height="504"></canvas>
+        <span class="play">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4 20 12 7 20Z" /></svg>
+        </span>
+      </span>
+      <span class="caption">弹幕演示</span>
+    </button>
+  )}
+  <div class:list={{ 'preview-heading': playable }}>
     <div class="by">
       <b>{s.label}</b>
       {!hideOwner && <a href={url('/' + gameId + '/characters/' + owner.id + '/')}>{owner.name}</a>}
@@ -41,3 +58,84 @@ const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')
     )}
   </div>
 </article>
+
+<style>
+  .sigil:has(+ .watch:not([hidden])) {
+    display: none;
+  }
+  .watch {
+    grid-column: 1;
+    grid-row: 1/4;
+    width: min(100%, 116px);
+    margin-top: 2px;
+    color: var(--red);
+    font: 500 14px/1.25 var(--ui);
+    letter-spacing: .08em;
+  }
+  .stamp {
+    display: block;
+    position: relative;
+    aspect-ratio: 6/7;
+    background: linear-gradient(120deg, #070d27e3, #0c1c46b8), var(--scene) 58% center/cover #193c66;
+    background-blend-mode: normal, luminosity;
+    box-shadow: 0 1px 3px #0002;
+  }
+  .stamp::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid #f7f4ec42;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .play {
+    position: absolute;
+    top: 61%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--bg);
+    background: #101935dd;
+    border: 1px solid #fffae6eb;
+    box-shadow: 0 1px 8px #0003;
+  }
+  .play svg {
+    width: 61%;
+  }
+  .watch:is(:hover, :focus-visible) .play {
+    background: var(--red);
+  }
+  .caption {
+    display: inline-block;
+    margin-top: 9px;
+  }
+  .watch:hover .caption {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 710px) {
+    .watch {
+      grid-row: 1;
+      font-size: 12px;
+      letter-spacing: .03em;
+    }
+    .stamp::before { inset: 2px; }
+    .play { width: 39%; }
+    .caption { margin-top: 5px; }
+    .preview-heading { container-type: inline-size; }
+    .preview-heading h3 {
+      text-wrap: balance;
+      font-size: clamp(17px, 7.55cqi, 21px);
+      letter-spacing: 0;
+      line-height: 1.5;
+      margin: 9px 0 8px;
+    }
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SpellCardItem from '../../components/SpellCardItem.astro';
+import IcicleFall from '../../components/IcicleFall.astro';
+import { hasPreview } from '../../lib/spellPreview';
 import { games } from '../../data/games';
 import { content, hasContent, type GameId } from '../../data';
 import { url } from '../../lib/url';
@@ -12,6 +14,7 @@ export function getStaticPaths() {
 const { game } = Astro.props;
 const data = content[game.id as GameId];
 const cards = data.spellcards;
+const demoCount = cards.filter(hasPreview).length;
 const byId = Object.fromEntries(data.characters.map((c) => [c.id, c]));
 const owners = data.cast.filter((id) => cards.some((c) => c.owner === id));
 const groups = [...new Set(cards.map((s) => s.group))].map((label) => ({
@@ -43,7 +46,9 @@ const notes = data.overview.groupNotes;
           <summary>读法与难度说明</summary>
           <p>
             日文原名下列出中文译名。E、N、H、L 分别指 Easy、Normal、Hard、Lunatic。EX、PH、LW、OD 分别指
-            Extra、Phantasm、Last Word、OverDrive。纹样根据符名生成，仅作装饰。{data.overview.cardsNote}
+            Extra、Phantasm、Last Word、OverDrive。{demoCount
+              ? '带播放图标的封面取自本站弹幕模拟，其他纹样仅作装饰。'
+              : '纹样根据符名生成，仅作装饰。'}{data.overview.cardsNote}
           </p>
         </details>
       )}
@@ -63,6 +68,16 @@ const notes = data.overview.groupNotes;
               <option value={i}>{g.label}</option>
             ))}
           </select>
+          {demoCount > 0 && (
+            <button type="button" class="demo-toggle" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="9" stroke="currentColor" fill="none" />
+                <path class="off" d="M8 5.8 14 10l-6 4.2Z" fill="currentColor" />
+                <path class="on" d="M5.5 10l3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+              只看弹幕演示<span>{demoCount}</span>
+            </button>
+          )}
           <span class="info" aria-live="polite">
             共 {cards.length} 条
           </span>
@@ -94,6 +109,7 @@ const notes = data.overview.groupNotes;
       </>
     )}
   </div>
+  {demoCount > 0 && <IcicleFall />}
 </Base>
 <script>
   const tools = document.querySelector<HTMLElement>('.actions');
@@ -102,6 +118,9 @@ const notes = data.overview.groupNotes;
     const group = tools.querySelector<HTMLSelectElement>('.group')!;
     const query = tools.querySelector('input')!;
     const count = tools.querySelector<HTMLElement>('.info')!;
+    const demos = tools.querySelector<HTMLButtonElement>('.demo-toggle');
+    const available = demos?.querySelector('span');
+    if (demos) demos.ariaPressed = String(new URLSearchParams(location.search).get('demos') === '1');
     const side = document.querySelector<HTMLElement>('.side')!;
     const buttons = side.querySelectorAll('button');
     const empty = document.querySelector<HTMLElement>('.empty')!;
@@ -111,31 +130,55 @@ const notes = data.overview.groupNotes;
       items: Array.from(section.querySelectorAll<HTMLElement>('.entry'), (el) => ({
         el,
         text: normalize(el.textContent ?? ''),
+        demo: !!el.querySelector('[data-preview]'),
       })),
     }));
     function filter() {
       const search = normalize(query.value);
+      const onlyDemos = demos?.ariaPressed === 'true';
+      const counts = [0];
+      let total = 0, playable = 0;
+      for (const { section, items } of groups) {
+        const selected = group.value === '0' || group.value === section.dataset.group;
+        let visible = 0;
+        for (const { el, text, demo } of items) {
+          const match = (!owner.value || el.dataset.person === owner.value) && text.includes(search);
+          if (demo && match && selected) playable++;
+          el.hidden = !match || (onlyDemos && !demo);
+          if (!el.hidden) visible++;
+        }
+        section.hidden = !visible || !selected;
+        if (selected) total += visible;
+        counts.push(visible);
+        counts[0] += visible;
+      }
       buttons.forEach((button, i) => {
         const selected = group.selectedIndex === i;
         button.classList.toggle('active', selected);
         button.setAttribute('aria-pressed', String(selected));
-      });
-      let total = 0;
-      for (const { section, items } of groups) {
-        let visible = 0;
-        for (const { el, text } of items) {
-          el.hidden = !!((owner.value && el.dataset.person !== owner.value) || !text.includes(search));
-          if (!el.hidden) visible++;
+        if (demos) {
+          button.querySelector('span')!.textContent = String(counts[i]);
+          button.hidden = group.options[i].hidden = onlyDemos && i > 0 && !counts[i] && !selected;
         }
-        section.hidden = !visible || (group.value !== '0' && group.value !== section.dataset.group);
-        if (!section.hidden) total += visible;
-      }
+      });
+      if (available) available.textContent = String(playable);
       count.textContent = '共 ' + total + ' 条';
       empty.hidden = total > 0;
     }
-    function clearFilters() {
+    function setDemos(only: boolean, keepAnchor = false) {
+      if (!demos) return;
+      demos.ariaPressed = String(only);
+      if (location.protocol === 'file:') return;
+      const url = new URL(location.href);
+      if (only) url.searchParams.set('demos', '1');
+      else url.searchParams.delete('demos');
+      if (!keepAnchor && url.hash.startsWith('#card-')) url.hash = '';
+      history.replaceState(null, '', url);
+    }
+    function clearFilters(keepAnchor = false) {
       query.value = owner.value = '';
       group.selectedIndex = 0;
+      setDemos(false, keepAnchor);
       filter();
     }
     buttons.forEach((button, i) =>
@@ -147,18 +190,65 @@ const notes = data.overview.groupNotes;
     );
     query.addEventListener('input', filter);
     group.addEventListener('change', filter);
+    demos?.addEventListener('click', () => {
+      setDemos(demos.ariaPressed !== 'true');
+      filter();
+    });
     owner.addEventListener('change', filter);
-    empty.querySelector('button')!.addEventListener('click', clearFilters);
+    empty.querySelector('button')!.addEventListener('click', () => clearFilters());
     tools.hidden = side.hidden = false;
     filter();
     function showTarget() {
       const id = location.hash.slice(1);
       if (!id.startsWith('card-')) return;
       const entry = document.getElementById(id);
-      if (entry?.closest('[hidden]')) clearFilters();
+      if (entry?.closest('[hidden]')) clearFilters(true);
       entry?.scrollIntoView();
     }
     window.addEventListener('hashchange', showTarget);
     showTarget();
   }
 </script>
+
+<style>
+  .demo-toggle {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 13px;
+    color: var(--red);
+    border: 1px solid #bea297;
+    letter-spacing: .03em;
+  }
+  .demo-toggle:is(:hover, [aria-pressed='true']) {
+    border-color: var(--red);
+    background: #972d3810;
+  }
+  .demo-toggle span {
+    font-size: 13px;
+    padding-left: 10px;
+    border-left: 1px solid #c6b3a6;
+    line-height: 1;
+  }
+  .demo-toggle[aria-pressed='true'] .off,
+  .demo-toggle[aria-pressed='false'] .on { display: none; }
+  @media (min-width: 711px) and (max-width: 900px) {
+    .actions:has(.demo-toggle) { gap: 10px; }
+    .actions:has(.demo-toggle) input { width: 218px; }
+    .actions:has(.demo-toggle) select { width: 160px; }
+  }
+  @media (max-width: 710px) {
+    .actions:has(.demo-toggle) { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+    .demo-toggle {
+      grid-column: 1;
+      font-size: 13px;
+      padding: 0 6px;
+      min-height: 36px;
+      gap: 5px;
+    }
+    .demo-toggle span { font-size: 12px; padding-left: 6px; }
+    .demo-toggle + .info { grid-column: 2; justify-self: end; }
+  }
+</style>

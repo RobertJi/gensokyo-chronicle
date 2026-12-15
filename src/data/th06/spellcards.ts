@@ -36,14 +36,14 @@ const notes: Record<string, CardNote> = {
     pattern: "蓝、绿、红三色的环形弹幕交叉着展开，之后接一轮瞄准自机的弹。",
   },
   "氷符「アイシクルフォール」": {
-    zh: "冰符「冰瀑」", origin: "Icicle Fall", motif: "rain",
+    zh: "冰符「冰瀑」", origin: "Icicle Fall", motif: "rain", preview: "icicle-fall",
     meaning: "Icicle Fall，坠落的冰柱。",
     pattern: "冰柱弹从两侧向中间斜着落下。Easy 难度没有正面的那排弹，贴在琪露诺正下方就完全打不到，这是系列里最出名的安全点。",
   },
   "雹符「ヘイルストーム」": {
-    zh: "雹符「冰雹暴风」", origin: "Hailstorm", motif: "rain",
+    zh: "雹符「冰雹暴风」", origin: "Hailstorm", motif: "rain", preview: "hailstorm",
     meaning: "Hailstorm，雹暴。冰符「冰瀑」在高难度下的替代。",
-    pattern: "冰弹先向两侧散开，再拐弯朝下砸落，轨迹交错。",
+    pattern: "冰雹向四周成束射出，每束三颗，随后交错落下。Hard 起手八向，Lunatic 起手十三向。每打完八波，琪露诺就换一次位置，下一轮弹路更多、弹速更快。",
   },
   "凍符「パーフェクトフリーズ」": {
     zh: "冻符「完美冻结」", origin: "Perfect Freeze", motif: "burst",

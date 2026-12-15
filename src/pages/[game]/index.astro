@@ -6,6 +6,7 @@ import Tracks from '../../components/Tracks.astro';
 import { games } from '../../data/games';
 import { content, hasContent, type GameId } from '../../data';
 import { patternSvg } from '../../lib/pattern';
+import { hasPreview } from '../../lib/spellPreview';
 import { url } from '../../lib/url';
 import { findImage } from '../../lib/images';
 export function getStaticPaths() {
@@ -20,6 +21,7 @@ const o = data.overview;
 const t = game.theme!;
 const key = findImage(game.id + '/scenes/key-visual');
 const cards = data.spellcards;
+const demoCount = cards.filter(hasPreview).length;
 const teaser = cards.filter((s) => o.teaser.includes(s.id));
 const character = (id: string) => url('/' + game.id + '/characters/' + id + '/');
 const cardLink = url('/' + game.id + '/spellcards/');
@@ -200,6 +202,11 @@ const chapters = [
           读全部 {cards.length} 条符卡释义
         </a>
       )}
+      {demoCount > 0 && (
+        <a class="call demo-link" href={cardLink + '?demos=1'}>
+          观看弹幕演示 · {demoCount}
+        </a>
+      )}
     </section>
     <section id="system" class="section">
       <h2>
@@ -233,3 +240,17 @@ const chapters = [
     )}
   </div>
 </Base>
+
+<style>
+  .demo-link {
+    color: var(--red);
+    margin-inline-start: 28px;
+  }
+  @media (max-width: 480px) {
+    .demo-link {
+      display: flex;
+      width: fit-content;
+      margin-inline-start: 0;
+    }
+  }
+</style>
