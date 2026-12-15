@@ -1,0 +1,208 @@
+---
+import type { Game } from '../data/games';
+interface Props {
+  game?: Game;
+}
+const { game } = Astro.props;
+const t = game?.theme;
+const hero = t?.hero;
+const dark = t?.mode === 'dark';
+const golden = t?.glow ?? '#906d3d';
+const red = t?.accent ?? '#ad3d36';
+const ink = t ? (dark ? t.bgDeep : t.ink) : '#233339';
+const paper = t?.bg ?? '#f7f4ec';
+const list = (k: number) => Array.from({ length: k }, (_, i) => i);
+let seed = 4123 + (game?.no ?? 0) * 9973;
+const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+const ridge = (height: number, amplitude: number, phase: number) => {
+  let d = 0;
+  return (
+    'M-1 472 ' +
+    list(351)
+      .map((i) => {
+        d = d * 0.91 + (random() - 0.5) * 7;
+        const y =
+          height +
+          amplitude *
+            (0.52 * Math.sin(i * 0.042 + phase) +
+              0.32 * Math.sin(i * 0.095 + phase) +
+              0.16 * Math.sin(i * 0.205) -
+              0.005 * (i - 170)) +
+          d;
+        return 'L' + i * 3 + ' ' + Math.round(y);
+      })
+      .join('') +
+    'V472Z'
+  );
+};
+const leaves = hero === 'blossom' || hero === 'autumn';
+const sun = hero === 'full-moon' ? '#fff6d6' : (t?.glow ?? '#b53831');
+---
+
+<svg class="scape" aria-hidden="true" viewBox="0 0 1050 470" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="disk" x2="0" y2="1">
+      <stop stop-color={sun} />
+      <stop offset="1" stop-color={t?.accent ?? '#df8e67'} />
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color={t?.surface ?? '#dfd8c6'} />
+      <stop offset="1" stop-color={paper} />
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <g id="pine" fill={ink}>
+      <path d="M-1 0L0 -100L2 0Z" />
+      {list(19).map((i) => {
+        const b = (2 + i * 0.82) * (0.8 + random() * 0.5),
+          y = i * 4 - 95;
+        return (
+          <path
+            transform={`translate(0 ${y}) scale(${b.toFixed(1)} 1)`}
+            d="M0 -5L-.56 3L-.44 2L-1 10L-.2 7L-.3 9L0 9L1 12L.4 4L.56 5Z"
+          />
+        );
+      })}
+    </g>
+    <g id="trail">
+      {list(13).map((k) => (
+        <ellipse
+          transform={`rotate(${k * 2.5})`}
+          cx="0"
+          cy={-136 - k * 11}
+          rx={1 + k * 0.17}
+          ry={1 + k * 0.28}
+          opacity={0.72 - k * 0.035}
+        />
+      ))}
+    </g>
+  </defs>
+  <circle cx="630" cy="202" r="125" fill="url(#disk)" />
+  {hero === 'pc98' && (
+    <g fill={ink}>
+      <path d="M630 77 A125 125 0 0 1 630 327 A62.5 62.5 0 0 1 630 202 A62.5 62.5 0 0 0 630 77" />
+      <circle cx="630" cy="140" r="14" />
+      <circle cx="630" cy="264" r="14" fill={golden} />
+    </g>
+  )}
+  <g transform="translate(630,202)">
+    <g class="orbit">
+      {[149, 154, 204, 250].map((r, i) => (
+        <circle
+          r={r}
+          fill="none"
+          stroke={golden}
+          opacity=".6"
+          stroke-width=".6"
+          stroke-dasharray={i % 2 ? '2 5' : 'none'}
+        />
+      ))}
+      {list(16).map((i) => (
+        <use href="#trail" fill={i % 2 ? red : golden} transform={`rotate(${i * 22.5})`} />
+      ))}
+      {list(8).map((i) => (
+        <path
+          transform={`rotate(${i * 45})`}
+          d="M0 -214L2 -206L7 -204L2 -202L0 -194L-2 -202L-7 -204L-2 -206Z"
+          fill={golden}
+        />
+      ))}
+    </g>
+  </g>
+  {list(15).map(() => (
+    <path
+      fill={paper}
+      opacity={(0.2 + random() * 0.5).toFixed(1)}
+      d={`M${Math.round(random() * 560 + 180)} ${Math.round(random() * 120 + 170)}q65 -5 121 0l75 1Z`}
+    />
+  ))}
+  {list(11).map(() => (
+    <path
+      d="M0 0Q5 -1 9 4Q12 0 17 -2Q12 2 9 6Q5 2 0 0"
+      transform={`translate(${Math.round(274 + random() * 210)} ${Math.round(105 + random() * 110)}) rotate(${Math.round(12 - random() * 37)}) scale(${(0.42 + random() * 0.6).toFixed(2)})`}
+      fill={dark ? golden : '#5b5146'}
+    />
+  ))}
+  <path d={ridge(295, 66, 0.4)} fill={t ? red : '#d7d3c4'} opacity={t ? 0.42 : 1} />
+  <path d={ridge(322, 47, 3)} fill={t ? t.accent2 : '#b5beb6'} opacity={t ? 0.32 : 1} />
+  <path d={ridge(340, 34, 1.1)} fill={t ? ink : '#859d97'} opacity={t ? 0.75 : 1} />
+  <path d="M0 346H1050V470H0Z" fill="url(#lake)" />
+  {list(155).map((i) => (
+    <path
+      d={`M${Math.round(i < 110 ? random() * 1020 : 612 - random() * 72)} ${Math.round(347 + random() * 122)}h${Math.round(random() * 87 + 9)}`}
+      stroke={i < 110 ? (random() > 0.55 ? paper : ink) : red}
+      opacity={i < 110 ? 0.19 : 0.39}
+    />
+  ))}
+  {(!game || hero === 'autumn' || hero === 'spirits') && (
+    <g transform="translate(704 224) rotate(-2)" fill="#672a2b">
+      <path d="M-70 12L-76 144H-63L-59 12H59L63 144H76L70 12Z" />
+      <path d="M-96 1Q0 16 96 1L89 14Q0 26 -89 14ZM-86 40H86V48H-86ZM-6 17H6V40H-6Z" />
+      <path
+        fill="#202d2e"
+        d="M-108 -6Q0 13 108 -6L102 4Q0 23 -102 4ZM-79 115H-60V147H-79ZM60 115H79V147H60Z"
+      />
+      <path stroke="#5a412e" stroke-width="2" d="M-66 56Q0 81 66 56" fill="none" />
+      {list(5).map((j) => (
+        <path
+          transform={`translate(${j * 24 - 48} ${68 - 2 * (j - 2) ** 2})`}
+          d="M-2 0H2V8H5L0 19L1 11H-2Z"
+          fill="#f9f2e6"
+        />
+      ))}
+      <rect x="-10" y="16" width="20" height="23" stroke="#c29c5a" stroke-width="2" fill="#392d29" />
+    </g>
+  )}
+  {hero === 'pyramid' && (
+    <g>
+      <path d="M453 350L677 144L829 350" fill={ink} />
+      <path d="M586 350L677 144L829 350" fill={red} />
+    </g>
+  )}
+  {hero === 'rainbow' && (
+    <g fill="none" stroke-width="7" opacity=".7">
+      {['#a74d70', '#d27859', '#dab557', '#81a473', '#618fb8', '#5d5c98'].map((c, i) => (
+        <path stroke={c} d={`M440 345A${216 - i * 7} ${216 - i * 7} 0 0 1 ${872 - i * 14} 345`} />
+      ))}
+    </g>
+  )}
+  {(leaves || hero === 'full-moon' || hero === 'scarlet-moon' || hero === 'needle') && (
+    <g fill={ink} transform={hero === 'needle' ? 'translate(0 437) scale(1 -1)' : undefined}>
+      <path d="M583 351V281H754V351ZM569 284Q623 264 667 228Q711 264 767 284ZM638 246V211H698V246ZM603 214Q652 195 668 167Q681 195 730 214Z" />
+      {list(9).map((k) => (
+        <rect x={596 + k * 17} y="298" width="6" height="17" fill={golden} opacity=".75" />
+      ))}
+    </g>
+  )}
+  <path
+    fill={ink}
+    d="M480 364L544 353L570 349L589 351L609 342L648 346L688 340L733 339L786 348L817 332L858 328L885 301L942 335L1051 300V374L685 369Z"
+  />
+  {list(47).map((i) => (
+    <use
+      href="#pine"
+      transform={`translate(${i < 32 ? 785 + Math.floor(random() * 278) : 509 + Math.floor(random() * 98)} 354) scale(${(0.22 + random() * (i < 32 ? 1.35 : 0.63)).toFixed(2)})`}
+    />
+  ))}
+  <path fill={ink} d="M585 470L723 451L722 446L795 436L851 417L882 411L918 400L1050 391V470Z" />
+  {list(21).map(() => (
+    <use
+      href="#pine"
+      transform={`translate(${852 + Math.floor(random() * 236)} 437) scale(${(0.3 + random() * 1.65).toFixed(2)})`}
+    />
+  ))}
+  <use href="#pine" transform="translate(970 423) scale(3.13)" />
+  <use href="#pine" transform="translate(1023 411) scale(3.8)" />
+  {leaves &&
+    list(65).map(() => (
+      <ellipse
+        rx="5"
+        ry="2"
+        fill={red}
+        opacity=".7"
+        transform={`translate(${410 + Math.floor(random() * 630)} ${Math.floor(random() * 435)}) rotate(${Math.floor(random() * 180)})`}
+      />
+    ))}
+  <rect width="100%" height="100%" filter="url(#grain)" opacity=".21" style="mix-blend-mode:multiply" />
+</svg>

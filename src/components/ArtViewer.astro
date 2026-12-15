@@ -1,0 +1,77 @@
+---
+/** 图片链接在禁用脚本时直接打开原图。 */
+---
+
+<dialog id="viewer" aria-label="插画大图">
+  <button type="button" aria-label="关闭大图" autofocus>
+    ×
+  </button>
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const full = viewer.querySelector('img')!;
+  const caption = viewer.querySelector('figcaption')!;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-art]')) {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !viewer.showModal) return;
+      event.preventDefault();
+      full.src = link.href;
+      full.alt = link.querySelector('img')?.alt ?? '插画';
+      caption.textContent = full.alt;
+      viewer.showModal();
+    });
+  }
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer || event.target === viewer.querySelector('button')) viewer.close();
+  });
+</script>
+<style>
+  dialog {
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: none;
+    background: transparent;
+    color: #fcf7ed;
+    overflow: visible;
+  }
+  dialog::backdrop {
+    background: #171317ed;
+  }
+  dialog img {
+    max-width: 93vw;
+    max-height: min(80dvh, max(50dvh, 100dvh - 8rem));
+    object-fit: contain;
+    margin: auto;
+  }
+  figcaption {
+    font-size: 14px;
+    max-width: min(90vw, 44em);
+    margin: 10px auto;
+    max-height: min(35dvh, 6rem);
+    overflow: auto;
+    text-align: center;
+    line-height: 1.65;
+  }
+  button {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    font: 32px/44px var(--ui);
+    color: white;
+    background: #211f23da;
+    width: 44px;
+    border-radius: 50%;
+  }
+  button:hover {
+    color: #fff;
+    background: var(--red);
+  }
+  :global(body:has(dialog[open])) {
+    overflow: hidden;
+  }
+</style>

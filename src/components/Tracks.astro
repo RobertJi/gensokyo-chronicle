@@ -1,13 +1,15 @@
 ---
 import type { Track } from '../data/types';
-interface Props { tracks: Track[] }
+interface Props {
+  tracks: Track[];
+}
 const { tracks } = Astro.props;
 ---
-<ul class="tracks">
-  {tracks.map((t) => (
-    <li>
-      <span class="use">{t.use}</span>
-      <span><span class="ja" lang="ja">{t.ja}</span>{t.zh.replace(/\s+/g, '') !== t.ja.replace(/\s+/g, '') && <span class="zh">{t.zh}</span>}</span>
-    </li>
-  ))}
-</ul>
+
+{tracks.map((t) => (
+  <div class="track">
+    <span class="info">{t.use}</span>
+    <span lang="ja">{t.ja}</span>
+    {t.ja.replace(/\s/g, '') !== t.zh.replace(/\s/g, '') && <span class="small soft">{t.zh}</span>}
+  </div>
+))}

@@ -1,15 +1,15 @@
 # 生图 prompt 清单（红魔乡）
 
-给负责生图的 agent 用。照这份清单出图，按指定文件名放进对应目录，用脚本传到 R2，再推送清单，网站会自动换掉占位图，不用改代码。
+本次《红魔乡》插画采用和纸水彩与细线笔触。下列各条描述配合统一风格使用。本地预览只需按文件名放入对应目录并重新构建。发布时再按下方流程同步到 R2。
 
 ## 交付规格
 
 - 人物立绘：竖图 3:4，建议 1200×1600，放到 `public/images/th06/characters/`
-- 主视觉：竖图 3:4，建议 1200×1600，放到 `public/images/th06/scenes/key-visual.webp`
+- 主视觉：约 2.1:1 横幅，主要建筑位于画面偏右，放到 `public/images/th06/scenes/key-visual.webp`
 - 场景图：横图 16:9，建议 1920×1080，放到 `public/images/th06/scenes/`
 - 格式用 `.webp`（也认 `.avif` `.jpg` `.png`），单张尽量压到 400 KB 以内
 - 文件名必须和下表完全一致，全小写
-- 场景图没放就不显示，人物立绘和主视觉没放会显示占位
+- 没有场景图时保留曲目。没有人物立绘时展示纹样，未提供主视觉时按作品主题绘制风景。
 
 ## 存放和上传
 
@@ -31,24 +31,32 @@
 
 ## 统一要求
 
-每条 prompt 末尾都接上这段风格描述，保证整套图是一个调子：
+《红魔乡》的实际生成提示由三段组成。先选下列构图说明（替换人物姓名），接上条目中的场景描述，最后加统一画风。使用内置图像生成工具，原图按比例保留，发布文件编码为 WebP。
+
+人物构图
 
 ```
-photorealistic, cinematic live-action still, 85mm lens, shallow depth of field, natural skin texture, detailed fabric, soft volumetric light, muted film color grade with deep crimson accents, high detail, no text, no watermark, no logo
+Vertical 3:4 portrait. Only one character, {人物姓名} from Touhou, fully clothed in canonical costume, expressive and natural age-appropriate proportions. Wholesome storybook depiction. Medium three-quarter portrait, center focus on face and gesture, entire head and headdress in image with 8% space above, detailed eyes and hair. Keep important details inside the middle 78 percent so it works cropped on a small screen. Background visibly painted, atmospheric and softer than the figure.
 ```
 
-负面提示（支持的话加上）：
+主视觉构图
 
 ```
-anime, cartoon, illustration, 3d render, text, watermark, logo, extra fingers, deformed hands, revealing clothing, gore
+Wide cinematic landscape, 2.1:1 banner. The entire scene is a horizontal panoramic view with the clock tower at 63 percent across the canvas. The castle takes the middle third of the composition. Place the big full red moon behind it, entirely inside the picture. Left third airy, dark and misty, just the lake and trees; low foreground reeds at the far right. Thin concentric circular trails of tiny gold points glint in sky like distant magic.
 ```
 
-注意事项：
+关卡构图
 
-- 这些是爱好者的二次创作，请生成原创的写实演绎，不要临摹或复刻任何官方立绘、游戏截图或既有同人图。
-- 所有人物穿着完整得体。外表年幼的角色（露米娅、大妖精、琪露诺、蕾米莉亚、芙兰朵露）按儿童的正常比例和神态来画，画面保持童话感。
-- 人物占画面主体，半身到七分身，头顶留一点空。网站会把图裁成 3:4。
-- 背景按各条里写的场景来，整体偏暗，方便和网站的深红底色衔接。
+```
+Wide cinematic 16:9 horizontal landscape, richly detailed environmental storytelling for a Japanese fantasy novel. Strong focal point in center with beautiful clarity at a small scale. Luminous reflected light, atmospheric depth, crisp perspective. No frame.
+```
+
+统一画风
+
+```
+An exquisite original Japanese fantasy doujinshi illustration for a literary collector’s edition of Touhou Project, Embodiment of Scarlet Devil (東方紅魔郷). A refined hand-painted anime book plate in traditional transparent watercolors and opaque gouache on fine ivory washi. Intricate tapered sepia nib outlines, beautifully controlled edges, granulating layered washes, deep indigo shadows, cinnabar and vermilion accents, tiny glints of pale gold. Quiet, haunting summer dusk, fine atmosphere, graceful hand-drawn character design and architecture. Natural light and shadow, woodblock-inspired silhouettes and fine textures. A single full bleed artwork, absolutely NO text, no labels, no border, no signature, no stamp, no collage, no 3D, no photograph.
+```
+
 
 ## 人物立绘
 
@@ -123,7 +131,7 @@ A girl who looks about ten years old, short blonde hair tied in a side ponytail,
 ### key-visual.webp｜雾之湖对岸的红魔馆
 
 ```
-A large scarlet-red western gothic mansion with a tall clock tower and very few windows, standing on an island in the middle of a wide lake. Thick red mist rises from the mansion and spreads across the night sky, a huge crimson full moon behind the clock tower, the red light reflected on the dark water. Seen from across the lake, vertical composition, the mansion in the upper half and the misty water in the lower half. No people.
+A large scarlet-red western gothic mansion with a tall clock tower and very few windows, standing on an island in the middle of a wide lake. Thick red mist rises from the mansion and spreads across the night sky, a huge crimson full moon behind the clock tower, the red light reflected on the dark water. Seen from across the lake, horizontal composition, the mansion in the upper half and the misty water in the lower half. No people.
 ```
 
 ## 场景图
@@ -147,6 +155,14 @@ The tall wrought-iron front gate and red brick walls of a scarlet gothic mansion
 ```
 
 ### library.webp｜4 面 大图书馆
+
+本关采用以下独立的完整提示，强调无人场景。
+
+```
+An uninhabited empty interior. Wide horizontal 16:9 architectural landscape painting. The viewer looks down from an upper mezzanine into an immense deserted gothic library. An endless canyon of dark mahogany bookcases, two iron spiral staircases, galleries, a ladder, ornate pointed vaults, leatherbound volumes, a cluster of miniature warm glowing oil lamps next to a tiny ancient book left open on an unoccupied wooden desk at the very bottom of the composition. Absolutely silent, forgotten and entirely unoccupied. The light comes only from lamps inside, in a room without windows. Fine dust glimmering like tiny stars deep in the vaults. Burgundy, ochre and ink-blue color harmony. A refined Japanese fantasy art book setting painting, hand-painted transparent watercolor and opaque gouache on fine ivory washi, intricate fine sepia nib lines for the architecture, traditional granulating washes, woodblock silhouettes, muted dark indigo and vermilion shadows, warm amber glow. A wide establishing shot, background painting only. Absolutely no humans, no characters, no figures, no faces, no portraits, no animals, no text, no signature, no frame.
+```
+
+插画册附录中的群像是首次生成结果，当时沿用前述统一风格与构图，场景描述如下。
 
 ```
 An enormous windowless library inside a mansion, towering dark wooden bookshelves stretching into darkness in every direction, rolling ladders, old leather-bound books, warm oil lamps and dust floating in the light, a heavy reading desk covered in open grimoires. No people.

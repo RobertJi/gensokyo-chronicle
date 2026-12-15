@@ -1,40 +1,20 @@
 ---
-import { findImage } from '../lib/images';
 import { url } from '../lib/url';
-
 interface Props {
-  /** public/images 下的路径，不含扩展名 */
-  stem: string;
-  /** 这张没有时改用的另一张（比如沿用前作的立绘） */
-  fallback?: string;
+  src: string;
   alt: string;
-  kind?: 'portrait' | 'scene';
-  color?: string;
-  emblem?: string;
-  note?: string;
+  kind: 'portrait' | 'scene' | 'key' | 'thumb';
   eager?: boolean;
 }
-const { stem, fallback, alt, kind = 'portrait', color, emblem, note, eager = false } = Astro.props;
-const src = findImage(stem) ?? (fallback ? findImage(fallback) : null);
-const rings = [18, 30, 42, 54];
+const { src, alt, kind, eager = false } = Astro.props;
 ---
-{src ? (
-  <div class={`slot ${kind}`}>
-    <img src={url(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-  </div>
-) : (
-  <div class={`slot ${kind} empty`} style={color ? `--c:${color}` : undefined} role="img" aria-label={`${alt}（图片待补）`} data-image-stem={stem}>
-    <svg class="rings" viewBox="0 0 120 120" aria-hidden="true">
-      {rings.map((r, k) => (
-        <g fill={color ?? 'currentColor'} opacity={0.25 + k * 0.12}>
-          {Array.from({ length: 8 + k * 6 }, (_, i) => {
-            const a = (i / (8 + k * 6)) * Math.PI * 2 + k * 0.4;
-            return <circle cx={(60 + Math.cos(a) * r).toFixed(1)} cy={(60 + Math.sin(a) * r).toFixed(1)} r={0.9 + k * 0.25} />;
-          })}
-        </g>
-      ))}
-    </svg>
-    {emblem && <span class="emblem" aria-hidden="true">{emblem}</span>}
-    <span class="note">{note ?? (kind === 'portrait' ? '立绘待补' : '场景图待补')}</span>
-  </div>
-)}
+
+<a class:list={['illustration', kind]} href={url(src)} data-art aria-label={'查看大图 · ' + alt}>
+  <img
+    src={url(src)}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+  />
+</a>

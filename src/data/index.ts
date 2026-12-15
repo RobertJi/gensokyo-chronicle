@@ -61,7 +61,14 @@ import * as th20Game from './th20/game';
 
 // 新增一作：在 src/data/thXX/ 下照着 th06 写三份数据，然后在这里登记，
 // 再把 games.ts 里这一作的 ready 改成 true。
-const pack = (characters: typeof th06Characters, spellcards: typeof th06Cards, game: typeof th07Game) => ({
+type Volume = Pick<typeof th07Game, 'cast' | 'stages' | 'otherTracks'> & {
+  overview: typeof th07Game.overview & {
+    stagesTitle?: string;
+    noCardsNote?: string;
+    playerCardsNote?: string;
+  };
+};
+const pack = (characters: typeof th06Characters, spellcards: typeof th06Cards, game: Volume) => ({
   characters,
   spellcards,
   overview: game.overview,
@@ -71,26 +78,26 @@ const pack = (characters: typeof th06Characters, spellcards: typeof th06Cards, g
 });
 
 export const content = {
-  th01: pack(th01Characters, th01Cards, th01Game as unknown as typeof th07Game),
-  th02: pack(th02Characters, th02Cards, th02Game as unknown as typeof th07Game),
-  th03: pack(th03Characters, th03Cards, th03Game as unknown as typeof th07Game),
-  th04: pack(th04Characters, th04Cards, th04Game as unknown as typeof th07Game),
-  th05: pack(th05Characters, th05Cards, th05Game as unknown as typeof th07Game),
-  th06: pack(th06Characters, th06Cards, th06Game as unknown as typeof th07Game),
+  th01: pack(th01Characters, th01Cards, th01Game),
+  th02: pack(th02Characters, th02Cards, th02Game),
+  th03: pack(th03Characters, th03Cards, th03Game),
+  th04: pack(th04Characters, th04Cards, th04Game),
+  th05: pack(th05Characters, th05Cards, th05Game),
+  th06: pack(th06Characters, th06Cards, th06Game),
   th07: pack(th07Characters, th07Cards, th07Game),
-  th08: pack(th08Characters, th08Cards, th08Game as unknown as typeof th07Game),
-  th09: pack(th09Characters, th09Cards, th09Game as unknown as typeof th07Game),
-  th10: pack(th10Characters, th10Cards, th10Game as unknown as typeof th07Game),
-  th11: pack(th11Characters, th11Cards, th11Game as unknown as typeof th07Game),
-  th12: pack(th12Characters, th12Cards, th12Game as unknown as typeof th07Game),
-  th13: pack(th13Characters, th13Cards, th13Game as unknown as typeof th07Game),
-  th14: pack(th14Characters, th14Cards, th14Game as unknown as typeof th07Game),
-  th15: pack(th15Characters, th15Cards, th15Game as unknown as typeof th07Game),
-  th16: pack(th16Characters, th16Cards, th16Game as unknown as typeof th07Game),
-  th17: pack(th17Characters, th17Cards, th17Game as unknown as typeof th07Game),
-  th18: pack(th18Characters, th18Cards, th18Game as unknown as typeof th07Game),
-  th19: pack(th19Characters, th19Cards, th19Game as unknown as typeof th07Game),
-  th20: pack(th20Characters, th20Cards, th20Game as unknown as typeof th07Game),
+  th08: pack(th08Characters, th08Cards, th08Game),
+  th09: pack(th09Characters, th09Cards, th09Game),
+  th10: pack(th10Characters, th10Cards, th10Game),
+  th11: pack(th11Characters, th11Cards, th11Game),
+  th12: pack(th12Characters, th12Cards, th12Game),
+  th13: pack(th13Characters, th13Cards, th13Game),
+  th14: pack(th14Characters, th14Cards, th14Game),
+  th15: pack(th15Characters, th15Cards, th15Game),
+  th16: pack(th16Characters, th16Cards, th16Game),
+  th17: pack(th17Characters, th17Cards, th17Game),
+  th18: pack(th18Characters, th18Cards, th18Game),
+  th19: pack(th19Characters, th19Cards, th19Game),
+  th20: pack(th20Characters, th20Cards, th20Game),
 };
 
 export type GameId = keyof typeof content;

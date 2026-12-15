@@ -2,107 +2,163 @@
 import Base from '../../layouts/Base.astro';
 import SpellCardItem from '../../components/SpellCardItem.astro';
 import { games } from '../../data/games';
-import { content, hasContent } from '../../data';
+import { content, hasContent, type GameId } from '../../data';
 import { url } from '../../lib/url';
-
 export function getStaticPaths() {
-  return games.filter((g) => g.ready && hasContent(g.id)).map((g) => ({ params: { game: g.id } }));
+  return games
+    .filter((g) => g.ready && hasContent(g.id))
+    .map((game) => ({ params: { game: game.id }, props: { game } }));
 }
-
-const { game: gameId } = Astro.params;
-const game = games.find((g) => g.id === gameId)!;
-const data = content[gameId as keyof typeof content];
+const { game } = Astro.props;
+const data = content[game.id as GameId];
+const cards = data.spellcards;
 const byId = Object.fromEntries(data.characters.map((c) => [c.id, c]));
-const owners = data.cast.filter((id) => data.spellcards.some((c) => c.owner === id));
-
-// 按出场顺序分组
-const groups: { key: string; cards: typeof data.spellcards[number][] }[] = [];
-for (const card of data.spellcards) {
-  let g = groups.find((x) => x.key === card.group);
-  if (!g) { g = { key: card.group, cards: [] }; groups.push(g); }
-  g.cards.push(card);
-}
+const owners = data.cast.filter((id) => cards.some((c) => c.owner === id));
+const groups = [...new Set(cards.map((s) => s.group))].map((label) => ({
+  label,
+  cards: cards.filter((s) => s.group === label),
+}));
+const selectors = [{ label: '全部分组', cards }, ...groups];
 const notes = data.overview.groupNotes;
-const hasLadder = data.spellcards.some((c) => c.diffs.some((d) => ['E', 'N', 'H', 'L'].includes(d)));
 ---
-<Base title={`符卡释义（${game.name}）`} description={`${game.name}全部符卡的名字含义与弹幕说明。`} game={game} current="cards">
-  <div class="wrap sc">
-    <header class="sc-head">
-      <p class="sc-crumb"><a href={url(`/${game.id}/`)}>{game.name}</a></p>
-      <h1>符卡释义</h1>
-      <p class="sc-lead">符卡是给弹幕起的名字。出招之前先宣言，名字里往往藏着神话、科学、小说和文字游戏。{data.spellcards.length > 0 ? `这一页把${game.name}的每一张都拆开来讲。` : data.overview.cardsLead}</p>
-      <div class="sc-filter" role="group" aria-label="按使用者筛选" hidden={data.spellcards.length === 0}>
-        <button type="button" class="on" data-owner="all" aria-pressed="true">全部<span>{data.spellcards.length}</span></button>
-        {owners.map((id) => (
-          <button type="button" data-owner={id} aria-pressed="false" style={`--c:${byId[id].color}`}>
-            {byId[id].name}<span>{data.spellcards.filter((c) => c.owner === id).length}</span>
-          </button>
-        ))}
-      </div>
-      <p class="sc-legend soft" hidden={data.spellcards.length === 0}>
-        {hasLadder && <span class="diffs" aria-hidden="true"><span class="on">E</span><span class="on">N</span><span>H</span><span>L</span></span>}
-        {hasLadder && '亮起的格子表示这张符卡在哪些难度出现，依次是 Easy、Normal、Hard、Lunatic。'}{data.overview.cardsNote}左侧的小图是按符名生成的纹样，只取个意思，不是游戏画面。
-      </p>
-    </header>
 
-    {groups.map((g) => (
-      <section class="sc-group" data-group>
-        <div class="sc-group-head">
-          <h2>{g.key}</h2>
-          {notes[g.key] && <p>{notes[g.key]}</p>}
+<Base
+  title={'符卡释义（' + game.name + '）'}
+  game={game}
+  current="cards"
+  hasCards={!!cards.length}
+  description={data.overview.cardsLead}
+>
+  <div class="w">
+    <div class="intro">
+      <div class="folio">
+        {game.id.toUpperCase()}　／　<a href={url('/' + game.id + '/')}>{game.name}</a>
+      </div>
+      <h1>
+        符卡释义<i lang="en">Spell Cards</i>
+      </h1>
+      <p>{cards.length ? '从符名里的神话、小说和文字游戏，读懂每一招的来历。' : data.overview.cardsLead}</p>
+      {cards.length > 0 && (
+        <details class="legend">
+          <summary>读法与难度说明</summary>
+          <p>
+            日文原名下列出中文译名。E、N、H、L 分别指 Easy、Normal、Hard、Lunatic。EX、PH、LW、OD 分别指
+            Extra、Phantasm、Last Word、OverDrive。纹样根据符名生成，仅作装饰。{data.overview.cardsNote}
+          </p>
+        </details>
+      )}
+    </div>
+    {cards.length > 0 && (
+      <>
+        <div class="actions" hidden>
+          <input type="search" aria-label="查找符卡" placeholder="搜符名、译名或典故" />
+          <select class="owner" aria-label="按人物筛选">
+            <option value="">全部人物</option>
+            {owners.map((id) => (
+              <option value={id}>{byId[id].name}</option>
+            ))}
+          </select>
+          <select class="group" aria-label="按分组筛选">
+            {selectors.map((g, i) => (
+              <option value={i}>{g.label}</option>
+            ))}
+          </select>
+          <span class="info" aria-live="polite">
+            共 {cards.length} 条
+          </span>
         </div>
-        <div class="sc-list">
-          {g.cards.map((card) => <SpellCardItem card={card} owner={byId[card.owner]} gameId={game.id} />)}
+        <div class="archive">
+          <nav class="side" aria-label="符卡分组" hidden>
+            {selectors.map((g, i) => (
+              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+                {g.label}
+                <span>{g.cards.length}</span>
+              </button>
+            ))}
+          </nav>
+          <div class="entries">
+            {groups.map((g, i) => (
+              <section data-group={i + 1} aria-label={g.label}>
+                <h2 class="group-title">{g.label}</h2>
+                {notes[g.label] && <p class="group-note">{notes[g.label]}</p>}
+                {g.cards.map((card) => (
+                  <SpellCardItem card={card} owner={byId[card.owner]} gameId={game.id} />
+                ))}
+              </section>
+            ))}
+            <p hidden class="empty">
+              没有找到匹配的符卡。<button type="button">重置筛选</button>
+            </p>
+          </div>
         </div>
-      </section>
-    ))}
+      </>
+    )}
   </div>
 </Base>
-
-<style>
-  .sc { padding-top: 7rem; }
-  .sc-crumb { font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); margin: 0 0 1.5rem; }
-  .sc-crumb a { text-underline-offset: 4px; }
-  .sc-head h1 { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: .06em; }
-  .sc-lead { font-size: 1.15rem; max-width: 32em; margin: 1.25rem 0 2.5rem; }
-  .sc-filter { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .sc-filter[hidden] { display: none; }
-  .sc-filter button {
-    font: inherit; font-family: var(--sans); font-size: .85rem; color: var(--ink); cursor: pointer;
-    background: transparent; border: 1px solid var(--line-strong); padding: .4em .9em;
-    transition: background .15s, border-color .15s;
-  }
-  .sc-filter button span { margin-left: .5em; font-size: .78em; color: var(--ink-soft); }
-  .sc-filter button:hover { border-color: var(--c, var(--accent)); }
-  .sc-filter button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .sc-filter button.on span { color: inherit; opacity: .8; }
-  .sc-legend[hidden] { display: none; }
-  .sc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-family: var(--sans); font-size: .8rem; margin: 1.5rem 0 0; max-width: 52em; line-height: 1.7; }
-
-  .sc-group { display: grid; grid-template-columns: 13rem 1fr; gap: clamp(1.5rem, 5vw, 4rem); margin-top: 4.5rem; align-items: start; }
-  .sc-group-head { position: sticky; top: 1.5rem; }
-  .sc-group-head h2 { font-size: 2rem; color: var(--accent); letter-spacing: .04em; }
-  .sc-group-head p { margin: .9rem 0 0; font-size: .86rem; line-height: 1.8; color: var(--ink-soft); }
-  .sc-list { border-bottom: 1px solid var(--line); }
-
-  @media (max-width: 56rem) {
-    .sc-group { grid-template-columns: 1fr; gap: 1rem; margin-top: 3.5rem; }
-    .sc-group-head { position: static; }
-  }
-</style>
-
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.sc-filter button');
-  const cards = document.querySelectorAll<HTMLElement>('.card');
-  const groups = document.querySelectorAll<HTMLElement>('[data-group]');
-  const apply = (owner: string) => {
-    buttons.forEach((b) => {
-      const on = b.dataset.owner === owner;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    cards.forEach((c) => { c.hidden = owner !== 'all' && c.dataset.owner !== owner; });
-    groups.forEach((g) => { g.hidden = !g.querySelector('.card:not([hidden])'); });
-  };
-  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.owner!)));
+  const tools = document.querySelector<HTMLElement>('.actions');
+  if (tools) {
+    const owner = tools.querySelector<HTMLSelectElement>('.owner')!;
+    const group = tools.querySelector<HTMLSelectElement>('.group')!;
+    const query = tools.querySelector('input')!;
+    const count = tools.querySelector<HTMLElement>('.info')!;
+    const side = document.querySelector<HTMLElement>('.side')!;
+    const buttons = side.querySelectorAll('button');
+    const empty = document.querySelector<HTMLElement>('.empty')!;
+    const normalize = (v: string) => v.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'), (section) => ({
+      section,
+      items: Array.from(section.querySelectorAll<HTMLElement>('.entry'), (el) => ({
+        el,
+        text: normalize(el.textContent ?? ''),
+      })),
+    }));
+    function filter() {
+      const search = normalize(query.value);
+      buttons.forEach((button, i) => {
+        const selected = group.selectedIndex === i;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      let total = 0;
+      for (const { section, items } of groups) {
+        let visible = 0;
+        for (const { el, text } of items) {
+          el.hidden = !!((owner.value && el.dataset.person !== owner.value) || !text.includes(search));
+          if (!el.hidden) visible++;
+        }
+        section.hidden = !visible || (group.value !== '0' && group.value !== section.dataset.group);
+        if (!section.hidden) total += visible;
+      }
+      count.textContent = '共 ' + total + ' 条';
+      empty.hidden = total > 0;
+    }
+    function clearFilters() {
+      query.value = owner.value = '';
+      group.selectedIndex = 0;
+      filter();
+    }
+    buttons.forEach((button, i) =>
+      button.addEventListener('click', () => {
+        group.selectedIndex = i;
+        filter();
+        tools?.scrollIntoView();
+      }),
+    );
+    query.addEventListener('input', filter);
+    group.addEventListener('change', filter);
+    owner.addEventListener('change', filter);
+    empty.querySelector('button')!.addEventListener('click', clearFilters);
+    tools.hidden = side.hidden = false;
+    filter();
+    function showTarget() {
+      const id = location.hash.slice(1);
+      if (!id.startsWith('card-')) return;
+      const entry = document.getElementById(id);
+      if (entry?.closest('[hidden]')) clearFilters();
+      entry?.scrollIntoView();
+    }
+    window.addEventListener('hashchange', showTarget);
+    showTarget();
+  }
 </script>

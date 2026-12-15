@@ -1,412 +1,235 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ImageSlot from '../../components/ImageSlot.astro';
+import Landscape from '../../components/Landscape.astro';
 import Tracks from '../../components/Tracks.astro';
 import { games } from '../../data/games';
-import { content, hasContent } from '../../data';
+import { content, hasContent, type GameId } from '../../data';
 import { patternSvg } from '../../lib/pattern';
 import { url } from '../../lib/url';
 import { findImage } from '../../lib/images';
-
 export function getStaticPaths() {
-  return games.filter((g) => g.ready && hasContent(g.id)).map((g) => ({ params: { game: g.id } }));
+  return games
+    .filter((g) => g.ready && hasContent(g.id))
+    .map((game) => ({ params: { game: game.id }, props: { game } }));
 }
-
-const { game: gameId } = Astro.params;
-const game = games.find((g) => g.id === gameId)!;
-const data = content[gameId as keyof typeof content];
+const { game } = Astro.props;
+const data = content[game.id as GameId];
 const byId = Object.fromEntries(data.characters.map((c) => [c.id, c]));
-const cast = data.cast.map((id) => byId[id]);
 const o = data.overview;
-const teaser = o.teaser.map((id) => data.spellcards.find((c) => c.id === id)).filter((c) => !!c);
-const hero = game.theme?.hero ?? 'none';
-// 头图里的花瓣 / 星点：按作品编号定种子，每次构建位置一致
-let seed = game.no * 9973;
-const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-const leafy = hero === 'blossom' || hero === 'autumn';
-const speckCount = leafy ? 46 : hero === 'full-moon' ? 70 : hero === 'ember' ? 60 : hero === 'sky' ? 15 : hero === 'spirits' ? 54 : hero === 'needle' ? 44 : 0;
-const specks = Array.from({ length: speckCount }, () => ({
-  x: (rnd() * 100).toFixed(2), y: (rnd() * 100).toFixed(2), r: (rnd() * 360).toFixed(0), s: (0.5 + rnd()).toFixed(2), o: (0.25 + rnd() * 0.6).toFixed(2),
-}));
+const t = game.theme!;
+const key = findImage(game.id + '/scenes/key-visual');
+const cards = data.spellcards;
+const teaser = cards.filter((s) => o.teaser.includes(s.id));
+const character = (id: string) => url('/' + game.id + '/characters/' + id + '/');
+const cardLink = url('/' + game.id + '/spellcards/');
+const chapters = [
+  ['story', '故事'],
+  ['cast', '人物'],
+  ['stages', o.stagesTitle ?? '关卡'],
+  ['cards', '符卡'],
+  ['system', '玩法'],
+  ...(o.remake ? [['remake', '重制版']] : []),
+];
 ---
-<Base title={game.name} description={o.lead} game={game} current="game">
-  <section class="g-hero">
-    <div class={`deco ${hero}`} aria-hidden="true">
-      <div class="orb"></div>
-      {hero === 'pc98' && (
-        <svg class="yinyang" viewBox="0 0 100 100">
-          <circle class="yy-a" cx="50" cy="50" r="48" />
-          <path class="yy-b" d="M50 2 A48 48 0 0 1 50 98 A24 24 0 0 1 50 50 A24 24 0 0 0 50 2 Z" />
-          <circle class="yy-a" cx="50" cy="74" r="7" />
-          <circle class="yy-b" cx="50" cy="26" r="7" />
-          <circle class="yy-ring" cx="50" cy="50" r="48" />
-        </svg>
-      )}
-      {specks.length > 0 && (
-        <svg class="specks" viewBox="0 0 100 100" preserveAspectRatio="none">
-          {specks.map((p, i) => leafy
-            ? <ellipse cx={p.x} cy={p.y} rx={0.55 * +p.s} ry={0.28 * +p.s} transform={`rotate(${p.r} ${p.x} ${p.y})`} opacity={p.o} />
-            : hero === 'sky'
-              ? <ellipse class={`ufo c${i % 3}`} cx={p.x} cy={(+p.y * 0.7).toFixed(2)} rx={0.5 * +p.s} ry={0.32 * +p.s} opacity={p.o} />
-              : hero === 'needle'
-              ? <rect x={p.x} y={p.y} width={0.07} height={(1.1 * +p.s).toFixed(2)} transform={`rotate(${18 + (i % 5) * 3} ${p.x} ${p.y})`} opacity={p.o} />
-              : hero === 'spirits'
-              ? <circle class={`sp c${i % 4}`} cx={p.x} cy={p.y} r={(0.2 * +p.s).toFixed(2)} opacity={p.o} />
-              : <circle cx={p.x} cy={p.y} r={(hero === 'ember' ? 0.11 : 0.07) * +p.s} opacity={p.o} />)}
-        </svg>
-      )}
-      <div class="mist"></div>
-    </div>
-    <div class="wrap g-hero-inner">
-      <div>
-        <p class="g-no">东方 Project 第 {game.no} 作<span>{game.year}</span></p>
-        <h1 class="g-title">{game.name}</h1>
-        <p class="g-sub latin" lang="en">{game.subtitle}</p>
-        <p class="g-lead">{o.lead}</p>
-        <div class="g-actions">
-          <a class="btn" href="#cast">认识登场人物</a>
-          {data.spellcards.length > 0 && <a class="btn ghost" href={url(`/${game.id}/spellcards/`)}>读符卡释义</a>}
-        </div>
-      </div>
-      <div class="g-key">
-        <ImageSlot stem={`${game.id}/scenes/key-visual`} alt={o.keyVisualAlt} kind="portrait" color={game.theme?.accent} emblem={o.keyVisualEmblem} note="主视觉待补" eager />
-      </div>
-    </div>
-  </section>
 
-  <section class="section">
-    <div class="wrap story">
-      <div>
-        <h2 class="section-title">故事</h2>
-        <div class="prose">
-          {o.intro.map((p) => <p>{p}</p>)}
+<Base title={game.name} description={o.lead} game={game} current="game" hasCards={!!cards.length}>
+  <div
+    class="night"
+    style={{
+      '--cover': t.bg,
+      '--cover-ink': t.ink,
+      '--edge': t.bgDeep,
+      '--glint': game.id === 'th06' ? '#f2c49c' : t.mode === 'dark' ? t.glow : t.inkSoft,
+    }}
+  >
+    <section class="cover">
+      {key ? <ImageSlot kind="key" src={key} alt={o.keyVisualAlt} eager /> : <Landscape game={game} />}
+      <div class="w lead">
+        <div class="tome">
+          <div class="folio">
+            {game.id.toUpperCase()}　／　{game.year}
+          </div>
+          <h1>{game.name}</h1>
+          <i lang="en">{game.subtitle}</i>
+          <p>{o.lead}</p>
         </div>
+      </div>
+    </section>
+  </div>
+  <nav class="w links" aria-label="本作目录">
+    {chapters.map(([id, name]) => (
+      <a href={'#' + id}>{name}</a>
+    ))}
+    <span class="small">
+      {data.cast.length} 位人物{cards.length > 0 && '　·　' + cards.length + ' 条释义'}
+    </span>
+  </nav>
+  <div class="w">
+    <section class="story section" id="story">
+      <div>
+        <h2>
+          故事<i lang="en">Prologue</i>
+        </h2>
+        {o.intro.map((p) => (
+          <p>{p}</p>
+        ))}
       </div>
       <dl class="facts">
-        {o.facts.map((f) => <div><dt>{f.dt}</dt><dd>{f.dd}</dd></div>)}
+        {o.facts.map((f) => (
+          <div>
+            <dt>{f.dt}</dt>
+            <dd>{f.dd}</dd>
+          </div>
+        ))}
       </dl>
-    </div>
-  </section>
-
-  <section class="section" id="cast">
-    <div class="wrap">
-      <h2 class="section-title">登场人物</h2>
-      <p class="section-lead">{o.castLead}</p>
-      <ul class="cast">
-        {cast.map((c) => (
-          <li>
-            <a href={url(`/${game.id}/characters/${c.id}/`)}>
-              <ImageSlot stem={`${game.id}/characters/${c.id}`} fallback={c.image} alt={`${c.name}：${c.look}`} color={c.color} emblem={c.emblem} />
-              <span class="cast-role">{c.role}</span>
-              <strong>{c.name}</strong>
-              <span class="cast-title">{!c.title || c.title.startsWith('（') ? c.species : c.title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <h2 class="section-title">{o.stagesTitle ?? '关卡'}</h2>
-      <p class="section-lead">{o.stagesLead}</p>
-      <ol class="stages">
-        {data.stages.map((s) => (
-          <li class="stage">
-            <div class="stage-head">
-              <span class="stage-label">{s.label}</span>
-              <span class="stage-place">{s.place}</span>
-            </div>
-            <div class="stage-body">
-              {s.titleJa
-                ? <><h3><span lang="ja">{s.titleJa}</span></h3><p class="stage-sub">{s.titleZh}{s.titleEn && <span class="latin" lang="en">{s.titleEn}</span>}</p></>
-                : <h3 class="stage-zh">{s.titleZh}</h3>}
-              <p class="stage-text">{s.text}</p>
-              <p class="stage-boss">
-                {s.midboss && <span>道中<br />{s.midboss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>}
-                {s.boss.length > 0 && <span>{s.bossLabel ?? '关底'}<br />{s.boss.map((id) => <a href={url(`/${game.id}/characters/${id}/`)}>{byId[id].name}</a>)}</span>}
-              </p>
-            </div>
-            <div class="stage-side">
-              {s.scene && findImage(`${game.id}/scenes/${s.scene}`) && (
-                <div class="stage-scene"><ImageSlot stem={`${game.id}/scenes/${s.scene}`} alt={s.place} kind="scene" /></div>
+    </section>
+    <section class="section" id="cast">
+      <h2>
+        登场人物<i lang="en">Characters</i>
+      </h2>
+      <p class="soft">{o.castLead}</p>
+      <div class="cast">
+        {data.cast.map((id) => {
+          const c = byId[id];
+          const image = findImage(game.id + '/characters/' + id) ?? (c.image ? findImage(c.image) : null);
+          const card = cards.find((s) => s.owner === id);
+          return (
+            <a href={character(id)}>
+              {image ? (
+                <img loading="lazy" decoding="async" class="thumb" src={url(image)} alt="" />
+              ) : (
+                <span
+                  class="sigil"
+                  style={{ '--tone': c.color }}
+                  set:html={patternSvg(id, card?.motif ?? 'ring', 'currentColor')}
+                />
               )}
-              <Tracks tracks={s.tracks} />
-            </div>
-          </li>
-        ))}
-      </ol>
-      {data.otherTracks.length > 0 && (
-      <div class="other-tracks">
-        <h3>其他曲目</h3>
-        <Tracks tracks={data.otherTracks} />
-      </div>
-      )}
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap cards-teaser">
-      <div>
-        <h2 class="section-title">符卡</h2>
-        <p class="section-lead">{o.cardsLead}</p>
-        {data.spellcards.length > 0 && <a class="btn" href={url(`/${game.id}/spellcards/`)}>读全部符卡释义</a>}
-      </div>
-      <ul class="teaser">
-        {teaser.map((c) => (
-          <li>
-            <a href={url(`/${game.id}/spellcards/#card-${c.id}`)}>
-              <span class="teaser-art" set:html={patternSvg(c.id + c.ja, c.motif, c.hue ?? byId[c.owner].color)} />
-              <span class="teaser-name" lang="ja">{c.ja}</span>
+              <div>
+                <b>{c.name}</b>
+                <span class="info">{!c.title || c.title.startsWith('（') ? c.species : c.title}</span>
+                <span class="info">{c.role}</span>
+              </div>
             </a>
-          </li>
+          );
+        })}
+      </div>
+    </section>
+    <section class="section" id="stages">
+      <h2>
+        {o.stagesTitle ?? '关卡与曲目'}
+        <i lang="en">{o.stagesTitle ? 'Music' : 'Stages'}</i>
+      </h2>
+      <p class="soft">{o.stagesLead}</p>
+      {data.stages.map((s) => {
+        const src = s.scene && findImage(game.id + '/scenes/' + s.scene);
+        return (
+          <article class="stage" id={'stage-' + s.id}>
+            <div>
+              <b class="no">{s.label}</b>
+              <div class="info">{s.place}</div>
+            </div>
+            <div>
+              <h3>{s.titleZh}</h3>
+              {s.titleJa && (
+                <div class="soft">
+                  <span lang="ja">{s.titleJa}</span> {s.titleEn && <i lang="en">{s.titleEn}</i>}
+                </div>
+              )}
+              <p>{s.text}</p>
+              {!!s.midboss?.length && (
+                <div class="boss info">
+                  道中{' '}
+                  {s.midboss.map((id) => (
+                    <a href={character(id)}>{byId[id].name}</a>
+                  ))}
+                </div>
+              )}
+              {s.boss.length > 0 && (
+                <div class="boss info">
+                  {s.bossLabel ?? '关底'}{' '}
+                  {s.boss.map((id) => (
+                    <a href={character(id)}>{byId[id].name}</a>
+                  ))}
+                </div>
+              )}
+              {src && s.tracks.length > 0 && (
+                <div class="stage-music">
+                  <Tracks tracks={s.tracks} />
+                </div>
+              )}
+            </div>
+            <div>
+              {src ? (
+                <ImageSlot kind="scene" src={src} alt={s.place || s.titleZh} />
+              ) : (
+                <Tracks tracks={s.tracks} />
+              )}
+            </div>
+          </article>
+        );
+      })}
+      {data.otherTracks.length > 0 && (
+        <div class="more">
+          <h3>其他曲目</h3>
+          <Tracks tracks={data.otherTracks} />
+        </div>
+      )}
+    </section>
+    <section class="section" id="cards">
+      <h2>
+        符卡<i lang="en">Spell Cards</i>
+      </h2>
+      <p>{o.cardsLead}</p>
+      {teaser.length > 0 && (
+        <div class="teasers">
+          {teaser.map((s) => (
+            <a href={cardLink + '#card-' + s.id}>
+              <span
+                class="sigil"
+                style={{ '--tone': s.hue ?? byId[s.owner].color }}
+                set:html={patternSvg(s.id + s.ja, s.motif, 'currentColor')}
+              />
+              <span lang="ja">{s.ja}</span>
+            </a>
+          ))}
+        </div>
+      )}
+      {cards.length > 0 && (
+        <a class="call" href={cardLink}>
+          读全部 {cards.length} 条符卡释义
+        </a>
+      )}
+    </section>
+    <section id="system" class="section">
+      <h2>
+        玩法要点<i lang="en">System</i>
+      </h2>
+      {o.system.map((s) => (
+        <div>
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+        </div>
+      ))}
+    </section>
+    {o.remake && (
+      <section id="remake" class="section">
+        <h2>
+          重制版<i lang="en">Remake</i>
+        </h2>
+        <h3>《{o.remake.name}》</h3>
+        <p class="info">
+          {o.remake.date}　／　{o.remake.platform}
+        </p>
+        {o.remake.text.map((p) => (
+          <p>{p}</p>
         ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <h2 class="section-title">玩法要点</h2>
-      <ul class="system">
-        {o.system.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}
-      </ul>
-    </div>
-  </section>
-
-  {o.remake && (
-  <section class="section">
-    <div class="wrap remake">
-      <div>
-        <h2 class="section-title">重制版</h2>
-        <p class="remake-name">《{o.remake.name}》</p>
-        <dl class="facts">
-          <div><dt>发售</dt><dd>{o.remake.date}</dd></div>
-          <div><dt>平台</dt><dd>{o.remake.platform}</dd></div>
-        </dl>
-      </div>
-      <div class="prose">
-        {o.remake.text.map((p) => <p>{p}</p>)}
-        {o.remake.link && <p><a href={url(o.remake.link.href)}>{o.remake.link.text}</a></p>}
-      </div>
-    </div>
-  </section>
-  )}
+        {o.remake.link && (
+          <a class="call" href={url(o.remake.link.href)}>
+            {o.remake.link.text}
+          </a>
+        )}
+      </section>
+    )}
+  </div>
 </Base>
-
-<style>
-  .g-hero { position: relative; overflow: hidden; min-height: min(100vh, 54rem); display: grid; align-items: center; background: linear-gradient(180deg, var(--bg-deep), var(--bg) 70%); border-bottom: 1px solid var(--line); }
-  .deco { position: absolute; inset: 0; pointer-events: none; }
-  .deco .orb { position: absolute; right: -8vw; top: -14vw; width: min(62vw, 46rem); aspect-ratio: 1; border-radius: 50%; }
-  .deco .specks { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .deco .mist { position: absolute; inset: auto -10% -1px -10%; height: 62%; }
-
-  /* 红魔乡：红月与红雾 */
-  .deco.scarlet-moon .orb {
-    background: radial-gradient(circle at 42% 44%, #ff8a8f 0%, var(--glow) 18%, var(--accent) 46%, #7a0b22 72%, #3a0612 100%);
-    box-shadow: 0 0 120px 40px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 320px 140px color-mix(in srgb, var(--accent) 22%, transparent);
-    opacity: .9;
-  }
-  .deco.scarlet-moon .mist {
-    background:
-      radial-gradient(60% 80% at 20% 100%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%),
-      radial-gradient(50% 70% at 75% 100%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 70%),
-      linear-gradient(0deg, var(--bg) 6%, transparent);
-  }
-
-  /* 妖妖梦：满开的樱和飘落的花瓣 */
-  .deco.blossom .orb {
-    right: -12vw; top: -18vw; width: min(78vw, 58rem);
-    background: radial-gradient(circle at 46% 50%, #fff 0%, var(--glow) 34%, color-mix(in srgb, var(--accent) 55%, transparent) 62%, transparent 72%);
-    filter: blur(6px); opacity: .75;
-  }
-  .deco.blossom .specks { fill: var(--accent); }
-  .deco.blossom .mist { background: linear-gradient(0deg, var(--bg) 8%, transparent); }
-
-  /* 风神录：秋日的山和落叶 */
-  .deco.autumn .orb {
-    right: -6vw; top: -10vw; width: min(56vw, 42rem);
-    background: radial-gradient(circle at 46% 48%, #ffe9b8 0%, var(--glow) 26%, var(--accent) 58%, #6a220d 82%, #2a0f07 100%);
-    box-shadow: 0 0 120px 40px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 300px 130px color-mix(in srgb, var(--glow) 16%, transparent);
-    opacity: .88;
-  }
-  .deco.autumn .specks { fill: var(--accent2); }
-  .deco.autumn .mist {
-    background:
-      radial-gradient(60% 80% at 25% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
-      linear-gradient(0deg, var(--bg) 8%, transparent);
-  }
-
-  /* 永夜抄：不落的满月与星 */
-  .deco.full-moon .orb {
-    right: 4vw; top: 9vh; width: min(38vw, 27rem);
-    background: radial-gradient(circle at 38% 36%, #fffdf2 0%, var(--glow) 42%, #e9d48a 78%, #cdb766 100%);
-    box-shadow: 0 0 90px 30px color-mix(in srgb, var(--glow) 35%, transparent), 0 0 280px 120px color-mix(in srgb, var(--accent2) 18%, transparent);
-  }
-  .deco.full-moon .specks { fill: var(--ink); }
-  .deco.full-moon .mist { background: linear-gradient(0deg, var(--bg) 10%, transparent); }
-
-  /* 地灵殿：地底的人工太阳和飞起的火星 */
-  .deco.ember .orb {
-    right: -10vw; top: auto; bottom: -34vw; width: min(70vw, 52rem);
-    background: radial-gradient(circle at 50% 46%, var(--glow) 0%, var(--accent) 40%, #7a2a0c 72%, #2a0f07 100%);
-    box-shadow: 0 0 140px 50px color-mix(in srgb, var(--accent) 42%, transparent), 0 0 340px 150px color-mix(in srgb, var(--glow) 14%, transparent);
-    opacity: .82;
-  }
-  .deco.ember .specks { fill: var(--glow); }
-  .deco.ember .mist {
-    height: 46%;
-    background:
-      radial-gradient(70% 90% at 30% 100%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
-      linear-gradient(0deg, var(--bg) 4%, transparent);
-  }
-
-  /* 星莲船：春天的晴空、云和三色的小飞碟 */
-  .deco.sky .orb {
-    right: -10vw; top: -20vw; width: min(70vw, 52rem);
-    background: radial-gradient(circle at 48% 50%, #fff 0%, var(--glow) 30%, color-mix(in srgb, var(--glow) 40%, transparent) 55%, transparent 70%);
-    opacity: .9;
-  }
-  .deco.sky .specks .ufo { stroke: #fff; stroke-width: .12; }
-  .deco.sky .specks .c0 { fill: #e0483c; }
-  .deco.sky .specks .c1 { fill: #2f7fd9; }
-  .deco.sky .specks .c2 { fill: #3fae5c; }
-  .deco.sky .mist {
-    height: 55%;
-    background:
-      radial-gradient(38% 60% at 12% 100%, #fff, transparent 72%),
-      radial-gradient(46% 70% at 48% 108%, #fff, transparent 70%),
-      radial-gradient(40% 56% at 86% 100%, #fff, transparent 72%),
-      linear-gradient(0deg, var(--bg) 8%, transparent);
-    opacity: .9;
-  }
-
-  /* 神灵庙：夜色里往一处汇聚的神灵 */
-  .deco.spirits .orb {
-    right: -4vw; top: 8vw; width: min(52vw, 40rem);
-    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--glow) 55%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 34%, transparent 68%);
-    box-shadow: none; opacity: .75;
-  }
-  .deco.spirits .specks { fill: var(--glow); filter: drop-shadow(0 0 .35px var(--accent)); }
-  .deco.spirits .specks .c1 { fill: #9fc4ff; }
-  .deco.spirits .specks .c2 { fill: #d7b6ff; }
-  .deco.spirits .specks .c3 { fill: #b8f0a0; }
-
-  /* 辉针城：倒悬的满月和成排落下的针 */
-  .deco.needle .orb {
-    right: -6vw; top: auto; bottom: -22vw; width: min(60vw, 46rem);
-    background: radial-gradient(circle at 46% 44%, #fff7d6 0%, var(--glow) 36%, var(--accent) 78%, #a8791a 100%);
-    box-shadow: 0 0 120px 40px color-mix(in srgb, var(--accent) 30%, transparent);
-    opacity: .9;
-  }
-  .deco.needle .specks { fill: var(--glow); }
-  .deco.needle .mist { height: 14%; background: linear-gradient(0deg, var(--bg) 0%, transparent); }
-
-  /* 虹龙洞：一道横过天空的彩虹 */
-  .deco.rainbow .orb {
-    right: -18vw; top: auto; bottom: -46vw; width: min(110vw, 86rem);
-    background: radial-gradient(circle at 50% 50%, transparent 56%, #b48cf2 57.5%, #6f8cf6 59.5%, #5cc9c0 61.5%, #8fd76a 63.5%, #f3d75a 65.5%, #f2a25a 67.5%, #ee6f7c 69.5%, transparent 71%);
-    box-shadow: none; opacity: .5; filter: blur(2px);
-  }
-  .deco.rainbow .mist { height: 40%; background: linear-gradient(0deg, var(--bg) 10%, transparent); }
-
-  /* PC-98 旧作：十六色时代的抖动网点，和一只阴阳玉 */
-  .deco.pc98 .orb { display: none; }
-  .deco.pc98 .yinyang { position: absolute; right: clamp(-6rem, -4vw, 0rem); top: clamp(3rem, 7vw, 6rem); width: min(50vw, 38rem); opacity: .5; transform: rotate(-24deg); }
-  .deco.pc98 .yy-a { fill: var(--accent); }
-  .deco.pc98 .yy-b { fill: var(--surface); }
-  .deco.pc98 .yy-ring { fill: none; stroke: var(--accent); stroke-width: 1; }
-  .deco.pc98 .mist {
-    height: 56%;
-    background: repeating-conic-gradient(color-mix(in srgb, var(--accent2) 46%, transparent) 0 25%, transparent 0 50%) 0 0 / 6px 6px;
-    -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 100%); mask-image: linear-gradient(0deg, #000 0%, transparent 100%);
-  }
-
-  /* 锦上京：地底的金字塔，一层一层的石头 */
-  .deco.pyramid .orb {
-    right: -4vw; top: auto; bottom: 0; width: min(74vw, 58rem); aspect-ratio: 1.75; border-radius: 0;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-    background:
-      linear-gradient(100deg, transparent 49.6%, color-mix(in srgb, var(--ink) 9%, transparent) 50%),
-      repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 15%, var(--bg)) 0 1px, color-mix(in srgb, var(--ink) 5%, var(--bg)) 1px 22px);
-    box-shadow: none; opacity: .85;
-  }
-  .deco.pyramid .mist {
-    height: 100%;
-    background:
-      radial-gradient(34rem 20rem at 72% 0%, color-mix(in srgb, var(--glow) 42%, transparent), transparent 70%),
-      linear-gradient(0deg, var(--bg) 0%, transparent 22%);
-  }
-
-  .g-hero-inner { position: relative; display: grid; grid-template-columns: 1.25fr minmax(0, 21rem); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: 7.5rem 4.5rem; }
-  .g-no { font-family: var(--sans); font-size: .85rem; letter-spacing: .14em; color: var(--ink-soft); margin: 0 0 1rem; }
-  .g-no span { margin-left: 1.2em; color: var(--accent2); }
-  .g-title { white-space: nowrap; font-size: clamp(3.1rem, 9vw, 8.5rem); letter-spacing: .04em; line-height: 1.05; text-shadow: 0 2px 40px color-mix(in srgb, var(--bg-deep) 75%, transparent); }
-  .g-sub { font-size: clamp(1.5rem, 3.6vw, 2.6rem); line-height: 1.3; color: var(--accent2); margin: .5rem 0 1.75rem; }
-  .g-lead { font-size: 1.15rem; max-width: 26em; }
-  .g-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-  .g-key { border: 1px solid var(--line-strong); padding: .5rem; background: color-mix(in srgb, var(--bg-deep) 70%, transparent); }
-
-  .story { display: grid; grid-template-columns: 1fr minmax(0, 20rem); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
-  .story .section-title { margin-bottom: 1.25rem; }
-  .facts { margin: 0; font-size: .95rem; }
-  .facts div { display: grid; grid-template-columns: 4.5em 1fr; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
-  .facts div:last-child { border-bottom: 1px solid var(--line); }
-  .facts dt { font-family: var(--sans); font-size: .82rem; color: var(--accent2); padding-top: .2em; }
-  .facts dd { margin: 0; }
-
-  .cast { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 2.25rem 1.25rem; }
-  .cast a { display: block; text-decoration: none; }
-  .cast :global(.slot) { border: 1px solid var(--line); transition: border-color .2s, transform .3s; }
-  .cast a:hover :global(.slot) { border-color: var(--accent); transform: translateY(-4px); }
-  .cast-role { display: block; margin-top: .8rem; font-family: var(--sans); font-size: .74rem; color: var(--accent2); letter-spacing: .06em; }
-  .cast strong { display: block; font-size: 1.18rem; font-weight: 900; line-height: 1.4; }
-  .cast-title { display: block; font-size: .85rem; color: var(--ink-soft); }
-  @media (prefers-reduced-motion: reduce) { .cast a:hover :global(.slot) { transform: none; } }
-
-  .stages { list-style: none; margin: 0; padding: 0; }
-  .stage { display: grid; grid-template-columns: 9rem 1.2fr 1fr; gap: 2rem; padding: 2rem 0; border-top: 1px solid var(--line); }
-  .stage-label { display: block; font-family: var(--serif); font-weight: 900; font-size: 2.3rem; line-height: 1; color: var(--accent); }
-  :global([data-game='th06']) .stage-label { font-family: var(--latin), var(--serif); }
-  .stage-place { display: block; margin-top: .6rem; font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); }
-  .stage h3 { font-size: 1.5rem; }
-  .stage h3.stage-zh { margin-bottom: .8rem; }
-  .stage-boss a { margin-right: 1.1em; }
-  .stage-sub { margin: .2rem 0 .8rem; color: var(--ink-soft); font-size: .95rem; }
-  .stage-sub .latin { margin-left: .8em; font-size: 1.15em; color: var(--accent2); }
-  .stage-text { margin-bottom: 1rem; }
-  .stage-boss { display: flex; gap: 2.5rem; margin: 0; font-family: var(--sans); font-size: .78rem; color: var(--ink-soft); line-height: 1.5; }
-  .stage-boss a { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--accent); }
-  .stage-boss a:hover { color: var(--accent); }
-  .stage-scene { margin-bottom: 1rem; border: 1px solid var(--line); }
-  .other-tracks { margin-top: 3rem; max-width: 34rem; }
-  .other-tracks h3 { font-size: 1.1rem; margin-bottom: .8rem; }
-
-  .cards-teaser { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
-  .teaser { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; }
-  .teaser a { display: block; text-decoration: none; }
-  .teaser-art { display: block; aspect-ratio: 1; padding: .5rem; background: var(--bg-deep); border: 1px solid var(--line); transition: border-color .2s; }
-  .teaser a:hover .teaser-art { border-color: var(--accent); }
-  .teaser-name { display: block; margin-top: .5rem; font-size: .78rem; line-height: 1.5; color: var(--ink-soft); }
-
-  .system { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem; }
-  .system h3 { font-size: 1.2rem; margin-bottom: .6rem; padding-top: 1rem; border-top: 2px solid var(--accent); }
-  .system p { color: var(--ink-soft); margin: 0; }
-
-  .remake { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: clamp(2rem, 6vw, 5rem); }
-  .remake-name { font-size: 1.3rem; font-weight: 900; margin: .5rem 0 1.5rem; color: var(--accent2); }
-  .remake a { color: var(--accent2); text-underline-offset: 4px; }
-
-  @media (max-width: 56rem) {
-    .g-hero-inner, .story, .cards-teaser, .remake { grid-template-columns: 1fr; }
-    .g-key { max-width: 20rem; }
-    .stage { grid-template-columns: 6rem 1fr; }
-    .stage-side { grid-column: 2; }
-  }
-  @media (max-width: 34rem) {
-    .stage { grid-template-columns: 1fr; gap: 1rem; }
-    .stage-side { grid-column: 1; }
-    .cast { grid-template-columns: repeat(2, 1fr); }
-  }
-</style>

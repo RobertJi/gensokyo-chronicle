@@ -1,40 +1,45 @@
 ---
 import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/600.css';
-import '@fontsource/noto-serif-sc/900.css';
 import '@fontsource/noto-serif-jp/400.css';
-import '@fontsource/noto-serif-jp/900.css';
-import '@fontsource/cormorant-garamond/500-italic.css';
-import '@fontsource/pirata-one/400.css';
+import '@fontsource/noto-serif-jp/600.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
 import '../styles/global.css';
-import { homeTheme, type Game } from '../data/games';
+import { type Game } from '../data/games';
+import ArtViewer from '../components/ArtViewer.astro';
 import { url } from '../lib/url';
 
 interface Props {
   title?: string;
   description?: string;
-  /** 作品页传入所属作品：换主题色，导航里多出这一作的入口 */
   game?: Game;
-  current?: 'home' | 'game' | 'cards';
+  current?: 'home' | 'game' | 'character' | 'cards';
+  hasCards?: boolean;
 }
-const { title, description, game, current } = Astro.props;
-const theme = game?.theme ?? homeTheme;
-const siteName = '幻想乡年代记';
-const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | 东方 Project 人物与符卡`;
+const { title, description, game, current, hasCards } = Astro.props;
+const site = '幻想乡年代记';
+const fullTitle = title ? `${title} | ${site}` : `${site} | 东方 Project 人物与符卡`;
 const desc = description ?? '东方 Project 爱好者整理的人物、故事与符卡释义，一作一作收录。';
-const vars = [
-  `--bg:${theme.bg}`, `--bg-deep:${theme.bgDeep}`, `--surface:${theme.surface}`,
-  `--ink:${theme.ink}`, `--ink-soft:${theme.inkSoft}`, `--accent:${theme.accent}`,
-  `--accent2:${theme.accent2}`, `--glow:${theme.glow}`, `--latin:${theme.latin}`, `--on-accent:${theme.onAccent ?? '#fff'}`,
-  `color-scheme:${theme.mode}`,
-].join(';');
+const theme = current === 'game' ? game?.theme : undefined;
+const links = game
+  ? [
+      { name: '作品', href: '/#works', id: 'index' },
+      { name: game.short, href: '/' + game.id + '/', id: 'game' },
+      { name: '人物', href: '/' + game.id + '/#cast', id: 'character' },
+      ...(hasCards ? [{ name: '符卡', href: '/' + game.id + '/spellcards/', id: 'cards' }] : []),
+    ]
+  : [
+      { name: '作品年表', href: '/#works', id: 'index' },
+      { name: '红魔乡', href: '/th06/', id: 'game' },
+    ];
 ---
+
 <!doctype html>
-<html lang="zh-Hans" style={vars} data-mode={theme.mode} data-game={game?.id}>
+<html lang="zh-Hans" data-game={game?.id}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={theme.bg} />
+    <meta name="theme-color" content={theme?.bg ?? '#f7f4ec'} />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <meta property="og:title" content={fullTitle} />
@@ -42,20 +47,43 @@ const vars = [
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
   </head>
   <body>
-    <header class="site-head">
-      <a class="brand" href={url('/')}>{siteName}</a>
-      <nav aria-label="主导航">
-        <a href={url('/#works')} aria-current={current === 'home' ? 'page' : undefined}>作品</a>
-        {game && <a href={url(`/${game.id}/`)} aria-current={current === 'game' ? 'page' : undefined}>{game.short}</a>}
-        {game && <a href={url(`/${game.id}/spellcards/`)} aria-current={current === 'cards' ? 'page' : undefined}>符卡</a>}
-      </nav>
-    </header>
-    <main><slot /></main>
-    <footer class="site-foot">
-      <div class="wrap">
-        <p>幻想乡年代记是爱好者制作的非官方资料站，与上海爱丽丝幻乐团没有关系。东方 Project 及其人物、符卡名称、曲名的权利属于 ZUN 与上海爱丽丝幻乐团。</p>
-        <p>站内文字由本站撰写；图片是爱好者创作的二次创作插图，不是官方立绘。资料有误的地方欢迎指正。</p>
+    <a class="skip" href="#main">
+      跳到正文
+    </a>
+    <header class:list={[{ night: theme }]} style={{ '--cover': theme?.bg, '--cover-ink': theme?.ink }}>
+      <div class="w head">
+        <a class="book" href={url('/')}>
+          <img src={url('/favicon.svg')} width="27" height="27" alt="" />
+          {site}
+        </a>
+        <nav aria-label="主导航">
+          {links.map((link) => (
+            <a
+              class:list={[
+                { on: current === link.id, 'mobile-hide': game && hasCards && link.id === 'index' },
+              ]}
+              href={url(link.href)}
+              aria-current={current === link.id ? 'page' : undefined}
+            >
+              {link.name}
+            </a>
+          ))}
+        </nav>
       </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="w end">
+      <a class="back" href="#main">
+        回到页首 ↑
+      </a>
+      <p>幻想乡年代记是爱好者制作的非官方资料站，与上海爱丽丝幻乐团没有关系。</p>
+      <p>
+        东方 Project 及其人物、符卡名称、曲名的权利属于 ZUN 与上海爱丽丝幻乐团。站内解说由本站撰写，插画为 AI
+        辅助创作的同人作品。
+      </p>
     </footer>
+    {(current === 'game' || current === 'character') && <ArtViewer />}
   </body>
 </html>
