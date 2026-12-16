@@ -1,0 +1,143 @@
+import { names, type Rank, type Script } from './chart.ts';
+import { stopped } from './scarlet.ts';
+import { sourceURL } from './reference.ts';
+import { phaseAt } from './measuredExtra.ts';
+
+// Rapig999 收取合集的章节起点，单位秒。每张只收录部分难度，在链接旁标出实录难度。
+// https://www.youtube.com/watch?v=RWxgJzSo2MI
+const chapters = [0, 0, 9, 24, 42, 70, 91, 129, 155, 168, 181, 201, 221, 237, 255, 273, 291, 316, 331, 350, 369, 390, 405, 425, 445, 466, 482, 513, 532, 557, 610, 648, 673, 696, 718, 745, 772, 792, 829, 857, 927, 957, 967, 988, 1008, 1033, 1056, 1102, 1144, 1170, 1196, 1214, 1274, 1300, 1323, 1337, 1370, 1386, 1415, 1455, 1477, 1500, 1529, 1559, 1647];
+export function sources(c: Script) {
+  const n = c.no;
+  const wiki = 'https://wikiwiki.jp/thk/%E7%B4%85/';
+  if (c.bomb) return [['自机说明 ↗', wiki + 'Player']];
+  if (c.rank === 'Phantom') {
+    const seconds = [597, 649, 708][Number(c.id.slice(2)) - 1];
+    return [['攻略 ↗', 'https://game-logbook.com/touhou_eosd-clear/'],
+      ['新典实机 ↗', 'https://www.youtube.com/watch?v=gTPq9P-yKW8&t=' + seconds + 's']];
+  }
+  const stage = n < 4 ? 1 : n < 15 ? 3 : n < 33 ? 4 : n < 41 ? 5 : n < 52 ? 6 : 'EX';
+  if (c.clip) {
+    const label = c.rank === 'Extra' ? 'EX' : c.rank[0];
+    return [['攻略 ↗', wiki + stage], ['实机 ' + label + ' ↗', sourceURL(c.clip)]];
+  }
+  const normal = [8, 12, 15, 16, 17, 18, 19, 33, 35, 36, 37, 42, 43, 44, 45, 46].includes(n);
+  let label = normal ? 'N' : n >= 52 ? 'EX' : n === 10 ? '' : 'L';
+  let sec = chapters[n];
+  if (n === 30 && c.rank === 'Normal') { sec = 577; label = 'N'; }
+  if (n === 48 && c.rank === 'Hard') { sec = 1122; label = 'H'; }
+  return [['攻略 ↗', wiki + stage], [(label ? '实机 ' + label : '实机') + ' ↗', 'https://www.youtube.com/watch?v=RWxgJzSo2MI&t=' + sec + 's']];
+}
+
+const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom' };
+export function registration(button: HTMLButtonElement, owner: string) {
+  const id = button.dataset.preview!.slice(5);
+  const ranks: Rank[] = button.dataset.ranks ? button.dataset.ranks.split(',').map(v => short[v]) : ['Bomb'];
+  const initial = ranks.includes('Normal') ? 'Normal' : ranks[0];
+  const note = button.closest('article')!.querySelector('.cbody .soft')!.textContent!.replace(/^\s*弹幕\s*/, '');
+  const hash = (rank: Rank) => '#th06-' + id.toLowerCase() + (rank === initial ? '' : '-' + rank.toLowerCase());
+  return { button, owner, id, ranks, initial, note, hash };
+}
+export type Entry = ReturnType<typeof registration>;
+
+const badges: Record<number, string[]> = {
+  1: ['','','四十二路','四十八路'],
+  2: ['条件触发','单层','双层','三层'],
+  3: ['起手14路','起手20路','起手32路','双层34路'],
+  8: ['黄弹四路','黄弹六路'],
+  9: ['','','斜射五路','斜射六路'],
+  10: ['六路','八路','十路','十二路'],
+  11: ['','','较密','较快'],
+  12: ['每批三颗','每批四颗'],
+  13: ['','','每批五颗','每批六颗'],
+  14: ['','每批四颗','每批五颗','每批六颗'],
+  15: ['四条旋臂','五条旋臂'],
+  16: ['双光束','加速水泡'],
+  17: ['两列绿叶','三列绿叶'],
+  18: ['小弹九路','十一路'],
+  20: ['','八条旋臂','九条旋臂','十条旋臂'],
+  21: ['','四列绿叶','五列绿叶','六列绿叶'],
+  22: ['','小弹十四路','十六路','十八路'],
+  23: ['','','九条旋臂','十条旋臂'],
+  24: ['','','四道光束','六道光束'],
+  25: ['','','七列绿叶','八列绿叶'],
+  26: ['','','小弹十六路','十八路'],
+  27: ['','','三层八路','三层十路'],
+  28: ['火焰八路','十二路','十六路','二十路'],
+  29: ['四条旋臂','五条旋臂','六条旋臂','七条旋臂'],
+  30: ['四路水泡','六路水泡','八路大玉','十路大玉'],
+  31: ['','十五路','二十路','二十八路'],
+  32: ['一路大玉','两路大玉','大玉加速','三路大玉'],
+  33: ['红弹十一路','十四路'],
+  34: ['','','红弹十七路','二十路'],
+  35: ['刀弹较疏','刀弹加密'],
+  36: ['直接时停','先发米弹'],
+  37: ['蓝弹三路','蓝弹四路'],
+  38: ['','','大弹较疏','大弹加密'],
+  39: ['','','火焰单环','火焰双环'],
+  40: ['','','蓝弹九路','十五路'],
+  41: ['','每批三颗','每批四颗','每批五颗'],
+  47: ['','','中弹十六路','十八路'],
+  48: ['','','针弹十二路','三十二路'],
+  49: ['','','大玉二十路','二十二路'],
+  50: ['','','弹团较疏','扫射加快'],
+  51: ['','','次轮廿四路','次轮廿七路'],
+};
+export function badge(id: string, rank: Rank) {
+  return badges[Number(id)]?.[names.indexOf(rank)] ?? '';
+}
+
+export function explain(c: Script, t: number, replay: boolean, note: string) {
+  const n = c.no;
+  if (c.bomb) {
+    if (t < 1.55) return '三个光环标出目标位置。发动自机符卡时，周围的弹幕会消散。';
+    return note.split('。')[0] + '。';
+  }
+  if (t >= c.clear && c.clip) return '符卡收取。纸鹤路线和收取时刻由本站模拟。';
+  if (t >= c.clear) return c.survival ? '倒计时结束，耐久符卡收取。' : '符卡收取。拖动进度条，可以回到任意一波弹幕。';
+  if (c.clip && t >= c.clip.seconds && t < c.clip.seconds + 2 && n === 9 && c.rank === 'Hard')
+    return '原片在这里使用了 Bomb。演示继续按原来的节奏出弹。';
+  const phase = phaseAt(n,t);
+  if (stopped(n, t)) return '时间停止。先前的弹幕悬在原处，留意新出现的刀弹朝向。';
+  if (n >= 35 && n <= 40 && t % 5.2 >= 3.15) return '时间恢复，原有弹列和新布下的刀弹一起飞出。';
+  if (n === 63) return t < 14.6 ? '耐久前段。弹环在纸鹤经过的位置出现，沿场地外围移动，把它们引开。' :
+    '耐久后段。四周的弹环向内收拢，穿过交叉点后又会向外散开。';
+  if (n === 3 && t % 5.6 >= 3.3) return '换位时散出四道蓝色圆弧。圆弹先减速，再朝纸鹤所在的位置飞去。';
+  if (n === 3) return '蓝、绿、红三色米弹依次减速展开，再沿切线交叉飞出。' +
+    (c.rank === 'Lunatic' ? '这一档有内外两层。' : '同色的两列米弹向相反方向折转。');
+  if (n === 59) return t < 1.4 ? '青色米弹每束四颗，随着发射点移向中央，逐渐绕成螺旋。' :
+    '三层蓝色圆弹逐渐拉开，缺口逆时针移动。穿过缺口时，留意慢一拍抵达的青色米弹。';
+  if (n === 52) return t < 5.9 ? '水蓝米弹从十二路开始，每五排增加一路。深蓝弹从上方落下。'
+    : '水蓝弹列已经合拢。下一组错开半个间隔，正好穿过上一组的空隙。';
+  if (n === 53) return '每轮旋涡从不同角度展开。跟住任意一个发射点，看成对的红弹怎样逐渐加速。';
+  if (n === 55) return phase < 6.66 ? '紫弹成对穿过场地中心，蓝弹瞄准纸鹤发射时的位置。'
+    : '反方向的紫弹也加入了。留意场地中心两侧交替出现的缺口。';
+  if (n === 56) return phase < 3.83 ? '第一道光束转动扫过。红色米弹沿光束排开，随后沿切线飞出。'
+    : '第二道光束保持竖直，从左向右平移。留下的每列米弹都会向右加速。';
+  if (n === 57) return '四处弹环错开发射，最左侧的间隔较长。留意浅色米弹交叠处的空隙。';
+  if (n === 60) return '看准一颗彩弹。它在半空短暂停留，再沿竖直方向加速下落。';
+  if (n === 61) return phase < 6.9 ? '大玉越过画面边缘，短暂消失后才折返。留意它从哪一边重新出现。'
+    : '这一组大玉从左向右依次发射，在上边界外折返，落回原来的竖列。';
+  if (n === 62 && phase < 4.62) return '两个光束中心横向交错，上方逆时针转，下方顺时针转。慢速红弹朝纸鹤展开。';
+  if (n === 62) return '光束已经消退，前面发出的红弹还在向外扩散。';
+  if (n === 64) return phase < 3.63 ? '每圈有八十八路。米弹碰到上方和左右边界后会折返。'
+    : '每组四圈波纹逐圈加快，发射位置也随之改变。';
+  if (n === 2 && c.rank === 'Easy' && t < 5) return 'Easy 的特殊分支。第一段通常攻击超时后，露米娅才会使出「夜鸟」。';
+  if ((n === 16 || n === 24) && t % 3.6 > 1.15 && t % 3.6 < 3.2)
+    return '光束从青色魔法阵射出。帕秋莉移向一旁，水泡和光束的起点开始分离。';
+  if (n === 19 && t > 1.4 && (t - 0.4) % 1.23 > 1)
+    return '大弹停住，八颗小弹即将从同一处散开。用下一帧可以看到分裂的瞬间。';
+  if ((n === 33 || n === 34) && t % 4 > 1.73 && t % 4 < 3.54)
+    return '咲夜换到了另一边，红弹仍然从先前的位置飞来。留意横穿红弹的三波刀弹。';
+  if (n === 54 && t > 5) return '蓝色魔法石瞄准自机，绿色魔法石射出的弹会折向左下。试着只跟踪一种颜色。';
+  if (n === 58) return phase < 3.85 ? '绿弹沿着横竖两向逐行织网。留意方格之间的通道。'
+    : '每轮六发黄弹中，第四和第六发会瞄准自机。格子被撞开时，绿弹也开始移动。';
+  if (!replay && Math.floor(t / 5) % 2 === 1) return '浅色尾迹指示弹路。尾迹越长，弹速越快。暂停后点「下一帧」可跟踪同一颗弹。';
+  if (replay && t > 4 && Math.floor(t / 4) % 2 === 1) {
+    const dt = Math.min(c.clear, Math.floor(t) + 1);
+    const p = c.point(Math.floor(t)), q = c.point(dt);
+    const x = q.x - p.x, y = q.y - p.y;
+    const dir = (x > 12 ? '右' : x < -12 ? '左' : '') + (y < -12 ? '上' : y > 12 ? '下' : '');
+    if (dir) return '纸鹤向' + dir + '移动。观察中心的红点怎样穿过弹列，切到弹幕观察可隐藏纸鹤。';
+  }
+  return note;
+}

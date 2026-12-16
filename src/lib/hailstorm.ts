@@ -20,12 +20,15 @@ const rings = [104, 150, 196];
 export function createHailstorm(level: HailLevel, field: Field, beat: { start: number, interval: number }) {
   const unit = field.width / 384;
   const { x, y } = field;
-  // 以场地中上方为起点，先偏右上，再移向右下。最后一处为演示延伸。
+  // 以场地中上方为起点，先偏右上，再移向右下。后半段延伸至左侧再回中线。
   const origins = [
     { x, y },
     { x: x + 58 * unit, y: y - 19 * unit },
     { x: x + 79 * unit, y: y + 26 * unit },
     { x: x + 17 * unit, y: y + 4 * unit },
+    { x: x - 57 * unit, y: y - 16 * unit },
+    { x: x - 72 * unit, y: y + 23 * unit },
+    { x, y },
   ];
 
   function bossAt(t: number) {

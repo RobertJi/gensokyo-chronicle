@@ -45,13 +45,18 @@ export function createPattern(section: 'freeze' | 'blizzard', level: IceLevel, t
     return { vx, vy };
   }
   if (section === 'blizzard' && level === 'Easy') throw new RangeError('钻石风暴从 Normal 开始');
-  const path = section === 'blizzard' && level !== 'Easy' ? blizzardPaths[level] : freezePaths[level];
+  const first = section === 'blizzard' && level !== 'Easy' ? blizzardPaths[level] : freezePaths[level];
+  const restart = section === 'freeze' ? freezeBeat.interval * 2 : 14.6;
+  const path = first.slice();
+  const [end, x, y] = first.at(-1)!;
+  if (end < restart) path.push([restart, x, y]);
+  for (const [t, x, y] of first.slice(1)) path.push([t + restart, x, y]);
   const bossAt = (t: number) => positionAt(path, t);
 
   if (section === 'freeze') {
     const count = { Easy: 2, Normal: 3, Hard: 4, Lunatic: 6 }[level];
     const beat = freezeBeat;
-    for (const offset of [0, beat.interval]) {
+    for (let offset = 0; offset < durationFor(section); offset += beat.interval) {
       const stop = offset + beat.stop, thaw = offset + beat.thaw;
       for (let frame = 0; frame < 80; frame++) {
         const start = offset + beat.start + frame / 30;

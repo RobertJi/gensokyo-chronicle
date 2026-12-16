@@ -47,7 +47,7 @@ const notes = data.overview.groupNotes;
           <p>
             日文原名下列出中文译名。E、N、H、L 分别指 Easy、Normal、Hard、Lunatic。EX、PH、LW、OD 分别指
             Extra、Phantasm、Last Word、OverDrive。{demoCount
-              ? '带播放图标的封面取自本站弹幕模拟，其他纹样仅作装饰。'
+              ? '带播放图标的封面可以打开演示。弹路和时序按攻略与实机资料近似绘制，随机弹使用固定样本，纸鹤走位由本站设计。实机链接后的字母表示录像难度。'
               : '纹样根据符名生成，仅作装饰。'}{data.overview.cardsNote}
           </p>
         </details>
@@ -75,14 +75,14 @@ const notes = data.overview.groupNotes;
                 <path class="off" d="M8 5.8 14 10l-6 4.2Z" fill="currentColor" />
                 <path class="on" d="M5.5 10l3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.7" />
               </svg>
-              只看弹幕演示<span>{demoCount}</span>
+              {demoCount === cards.length ? '弹幕图鉴' : '只看弹幕演示'}<span>{demoCount}</span>
             </button>
           )}
           <span class="info" aria-live="polite">
             共 {cards.length} 条
           </span>
         </div>
-        <div class="archive">
+        <div class:list={['archive', { complete: demoCount === cards.length }]}>
           <nav class="side" aria-label="符卡分组" hidden>
             {selectors.map((g, i) => (
               <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -211,6 +211,27 @@ const notes = data.overview.groupNotes;
 </script>
 
 <style>
+  /* 所有条目都可播放时，筛选按钮切换为紧凑的演示图鉴，仍复用同一批封面。 */
+  .actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete section {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 25px 22px;
+    margin-bottom: 28px;
+  }
+  .actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete .group-title {
+    grid-column: 1 / -1;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+  }
+  .actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete .group-note {
+    display: none;
+  }
+  @media (max-width: 520px) {
+    .actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete section {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 19px 16px;
+    }
+  }
   .demo-toggle {
     display: inline-flex;
     gap: 9px;

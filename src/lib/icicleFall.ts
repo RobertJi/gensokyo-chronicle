@@ -14,7 +14,7 @@ function circle(ctx: Pen, radius: number) {
   ctx.arc(0, 0, radius, 0, tau);
 }
 
-function glow(ctx: Pen, radius: number, color: string) {
+export function glow(ctx: Pen, radius: number, color: string) {
   const light = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
   light.addColorStop(0, color);
   light.addColorStop(1, color.slice(0, 7) + '00');
@@ -72,9 +72,7 @@ function halo(ctx: Pen, t: number, tip: Path2D) {
   ctx.restore();
 }
 
-function crane(ctx: Pen, seconds: number, level: IceLevel, after: number, section: Section) {
-  const { x, y } = craneAt(seconds, level, section);
-  const prev = craneAt(seconds - 0.05, level, section);
+export function crane(ctx: Pen, seconds: number, { x, y }: {x: number, y: number}, prev: {x: number}, after: number) {
   const glide = clamp((after - 0.85) / 1.15);
   ctx.save();
   ctx.translate(x + (x0 - x) * glide, y + (394 - y) * glide * glide * (3 - 2 * glide));
@@ -129,8 +127,7 @@ function crane(ctx: Pen, seconds: number, level: IceLevel, after: number, sectio
   ctx.restore();
 }
 
-function feathers(ctx: Pen, seconds: number, level: IceLevel, section: Section) {
-  const { volleys } = flight(level, section);
+export function feathers(ctx: Pen, seconds: number, volleys: ReturnType<typeof flight>['volleys']) {
   let hits = 0;
   ctx.save();
   ctx.lineCap = 'round';
@@ -232,14 +229,13 @@ function guides(ctx: Pen, seconds: number, level: IceLevel) {
   ctx.restore();
 }
 
-function gauge(ctx: Pen, seconds: number, hp: number, level: IceLevel, section: Section) {
+export function gauge(ctx: Pen, seconds: number, hp: number, limit: number) {
   ctx.save();
   ctx.fillStyle = '#061431d9';
   ctx.fillRect(23, 18, 328, 18);
   ctx.fillStyle = '#f0fcff';
   ctx.font = 'bold 13px monospace';
   // 略过宣言，直接从第一轮出弹前的倒计时开始。
-  const limit = section === 'freeze' ? 38 : section === 'blizzard' ? 30 : isHail(level) ? 33 : 28;
   ctx.fillText(String(Math.ceil(limit - seconds)), 40, 32);
   ctx.fillStyle = '#35516a';
   ctx.fillRect(80, 25, 262, 4);
@@ -250,9 +246,8 @@ function gauge(ctx: Pen, seconds: number, hp: number, level: IceLevel, section: 
   ctx.restore();
 }
 
-function finish(ctx: Pen, after: number, level: IceLevel, clear: number, section: Section) {
+export function finish(ctx: Pen, after: number, level: string, clear: number, boss: {x: number, y: number}) {
   ctx.save();
-  const boss = bossAt(clear, level, section);
   ctx.translate(boss.x, boss.y);
   if (after < 1.1) {
     ctx.globalAlpha = 1 - after / 1.1;
@@ -362,7 +357,7 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
       halo(ctx, t, tip);
       ctx.restore();
     }
-    const hp = replay ? feathers(ctx, seconds, level, section) : 1;
+    const hp = replay ? feathers(ctx, seconds, flight(level, section).volleys) : 1;
     if (section === 'freeze') {
       const wave = (freezePhase(seconds) - freezeBeat.stop) / 0.48;
       if (wave >= 0 && wave < 1) {
@@ -413,9 +408,9 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
       ctx.restore();
     }
     if (replay) {
-      crane(ctx, seconds, level, after, section);
-      if (after < 0) gauge(ctx, seconds, hp, level, section);
+      crane(ctx, seconds, craneAt(seconds, level, section), craneAt(seconds - 0.05, level, section), after);
+      if (after < 0) gauge(ctx, seconds, hp, clear);
     }
-    if (after >= 0) finish(ctx, after, level, clear, section);
+    if (after >= 0) finish(ctx, after, level, clear, boss);
   };
 }

@@ -1,8 +1,10 @@
+import { replayDuration } from './replayTiming.ts';
+
 export const levels = ['Easy', 'Normal', 'Hard', 'Lunatic'] as const;
 export type IceLevel = typeof levels[number];
 export type Section = 'opening' | 'freeze' | 'blizzard';
 export const stage = { width: 432, height: 504, x: 216, y: 94.5 };
-export const durationFor = (section: Section) => section === 'freeze' ? 24 : 18;
+export const durationFor = (_section: Section) => replayDuration;
 
 // 取绘制轮廓的外接圆，不计柔光。
 export const bulletRadius = {

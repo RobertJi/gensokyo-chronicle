@@ -1,0 +1,140 @@
+// 服饰、头饰与配色依据项目提供的 public/images/th06/characters/ 同名立绘。
+// 以胸前为原点，头、袖口、裙摆和翼根分别运动。
+const wardrobe: Record<string, [string, string, string, string]> = {
+  rumia: ['#ffca50', '#f69631', '#24203c', '#eb3544'],
+  meiling: ['#f25536', '#992034', '#147e59', '#ffd25a'],
+  patchouli: ['#bb83e4', '#704298', '#ebb5ed', '#ed4c6d'],
+  sakuya: ['#e2eeff', '#8192c4', '#263c85', '#1db799'],
+  remilia: ['#b2b2ff', '#6f65ac', '#ffd0e4', '#e02448'],
+  flandre: ['#ffdb66', '#d8782c', '#e32a43', '#ffbf27'],
+  reimu: ['#764138', '#39243e', '#ee293f', '#ffcd45'],
+  marisa: ['#ffd451', '#e5872c', '#282337', '#fff2cf'],
+};
+const ink = '#241535', silk = '#fff8ef', skin = '#ffe1bf';
+const shapes = new Map<string, Path2D>();
+
+export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
+  const [hair, shade, dress, tie] = wardrobe[id];
+  const bat = id === 'remilia', gem = id === 'flandre', book = id === 'patchouli';
+  const witch = id === 'marisa', maid = id === 'sakuya', shrine = id === 'reimu';
+  const wave = Math.sin(t * 3.8), lift = (Math.cos(3.1 * t) + 1) / 2;
+  const draw = (path: Path2D, color: string, line = 0.8, edge = ink) => {
+    if (line) {
+      ctx.lineWidth = line;
+      ctx.strokeStyle = edge;
+      ctx.stroke(path);
+    }
+    ctx.fillStyle = color;
+    ctx.fill(path);
+  };
+  function shape(d: string, color: string, line = 0.85, edge = ink) {
+    if (!shapes.has(d)) shapes.set(d, new Path2D(d));
+    draw(shapes.get(d)!, color, line, edge);
+  }
+  function dot(x: number, y: number, w: number, h: number, color: string, line = 0) {
+    const p = new Path2D();
+    p.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    draw(p, color, line);
+  }
+  function pair(part: () => void) {
+    for (const sign of [1, -1]) {
+      ctx.save();
+      ctx.scale(sign, 1);
+      part();
+      ctx.restore();
+    }
+  }
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.translate(0, wave * 0.94 - 1.2);
+  if (bat || gem) pair(() => {
+    ctx.translate(3, 0);
+    ctx.rotate(wave * 0.15);
+    if (bat) {
+      shape('M1 1 Q13 -17 23 -12Q18 -7 23 5 Q15 0 12 7 Q6 3 2 8Z', '#481945', 1.6, '#e55085');
+      shape('M3 2Q11 -8 19 -11L12 4L12 -4Z', '#ad2455', 0);
+    } else {
+      shape('M1 0L14 -9L25 -4L16 -5L2 3Z', ink, 0.9, '#f29364');
+      ['#fe4265','#ff983d','#ffea42','#7fff61','#49ecff','#ae81ff'].forEach((color, j) => {
+        ctx.save();
+        ctx.translate(8 + j * 3.1, -3.5 + Math.abs(2 - j) * 0.94);
+        ctx.rotate(wave * 0.17 - 0.23);
+        shape('M0 0L1.5 3L0 7L-1.5 3Z', color, 0.65, silk);
+        ctx.restore();
+      });
+    }
+  });
+  if (book || shrine || id === 'meiling' || witch) {
+    shape('M-9 -9Q-11 6 -15 11Q-8 12 -5 8L6 11L13 8Q9 3 10 -9Z', shade);
+    pair(() => shape('M9 -7 Q9 6 12 9 Q7 8 6 -3Z', hair, 0));
+  }
+  pair(() => {
+    shape('M1 9L5 10L4 16L2 16Z', silk);
+    dot(3.5, 16.2, 2.2, 1.4, ink);
+    ctx.translate(4, 0);
+    ctx.rotate(id === 'rumia' ? -0.42 + wave * 0.055 : book ? 0.65 : 0.28 - 0.57 * lift);
+    shape('M-1 -2Q4 -4 5 0L10 1L9 6L2 4Z', shrine || id === 'rumia' || witch ? silk : dress);
+    shape('M7 0L10 1L9 6L6 5Z', silk, 0.45);
+    dot(10, 3.5, 1.8, 1.7, skin, 0.7);
+    if (maid) shape('M10 2L11 -6L12 1Z', '#aceeff');
+    if (id === 'meiling') shape('M2 -2L5 -1L4 4L1 2Z', silk, 0.35);
+  });
+  ctx.save();
+  ctx.rotate(wave * 0.047);
+  shape('M-5 -2L5 -2L5 4Q8 9 11 11Q0 16 -11 11Q-7 8 -5 4Z', dress, 1.3);
+  shape('M-10 10 Q0 13 10 10L9 12Q0 15 -9 12Z', silk, 0.3);
+  if (maid || witch) shape('M-4 -1L4 -1L3 4L7 10Q0 13 -7 10L-3 4Z', silk);
+  if (book) pair(() => shape('M2 2L5 11L4 11Z', shade, 0));
+  shape('M-5 3L5 3L5 4.6L-5 4.6Z', bat || gem ? '#d42242' : tie, 0.4);
+  shape('M0 0L3 -1L3 2L1 2L2 5L-2 5L-1 2L-3 2L-3 -1Z', tie, 0.6);
+  ctx.restore();
+  ctx.save();
+  ctx.rotate(Math.sin(t * 2.8) * 0.044);
+  dot(0, -7.6, 10, 8.9, shade, 1.5);
+  dot(0, -6, 8.1, 6.6, skin, 0.69);
+  pair(() => {
+    shape('M7 -11 Q11 -7 9 1 L6 -3Z', hair);
+    const open = (t + id.length / 5) % 3.7 > 0.12;
+    dot(3.6, -5.1, 1.45, open ? 2.05 : 0.44, ink);
+    if (open) {
+      dot(3.55, -4.18, 1.05, 0.74, bat || gem || id === 'rumia' ? '#fe284e' : tie);
+      dot(3.2, -6, 0.52, 0.54, silk);
+    }
+    dot(5.7, -3, 1.3, 0.55, '#fc9387');
+    if (id === 'meiling' || maid) {
+      for (let j = 0; j < 4; j++) dot(8 + j * 0.4, -2 + j * 2.5, 1.75, 1.9, hair, 0.62);
+      shape('M8 4L12 5L10 8L7 6Z', dress);
+    }
+  });
+  dot(0, -2.3, 0.7, 0.36, '#ae4251');
+  shape('M-10 -7Q-11 -17 0 -17Q10 -17 10 -7L5 -10L6 -7L1 -10L0 -6L-3 -10L-6 -7L-6 -10Z', hair);
+  shape('M-7 -11Q-1 -16 7 -12 Q1 -13 -7 -11', '#fff1aa', 0);
+  if (gem || book || bat) {
+    shape('M-11 -11Q-12 -20 -2 -19Q8 -22 11 -12L9 -10L6 -12L3 -11L0 -13L-4 -11L-7 -12L-10 -10Z', book ? '#f4c8fa' : '#ffede5', 1.2);
+    shape('M-11 -13Q0 -17 10 -13Q0 -15 -11 -12', '#da4366', 0);
+    if (book) shape('M7 -18Q2 -16 7 -13Q1 -12 2 -17Z', '#ffdf5b');
+  }
+  if (witch) {
+    shape('M-10 -13L-5 -23L5 -25L2 -22L10 -13Z', dress, 1.1, '#ffebbe');
+    dot(0, -13, 15, 2.95, dress, 1.1);
+    shape('M-8 -16L7 -18L8 -15L-9 -14Z', silk);
+  }
+  if (id === 'meiling') {
+    shape('M-10 -11 Q-11 -19 0 -19Q12 -19 10 -13Q0 -16 -10 -11Z', dress, 1.1);
+    shape('M0 -19L1 -17L4 -17L2 -15L3 -12L0 -14L-3 -12L-2 -15L-4 -17L-1 -17Z', tie);
+  }
+  if (maid) for (let j = -3; j <= 3; j++) dot(j * 2.9, -16.5 + j * j * 0.5, 2.4, 2.5, silk, 0.53);
+  if (shrine) pair(() => shape('M1 -15L12 -21L12 -11L6 -12Z', '#ea183c', 1.3, silk));
+  if (gem || bat || id === 'rumia' || book || witch) {
+    ctx.translate(bat || book ? -8 : 8, -13.4);
+    ctx.rotate(bat || book ? 0.31 : -0.31);
+    shape('M0 0L-4 -4L-5 2L-1 1L-3 6L0 4L2 6L1 1L5 2L4 -4Z', witch ? silk : '#e22b4b');
+  }
+  ctx.restore();
+  if (book) {
+    ctx.translate(0, lift);
+    shape('M-9 3L0 5L9 3L8 10L0 12L-8 10Z', '#653552', 1.3, '#ffdb79');
+    shape('M-8 3L0 4L8 3L0 6Z', silk, 0);
+  }
+  ctx.restore();
+}

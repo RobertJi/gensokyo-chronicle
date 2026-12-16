@@ -8,7 +8,10 @@ import { freezeBeat } from '../src/lib/cirnoPatterns.ts';
 
 function checkFlight(section, level) {
   const { volleys, clear } = flight(level, section);
-  assert.ok(clear < durationFor(section));
+  assert.equal(durationFor(section), 30);
+  assert.equal(clear, 27.5);
+  assert.equal(volleys.at(-1).hit, clear);
+  assert.ok(frameAt(section, level, 26.5).length > 0);
   assert.ok(volleys.every((v, i) => v.hit > v.start && (!i || v.hit > volleys[i - 1].hit)));
   for (const { hit, endX, endY, start, x, y } of volleys) {
     const boss = bossAt(hit, level, section);
@@ -68,6 +71,9 @@ for (const level of levels) {
   }
   const overlap = freeze(freezeBeat.interval + 0.9);
   assert.ok(overlap.some(b => b.kind === 'frozen') && overlap.some(b => b.kind !== 'frozen'));
+  const third = freezeBeat.interval * 2;
+  assert.ok(freeze(third + 4).some(b => b.kind === 'frozen' && b.speed === 0));
+  assert.ok(freeze(third + freezeBeat.fan + .1).some(b => b.kind === 'blue'));
   assert.deepEqual(freeze(2.5), spray);
   if (level === 'Easy') {
     assert.throws(() => frameAt('blizzard', level, 1), RangeError);
@@ -148,7 +154,7 @@ for (const [level, ways] of [['Hard', 8], ['Lunatic', 13]]) {
       last = r;
     }
   }
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < 6; round++) {
     const start = iceBeat.start + iceBeat.interval * round;
     const end = hailWaveAt(start + iceBeat.interval - 0.01, level);
     assert.equal(end.index, 7);

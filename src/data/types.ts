@@ -54,7 +54,7 @@ export interface CardNote {
   /** 弹幕是什么样（有把握才写） */
   pattern?: string;
   /** 有独立演示的符卡才显示播放入口 */
-  preview?: 'icicle-fall' | 'hailstorm' | 'perfect-freeze' | 'diamond-blizzard';
+  preview?: 'icicle-fall' | 'hailstorm' | 'perfect-freeze' | 'diamond-blizzard' | `th06-${string}`;
   motif: Motif;
   /** 图案主色，缺省用角色色 */
   hue?: string;

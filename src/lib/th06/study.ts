@@ -1,0 +1,230 @@
+import routes from './routes.json';
+import { type XY, type Path, type Hue, type Rank, type Shape, type Script, type Brush, makeChart, tau, clamp } from './chart.ts';
+import { figure } from './figures.ts';
+import { actionTime, stopped, wallTime } from './scarlet.ts';
+import { stoneColors, stone, labyrinth } from './extra.ts';
+import { clockCenter, trap, quartet, phaseAt } from './measuredExtra.ts';
+import { marks, user, burstAt } from './player.ts';
+import { crane, feathers, finish, gauge, glow } from '../icicleFall';
+
+type Pen = CanvasRenderingContext2D;
+const palette: Record<Hue, string> = {
+  red: '#ff163f', rose: '#ff4baf', violet: '#9941ff', blue: '#296bff', cyan: '#11d5ff',
+  green: '#0ff58e', gold: '#ffcf15', orange: '#ff7716', silver: '#cddfff',
+};
+const tiles = new Map<string, HTMLCanvasElement>();
+// 按形状和颜色复用小画布。轮廓、描边都在单位半径内，外层柔光不参与判定。
+function tile(kind: Shape, color: Hue) {
+  const key = kind + color;
+  if (!tiles.has(key)) {
+    const image = document.createElement('canvas');
+    image.width = image.height = 96;
+    const pen = image.getContext('2d')!;
+    pen.translate(48, 48);
+    const tint = palette[color];
+    glow(pen, 47, tint + 'ca');
+    const path = new Path2D();
+    switch (kind) {
+      case 'grain': path.ellipse(0, 0, 30, 13, 0, 0, tau); break;
+      case 'gem': path.addPath(new Path2D('M30 0L0 -16L-30 0L0 16Z')); break;
+      case 'dart': path.addPath(new Path2D('M30 0Q17 -12 -13 -10L-15 -5L-29 -4L-29 4L-15 5L-13 10Q17 12 30 0Z')); break;
+      case 'flame': path.addPath(new Path2D('M-30 0Q-9 -3 -16 -17Q-4 -10 -2 -23C41 -21 31 27 -3 23Q-1 13 -20 12Z')); break;
+      case 'star':
+        for (let j = 0; j < 10; j++) {
+          const a = j * tau / 10, r = j % 2 ? 14 : 30;
+          path.lineTo(r * Math.cos(a), r * Math.sin(a));
+        }
+        path.closePath();
+        break;
+      default: path.arc(0, 0, 29.7, 0, tau);
+    }
+    pen.strokeStyle = '#101435';
+    pen.lineJoin = 'round';
+    pen.lineWidth = 4;
+    pen.stroke(path);
+    pen.fillStyle = tint;
+    pen.fill(path);
+    pen.scale(0.68, kind === 'dart' ? 0.48 : 0.63);
+    pen.fillStyle = '#fffef9';
+    if (kind === 'ring') {
+      pen.globalCompositeOperation = 'destination-out';
+      pen.fill(path);
+    } else pen.fill(path);
+    tiles.set(key, image);
+  }
+  return tiles.get(key)!;
+}
+
+function flares(ctx: Pen, x: number, y: number, a: number, r: number, length: number, color: Hue, guide: boolean) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(a);
+  const tone = palette[color];
+  if (guide) {
+    ctx.strokeStyle = '#ffedc8';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([8, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(length, 0);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = tone + '49';
+    ctx.fillRect(0, -r * 1.75, length, r * 3.5);
+    ctx.fillStyle = tone;
+    ctx.fillRect(0, -r, length, r * 2);
+    ctx.fillStyle = '#fffce7';
+    ctx.fillRect(0, -r * 0.41, length, r * 0.82);
+  }
+  ctx.restore();
+}
+
+function sigil(ctx: Pen, p: XY, angle: number, r: number, tint: string) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  glow(ctx, r * 1.8, tint + 'b0');
+  ctx.rotate(angle);
+  ctx.strokeStyle = tint;
+  ctx.lineWidth = 0.87;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, tau);
+  ctx.stroke();
+  ctx.setLineDash([r * 0.16, r * 0.29]);
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.86, 0, tau);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function shots(c: Script) {
+  if (c.bomb || c.survival) return [];
+  // 按命中时刻回推，最后一对光羽命中时正好收取。瞬移时也不穿过两个发射点。
+  const clear = actionTime(c.no, c.clear);
+  return Array.from({length: Math.floor((clear - 0.7) / 0.15) + 1}, (_, i) => {
+    const hit = clear - i * 0.15;
+    const { x: endX, y: endY } = c.boss(wallTime(c.no, hit));
+    let start = hit;
+    for (let k = 0; k < 8; k++) {
+      const from = c.point(wallTime(c.no, start));
+      start = hit - Math.hypot(from.x - endX, from.y - 13 - endY) / 820;
+    }
+    const { x, y } = c.point(wallTime(c.no, start));
+    return { x, y: y - 13, start, hit, endX, endY };
+  }).sort((a, b) => a.start - b.start);
+}
+export function study(id: string, rank: Rank, owner: string, poster = false) {
+  const path = (routes as Record<string, Path>)[id + '-' + rank];
+  if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
+  const c = makeChart(id, rank, path ?? [[0, user.x, user.y]]);
+  const { no, clear, bomb, survival } = c;
+  const volleys = poster ? [] : shots(c);
+  function draw(ctx: Pen, seconds: number, replay: boolean) {
+    const t = Math.min(seconds, clear), after = seconds - clear;
+    const observe = !replay && !poster;
+    const boss = c.boss(t);
+    ctx.setTransform(ctx.canvas.width / 432, 0, 0, ctx.canvas.height / 504, 0, 0);
+    ctx.clearRect(0, 0, 432, 504);
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - after * 3);
+    if (stopped(no, t)) {
+      ctx.fillStyle = '#673e8980';
+      ctx.fillRect(0, 0, 432, 504);
+      sigil(ctx, { x: 216, y: 254 }, -Math.PI / 2, 182, '#ceb2ef');
+    }
+    const phase = phaseAt(no,t);
+    if (no === 62 && phase<4.62) for (const k of [0,1]) sigil(ctx,clockCenter(phase,k),phase*(k ? -1.22 : 1.22),26,'#e6a7cf');
+    if (no === 16 || no === 24) {
+      const start = 0.4 + Math.floor(t / 3.6) * 3.6;
+      if (t >= start + 0.15 && t <= start + 2.8) sigil(ctx, c.boss(start), -t, 17, '#80f4ff');
+    }
+    if (no === 55) for (let j = 0; j < 2; j++) {
+      sigil(ctx, trap(t, j), t, 17, j ? '#80cfff' : '#e8aaff');
+      if (phase >= 6.66) sigil(ctx, trap(t, j, true), -t, 17, '#e8aaff');
+    }
+    if (no === 54) stoneColors.forEach((h, j) => {
+      const p = stone(t, j);
+      sigil(ctx, p, t, 14, palette[h]);
+      ctx.drawImage(tile('gem', h), p.x - 13, p.y - 13, 26, 26);
+    });
+    if (bomb) {
+      for (const p of marks) sigil(ctx, p, t, 16 + 3 * Math.sin(6 * t), '#ffe3b2');
+      if (id === 'P2' && t > burstAt && t < burstAt + 0.84) {
+        ctx.strokeStyle = '#fff1d688';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(user.x, user.y, (t - burstAt) * 620, 0, tau);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    const clock = actionTime(no, seconds);
+    const hp = replay && volleys.length ? feathers(ctx, clock, volleys) : 1;
+    if (observe && after < 0) {
+      ctx.strokeStyle = '#d1fbff7f';
+      ctx.lineWidth = 1.14;
+      ctx.beginPath();
+      c.visit(t, (_, color, r, x, y, angle, speed) => {
+        if (!speed) return;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - Math.cos(angle) * speed * 0.14, y - Math.sin(angle) * speed * 0.14);
+      });
+      ctx.stroke();
+    }
+    const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale) => {
+      if (length) {
+        if (after <= 0) flares(ctx, x, y, angle, r, length, color, shape === 'guide');
+        return;
+      }
+      const fade = after < 0 ? 1 : clamp(1 - (after - Math.hypot(x - boss.x, y - boss.y) / 690) / 0.16);
+      if (!fade || !scale) return;
+      const image = tile(shape, color);
+      const w = r * 1.5 * scale * fade * (poster ? 1.34 : 1);
+      if (shape === 'orb' || shape === 'ring') ctx.drawImage(image, x - w, y - w, w * 2, w * 2);
+      else {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.drawImage(image, -w, -w, w * 2, w * 2);
+        ctx.restore();
+      }
+    };
+    if (after < 1.1) c.visit(t, paint);
+    if (after < 0.25 && !survival) {
+      const cast = no === 57 ? quartet(t) : [boss];
+      cast.forEach((p, i) => {
+        ctx.save();
+        ctx.globalAlpha = clamp(1 - after * 4) * (i ? 0.85 : 1);
+        sigil(ctx, p, t * 1.12 + i, poster ? 41 : 23, i ? '#cc9afa' : '#bee8ff');
+        ctx.translate(p.x, p.y);
+        if (poster) ctx.scale(1.86, 1.86);
+        figure(ctx, owner, t + i * 0.4);
+        ctx.restore();
+      });
+    }
+    if (replay && !bomb) {
+      crane(ctx, clock, c.point(t), c.point(t - 0.05), after);
+      if (after < 0) {
+        if (!survival) gauge(ctx, t, hp, clear);
+        else {
+          ctx.fillStyle = '#fff4d1';
+          ctx.font = 'bold 14px system-ui';
+          ctx.fillText('耐久  ' + Math.ceil(clear - t), 22, 33);
+        }
+      }
+    }
+    if (!bomb && after >= 0) finish(ctx, after, rank, clear, survival ? labyrinth : boss);
+  }
+  return { draw, chart: c };
+}
+
+export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: string) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const sample: Record<string, number> = {
+    1: 1.65, 3: 2.65, 8: 2.5, 16: 2.9, 24: 2.9, 33: 2.95, 34: 2.95, 42: 2.85, 47: 2.85, 52: 6.6, 53: 2.7, 56: 1.14, 57: 3.45, 58: 4.7, 61: 1.38, 62: 2.7, 64: 5.8, 63: 17,
+    P1: 3.76, P2: 3.05, P3: 4.2, P4: 3.15,
+  };
+  const n = Number(id);
+  const at = sample[id] ?? (n >= 35 && n <= 40 ? 3.96 : 4.47);
+  study(id, rank, owner, true).draw(ctx, at, false);
+}

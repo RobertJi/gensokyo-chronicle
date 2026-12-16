@@ -4,7 +4,7 @@ import { bossAt, isHail, patternAt, stage, type IceLevel, type Section } from '.
 import { orbColors } from './iceField';
 
 type BossSprite = (ctx: CanvasRenderingContext2D) => (seconds: number, section: Section) => void;
-export type Preview = NonNullable<SpellCard['preview']>;
+export type Preview = Exclude<NonNullable<SpellCard['preview']>, `th06-${string}`>;
 export const previews = {
   'icicle-fall': { section: 'opening', level: 'Normal', time: 3.4 },
   hailstorm: { section: 'opening', level: 'Hard', time: 1.55 },
@@ -20,7 +20,16 @@ export function previewFor(section: Section, level: IceLevel): Preview | undefin
 
 // 以符卡所属人物为准。没有对应精灵时保留普通纹样，不借用其他角色。
 export const bossSprites = new Map<string, BossSprite>([['cirno', createIceFairy]]);
-export const hasPreview = (card: SpellCard) => !!card.preview && bossSprites.has(card.owner);
+export const hasPreview = (card: SpellCard) => !!card.preview && (card.preview.startsWith('th06-') || bossSprites.has(card.owner));
+
+export function backdrop(card: SpellCard) {
+  if (card.stage.startsWith('Extra')) return 'basement';
+  if (card.stage.startsWith('6')) return 'clock-tower';
+  return ({
+    rumia: 'forest-night', meiling: 'mansion-gate', patchouli: 'library', sakuya: 'corridor',
+    reimu: 'forest-night', marisa: 'mansion-gate',
+  } as Record<string, string>)[card.owner] ?? 'misty-lake';
+}
 
 export function drawPoster(
   canvas: HTMLCanvasElement,

@@ -2,7 +2,7 @@
 import type { SpellCard, Character } from '../data/types';
 import { patternSvg } from '../lib/pattern';
 import { url } from '../lib/url';
-import { hasPreview } from '../lib/spellPreview';
+import { backdrop, hasPreview } from '../lib/spellPreview';
 import { findImage } from '../lib/images';
 interface Props {
   card: SpellCard;
@@ -14,7 +14,7 @@ const { card: s, owner, gameId, hideOwner = false } = Astro.props;
 const svg = patternSvg(s.id + s.ja, s.motif, 'currentColor');
 const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')));
 const playable = hasPreview(s);
-const lake = playable && findImage('th06/scenes/misty-lake');
+const scene = playable && findImage('th06/scenes/' + backdrop(s));
 ---
 
 <article class="entry" id={'card-' + s.id} data-person={s.owner}>
@@ -22,14 +22,19 @@ const lake = playable && findImage('th06/scenes/misty-lake');
   {playable && (
     <button type="button" class="watch" hidden aria-haspopup="dialog" aria-controls="ice-player"
       aria-label={'观看' + owner.name + '的' + s.zh + '弹幕演示'}
-      data-preview={s.preview} data-owner={owner.name} data-title={s.zh} data-origin={s.origin}>
-      <span class="stamp" aria-hidden="true" style={{ '--scene': lake ? 'url("' + url(lake) + '")' : 'none' }}>
+      data-preview={s.preview} data-owner={owner.name} data-title={s.zh} data-origin={s.origin}
+      data-ranks={s.diffs.join(',')} data-scene={scene ? url(scene) : undefined}>
+      <span class="stamp" aria-hidden="true" style={{ '--scene': scene ? 'url("' + url(scene) + '")' : 'none' }}>
         <canvas width="432" height="504"></canvas>
         <span class="play">
           <svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4 20 12 7 20Z" /></svg>
         </span>
       </span>
       <span class="caption">弹幕演示</span>
+      <span class="cover-title">
+        <span>{s.label} · {owner.name}</span>
+        {s.zh}
+      </span>
     </button>
   )}
   <div class:list={{ 'preview-heading': playable }}>
@@ -60,6 +65,40 @@ const lake = playable && findImage('th06/scenes/misty-lake');
 </article>
 
 <style>
+  .cover-title {
+    display: none;
+  }
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .entry {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .entry :is(.caption, .preview-heading, .cbody) {
+    display: none;
+  }
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .watch {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .cover-title {
+    display: block;
+    margin-top: 11px;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .cover-title span {
+    display: block;
+    margin-bottom: 4px;
+    font: 12px/1.5 var(--ui);
+    color: var(--red);
+  }
+  .watch:hover .cover-title { color: var(--red); }
   .sigil:has(+ .watch:not([hidden])) {
     display: none;
   }
@@ -108,6 +147,12 @@ const lake = playable && findImage('th06/scenes/misty-lake');
   }
   .play svg {
     width: 61%;
+  }
+  .watch:is([data-preview="th06-59"], [data-preview="th06-EX2"]) .play {
+    top: 76%;
+  }
+  .watch[data-preview^="th06-P"] .play {
+    top: 48%;
   }
   .watch:is(:hover, :focus-visible) .play {
     background: var(--red);
