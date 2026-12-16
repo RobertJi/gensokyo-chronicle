@@ -1,9 +1,72 @@
-import { along, clamp, polar, towards, tau, pi, type Script, type Path, type XY, type Hue } from './chart.ts';
+import { along, clamp, polar, towards, tau, pi, rainbow, type Script, type Path, type XY, type Hue } from './chart.ts';
 
 // 录像里的游戏区域为 384 × 448。这里用该坐标系记录测量结果，进入图鉴时才缩放。
 const unit = 432 / 384;
 const deg = Math.PI / 180;
 const field = (x: number, y: number) => ({ x: x * unit, y: y * unit });
+
+// 「彩虹の風鈴」按颜色同时发射。由四段录像中同半径的米弹反推各色路数，
+// 顺时针 48 步再逆时针 48 步。这里只循环发射角，美铃与已发出的弹都不复位。
+const chimeWays = [
+  [2, 1, 1, 2, 1, 3, 2],
+  [2, 3, 4, 2, 4, 3, 2],
+  [2, 3, 4, 2, 6, 3, 2],
+  [2, 3, 4, 2, 8, 3, 2],
+];
+// 首轮每 8 批的相对秒数。Easy 原片帧速波动较大，按每 4 批取时。
+const chimeTimes = [
+  [.244, .697, 1.149, 1.597, 2.083, 2.586, 3.09, 3.601, 4.06, 4.535, 5.067, 5.598, 6.132,
+    6.665, 7.173, 7.611, 8.086, 8.612, 9.129, 9.629, 10.138, 10.623, 11.081, 11.524, 11.971],
+  [.255, 1.197, 2.136, 3.047, 3.975, 4.911, 5.848, 6.785, 7.724, 8.662, 9.6, 10.505, 11.444],
+  [.226, 1.175, 2.112, 3.042, 3.977, 4.923, 5.856, 6.789, 7.734, 8.672, 9.607, 10.56, 11.508],
+  [.266, 1.159, 2.057, 2.951, 3.845, 4.739, 5.632, 6.528, 7.426, 8.325, 9.235, 10.134, 11.03],
+];
+
+export function windChime(c: Script) {
+  const d = c.d, times = chimeTimes[d], last = times.length - 1;
+  const stride = 96 / last;
+  function clock(t: number) {
+    const j = times.findIndex(mark => mark > t);
+    // 延伸段沿用整个往返的平均节奏，避免重放原片中的卡顿。
+    const i = j < 0 ? last : Math.max(0, j - 1);
+    const rate = j < 0 ? 96 / (times[last] - times[0]) : stride / (times[i + 1] - times[i]);
+    return { row: i * stride + (t - times[i]) * rate, rate };
+  }
+  const originY = (row: number) => (d === 0 ? 63.2 : 66) + .56 * Math.max(0, row);
+  c.motion(t => field(192, originY(clock(t).row)));
+  const spacing = d === 0 ? 19.1 : 21.7, slowSpacing = 13.83;
+  const maxAge = Math.ceil(Math.hypot(192 + 7, 448 + 7) / (d >= 2 ? slowSpacing : spacing));
+  const waves = Array.from({ length: 96 }, (_, i) => {
+    const turn = (48 - Math.abs(i - 48)) * 7.5;
+    const rays: { angle: number; color: Hue; step: number; dx: number; dy: number }[] = [];
+    function emit(color: Hue, ways: number, start: number, step = spacing) {
+      for (let j = 0; j < ways; j++) {
+        const angle = start * deg + tau * j / ways;
+        rays.push({ angle, color, step, dx: step * Math.cos(angle), dy: step * Math.sin(angle) });
+      }
+    }
+    rainbow.forEach((color, k) => emit(color, chimeWays[d][k], 50.1 + 6.5 * k + turn));
+    if (d >= 2) {
+      emit('green', 4, 84.55 - turn);
+      emit('cyan', 4, 91.05 - turn);
+      emit('cyan', chimeWays[d][4], 76.1 + turn, slowSpacing);
+    }
+    return rays;
+  });
+  c.effects.push((t, paint) => {
+    const { row, rate } = clock(t);
+    // 同一时钟决定发射批次和离开弹源后的距离。早先的弹保持原发射点和方向。
+    for (let n = Math.max(0, Math.ceil(row - maxAge)); n <= row; n++) {
+      const age = row - n, y0 = originY(n);
+      for (const ray of waves[n % waves.length]) {
+        const x = 192 + age * ray.dx, y = y0 + age * ray.dy;
+        if (x < -7 || x > 391 || y < -7 || y > 455) continue;
+        paint('grain', ray.color, 5.6, x * unit, y * unit, ray.angle, ray.step * rate * unit, 0, 1.4);
+      }
+    }
+  });
+}
+
 const slow = (u: number) => 1 - (1 - clamp(u)) ** 2;
 function track(c: Script, path: Path, period: number) {
   // 实测位移结束后先平滑归位，重复已有的换位节奏。

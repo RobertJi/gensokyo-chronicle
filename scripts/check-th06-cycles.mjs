@@ -1,4 +1,4 @@
-/** node scripts/check-th06-cycles.mjs [--report] */
+/** node scripts/check-th06-cycles.mjs [--report] [--chime 亮点文件.json] */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { makeChart } from '../src/lib/th06/chart.ts';
@@ -30,6 +30,104 @@ const report = [];
 const pending = ['2-Easy', '23-Hard', '26-Hard'];
 let tracks = 0, compared = 0, densityCount = 0, total = 0, usable = 0, duplicates = 0, largest = 0, measuredStops = 0, measuredIce = 0, measuredBursts = 0;
 const absent = [];
+const chimeIndex = process.argv.indexOf('--chime');
+const chimePeaks = chimeIndex < 0 ? null : read(process.argv[chimeIndex+1]);
+let rotations = 0;
+
+// 可选全量对照。只在采样器可见区内配对，跳过弹源特效，保留自机射击等噪声。
+// 从最近的一对开始，每个亮点和模拟弹心在本帧最多使用一次。
+function matchChime(chart, rows) {
+  const key = '10-' + chart.rank, frames = chimePeaks[key];
+  assert.equal(frames.length, rows.length);
+  let found = 0, expected = 0, detected = 0;
+  let slow = 0, slowMatches = 0;
+  for (const [index, [pts, peaks]] of frames.entries()) {
+    assert.equal(pts, rows[index][0]);
+    const t = pts / 1e6 - chart.clip.start;
+    const boss = chart.boss(t);
+    const visible = (x, y) => x >= 6 && x < 378 && y >= 31 && y < 420 &&
+      Math.hypot(x-boss.x/1.125, y-boss.y/1.125) >= 38;
+    const observed = peaks.filter(([x,y]) => visible(x,y));
+    const pairs = [];
+    const speeds = [];
+    chart.visit(t, (_, hue, r, x, y, a, speed) => {
+      x /= 1.125;
+      y /= 1.125;
+      if (!visible(x,y)) return;
+      for (let j = 0; j < observed.length; j++) {
+        const point = observed[j];
+        const squared = (point[0]-x)**2 + (point[1]-y)**2;
+        if (squared <= 25) pairs.push([squared, speeds.length, j]);
+      }
+      speeds.push(speed);
+    });
+    const matched = new Set(), used = new Set();
+    for (const [, id, j] of pairs.sort((a,b) => a[0]-b[0])) {
+      if (matched.has(id) || used.has(j)) continue;
+      matched.add(id);
+      used.add(j);
+    }
+    const fast = Math.max(...speeds);
+    for (const [id, v] of speeds.entries()) {
+      if (v < fast * .76) {
+        slow++;
+        if (matched.has(id)) slowMatches++;
+      }
+    }
+    found += matched.size;
+    expected += speeds.length;
+    detected += observed.length;
+  }
+  console.log(key, frames.length, {found, expected, detected, slowMatches, slow},
+    fmt(found / expected), fmt(found / detected), slow ? fmt(slowMatches / slow) : '—');
+  assert.ok(found / expected >= .8 && found / detected >= .75, key + ' 弹心与录像亮点配对不足');
+  if (chart.d >= 2) assert.ok(slowMatches / slow >= .8, key + ' 慢速青弹配对不足');
+}
+
+// 实机中最前一排的红弹在起手、第一次折返、第二次折返附近都朝右下。
+// 每次都检查折返前后各一批，防止把亮点数的短周期当成发射角的往返。
+function checkChime(chart, rows, distances) {
+  const key = '10-' + chart.rank;
+  const [start, turn, back, count, slow] = [
+    [.244, 6.132, 11.971, 12, 0], [.255, 5.848, 11.444, 20, 0],
+    [.226, 5.856, 11.508, 36, 6], [.266, 5.632, 11.030, 40, 8],
+  ][chart.d];
+  assert.ok(Math.abs(back - start - chart.clip.period) < .001 && back + .3 < chart.clip.seconds);
+  function batch(time, degrees) {
+    const origin = chart.boss(time);
+    const grains = [];
+    chart.visit(time, (shape, hue, _, x, y, a, v) => {
+      if (Math.hypot(x-origin.x, y-origin.y) < 12) grains.push({ shape, hue, a, v });
+    });
+    assert.equal(grains.length, count, key + ' 每批数量 @ ' + time);
+    assert.ok(grains.every(b=>b.shape === 'grain'));
+    assert.equal(new Set(grains.map(b=>b.hue)).size, 7);
+    const fast = Math.max(...grains.map(b=>b.v));
+    assert.equal(grains.filter(b=>b.v < .76 * fast && b.hue === 'cyan').length, slow);
+    assert.ok(grains.some(b=>b.hue === 'red' && Math.cos(b.a - degrees * Math.PI / 180) > .9999));
+    if (slow) {
+      const reverse = (84.55 - (degrees - 50)) * Math.PI / 180;
+      assert.ok(grains.some(b=>b.hue === 'green' && Math.cos(b.a - reverse) > .9999));
+    }
+  }
+  batch(start + .01, 50);
+  for (const [at, step] of [[turn, -7.5], [back, 7.5]]) {
+    batch(at - .10, 50 + step);
+    batch(at + .01, 50);
+    batch(at + .15, 50 + step);
+  }
+  // 仓库保留的每帧稀疏样点包含自机、特效，分段核对整轮，避免只命中开场。
+  for (let t = start + .4; t < back; t += 1) {
+    const values = distances.filter((_, j) => {
+      const elapsed = rows[j][0]/1e6 - chart.clip.start;
+      return elapsed >= t && elapsed < t+1;
+    });
+    assert.ok(values.length && quantile(values, .5) < 9, key + ' 弹列偏差 @ ' + t);
+  }
+  rotations++;
+  if (chimePeaks) matchChime(chart, rows);
+  return [start, turn, back].map(t => fmt(chart.clip.start + t)).join(' / ');
+}
 
 // Full run of dark frames with a known minimum length excludes the short flash at the transition.
 function darkSpans(rows) {
@@ -261,7 +359,7 @@ for (const [no, rank] of fields) {
   const speeds = [], estimates = [], offsets = [], lateral = [];
   assert.equal(drift.size, motion[key].length);
   let tracked = 0;
-  const distances = [];
+  const distances = [], frameDistances = [];
   for (let index = 0; index < count; index++) {
     const [pts, dup, n, shadow, core, ...xy] = rows[index];
     assert.ok(xy.length%2 === 0 && xy.length <= 12 && core <= n && shadow >= 0 && shadow <= 255);
@@ -310,6 +408,7 @@ for (const [no, rank] of fields) {
     central.push(near);
     counts.push(dots.length / 2);
     const distance = xy.length ? errors(xy, dots) : null;
+    frameDistances.push(distance ?? Infinity);
     if (distance !== null) {
       distances.push(distance);
       usable++;
@@ -335,7 +434,8 @@ for (const [no, rank] of fields) {
   const stop = clip.study === 'stop';
   const freeze = clip.study === 'freeze';
   const burst = clip.study === 'burst';
-  const marks = no === 2 ? checkAlternation(chart,rows,clip) : burst ? checkBursts(key,rank,rows,clip) : stop ? checkStop(chart,rows,clip) : freeze ? checkFreeze(key,rank,rows,clip) : '—';
+  const marks = no === 10 ? checkChime(chart,rows,frameDistances) :
+    no === 2 ? checkAlternation(chart,rows,clip) : burst ? checkBursts(key,rank,rows,clip) : stop ? checkStop(chart,rows,clip) : freeze ? checkFreeze(key,rank,rows,clip) : '—';
   let score = '—';
   if (clip.period && !stop) {
     const all = compare(rows, counts, clip, 2), middle = compare(rows,central,clip,4);
@@ -346,7 +446,7 @@ for (const [no, rank] of fields) {
       if (!burst) densityCount++;
     }
   }
-  const state = no === 2 ? '蓝青交替' : burst ? (no === 4 ? '十一波时序' : '八波时序') : freeze ? '冻结周期' : stop ? '时停周期' : clip.study === 'cadence' ? '密度对照 '+clip.period+' s' :
+  const state = no === 10 ? '旋向往返 '+clip.period+' s' : no === 2 ? '蓝青交替' : burst ? (no === 4 ? '十一波时序' : '八波时序') : freeze ? '冻结周期' : stop ? '时停周期' : clip.study === 'cadence' ? '密度对照 '+clip.period+' s' :
     clip.period ? '候选 '+clip.period+' s' : '区间取样';
   const diagnostic = [0.5,0.9].map(q => quantile(distances,q).toFixed(1)).join(' / ');
   report.push([key, state, source, interval, distances.length+'/'+count, diagnostic, speedSummary, score, marks]);
@@ -355,15 +455,16 @@ assert.equal(Object.keys(previous).length + Object.keys(samples).length + absent
 assert.equal(measuredStops,12);
 assert.equal(measuredIce,4);
 assert.equal(measuredBursts,7);
-assert.equal(densityCount,23);
+assert.equal(rotations,4);
+assert.equal(densityCount,21);
 assert.deepEqual(absent,pending);
 if (traceKey) {
   assert.equal(trace.length,samples[traceKey].length);
   console.log('frame,pts_us,simulation_s,possible_duplicate,peaks,particles,probes,nearest_px,observed_px_s,simulated_px_s,dimmed,stopped,still_white,blue,blue_origin_1,cyan_origin_1,blue_origin_2');
   console.log(trace.join('\n'));
-} else console.log({tracks, compared, total, usable, duplicates, maxStepErrorMs: +largest.toFixed(4), measuredStops, measuredIce, measuredBursts, densityCount, absent});
+} else console.log({tracks, compared, total, usable, duplicates, maxStepErrorMs: +largest.toFixed(4), measuredStops, measuredIce, measuredBursts, rotations, densityCount, absent});
 if (!traceKey && process.argv.includes('--report')) {
-  const timing = measuredStops+measuredIce+measuredBursts;
+  const timing = measuredStops+measuredIce+measuredBursts+rotations;
   const candidates = Object.values(windows).filter(clip=>clip.period).length - timing - densityCount;
   const pendingCount = Object.keys(windows).length - timing - densityCount - candidates;
   const intro = [
@@ -373,6 +474,7 @@ if (!traceKey && process.argv.includes('--report')) {
     '本批 '+Object.keys(samples).length+' 档共 '+total+' 帧，其中 '+usable+' 帧有亮点坐标，'+duplicates+' 帧疑似重复。还原时间戳的最大偏差为 '+largest.toFixed(3)+' 毫秒。另有 '+Object.keys(previous).length+' 档使用[此前的分层取样](th06-demos.md)，缺同档证据的有 '+absent.join('、')+'。','',
     '新增档位中，'+timing+' 档核对了特定事件从一轮到下一轮的时序，'+densityCount+' 档只做密度对照，'+candidates+' 档有待核的候选间隔，'+pendingCount+' 档尚未确认周期。','',
     '- '+measuredBursts+' 档出弹时序记录两组首波峰值时间。No. 2 核对八波蓝青交替及下轮起手，No. 4 核对首轮十一波至下轮首波，No. 5 核对连续两组各八波。括号内为所测波峰与模拟的最大帧差。只检查出弹节奏，数量和落向未逐颗核对。',
+    '- No. 10 四档核对七色弹列的首轮往返。事件列依次为原片中起手、第一次换向和再次换向的拟合时刻。每 48 批换向一次，发射点持续下降。另见[逐帧配对方法](th06-demos.md#彩虹的风铃)。',
     '- '+measuredIce+' 档冻结周期记录冻结、蓝弹出现、静止亮点减少和下一次冻结的绝对时间。逐帧对照模拟中白弹的冻结状态，静止亮点的阈值与蓝弹起点见[提取方法](th06-demos.md)。单颗白弹的随机方向没有逐颗比对。',
     '- 时停周期记录背景持续变暗、恢复、下一次持续变暗的绝对时间。每帧比较模拟中的停顿状态，结论只适用于时停节奏。',
     '- '+measuredStops+' 档有时停周期记录，'+densityCount+' 档仅标注密度对照。密度列依次列出下一轮能比较的比例、原片两轮的相关系数、原片首轮与模拟的相关系数。比较时取全场亮点数和模拟粒子数，按原片时间步长做 7 帧滑动平均，计算皮尔逊相关系数。仅当候选周期至少 1 秒、下一轮至少可比较四分之一、两项相关系数均不低于 0.8，才考虑显示密度对照。阈值是本站筛查标准。亮点包含噪声，相关性高也可能来自起手时画面逐渐变密。',

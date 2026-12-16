@@ -38,7 +38,7 @@ const badges: Record<number, string[]> = {
   3: ['起手14路','起手20路','起手32路','双层34路'],
   8: ['黄弹四路','黄弹六路'],
   9: ['','','斜射五路','斜射六路'],
-  10: ['六路','八路','十路','十二路'],
+  10: ['每批12颗','每批20颗','每批36颗','每批40颗'],
   11: ['','','较密','较快'],
   12: ['每批三颗','每批四颗'],
   13: ['','','每批五颗','每批六颗'],
@@ -90,6 +90,10 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
   if (c.clip && t >= c.clip.seconds && t < c.clip.seconds + 2 && n === 9 && c.rank === 'Hard')
     return '原片在这里使用了 Bomb。演示继续按原来的节奏出弹。';
   const phase = phaseAt(n,t);
+  if (n === 10) {
+    if (c.d >= 2 && t > 3) return '两组浅色米弹沿反方向展开。青弹还有一层速度较慢，等快弹穿过后再找空隙。';
+    return '七色米弹同时发出，各色的路数有多有少。盯住彩虹一端的红弹，发射方向转满一圈后会反过来。';
+  }
   if (stopped(c, t)) return '时间停止。先前的弹幕悬在原处，留意新出现的刀弹朝向。';
   const beat = rhythm(c);
   if (beat && t % beat[0] >= freezeStart + beat[1]) return '时间恢复，原有弹列和新布下的刀弹一起飞出。';

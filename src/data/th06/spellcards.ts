@@ -68,7 +68,7 @@ const notes: Record<string, CardNote> = {
   "虹符「彩虹の風鈴」": {
     zh: "虹符「彩虹的风铃」", motif: "spiral",
     meaning: "彩虹色的风铃。",
-    pattern: "七色的弹幕排成几条旋臂，一边旋转一边向外甩，方向来回切换，像被风吹动的风铃。",
+    pattern: "美铃缓缓下降，成排的七色米弹沿直线飞出。每一排的发射角都错开一点，转满一圈后反向。Hard 和 Lunatic 还会出现交叉的反向弹列和慢一拍的青弹。",
   },
   "幻符「華想夢葛」": {
     zh: "幻符「华想梦葛」", motif: "spiral",

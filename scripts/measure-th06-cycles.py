@@ -149,13 +149,18 @@ if __name__ == '__main__':
     velocity = '--motion' in sys.argv
     freeze = '--freeze' in sys.argv
     bursts = '--bursts' in sys.argv
-    keys = [key for key in sys.argv[3:] if key not in ('--motion', '--freeze', '--bursts')]
+    chime = '--chime' in sys.argv
+    keys = [key for key in sys.argv[3:] if key not in ('--motion', '--freeze', '--bursts', '--chime')]
     for name in keys or manifest:
+        if chime and not name.startswith('10-'):
+            continue
         if (freeze and not name.startswith('6-')) or (bursts and not name.startswith(('2-', '4-', '5-'))):
             continue
         clip = manifest[name]
         frames = measure(Path(sys.argv[1]) / (name+'.mp4'), clip['first'], clip['end'])
-        if bursts:
+        if chime:
+            rows[name] = [[t, points[:, :2].tolist()] for t, _, points, _ in frames]
+        elif bursts:
             rows[name] = burst_counts(frames, name)
         elif freeze:
             rows[name] = freeze_counts(frames)

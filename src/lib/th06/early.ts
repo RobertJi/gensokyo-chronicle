@@ -1,10 +1,10 @@
-import { moonlight, demarcation, flowers } from './measured.ts';
+import { moonlight, demarcation, flowers, windChime } from './measured.ts';
 import { type Script, ease, pi, polar, tau, rainbow, towards } from './chart.ts';
 
 // 1、3 面的束数和方向参考 https://wikiwiki.jp/thk/紅/1 与 /3。
-// 1、3、8、9 号的测量参数在 measured.ts。夜鸟 Easy 是道中之后第一段通常攻击超时的分支。
+// 1、3、8、9、10 号的测量参数在 measured.ts。夜鸟 Easy 是道中之后第一段通常攻击超时的分支。
 export function early(c: Script) {
-  const { no, d, shoot, repeat, ring, wander, motion, random, spread, target, boss } = c;
+  const { no, d, shoot, repeat, wander, motion, random, spread, target, boss } = c;
   switch (no) {
     case 1: return moonlight(c);
     case 2: {
@@ -57,17 +57,7 @@ export function early(c: Script) {
     }
     case 3: return demarcation(c);
     case 8: case 9: return flowers(c);
-    case 10: {
-      motion(t => ({ x: 216, y: 85 + 6 * t }));
-      repeat((c.clip?.period ?? 3.185) / 49, (t, i, p) => {
-        const direction = Math.floor(i / 49) % 2 ? -1 : 1;
-        const k = i % 49, row = Math.floor(k / 7);
-        if (k % 7 >= 5) return;
-        const angle = pi / 2 + direction * ((k - 23) * 0.012 + 0.14);
-        ring(t, p, 6 + d * 2, angle, [148, 204, 198, 202][d], rainbow[row], 'grain', 5.6);
-      });
-      break;
-    }
+    case 10: return windChime(c);
     case 11: {
       wander(77, 22, c.clip?.period ?? 7);
       // Hard 更密，Lunatic 更快。
