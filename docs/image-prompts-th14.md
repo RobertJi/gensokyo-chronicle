@@ -1,9 +1,9 @@
 # 生图 prompt 清单（辉针城）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th14/characters/` 和 `public/images/th14/scenes/`
-- 整体色调是夏夜的风暴：深紫的天、金色的光。把风格描述里的 `deep crimson accents` 换成 `deep violet night sky with stormy clouds and warm gold highlights`
+- 整体色调是夏夜的风暴：深紫的天、金色的光。色调提示词为 `deep violet night sky with stormy clouds and warm gold highlights`
 
 灵梦、魔理沙、咲夜和琪露诺沿用红魔乡的立绘。这一作需要画 8 位新登场的人物。
 
@@ -62,7 +62,7 @@ A confident, stylish woman who appears about twenty-five, the spirit of a Japane
 ### key-visual.webp｜倒悬的城
 
 ```
-A Japanese castle with white walls and dark tiled roofs hanging upside down in the night sky above a sea of storm clouds, its keep pointing downward, a huge golden full moon behind it, thin golden needles of light falling. Vertical composition. No people.
+A Japanese castle with white walls and dark tiled roofs hanging upside down in the night sky above a sea of storm clouds, its keep pointing downward, a huge golden full moon behind it, thin golden needles of light falling. No people.
 ```
 
 ## 场景图
@@ -94,7 +94,7 @@ Inside a violent summer storm high in the sky, walls of dark purple cloud, rain 
 ### upside-down-castle.webp｜5 面 辉针城
 
 ```
-The corridors of a Japanese castle in which everything is inverted: wooden ceiling beams underfoot, tatami and sliding doors overhead, lanterns hanging upward. No people.
+A surreal UPSIDE DOWN inverted Japanese castle hallway in the sky, completely upside down as if an entire painting of a corridor has been rotated 180 degrees. Tatami floor and overturned tables and vases hanging down from the TOP of the frame. The elaborate ceiling structure, lacquered dark red beams and gold carvings lie at the BOTTOM edge, and silk lanterns floating upward on cords attached below. Sliding doors to one side reveal purple storm clouds and the inverted castle roof outside. Clear topsy-turvy perspective, repeating shapes. Nobody in the scene.
 ```
 
 ### castle-keep.webp｜6 面 天守阁

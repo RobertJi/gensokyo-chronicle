@@ -1,9 +1,9 @@
 # 生图 prompt 清单（风神录）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th10/characters/` 和 `public/images/th10/scenes/`
-- 整体色调是深秋的山：红叶的橙红、银杏的金、夕阳。把风格描述里的 `deep crimson accents` 换成 `warm autumn light with maple red and ginkgo gold accents`
+- 整体色调是深秋的山：红叶的橙红、银杏的金、夕阳。色调提示词为 `warm autumn light with maple red and ginkgo gold accents`
 
 灵梦和魔理沙沿用红魔乡的立绘，射命丸文沿用花映塚的。这一作需要画 8 位新登场的人物。
 
@@ -62,7 +62,7 @@ A girl who looks about ten years old who is an ancient native goddess, chin-leng
 ### key-visual.webp｜妖怪之山
 
 ```
-A towering mountain in blazing autumn color seen from its foot, a great waterfall cutting down its side, a Shinto shrine and a lake faintly visible at the summit among the clouds, huge wooden pillars standing around the lake, maple leaves drifting across the foreground, low golden evening sun. Vertical composition. No people.
+A towering mountain in blazing autumn color seen from its foot, a great waterfall cutting down its side, a Shinto shrine and a lake faintly visible at the summit among the clouds, huge wooden pillars standing around the lake, maple leaves drifting across the foreground, low golden evening sun. No people.
 ```
 
 ## 场景图

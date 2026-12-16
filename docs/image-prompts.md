@@ -29,6 +29,24 @@
 - 沿用前作立绘的人物不用重复出图，各作文档的开头写了哪些人沿用。
 - 上传要用仓库主人的 Cloudflare 登录：机器上先跑过 `npx wrangler login`，或者设了环境变量 `CLOUDFLARE_API_TOKEN`（要有 Workers R2 Storage 的编辑权限）。凭据不要写进仓库、文档或提交信息。
 
+## 其他作品的构图与画风
+
+TH01–TH05、TH08–TH20 共新增 126 张人物图、18 张主视觉和 116 张场景图。每张图用内置图像生成工具单独生成。提示词由构图、对应作品清单中的画面描述和画风三段组成。TH07 见[妖妖梦插画说明](image-prompts-th07.md)。
+
+- 人物图使用 3:4 竖幅，按作品内的英文名和服装设定绘制。旧作保留 PC-98 时期的造型。神玉、幽玄魔眼、菊理、玄爷和一轮与云山按描述构图，不套用单人半身像。
+- 关卡图使用下方 16:9 横幅构图，画面从场景内部展开，保留中央视觉焦点。
+- 主视觉使用以下全景构图。网页左侧有标题，地标和主要光源放在偏右区域。
+
+```
+Wide cinematic landscape, 2.1:1 horizontal panoramic banner. A majestic establishing shot from a distant vantage point. Main subject at 66 percent across the canvas, kept completely inside the frame, leave the left third quiet and atmospheric with soft mist, for a title added separately. Strong layered foreground, middle and distant depth, flowing light. No human figures.
+```
+
+将下面的 `{title}` 换成作品英文副题，`{palette}` 换成各作清单中的色调。
+
+```
+An exquisite original Japanese fantasy doujinshi illustration for a literary collector’s edition of Touhou Project, {title}. A refined hand-painted anime book plate in traditional transparent watercolors and opaque gouache on fine ivory washi. Intricate tapered sepia nib outlines, beautifully controlled edges, granulating layered washes, {palette}, tiny glints of pale gold. Fine atmosphere, graceful hand-drawn design and architecture. Natural light and shadow, woodblock-inspired silhouettes and fine textures. Prioritize the subject's specified colors, season and time of day. A single full bleed artwork, absolutely NO text, no labels, no border, no signature, no stamp, no collage, no 3D, no photograph.
+```
+
 ## 统一要求
 
 《红魔乡》的实际生成提示由三段组成。先选下列构图说明（替换人物姓名），接上条目中的场景描述，最后加统一画风。使用内置图像生成工具，原图按比例保留，发布文件编码为 WebP。

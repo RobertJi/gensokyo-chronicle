@@ -1,9 +1,9 @@
 # 生图 prompt 清单（鬼形兽）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th17/characters/` 和 `public/images/th17/scenes/`
-- 整体色调是地狱：暗红褐的天、霓虹一样的冷光。把风格描述里的 `deep crimson accents` 换成 `dark reddish-brown underworld tones with cold teal neon light`
+- 整体色调是地狱：暗红褐的天、霓虹一样的冷光。色调提示词为 `dark reddish-brown underworld tones with cold teal neon light`
 
 灵梦和魔理沙沿用红魔乡的立绘，妖梦沿用妖妖梦的。这一作需要画 7 位新登场的人物。
 
@@ -56,7 +56,7 @@ A brash, grinning woman who appears about twenty-four, a black pegasus who leads
 ### key-visual.webp｜野兽的都市
 
 ```
-A vast city of dark towers lit by cold neon in the depths of hell, a keyhole-shaped walled garden at its center, the ghostly shapes of a wolf, an otter and an eagle circling in the red sky. Vertical composition. No people.
+A vast city of dark towers lit by cold neon in the depths of hell, a keyhole-shaped walled garden at its center, the ghostly shapes of a wolf, an otter and an eagle circling in the red sky. No people.
 ```
 
 ## 场景图

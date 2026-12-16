@@ -1,9 +1,9 @@
 # 生图 prompt 清单（花映塚）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th09/characters/` 和 `public/images/th09/scenes/`
-- 整体色调是开满花的春天：向日葵的金黄、嫩叶的绿、彼岸花的红。把风格描述里的 `deep crimson accents` 换成 `bright spring daylight with golden yellow flower accents`
+- 整体色调是开满花的春天：向日葵的金黄、嫩叶的绿、彼岸花的红。色调提示词为 `bright spring daylight with golden yellow flower accents`
 
 来自前三作的 11 位人物默认沿用前作的立绘。这一作只需要画 5 位新登场的人物。
 
@@ -44,7 +44,7 @@ A stern, dignified young woman of small stature who appears about sixteen, a jud
 ### key-visual.webp｜三途河畔
 
 ```
-A wide misty river at dusk, its near bank completely covered in red spider lilies, cherry trees blooming in pale purple on a low hill, sunflowers and spring blossoms all in flower at once in the distance, countless pale ghost lights drifting above the flowers, a small empty ferry boat on the water. Vertical composition. No people.
+A wide misty river at dusk, its near bank completely covered in red spider lilies, cherry trees blooming in pale purple on a low hill, sunflowers and spring blossoms all in flower at once in the distance, countless pale ghost lights drifting above the flowers, a small empty ferry boat on the water. No people.
 ```
 
 ## 场景图

@@ -1,9 +1,9 @@
 # 生图 prompt 清单（永夜抄）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th08/characters/` 和 `public/images/th08/scenes/`
-- 整体色调是满月的夜：深蓝的天、淡金的月光、竹林的青。把风格描述里的 `deep crimson accents` 换成 `deep indigo night with pale gold moonlight accents`
+- 整体色调是满月的夜：深蓝的天、淡金的月光、竹林的青。色调提示词为 `deep indigo night with pale gold moonlight accents`
 
 八位自机默认沿用前作的立绘：灵梦、魔理沙、咲夜、蕾米莉亚用红魔乡的，紫、爱丽丝、妖梦、幽幽子用妖妖梦的。想换一张永夜抄版的，按 `reimu.webp` 这样的文件名放进 `th08/characters/` 即可。
 
@@ -62,7 +62,7 @@ A tough young woman who appears about seventeen, ankle-length silver-white hair 
 ### key-visual.webp｜满月下的迷途竹林
 
 ```
-A vast bamboo forest at night seen from above the treetops, an enormous pale golden full moon filling the upper half of the sky, a traditional Japanese mansion with tiled roofs hidden deep among the bamboo, thin mist between the stalks, deep indigo sky full of stars. Vertical composition. No people.
+A vast bamboo forest at night seen from above the treetops, an enormous pale golden full moon filling the upper half of the sky, a traditional Japanese mansion with tiled roofs hidden deep among the bamboo, thin mist between the stalks, deep indigo sky full of stars. No people.
 ```
 
 ## 场景图

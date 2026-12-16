@@ -1,9 +1,9 @@
 # 生图 prompt 清单（绀珠传）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th15/characters/` 和 `public/images/th15/scenes/`
-- 整体色调是月面：深蓝近黑的天、冷白的月光、一点金色。把风格描述里的 `deep crimson accents` 换成 `deep ultramarine and black of outer space with cold white moonlight and small gold accents`
+- 整体色调是月面：深蓝近黑的天、冷白的月光、一点金色。色调提示词为 `deep ultramarine and black of outer space with cold white moonlight and small gold accents`
 
 灵梦和魔理沙沿用红魔乡的立绘，早苗沿用风神录的，铃仙沿用永夜抄的。这一作需要画 7 位新登场的人物。
 
@@ -36,7 +36,7 @@ A reserved, watchful woman who appears about twenty-four, a goddess of the moon 
 ### clownpiece.webp｜克劳恩皮丝
 
 ```
-A gleeful girl who looks about ten years old, a fairy from hell, long wavy blonde hair, red-violet eyes, a purple jester's cap with polka dots and three drooping points, a frilled ruff at the neck, translucent fairy wings, wearing a one-piece leotard and tights patterned like a flag, one half blue with white stars and the other half red and white stripes. She holds a burning torch high above her head and grins wildly. The grey dusty surface of the moon under a black sky.
+A gleeful girl who looks about ten years old, a fairy from hell, long wavy blonde hair, red-violet eyes, a purple jester's cap with polka dots and three drooping points, a frilled ruff at the neck, translucent fairy wings, wearing a long-sleeved opaque jester tunic with a flared skirt and full-length tights patterned like a flag, one half blue with white stars and the other half red and white stripes. She holds a burning torch high above her head and grins wildly. The grey dusty surface of the moon under a black sky.
 ```
 
 ### junko.webp｜纯狐
@@ -48,7 +48,7 @@ A calm, terrifyingly composed woman who appears about thirty, a divine spirit re
 ### hecatia.webp｜赫卡提亚·拉碧斯拉祖利
 
 ```
-A casual, grinning woman who appears about twenty-five, the goddess of hell, long red hair, red eyes, a dark red planet floating above her head, wearing a black off-the-shoulder T-shirt with English lettering on the chest and a short plaid skirt in red, blue and green, a collar with two chains each leading to a floating orb, one a small Earth and one a small Moon, barefoot. Hands on hips. A dark nightmare dreamscape of drifting planets.
+A casual, grinning woman who appears about twenty-five, the goddess of hell, long red hair, red eyes, a dark red planet floating above her head, wearing a black off-the-shoulder T-shirt with a small stylized graphic on the chest and a short plaid skirt in red, blue and green, a collar with two chains each leading to a floating orb, one a small Earth and one a small Moon, barefoot. Hands on hips. A dark nightmare dreamscape of drifting planets.
 ```
 
 ## 主视觉
@@ -56,7 +56,7 @@ A casual, grinning woman who appears about twenty-five, the goddess of hell, lon
 ### key-visual.webp｜静海
 
 ```
-The grey surface of the Moon's Sea of Tranquility, an old flag and faint footprints in the dust, the blue Earth hanging in a pitch-black sky, a distant shining city on the horizon. Vertical composition. No people.
+The grey surface of the Moon's Sea of Tranquility, an old flag and faint footprints in the dust, the blue Earth hanging in a pitch-black sky, a distant shining city on the horizon. No people.
 ```
 
 ## 场景图

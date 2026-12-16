@@ -1,9 +1,9 @@
 # 生图 prompt 清单（PC-98 旧作：TH01–TH05）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别有三点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录是 `public/images/th01/` 到 `public/images/th05/`，下面各分 `characters/` 和 `scenes/`
-- 五作各有主色，把风格描述里的 `deep crimson accents` 依次换成：TH01 `deep violet shadows with vermilion accents`；TH02 `plum night sky with dawn-orange light`；TH03 `soft strawberry pink daylight`；TH04 `dark teal lake mist with lotus-pink accents`；TH05 `near-black sky with crimson and silver-blue light`
+- 各作色调为 TH01 `deep violet shadows with vermilion accents`；TH02 `plum night sky with dawn-orange light`；TH03 `soft strawberry pink daylight`；TH04 `dark teal lake mist with lotus-pink accents`；TH05 `near-black sky with crimson and silver-blue light`
 - 旧作的人物和后来的样子不同（灵梦是紫发，《封魔录》的魔理沙是红发），不要沿用 Windows 各作的立绘。下面的外貌是按旧作设定凭印象写的
 
 重复出场的人物只画一次：灵梦、魅魔放在 `th01`，金发的魔理沙放在 `th03`，幽香放在 `th04`，后面各作沿用。
@@ -212,11 +212,17 @@ A gentle, serene woman who appears about thirty, the creator goddess of another 
 
 ## 主视觉
 
-每作一张 `key-visual.webp`，都不要出现人物：TH01 神社的鸟居前悬着一只红白阴阳玉；TH02 天刚亮的神社上空，远处一只乌龟的小小剪影；TH03 神社旁的树林里露出一座石造遗迹，入口亮着光；TH04 起雾的山间湖面，对岸露出洋馆的尖顶；TH05 夜空下冰原尽头的一座宫殿。
+每作一张 `key-visual.webp`，使用约 2.1:1 的横幅。《封魔录》保留巫女的远景剪影，重绘时去掉通用构图末尾的 `No human figures.`。
+
+- TH01 神社的鸟居前悬着一只红白阴阳玉。
+- TH02 天刚亮的神社上空，远处一位巫女乘着乌龟飞过。
+- TH03 神社旁的树林里露出一座石造遗迹，入口亮着光。
+- TH04 起雾的山间湖面，对岸露出洋馆的尖顶。
+- TH05 夜空下冰原尽头的一座宫殿。
 
 ## 场景图
 
-都不要出现人物，prompt 照上面的写法，末尾接统一风格描述。
+场景图中不出现人物。TH02 的带环行星占据大半个画面，异空间用不同朝向的阶梯和漂浮的鸟居表现失重感。TH03 的船舱是藏在遗迹里的时空移动船驾驶室，有仪表、显示器和通向星空的观察窗。TH04 的梦境天空以云海、莲花和羽毛为主体，和追击关的湖面区分开。
 
 - TH01：`shrine-gate` 神社的门；`makai-gate` 通往魔界的石门；`vina-ruins` 魔界的废墟；`fallen-temple` 倾颓的神殿；`small-shrine` 路边的小祠；`burning-underworld` 烧着火的地底；`silent-temple` 昏暗安静的神殿
 - TH02：`shrine-dawn` 天刚亮的神社和石阶；`red-forest-storm` 夜雨里的红树林；`dream-world` 颜色怪异的幻梦界；`reimaden` 一座异样的宫殿和庭院；`ringed-planet` 夜空里一颗带环的星球；`strange-sky` 没有上下的异空间

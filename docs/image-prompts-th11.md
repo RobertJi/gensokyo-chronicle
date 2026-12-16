@@ -1,9 +1,9 @@
 # 生图 prompt 清单（地灵殿）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th11/characters/` 和 `public/images/th11/scenes/`
-- 整体色调是地底：近黑的岩壁、熔岩和火光的橙。把风格描述里的 `deep crimson accents` 换成 `deep underground darkness lit by warm orange firelight and glowing embers`
+- 整体色调是地底：近黑的岩壁、熔岩和火光的橙。色调提示词为 `deep underground darkness lit by warm orange firelight and glowing embers`
 
 灵梦和魔理沙沿用红魔乡的立绘，早苗沿用风神录的。这一作需要画 8 位新登场的人物。
 
@@ -62,7 +62,7 @@ A girl who appears about thirteen with a vacant gentle smile, a mind-reading you
 ### key-visual.webp｜地底的太阳
 
 ```
-Looking down a colossal vertical underground cavern, a small blazing artificial sun suspended at the bottom, its light climbing the rock walls, ruined stone terraces and iron gratings on the sides, embers rising toward the viewer, the top of the frame fading into black. Vertical composition. No people.
+Looking down a colossal vertical underground cavern, a small blazing artificial sun suspended at the bottom, its light climbing the rock walls, ruined stone terraces and iron gratings on the sides, embers rising toward the viewer, the top of the frame fading into black. No people.
 ```
 
 ## 场景图

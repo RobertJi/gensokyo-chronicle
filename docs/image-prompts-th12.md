@@ -1,9 +1,9 @@
 # 生图 prompt 清单（星莲船）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th12/characters/` 和 `public/images/th12/scenes/`
-- 整体色调是春天的晴空：天蓝、云的白、淡金色的阳光。把风格描述里的 `deep crimson accents` 换成 `bright spring sky blue with white clouds and soft golden sunlight`
+- 整体色调是春天的晴空：天蓝、云的白、淡金色的阳光。色调提示词为 `bright spring sky blue with white clouds and soft golden sunlight`
 
 灵梦和魔理沙沿用红魔乡的立绘，早苗沿用风神录的。这一作需要画 7 位新登场的人物（一轮和云山画在同一张里）。
 
@@ -56,7 +56,7 @@ A sly young woman who appears about sixteen, an unidentifiable chimera youkai, s
 ### key-visual.webp｜飞在春空里的船
 
 ```
-An old wooden sailing ship with a tall prow flying through a bright spring sky high above the clouds, sunlight behind it, cherry petals carried on the wind, small glowing red, blue and green discs scattered in the distance. Vertical composition. No people.
+An old wooden sailing ship with a tall prow flying through a bright spring sky high above the clouds, sunlight behind it, cherry petals carried on the wind, small glowing red, blue and green discs scattered in the distance. No people.
 ```
 
 ## 场景图
@@ -70,7 +70,7 @@ A country path in early spring, patches of snow still on the ground, plum and ea
 ### spring-clouds.webp｜2 面 云中
 
 ```
-Inside towering white spring clouds, soft rain, gaps opening onto blue sky, the dark silhouette of a ship far ahead. No people.
+An aerial view INSIDE towering white spring clouds, soft rain, gaps opening onto blue sky, the distinct dark silhouette of an ancient soaring wooden sailing ship far ahead half lost in the billowing cloud. Sunlit air and clouds fill the entire composition. No land, no ground, no buildings at all. No people.
 ```
 
 ### ship-exterior.webp｜3 面 船外
@@ -94,7 +94,7 @@ An otherworldly landscape under a dark red and black sky, a distant city of stra
 ### hokkai.webp｜6 面 法界
 
 ```
-A vast sealed space of pale light with no horizon, drifting lotus flowers, faint mandala patterns in the air, quiet and solemn. No people.
+Entombed in a vast sealed space of infinite pale light with no horizon, drifting luminous lotus flowers in midair, faint intricate concentric golden mandala patterns form a sacred lotus circle suspended in soft mist, quiet and solemn. Delicate silk-like ribbons and drifting pollen, celestial abstraction with resplendent rose and gold light. No architecture or buildings, no earth or sky. No people.
 ```
 
 ### night-sky-ufo.webp｜Extra 夜空

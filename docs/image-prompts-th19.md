@@ -1,9 +1,9 @@
 # 生图 prompt 清单（兽王园）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th19/characters/` 和 `public/images/th19/scenes/`
-- 整体色调是黄昏的荒野：近黑的橄榄色、暗金、兽灵的微光。把风格描述里的 `deep crimson accents` 换成 `near-black olive dusk with dull gold light and faint glowing animal spirits`
+- 整体色调是黄昏的荒野：近黑的橄榄色、暗金、兽灵的微光。色调提示词为 `near-black olive dusk with dull gold light and faint glowing animal spirits`
 
 旧人物沿用各自前作的立绘：灵梦、魔理沙（红魔乡），蓝（妖妖梦），早苗（风神录），阿燐（地灵殿），娜兹玲（星莲船），猯藏（神灵庙），清兰（绀珠传），阿吽（天空璋），八千慧、早鬼（鬼形兽），典（虹龙洞）。这一作需要画 7 位人物。新人物的外貌本站了解有限，下面的描述是按设定写的，不是照官方立绘写的。
 

@@ -1,9 +1,9 @@
 # 生图 prompt 清单（神灵庙）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th13/characters/` 和 `public/images/th13/scenes/`
-- 整体色调是春夜：深青绿的夜色、发着微光的小灵、一点金色。把风格描述里的 `deep crimson accents` 换成 `deep teal night tones with small glowing spirit lights and touches of antique gold`
+- 整体色调是春夜：深青绿的夜色、发着微光的小灵、一点金色。色调提示词为 `deep teal night tones with small glowing spirit lights and touches of antique gold`
 
 灵梦和魔理沙沿用红魔乡的立绘，早苗沿用风神录的，妖梦和幽幽子沿用妖妖梦的，小伞和鵺沿用星莲船的。这一作需要画 7 位新登场的人物。
 
@@ -56,7 +56,7 @@ A shrewd, good-humored woman who appears about thirty, a shape-shifting tanuki b
 ### key-visual.webp｜汇向灵庙的神灵
 
 ```
-A graveyard behind a temple at night in spring, thousands of small glowing spirit lights in pale teal, blue, violet and green flowing together like a river and pouring down into an opening in the ground, cherry petals in the air. Vertical composition. No people.
+A graveyard behind a temple at night in spring, thousands of small glowing spirit lights in pale teal, blue, violet and green flowing together like a river and pouring down into an opening in the ground, cherry petals in the air. No people.
 ```
 
 ## 场景图

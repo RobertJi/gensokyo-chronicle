@@ -1,9 +1,9 @@
 # 生图 prompt 清单（天空璋）
 
-规格、存放和上传的办法、统一风格描述、负面提示和注意事项与 `docs/image-prompts.md`（红魔乡）相同，每条 prompt 末尾照样接上那段风格描述。区别只有两点：
+规格和上传流程见[插画说明](image-prompts.md)。每条描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 
 - 目录换成 `public/images/th16/characters/` 和 `public/images/th16/scenes/`
-- 整体色调是四季并存：新绿打底，樱粉、盛夏的蓝、红叶、雪白各占一角。把风格描述里的 `deep crimson accents` 换成 `fresh green with touches of cherry pink, summer blue, autumn red and snow white`
+- 整体色调是四季并存：新绿打底，樱粉、盛夏的蓝、红叶、雪白各占一角。色调提示词为 `fresh green with touches of cherry pink, summer blue, autumn red and snow white`
 
 灵梦、魔理沙和琪露诺沿用红魔乡的立绘，文沿用花映塚的，莉莉白沿用妖妖梦的。这一作需要画 7 位新登场的人物。
 
@@ -56,7 +56,7 @@ A haughty, majestic woman who appears about thirty, a secret god who dwells behi
 ### key-visual.webp｜四季的天空
 
 ```
-A single sky divided into four quarters that blend at the edges: cherry blossoms, towering summer clouds, autumn leaves, falling snow, with one small closed door floating at the center. Vertical composition. No people.
+A single sky divided into four quarters that blend at the edges: cherry blossoms, towering summer clouds, autumn leaves, falling snow, with one small closed door floating at the center. No people.
 ```
 
 ## 场景图
