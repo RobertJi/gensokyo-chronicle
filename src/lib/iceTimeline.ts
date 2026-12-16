@@ -1,5 +1,6 @@
 import { createHailstorm, type HailLevel } from './hailstorm.ts';
-import { createPattern } from './cirnoPatterns.ts';
+import { reference } from './th06/reference.ts';
+import { createPattern, freezeClock, freezeTime } from './cirnoPatterns.ts';
 import { positionAt, stage, type IceLevel, type Paint, type Point, type Section } from './iceField.ts';
 import { replayClear, replayDuration } from './replayTiming.ts';
 
@@ -12,6 +13,26 @@ export { replayDuration };
 // Normal https://www.bilibili.com/video/BV1NW41147DH/?t=285
 // Easy https://www.bilibili.com/video/BV1cTeNzXERv/?t=150
 export const iceBeat = { start: 0.35, interval: 4.5 };
+// 形状测试、纸鹤坐标和扇面瞄准沿用轨迹时间。每档用相邻两组蓝弹的时间间隔换算。
+// 雹符前八次出弹按发射中心附近的亮点峰值定时，换位用剩下的时间。
+export const openingPeriod = (level: IceLevel) => reference(isHail(level) ? '5' : '4', level)!.period!;
+function openingClock(t: number, level: IceLevel, reverse = false) {
+  if (t <= iceBeat.start) return { time: t, rate: 1 };
+  const period = openingPeriod(level), interval = iceBeat.interval;
+  // Easy 第一轮中段发射变慢，第六次亮点峰值比均分时间迟约 0.2 秒。
+  const spread = level === 'Hard' ? 8 / 3 : level === 'Lunatic' ? 2.56 : level === 'Easy' ? 2.40 : period;
+  const fire = isHail(level) ? 2.4 : level === 'Easy' ? interval * 5 / 11 : interval;
+  const [a,b,c,d] = reverse ? [interval,fire,period,spread] : [period,spread,interval,fire];
+  const age = t - iceBeat.start;
+  const wave = Math.max(0, Math.floor(age / a + 1e-10));
+  const local = age - wave * a;
+  const first = local < b || b === a;
+  const rate = first ? d / b : (c - d) / (a - b);
+  const time = iceBeat.start + wave * c + (first ? local * rate : d + (local-b)*rate);
+  return { time, rate };
+}
+export const openingTime = (t: number, level: IceLevel) => openingClock(t,level).time;
+export const openingSeconds = (t: number, level: IceLevel) => openingClock(t,level,true).time;
 const hail = {
   Hard: createHailstorm('Hard', stage, iceBeat),
   Lunatic: createHailstorm('Lunatic', stage, iceBeat),
@@ -19,14 +40,18 @@ const hail = {
 const patterns = new Map<string, ReturnType<typeof createPattern>>();
 function pattern(section: 'freeze' | 'blizzard', level: IceLevel) {
   const key = section + level;
-  if (!patterns.has(key)) patterns.set(key, createPattern(section, level, (t) => craneAt(t, level, section)));
+  if (!patterns.has(key)) patterns.set(key, createPattern(section, level, t =>
+    section === 'freeze' ? positionAt(freezeRoutes[level], t) : craneAt(t, level, section)));
   return patterns.get(key)!;
 }
 export function bossAt(t: number, level: IceLevel, section: Section = 'opening') {
-  if (section !== 'opening') return pattern(section, level).bossAt(t);
-  return isHail(level) ? hail[level].bossAt(t) : { x: stage.x, y: stage.y };
+  if (section !== 'opening') return pattern(section, level).bossAt(section === 'freeze' ? freezeTime(t, level) : t);
+  return isHail(level) ? hail[level].bossAt(openingTime(t,level)) : { x: stage.x, y: stage.y };
 }
-export const hailWaveAt = (t: number, level: HailLevel) => hail[level].waveAt(t);
+export const hailWaveAt = (t: number, level: HailLevel) => {
+  const wave = hail[level].waveAt(openingTime(t,level));
+  return { ...wave, start: openingSeconds(wave.start,level) };
+};
 const { width, height, x: x0, y: y0 } = stage;
 const unit = width / 384;
 export const front = { x: x0, y: 159, radius: 19 };
@@ -69,7 +94,7 @@ const routes: Record<IceLevel, Point[]> = {
     [14.6, -8, 432], [15.3, 0, 456], [15.7, -16, 464], [16, -8, 440], [16.2, -16, 416],
     [17.3, -32, 400], [17.7, -24, 424], [18, -24, 400], [18.4, -24, 400], [19, 8, 432],
     [20.2, 0, 416], [20.6, -24, 416], [21, -32, 384], [22, -8, 392], [22.5, -32, 424],
-    [23.9, -24, 440], [24.6, 32, 448], [26.1, 48, 456], [27.5, 40, 472],
+    [23.9, -24, 440], [24.6, 32, 448], [26.1, 48, 456], [27.5, 50, 472],
   ],
 };
 
@@ -128,12 +153,12 @@ const blizzardRoutes: Record<Exclude<IceLevel, 'Easy'>, Point[]> = {
 };
 
 export function craneAt(seconds: number, level: IceLevel, section: Section = 'opening') {
-  if (section === 'freeze') return positionAt(freezeRoutes[level], seconds);
+  if (section === 'freeze') return positionAt(freezeRoutes[level], freezeTime(seconds, level));
   if (section === 'blizzard') {
     if (level === 'Easy') throw new RangeError('钻石风暴从 Normal 开始');
     return positionAt(blizzardRoutes[level], seconds);
   }
-  return positionAt(routes[level], seconds);
+  return positionAt(routes[level], openingTime(seconds,level));
 }
 
 // 纸鹤每次发出一对光羽。最后一对到达时才算收取，拖动时间轴时不累计伤害。
@@ -166,13 +191,14 @@ const sprays = Array.from({ length: Math.ceil(replayDuration / iceBeat.interval)
 
 // 观察模式只隐藏纸鹤。弹幕和引导线都用通关路线在发射瞬间的坐标。
 const fans = sprays.map((start) => {
-  const { x, y } = craneAt(start, 'Normal');
+  const { x, y } = positionAt(routes.Normal, start);
   const aim = Math.atan2(x - x0, y - y0);
   return { start, angles: [-2, -1, 0, 1, 2].map((i) => aim + i * Math.PI / 12) };
 });
 
 export function fanAnglesAt(seconds: number) {
-  return (fans.findLast(({ start }) => start <= seconds) ?? fans[0]).angles;
+  const t = openingTime(seconds, 'Normal');
+  return (fans.findLast(({ start }) => start <= t) ?? fans[0]).angles;
 }
 
 // 参照 https://yusagi-tourerv.hatenablog.com/entry/2023/02/15/182453
@@ -180,8 +206,10 @@ export function fanAnglesAt(seconds: number) {
 // 转向后沿切线直行。先发的落在外侧，后发的在中线交叉。
 const rows = Array.from({ length: 11 }, (_, i) => {
   const angle = -0.16 + i * 0.1;
+  // 源头蓝色亮点一轮有十一峰。按峰间隔均分发射，保留两侧转向点和转向时刻。
+  const start = i * iceBeat.interval / 11;
   return {
-    start: i * 0.3, travel: 1.05 + i * 7 / 60,
+    start, travel: 1.05 + i * 25 / 60 - start,
     angle, cos: Math.cos(angle), sin: Math.sin(angle),
   };
 });
@@ -204,30 +232,38 @@ function blueWave(age: number, normal: boolean, paint: Paint) {
         const x = x0 + side * (r * cos - fall * sin);
         const y = y0 + r * sin + fall * cos;
         if (x < -10 || x > width + 10 || y > height + 10) continue;
-        paint('ice', x, y, side * (angle - (turned ? 0 : Math.PI / 2)), Math.min(1, t * 12));
+        paint('ice', x, y, side * (angle - (turned ? 0 : Math.PI / 2)), Math.min(1, t * 12),
+          turned ? (side < 0 ? 92 : 104) * unit : inner * factor / travel);
       }
     }
   }
 }
 
 export function patternAt(seconds: number, level: IceLevel, paint: Paint, section: Section = 'opening') {
-  if (section !== 'opening') return pattern(section, level).patternAt(seconds, paint);
+  if (section === 'freeze') {
+    const { time, rate } = freezeClock(seconds, level);
+    return pattern(section, level).patternAt(time, (kind, x, y, angle, scale, speed) =>
+      paint(kind, x, y, angle, scale, (speed ?? 0) * rate));
+  }
+  if (section === 'blizzard') return pattern(section, level).patternAt(seconds, paint);
+  const { time, rate } = openingClock(seconds,level);
+  const render: Paint = (kind,x,y,angle,scale,speed) => paint(kind,x,y,angle,scale,(speed ?? 0)*rate);
   if (isHail(level)) {
-    hail[level].patternAt(seconds, (x, y, angle, scale) => paint('hail', x, y, angle, scale));
+    hail[level].patternAt(time, (x, y, angle, scale, speed) => render('hail', x, y, angle, scale, speed));
     return;
   }
   const normal = level === 'Normal';
-  for (let wave = 0; wave * iceBeat.interval + iceBeat.start <= seconds; wave++) {
-    const age = seconds - (wave * iceBeat.interval + iceBeat.start);
-    if (age < 10) blueWave(age, normal, paint);
+  for (let wave = 0; wave * iceBeat.interval + iceBeat.start <= time; wave++) {
+    const age = time - (wave * iceBeat.interval + iceBeat.start);
+    if (age < 10) blueWave(age, normal, render);
   }
   if (!normal) return;
   for (const { start, angles } of fans) {
-    const age = seconds - start;
+    const age = time - start;
     const r = age * 150 * unit;
     if (r < 0 || r > 550) continue;
     for (const a of angles) {
-      paint('gold', x0 + r * Math.sin(a), y0 + r * Math.cos(a), 0, Math.min(1, age * 7));
+      render('gold', x0 + r * Math.sin(a), y0 + r * Math.cos(a), 0, Math.min(1, age * 7), 150 * unit);
     }
   }
 }

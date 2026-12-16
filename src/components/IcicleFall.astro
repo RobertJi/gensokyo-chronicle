@@ -34,8 +34,8 @@ const lake = findImage('th06/scenes/misty-lake');
         <p id="ice-note" aria-live="polite"></p>
         <div class="references">
           <span></span>
-          {['BV1cTeNzXERv', 'BV1NW41147DH', 'BV19JVZ6QEjn', 'BV1dfvRBPE3S'].map((id) =>
-            <a data-video={id} target="_blank" rel="noopener noreferrer"></a>
+          {Array.from({ length: 4 }, () =>
+            <a target="_blank" rel="noopener noreferrer"></a>
           )}
         </div>
       </div>
@@ -72,21 +72,29 @@ const lake = findImage('th06/scenes/misty-lake');
 </dialog>
 
 <script>
+  import { replayClear } from '../lib/replayTiming';
   import { createIceScene } from '../lib/icicleFall';
   import { cover, study } from '../lib/th06/study';
-  import { nextFrame, sourceURL } from '../lib/th06/reference';
+  import { nextFrame, reference, sourceURL } from '../lib/th06/reference';
   import { registration, badge, explain as describeStudy, sources, type Entry } from '../lib/th06/guide';
   import type { Rank } from '../lib/th06/chart';
   import { bossSprites, drawPoster, previews, previewFor, type Preview } from '../lib/spellPreview';
-  import { freezeBeat, freezePhase } from '../lib/cirnoPatterns';
+  import { freezeBeat, freezePhase, freezeTime } from '../lib/cirnoPatterns';
   import {
-    dodgeStart, durationFor, flight, hailWaveAt, iceBeat, isHail, levels, type IceLevel, type Section,
+    dodgeStart, durationFor, flight, hailWaveAt, iceBeat, openingTime, isHail, levels, type IceLevel, type Section,
   } from '../lib/iceTimeline';
 
-  const clips = {
-    opening: [150, 285, 279, 245],
-    freeze: [186, 315, 315, 271],
-    blizzard: [null, 339, 338, 288],
+  function iceClip(section: Section, level: IceLevel) {
+    const id = section === 'opening' ? (isHail(level) ? '5' : '4') : (section === 'freeze' ? '6' : '7');
+    return reference(id, level);
+  }
+  const scopes = {
+    sample: ['实机取样 · 模拟', '逐帧取样，完整周期待核。'],
+    stop: ['时停对照', '核对时停、复动和下一次时停。'],
+    burst: ['出弹对照', '核对发射波峰，单颗弹的方向仍为模拟。'],
+    freeze: ['冻结对照', '核对冻结、蓝弹、解冻和下一次冻结。'],
+    cadence: ['密度对照', '只对照波次密度，单颗弹道仍为模拟。'],
+    layer: ['实机拟合 · 插值', '部分弹层已做位置拟合。'],
   };
   const labels = {
     opening: ['仅蓝弹', '五路黄弹', '起手八向', '起手十三向'],
@@ -101,7 +109,7 @@ const lake = findImage('th06/scenes/misty-lake');
   if (dialog?.showModal) init(dialog);
 
   function init(dialog: HTMLDialogElement) {
-    const entries = new Map<Preview, { button: HTMLButtonElement, drawBoss: (time: number, section: Section) => void }>();
+    const entries = new Map<Preview, { button: HTMLButtonElement, drawBoss: (time: number, section: Section, level: IceLevel) => void }>();
     const hashes = new Map<string, { section: Section, level: IceLevel }>();
     const cards = new Map<string, { entry: Entry, rank: Rank }>();
     let active: { entry: Entry, scene: ReturnType<typeof study> } | undefined;
@@ -175,9 +183,9 @@ const lake = findImage('th06/scenes/misty-lake');
         ? '弹幕消散，纸鹤无伤收取' + title.textContent + '。'
         : '符卡收取，弹幕消散。拖动进度条可以逐帧对照。';
       if (section === 'freeze') {
-        const phase = freezePhase(seconds);
+        const phase = freezePhase(seconds, level);
         if (phase < freezeBeat.stop) {
-          if (seconds > freezeBeat.interval) return '新一轮彩弹飞出时，上一轮的白弹还在场上。留意两种弹路的交点。';
+          if (freezeTime(seconds, level) > freezeBeat.interval) return '新一轮彩弹飞出时，上一轮的白弹还在场上。留意两种弹路的交点。';
           return replay ? '琪露诺边移动边撒出彩弹。纸鹤在下方找一处空隙，准备迎接冻结。'
             : '彩弹向四周散开，浅蓝尾迹越长，弹速越快。切换难度可以比较彩弹密度。';
         }
@@ -194,13 +202,14 @@ const lake = findImage('th06/scenes/misty-lake');
         if (seconds < 7) return '琪露诺换了位置，先前射出的慢针还在飞。纸鹤沿下方的空隙移动。';
         return '留意纸鹤身前的空隙。后发的快针陆续穿过慢针，弹路也在不断交错。';
       }
+      const opening = openingTime(seconds,level);
       if (isHail(level)) {
         const { angles, index, start } = hailWaveAt(seconds, level);
-        const moving = index === 7 && seconds - start >= 0.3;
+        const moving = index === 7 && opening - openingTime(start,level) >= 0.3;
         if (!replay) return moving
           ? '八波已出，琪露诺正在换位。上一轮的冰雹仍沿各自的方向落下。'
           : `第 ${index + 1} 波 · ${angles.length} 向。浅蓝虚线标出发射方向，每束三颗冰雹。`;
-        if (seconds < 2.75) return level === 'Hard'
+        if (opening < 2.75) return level === 'Hard'
           ? '八束冰雹向四周展开。纸鹤退到下方，等斜落的冰雹穿过中线。'
           : '十三束冰雹同时展开。纸鹤沿中线后退，给两侧交叉的冰雹留出空间。';
         if (moving) return '琪露诺换位，旧弹仍在下落。纸鹤从空隙中移向下一个发射点下方。';
@@ -215,8 +224,8 @@ const lake = findImage('th06/scenes/misty-lake');
       if (level === 'Easy') return seconds < 2
         ? '趁蓝弹还在向外散开，纸鹤沿中线向上飞。'
         : '纸鹤停在琪露诺正下方。两侧蓝弹从身旁掠过，在身后交叉。';
-      if (seconds < dodgeStart) return '五路黄弹瞄准发射时的自机位置。纸鹤先向左移，再往上穿。';
-      const phase = (seconds - dodgeStart) % iceBeat.interval;
+      if (opening < dodgeStart) return '五路黄弹瞄准发射时的自机位置。纸鹤先向左移，再往上穿。';
+      const phase = (opening - dodgeStart) % iceBeat.interval;
       if (phase < 1.6) return '这两波黄弹隔得更近。趁它们飞向左侧，纸鹤向右回到中线。';
       if (phase < 3.25) return '蓝弹在下方交叉。纸鹤先向左移，再沿着两列之间的空隙上穿。';
       return '纸鹤退回中下方，引开下一轮黄弹。';
@@ -230,18 +239,26 @@ const lake = findImage('th06/scenes/misty-lake');
       const label = stamp(seconds) + ' / ' + stamp(duration);
       if (time.textContent !== label) time.textContent = label;
       const chart = active?.scene.chart;
-      const clip = chart?.clip;
+      const clip = chart ? chart.clip : iceClip(section, level);
       let detail = '';
-      if (clip && chart) {
+      if (clip) {
         const within = seconds < clip.seconds;
         const ms = Math.round((clip.start + seconds) * 1000);
-        detail = seconds >= chart.clear ? '演示收取' : !within ? '延伸模拟' : playing ? '实机拟合 · 插值' :
+        const [scope, explanation] = scopes[clip.study ?? 'layer'];
+        const tag = clip.period && clip.study !== 'sample' ? scope + ' · ' + clip.period.toFixed(2) + ' 秒' : scope;
+        detail = seconds >= (chart?.clear ?? replayClear) ? '演示收取' : !within ? '延伸模拟' : playing ? tag :
           '原片约 ' + stamp(ms / 1000) + '.' + String(ms % 1000).padStart(3, '0');
+        const coverage = '对照片段 ' + clip.seconds.toFixed(2) + ' 秒。' + explanation;
+        if (referenceLabel.title !== coverage) referenceLabel.title = coverage;
         if (referenceLabel.textContent !== detail) referenceLabel.textContent = detail;
         const stepLabel = within ? '下一帧（按原片时间步进）' : '下一帧';
         if (step.title !== stepLabel) step.title = stepLabel;
         const url = sourceURL(clip, within && !playing ? seconds : 0);
-        if (references[1].href !== url) references[1].href = url;
+        const link = references[chart ? 1 : levels.indexOf(level)];
+        if (link.href !== url) {
+          link.href = url;
+          if (!chart) link.ariaLabel = '在哔哩哔哩查看 ' + level + ' 实机，约 ' + stamp(clip.start + (within && !playing ? seconds : 0));
+        }
       }
       progress.setAttribute('aria-valuetext', seconds.toFixed(3) + ' 秒 ' + detail);
     }
@@ -305,10 +322,12 @@ const lake = findImage('th06/scenes/misty-lake');
         button.querySelector('span')!.textContent = label;
         button.setAttribute('aria-pressed', String(value === rank));
       });
-      referenceLabel.textContent = c.bomb ? '效果示意' : c.survival ? '耐久节选 · 模拟' : '模拟 · 固定样本';
+      referenceLabel.removeAttribute('title');
+      referenceLabel.textContent = c.bomb ? '效果示意' : c.survival ? '耐久节选 · 模拟' : c.rank === 'Phantom' ? '模拟 · 固定样本' : '同档录像待补';
       const refs = sources(c);
       references.forEach((link, i) => {
         link.hidden = !refs[i];
+        link.removeAttribute('href');
         link.removeAttribute('aria-current');
         link.removeAttribute('aria-label');
         if (!refs[i]) return;
@@ -331,16 +350,19 @@ const lake = findImage('th06/scenes/misty-lake');
         button.querySelector('span')!.textContent = labels[section][i];
         button.setAttribute('aria-pressed', String(level === levels[i]));
       });
-      referenceLabel.textContent = section === 'opening' ? '轨迹模拟 · 实机对照' : '轨迹模拟 · 固定随机样本';
       references.forEach((link, i) => {
-        const start = clips[section][i];
-        link.hidden = section === 'opening' ? isHail(levels[i]) !== isHail(level) : level !== levels[i];
-        if (start === null || link.hidden) return;
-        link.href = 'https://www.bilibili.com/video/' + link.dataset.video + '/?t=' + start;
-        link.textContent = levels[i] + (section === 'opening' ? '' : ' 实机') + ' ↗';
-        link.ariaLabel = '在哔哩哔哩查看 ' + levels[i] + ' 实机，约 ' + Math.floor(start / 60) + ' 分 ' + start % 60 + ' 秒';
-        if (level === levels[i]) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
+        const clip = iceClip(section, levels[i]);
+        link.hidden = !clip || level !== levels[i];
+        if (!clip || link.hidden) {
+          link.removeAttribute('href');
+          link.removeAttribute('aria-current');
+          link.removeAttribute('aria-label');
+          return;
+        }
+        link.href = sourceURL(clip);
+        link.textContent = level + ' 实机 ↗';
+        link.ariaLabel = '在哔哩哔哩查看 ' + levels[i] + ' 实机，约 ' + stamp(clip.start);
+        link.setAttribute('aria-current', 'true');
       });
       present();
     }
@@ -415,7 +437,7 @@ const lake = findImage('th06/scenes/misty-lake');
     }
     progress.addEventListener('input', () => seek(progress.valueAsNumber / fps));
     step.addEventListener('click', () => {
-      const clip = active?.scene.chart.clip;
+      const clip = active ? active.scene.chart.clip : iceClip(section, level);
       if (clip && seconds < clip.seconds) seek(nextFrame(clip, seconds));
       else seek((progress.valueAsNumber + 1) % (duration * fps) / fps);
     });

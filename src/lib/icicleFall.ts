@@ -334,7 +334,7 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
     ctx.restore();
   }
 
-  return (seconds: number, level: IceLevel, replay: boolean, drawBoss: (time: number, section: Section) => void, section: Section) => {
+  return (seconds: number, level: IceLevel, replay: boolean, drawBoss: (time: number, section: Section, level: IceLevel) => void, section: Section) => {
     const t = seconds / 8; // 背景飘雪与光环的周期
     const { clear } = flight(level, section);
     const after = seconds - clear;
@@ -359,7 +359,7 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
     }
     const hp = replay ? feathers(ctx, seconds, flight(level, section).volleys) : 1;
     if (section === 'freeze') {
-      const wave = (freezePhase(seconds) - freezeBeat.stop) / 0.48;
+      const wave = (freezePhase(seconds, level) - freezeBeat.stop) / 0.48;
       if (wave >= 0 && wave < 1) {
         ctx.save();
         ctx.translate(boss.x, boss.y);
@@ -404,7 +404,7 @@ export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
       ctx.translate(boss.x, boss.y);
       ctx.scale(0.5, 0.5);
       ctx.globalAlpha = clamp(1 - after / 0.3);
-      drawBoss(seconds, section);
+      drawBoss(seconds, section, level);
       ctx.restore();
     }
     if (replay) {

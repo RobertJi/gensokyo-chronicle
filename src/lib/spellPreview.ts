@@ -3,7 +3,7 @@ import { createIceFairy } from './iceFairy';
 import { bossAt, isHail, patternAt, stage, type IceLevel, type Section } from './iceTimeline';
 import { orbColors } from './iceField';
 
-type BossSprite = (ctx: CanvasRenderingContext2D) => (seconds: number, section: Section) => void;
+type BossSprite = (ctx: CanvasRenderingContext2D) => (seconds: number, section: Section, level: IceLevel) => void;
 export type Preview = Exclude<NonNullable<SpellCard['preview']>, `th06-${string}`>;
 export const previews = {
   'icicle-fall': { section: 'opening', level: 'Normal', time: 3.4 },
@@ -61,6 +61,6 @@ export function drawPoster(
   ctx.save();
   ctx.translate(boss.x, boss.y + 15);
   ctx.scale(0.975, 0.975);
-  sprite(ctx)(time, section);
+  sprite(ctx)(time, section, level);
   ctx.restore();
 }

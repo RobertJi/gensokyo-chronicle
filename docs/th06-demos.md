@@ -14,10 +14,10 @@
 
 ## 对照资料
 
-- [Rapig999 原版 64 张收取合集](https://www.youtube.com/watch?v=RWxgJzSo2MI) 的公开章节表用于定位录像。链接后的字母标注录像难度。合集对多数符卡仅收录一个难度，No. 10 未标注。链接用于自行对照，演示中的数量和时间参数包含估计值。
+- [Rapig999 原版 64 张收取合集](https://www.youtube.com/watch?v=RWxgJzSo2MI) 的公开章节表用于定位录像。合集对多数符卡仅收录一个难度，No. 10 未标注。播放器现在只提供当前档位对应的实机链接。
 - [一面](https://wikiwiki.jp/thk/%E7%B4%85/1)、[二面](https://wikiwiki.jp/thk/%E7%B4%85/2)、[三面](https://wikiwiki.jp/thk/%E7%B4%85/3)、[四面](https://wikiwiki.jp/thk/%E7%B4%85/4)、[五面](https://wikiwiki.jp/thk/%E7%B4%85/5)、[六面](https://wikiwiki.jp/thk/%E7%B4%85/6)、[Extra](https://wikiwiki.jp/thk/%E7%B4%85/EX) 与 [自机性能](https://wikiwiki.jp/thk/%E7%B4%85/Player) 用于核对弹型、发射顺序与难度分支。四面各路线对应的符卡可查 [THBWiki](https://thwiki.cc/东方红魔乡/Stage_4)。
 - 《新典》追加的三张参照 [Extra Phantom 攻略记录](https://game-logbook.com/touhou_eosd-clear/) 和[收取视频的章节表](https://www.youtube.com/watch?v=gTPq9P-yKW8&t=597s)。
-- 琪露诺沿用原有的四档录像与截图检查。以下 15 张共 21 档另有分档实机片段与逐帧样点，其他卡片仍是按本站立绘、解说及攻略绘制的教学示意。
+- [原版 132 档实机对照记录](th06-cycles.md)列有各档的原片、分 P、区间和测量结果。以下 15 张共 21 档做过分层取样，新增的 108 档包含琪露诺的 11 档。No. 2 Easy、No. 23 Hard、No. 26 Hard 还缺同档原片，保留模拟和攻略，播放器标明「同档录像待补」。
 
 ## 首批逐帧对照
 
@@ -89,12 +89,38 @@ python scripts/measure-th06.py 片段目录 第二批.json 52-Extra 53-Extra 55-
 
 原片重新转码或更换清晰度都会影响检测，先比较新旧样点，再决定是否更新基准。
 
+## 逐帧取样与周期核对
+
+首轮和延伸段都用播放器的同一套轨迹函数生成。实机时间戳只用于检查和暂停步进，不把录像帧贴到画面中。播放器在取样区间结束时改为显示「延伸模拟」，这条分界只表示原片取样范围。首轮验证还需要能识别同一组动作的起点和下一轮起点，逐帧核对两者之间各层的发射、移动和转向。原片过短、玩家提前消弹、动作只有一次或只看到了子波时，整轮仍待核。
+
+「出弹对照」核对首轮至下一轮的发射峰值。「冻结对照」按每档原片里冻结、蓝弹、解冻和再次冻结的时刻，分段换算轨迹时钟，逐帧核对冻结状态。「时停对照」逐帧比较停顿状态，边界允许一帧的取整偏差。「密度对照」比较首轮全场亮点数与模拟粒子数的变化，同时检查相邻两轮的实机变化。以七帧均值减少抖动，候选周期至少一秒，下一轮须有至少四分之一重叠，两项相关系数均须达到 0.8。这些检查只验证各自的指标。「实机取样」保留原片时间轴和位置、速度诊断，完整周期待核。前两批的「实机拟合」只覆盖上表列出的弹层及区间。
+
+新增档位的原片编号、分 P、首帧和结束时间见 `src/lib/th06/windows.json`。首帧和结束时间为原片绝对微秒，区间不含终点。`start` 为播放器零点对应的原片秒数。`frames` 保存帧数、首帧相对零点的毫秒数、每帧间隔毫秒数。`period` 是以秒计的候选周期，也可能只覆盖子波。
+
+- `scripts/th06-cycle-probes.json` 每行依次记录时间戳、疑似重复标志、亮点总数、红通道亮度的第 32 百分位、距 (192, 90) 小于 93 像素的亮点数，再按场地横带保留至多六组亮点坐标。位置单位为原场地像素。
+- `scripts/th06-motion.json` 每行记录时间戳、连续三帧互为最近邻且速度变化较小的轨迹数、横速、纵速、速率的中位数。速度以像素每秒计，跳过重复帧，轨迹少于六条时不记速。这些样点只供离线核对。
+- `scripts/th06-bursts.json` 逐帧记录发射点附近的亮点数。No. 2 按 50 像素范围分别统计蓝色和青色，按三帧均值提取各四次峰值，核对交替顺序，再检查换位后的首波。No. 4 和 No. 5 统计 40 像素范围的蓝色亮点。No. 4 以 (192, 84) 为中心，首轮十一波核对至下一次起手。No. 5 第一组同样从中间开始，第二组按实机换位后的估计中心计数，Hard 取 (214, 63)，Lunatic 取 (252, 78)。在实机和模拟两边独立取局部高值，No. 4 相邻峰至少隔 0.32 秒，No. 5 至少隔 0.23 秒。No. 4 和 No. 5 的模拟只计完整显现的蓝弹，忽略黄弹。逐一核对发射峰值，允许两帧时间偏差。所用区间也参与了拟合。
+- `scripts/th06-freeze.json` 记录 No. 6 的逐帧时间戳、近白静止亮点数和蓝色亮点数。场地 y 坐标不小于 65 的近白亮点在前后各一帧的两像素范围内都能找到近白亮点时计为静止。静止数量的五帧居中均值超过本档第 92 百分位数的四分之一时判作冻结。冻结起点 0.6 秒后，连续两帧至少有 12 个蓝色亮点的第一帧用于估计扇形弹出现时间。解冻时间用静止亮点回落至阈值的时刻估计，实际白弹可能先后恢复运动。
+- No. 51 的发射间隔受场上大弹和消弹影响，见[六面攻略](https://wikiwiki.jp/thk/%E7%B4%85/6)。表中只记录本段样本的候选周期。
+
+在上述 Python 环境中，将保留时间戳的同版片段按档位命名，例如 `38-Hard.mp4`。前两条 Python 命令均可省略档位以处理这批全部 108 档，第三条提取 No. 6 的四档，第四条提取 No. 2、No. 4 和 No. 5 的七档。检查脚本直接读取仓库内的样点，生成对照表时无需原片。`--scores` 和 `--speed` 可分别查看密度与速度诊断。`--frames` 指定新增档位后会按帧输出 CSV，列出原片时间、模拟时间、亮点数、粒子数、距离和速度等。该档没有测量的指标留白。
+
+```sh
+python scripts/measure-th06-cycles.py 片段目录 亮点.json 38-Hard
+python scripts/measure-th06-cycles.py 片段目录 运动.json --motion 38-Hard
+python scripts/measure-th06-cycles.py 片段目录 冻结.json --freeze
+python scripts/measure-th06-cycles.py 片段目录 出弹.json --bursts
+node scripts/check-th06-cycles.mjs --report
+node scripts/check-th06-cycles.mjs --frames 6-Hard > 6-Hard.csv
+```
+
 ## 修改与检查
 
 `src/lib/th06/chart.ts` 按绝对时间生成粒子和光束。`early.ts`、`library.ts`、`scarlet.ts`、`extra.ts`、`player.ts` 分别处理各组。两批的轨迹参数在 `measured.ts`、`measuredExtra.ts` 和 `rain.ts`。画面与轨迹提示在 `study.ts`、`figures.ts`、`guide.ts`。琪露诺保留原有 `iceTimeline.ts` 分支。
 
 ```sh
 node scripts/check-th06-calibration.mjs
+node scripts/check-th06-cycles.mjs
 node scripts/check-ice-replay.mjs
 node scripts/check-th06.mjs
 npm run build

@@ -1,3 +1,4 @@
+import windows from './windows.json' with { type: 'json' };
 import type { Rank } from './chart.ts';
 
 // 视频的绝对秒数。片段只取宣言后、收取或使用 Bomb 前能看到弹道的部分。
@@ -6,7 +7,7 @@ import type { Rank } from './chart.ts';
 const easy = 'BV1As411s7Ze', normal = 'BV1NW41147DH', hard = 'BV19JVZ6QEjn', lunatic = 'BV1dfvRBPE3S';
 // frames 记录帧数、首帧相对零点的毫秒数、帧间隔毫秒数。
 // 仅用于播放器步进。回归测试逐帧检查还原时间与解码 PTS 的偏差。
-type Clip = { video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
+type Clip = { study?: 'sample' | 'stop' | 'burst' | 'freeze' | 'cadence', period?: number, video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
 const x = 'BV11Pb46xEVB', y = 'BV1Jx411D7KL';
 const clips: Record<string, Clip> = {
   '1-Hard':      { video: hard,    start: 57.25,   seconds: 6.5,  frames: [194, 18.14, 33.4125] },
@@ -31,6 +32,25 @@ const clips: Record<string, Clip> = {
   '64-Extra':    { video: x, start: 542.719, seconds: 12.3, frames: [295, 35.87, 41.657] },
   '59-Extra':    { video: y, start: 383.33, seconds: 7.9, frames: [237, 2.33, 100/3] },
 };
+
+// 数值样点留在 scripts/。只有记录过连续时间戳的档位才切到原片步进。
+// period 可以是待复核的候选值，不能仅凭这个字段把样点标成已验证。
+// 录像中跨波次的亮点总量相关性，以及首轮与模拟的密度相关性，均由离线测试复核。
+// 短于一秒的子波不提升标记。这里只表示密度变化，不表示所有弹道都已还原。
+const density = new Set([
+  '10-Normal', '10-Lunatic', '11-Hard',
+  '16-Easy', '16-Normal', '23-Lunatic', '24-Hard', '24-Lunatic', '28-Easy', '28-Normal', '28-Hard', '28-Lunatic',
+  '31-Hard', '31-Lunatic',
+  '33-Easy', '33-Normal', '34-Lunatic', '45-Normal', '49-Hard', '49-Lunatic', '50-Hard', '50-Lunatic', '54-Extra',
+]);
+for (const [key, item] of Object.entries(windows)) {
+  const id = Number(key.split('-')[0]);
+  const study = id === 2 || id === 4 || id === 5 ? 'burst' : id === 6 ? 'freeze' : id >= 35 && id <= 40 ? 'stop' : density.has(key) ? 'cadence' : 'sample';
+  const [count, first, step] = item.frames;
+  clips[key] = {
+    ...item, study, seconds: item.end / 1e6 - item.start, frames: [count, first, step],
+  };
+}
 
 export function reference(id: string, rank: Rank): Clip | undefined {
   return clips[id + '-' + rank];

@@ -65,7 +65,7 @@ export function extra(c: Script) {
   if (sample) return sample(c);
   switch (no) {
     case 54:
-      repeat(0.98, (t, i) => {
+      repeat((c.clip?.period ?? 1.96) / 2, (t, i) => {
         const q = target(t);
         stoneColors.forEach((color, j) => {
           const p = stone(t, j);

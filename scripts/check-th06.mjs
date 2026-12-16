@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { makeChart, along, polar } from '../src/lib/th06/chart.ts';
-import { stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
+import { rhythm, freezeStart, stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { gate, mazeCenter } from '../src/lib/th06/measured.ts';
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -44,14 +44,18 @@ function testStudy(c) {
   assert.deepEqual(snapshot(c, 3.7), frame, '回拖后位置不一致');
   assert.ok(sources(c).every(([, url]) => url.startsWith('https://') && !url.includes('undefined')));
   if (c.no >= 35 && c.no <= 40) {
-    for (const start of [0, 5.2, 10.4, 15.6, 20.8]) {
-      assert.deepEqual(c.point(start + 2), c.point(start + 3));
-      assert.ok(Math.abs(actionTime(c.no, start + 2) - actionTime(c.no, start + 3)) < 1e-8);
-      assert.ok(Math.abs(wallTime(c.no, actionTime(c.no, start + 3.4)) - start - 3.4) < 1e-8);
+    const [period, hold] = rhythm(c);
+    for (let start = freezeStart; start + hold < c.clear; start += period) {
+      const a = start + .08, b = start + hold - .08, resumed = start + hold + .04;
+      assert.ok(stopped(c, a) && stopped(c, b) && !stopped(c, resumed));
+      const p = c.point(a), q = c.point(b);
+      assert.ok(Math.hypot(p.x-q.x,p.y-q.y) < 1e-7);
+      assert.ok(Math.abs(actionTime(c, a) - actionTime(c, b)) < 1e-8);
+      assert.ok(Math.abs(wallTime(c, actionTime(c, resumed)) - resumed) < 1e-8);
     }
   } else {
-    assert.equal(stopped(c.no, 2.5), false);
-    assert.equal(actionTime(c.no, 3), 3);
+    assert.equal(stopped(c, 2.5), false);
+    assert.equal(actionTime(c, 3), 3);
   }
   if (c.no === 56) {
     for (const t of [.65, 1.25, 4.3, 5.1, 5.9, 8.25, 11.9, 16.45, 23.45]) {
@@ -134,7 +138,7 @@ function solve(c, margin, prefix, fixed, penalties, hz) {
   for (let j = fixed + 1; j <= last; j++) {
     const t = j / hz;
     const q = goal(c.id, t, c.boss(t));
-    const hold = stopped(c.no, t) || stopped(c.no, (j - 1) / hz);
+    const hold = stopped(c, t) || stopped(c, (j - 1) / hz);
     const next = new Float32Array(size).fill(Infinity);
     const from = new Int16Array(size);
     block.fill(0);

@@ -1,4 +1,4 @@
-import { iceBeat, type Section } from './iceTimeline';
+import { iceBeat, openingTime, type Section, type IceLevel } from './iceTimeline';
 import { freezeBeat, freezePhase } from './cirnoPatterns';
 
 // 依据本站 public/images/th06/characters/cirno.webp 的造型绘制。
@@ -148,13 +148,13 @@ export function createIceFairy(ctx: CanvasRenderingContext2D) {
     shape('M-36 9 -29 2 -29 9 -22 7 -29 14Z', '#c1cfee');
   }
 
-  return (seconds: number, section: Section = 'opening') => {
+  return (seconds: number, section: Section = 'opening', level: IceLevel = 'Normal') => {
     const phase = seconds * Math.PI;
     const bob = Math.sin(phase);
-    const offset = seconds - iceBeat.start;
+    const offset = (section === 'opening' ? openingTime(seconds,level) : seconds) - iceBeat.start;
     let delta = offset - Math.round(offset / iceBeat.interval) * iceBeat.interval;
     if (section === 'freeze') {
-      const time = freezePhase(seconds);
+      const time = freezePhase(seconds, level);
       const { start, stop, fan, thaw } = freezeBeat;
       const castAt = [start, stop, fan, thaw].find((t) => Math.abs(time - t) < 0.5);
       delta = castAt === undefined ? 1 : time - castAt;

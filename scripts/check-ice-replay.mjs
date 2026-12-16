@@ -1,10 +1,10 @@
 // node --experimental-strip-types scripts/check-ice-replay.mjs
 import assert from 'node:assert/strict';
 import {
-  bossAt, bulletRadius, craneAt, fanAnglesAt, flight, front, hailWaveAt, iceBeat,
+  bossAt, bulletRadius, craneAt, fanAnglesAt, flight, front, hailWaveAt, iceBeat, openingSeconds, openingPeriod,
   isHail, levels, patternAt, durationFor, stage,
 } from '../src/lib/iceTimeline.ts';
-import { freezeBeat } from '../src/lib/cirnoPatterns.ts';
+import { freezeBeat, freezeSeconds } from '../src/lib/cirnoPatterns.ts';
 
 function checkFlight(section, level) {
   const { volleys, clear } = flight(level, section);
@@ -51,7 +51,7 @@ let lastSpray = 0, lastBlizzard = 0;
 for (const level of levels) {
   checkFlight('opening', level);
   checkFlight('freeze', level);
-  const freeze = t => frameAt('freeze', level, t);
+  const freeze = t => frameAt('freeze', level, freezeSeconds(t, level));
   const spray = freeze(2.5);
   assert.ok(spray.length > lastSpray);
   lastSpray = spray.length;
@@ -120,7 +120,7 @@ for (let frame = 0; frame / 60 < flight('Easy').clear; frame++) {
 // https://yusagi-tourerv.hatenablog.com/entry/2023/02/15/182453
 // 原图可动区左上角 (32, 16)，尺寸 384 × 448。对应时刻是按形状配准的估计值。
 function checkLayout(t, points) {
-  const { ice } = sample(t, 'Normal');
+  const { ice } = sample(openingSeconds(t, 'Normal'), 'Normal');
   for (const [x, y] of points) {
     const gap = Math.min(...ice.map(([, u, v]) =>
       Math.hypot(u * 384 / stage.width + 32 - x, v * 448 / stage.height + 16 - y)));
@@ -133,7 +133,7 @@ checkLayout(5.65, [[164, 181], [179, 201], [196, 230], [203, 289], [193, 322],
   [180, 355], [159, 390], [112, 236], [135, 274], [134, 322], [105, 373], [82, 395]]);
 
 // 不同走位会改变方位，比较同一张截图里两波黄弹离发射点的径向距离。
-const { gold } = sample(3.4, 'Normal');
+const { gold } = sample(openingSeconds(3.4, 'Normal'), 'Normal');
 assert.equal(gold.length, 10);
 for (const [i, [x, y]] of gold.entries()) {
   const radius = Math.hypot(x - stage.x, y - stage.y) * 384 / stage.width;
@@ -155,13 +155,13 @@ for (const [level, ways] of [['Hard', 8], ['Lunatic', 13]]) {
     }
   }
   for (let round = 0; round < 6; round++) {
-    const start = iceBeat.start + iceBeat.interval * round;
-    const end = hailWaveAt(start + iceBeat.interval - 0.01, level);
+    const start = iceBeat.start + openingPeriod(level) * round;
+    const end = hailWaveAt(start + openingPeriod(level) - 0.01, level);
     assert.equal(end.index, 7);
     assert.equal(end.angles.length, ways + round);
     assert.deepEqual(end.origin, bossAt(start, level));
-    assert.notDeepEqual(end.origin, bossAt(start + iceBeat.interval, level));
-    const next = hailWaveAt(start + iceBeat.interval + 0.1, level);
+    assert.notDeepEqual(end.origin, bossAt(start + openingPeriod(level), level));
+    const next = hailWaveAt(start + openingPeriod(level) + 0.1, level);
     assert.ok(Math.hypot(next.vx, next.vy) > Math.hypot(end.vx, end.vy));
   }
 }
@@ -170,7 +170,7 @@ for (const [level, ways] of [['Hard', 8], ['Lunatic', 13]]) {
 // 以第一波的图形对齐，时间是演示内的秒数，未使用视频时间作为精确帧号。
 const videoScale = 330 / stage.width;
 function checkHailFrame(level, time, points, tolerance) {
-  const { ice } = sample(time, level);
+  const { ice } = sample(openingSeconds(time,level), level);
   for (const [x, y] of points) {
     const i = ice.findIndex(([, u, v]) => Math.hypot(u * videoScale - x, v * videoScale - y) <= tolerance);
     assert.ok(i >= 0, `${level} @ ${time}s 缺少参考点 (${x}, ${y})`);

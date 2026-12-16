@@ -3,7 +3,7 @@
 // Lunatic https://www.bilibili.com/video/BV1dfvRBPE3S/?t=245
 export type HailLevel = 'Hard' | 'Lunatic';
 type Field = { width: number, height: number, x: number, y: number };
-type Paint = (x: number, y: number, angle: number, scale: number) => void;
+type Paint = (x: number, y: number, angle: number, scale: number, speed: number) => void;
 
 const rad = Math.PI / 180;
 const opening = {
@@ -77,7 +77,8 @@ export function createHailstorm(level: HailLevel, field: Field, beat: { start: n
       for (const { dx, dy, angle, departed } of wave.shards) {
         if (departed && fall > 0) continue;
         const u = ox + dx * p, v = oy + dy * p;
-        if (!outside(u, v)) paint(u, v, fall > 0 ? wave.tilt : angle, scale);
+        if (!outside(u, v)) paint(u, v, fall > 0 ? wave.tilt : angle, scale,
+          fall > 0 ? Math.hypot(wave.vx,wave.vy) : Math.hypot(dx,dy) / turn);
       }
     }
   }

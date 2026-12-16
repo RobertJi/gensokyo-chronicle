@@ -55,11 +55,43 @@ function tile(kind: Shape, color: Hue) {
   return tiles.get(key)!;
 }
 
-function flares(ctx: Pen, x: number, y: number, a: number, r: number, length: number, color: Hue, guide: boolean) {
+// 按光束半径归一化，柱身与两端使用同一条亮度曲线。半径 1 以外只有柔光。
+const halo = 2.5;
+const lights = new Map<Hue, { shaft: CanvasGradient; end: CanvasGradient }>();
+function beamLight(ctx: Pen, color: Hue) {
+  const cached = lights.get(color);
+  if (cached) return cached;
+  const tone = palette[color];
+  const shoulder = color === 'blue' ? '#76dfff' : color === 'red' ? '#ff8e71' : tone;
+  const shaft = ctx.createLinearGradient(0, -halo, 0, halo);
+  const end = ctx.createRadialGradient(0, 0, 0, 0, 0, halo);
+  function stop(radius: number, tint: string) {
+    const u = radius / halo;
+    shaft.addColorStop((1 - u) / 2, tint);
+    if (u) shaft.addColorStop((1 + u) / 2, tint);
+    end.addColorStop(u, tint);
+  }
+  stop(0, '#ffffff');
+  stop(0.19, '#ffffff');
+  stop(0.32, color === 'blue' ? '#daf8ff' : '#fff5f4');
+  stop(0.54, shoulder);
+  stop(0.86, tone);
+  stop(0.95, tone + 'ed');
+  stop(1.04, tone + 'a6');
+  stop(1.18, tone + '62');
+  stop(1.42, tone + '34');
+  stop(1.78, tone + '16');
+  stop(2.16, tone + '06');
+  stop(halo, tone + '00');
+  const light = { shaft, end };
+  lights.set(color, light);
+  return light;
+}
+
+function flares(ctx: Pen, x: number, y: number, a: number, r: number, length: number, color: Hue, guide: boolean, time: number, bomb: boolean) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(a);
-  const tone = palette[color];
   if (guide) {
     ctx.strokeStyle = '#ffedc8';
     ctx.lineWidth = 1.1;
@@ -68,13 +100,34 @@ function flares(ctx: Pen, x: number, y: number, a: number, r: number, length: nu
     ctx.moveTo(0, 0);
     ctx.lineTo(length, 0);
     ctx.stroke();
-  } else {
-    ctx.fillStyle = tone + '49';
-    ctx.fillRect(0, -r * 1.75, length, r * 3.5);
-    ctx.fillStyle = tone;
-    ctx.fillRect(0, -r, length, r * 2);
-    ctx.fillStyle = '#fffce7';
-    ctx.fillRect(0, -r * 0.41, length, r * 0.82);
+  } else if (r > 0) {
+    const { shaft, end } = beamLight(ctx, color);
+    const span = length / r;
+    ctx.scale(r, r);
+    // 交汇处保留两道光的亮芯。自机多层彩虹光束仍按原来的顺序覆盖。
+    if (!bomb) ctx.globalCompositeOperation = 'lighten';
+    ctx.fillStyle = end;
+    ctx.fillRect(-halo, -halo, halo, halo * 2);
+    ctx.fillStyle = shaft;
+    ctx.fillRect(0, -halo, span, halo * 2);
+    ctx.translate(span, 0);
+    ctx.fillStyle = end;
+    ctx.fillRect(0, -halo, halo, halo * 2);
+    ctx.translate(-span, 0);
+
+    // 让一层很淡的高光沿粗光柱移动，使用演示时钟以支持暂停和回拖。
+    if (!bomb && r > 8) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha *= clamp((r - 8) / 8);
+      const reach = 150;
+      const center = (time * 360) % (length + reach * 2) - reach;
+      ctx.beginPath();
+      ctx.rect(0, -halo, span, halo * 2);
+      ctx.clip();
+      ctx.translate(center / r, 0);
+      ctx.scale(reach / r, 1.75);
+      glow(ctx, 1, '#ffffff40');
+    }
   }
   ctx.restore();
 }
@@ -99,16 +152,16 @@ function sigil(ctx: Pen, p: XY, angle: number, r: number, tint: string) {
 function shots(c: Script) {
   if (c.bomb || c.survival) return [];
   // 按命中时刻回推，最后一对光羽命中时正好收取。瞬移时也不穿过两个发射点。
-  const clear = actionTime(c.no, c.clear);
+  const clear = actionTime(c, c.clear);
   return Array.from({length: Math.floor((clear - 0.7) / 0.15) + 1}, (_, i) => {
     const hit = clear - i * 0.15;
-    const { x: endX, y: endY } = c.boss(wallTime(c.no, hit));
+    const { x: endX, y: endY } = c.boss(wallTime(c, hit));
     let start = hit;
     for (let k = 0; k < 8; k++) {
-      const from = c.point(wallTime(c.no, start));
+      const from = c.point(wallTime(c, start));
       start = hit - Math.hypot(from.x - endX, from.y - 13 - endY) / 820;
     }
-    const { x, y } = c.point(wallTime(c.no, start));
+    const { x, y } = c.point(wallTime(c, start));
     return { x, y: y - 13, start, hit, endX, endY };
   }).sort((a, b) => a.start - b.start);
 }
@@ -126,7 +179,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     ctx.clearRect(0, 0, 432, 504);
     ctx.save();
     ctx.globalAlpha = clamp(1 - after * 3);
-    if (stopped(no, t)) {
+    if (stopped(c, t)) {
       ctx.fillStyle = '#673e8980';
       ctx.fillRect(0, 0, 432, 504);
       sigil(ctx, { x: 216, y: 254 }, -Math.PI / 2, 182, '#ceb2ef');
@@ -134,8 +187,9 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     const phase = phaseAt(no,t);
     if (no === 62 && phase<4.62) for (const k of [0,1]) sigil(ctx,clockCenter(phase,k),phase*(k ? -1.22 : 1.22),26,'#e6a7cf');
     if (no === 16 || no === 24) {
-      const start = 0.4 + Math.floor(t / 3.6) * 3.6;
-      if (t >= start + 0.15 && t <= start + 2.8) sigil(ctx, c.boss(start), -t, 17, '#80f4ff');
+      const period = c.clip?.period ?? 4.1;
+      const start = .32 + Math.floor((t - .32) / period) * period;
+      if (t >= start + .04 && t <= start + period * .68) sigil(ctx, c.boss(start), -t, 17, '#80f4ff');
     }
     if (no === 55) for (let j = 0; j < 2; j++) {
       sigil(ctx, trap(t, j), t, 17, j ? '#80cfff' : '#e8aaff');
@@ -157,7 +211,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       }
     }
     ctx.restore();
-    const clock = actionTime(no, seconds);
+    const clock = actionTime(c, seconds);
     const hp = replay && volleys.length ? feathers(ctx, clock, volleys) : 1;
     if (observe && after < 0) {
       ctx.strokeStyle = '#d1fbff7f';
@@ -172,7 +226,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     }
     const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale) => {
       if (length) {
-        if (after <= 0) flares(ctx, x, y, angle, r, length, color, shape === 'guide');
+        if (after <= 0) flares(ctx, x, y, angle, r, length, color, shape === 'guide', clock, bomb);
         return;
       }
       const fade = after < 0 ? 1 : clamp(1 - (after - Math.hypot(x - boss.x, y - boss.y) / 690) / 0.16);

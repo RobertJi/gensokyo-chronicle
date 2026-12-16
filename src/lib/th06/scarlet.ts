@@ -1,41 +1,61 @@
 import { type Script, type Hue, type XY, pi, tau, center, ease, towards, polar, inField } from './chart.ts';
 
 // 参考 https://wikiwiki.jp/thk/紅/5 和 /6。预告线不计入弹幕判定。
-const hasStop = (n: number) => n >= 35 && n <= 40;
-export function stopped(n: number, t: number) {
-  if (!hasStop(n)) return false;
-  const local = t % 5.2;
-  return local >= 1.85 && local < 3.15;
+// 同一轮的实机背景变暗、恢复和下一次变暗。三者由不同录像分档量取。
+// 对齐时把第一个停顿放在演示第 1.85 秒，后续也使用同一时钟。
+const rhythms: Record<string, [number, number]> = {
+  '35-Easy': [6.467, 1.933], '35-Normal': [6.667, 1.967],
+  '36-Easy': [6.934, 1.333], '36-Normal': [6.967, 1.433],
+  '37-Easy': [4.248, .702], '37-Normal': [4.234, .733],
+  '38-Hard': [7.2, 1.867], '38-Lunatic': [7.2, 1.867],
+  '39-Hard': [6.666, 1.367], '39-Lunatic': [6.667, 1.367],
+  '40-Hard': [4.3, .667], '40-Lunatic': [4.3, .667],
+};
+type Clock = Pick<Script, 'no' | 'rank'>;
+export const freezeStart = 1.85;
+export function rhythm(c: Clock) {
+  return rhythms[c.no + '-' + c.rank];
 }
-// 时停期间，走位与射击的时间不流逝，新布置的刀弹仍按演示进度依次出现。
-export function actionTime(n: number, t: number) {
-  if (!hasStop(n)) return t;
-  return t - Math.floor(t / 5.2) * 1.3 - Math.min(1.3, Math.max(0, t % 5.2 - 1.85));
+export function stopped(c: Clock, t: number) {
+  const beat = rhythm(c);
+  if (!beat) return false;
+  const local = t % beat[0];
+  return local >= freezeStart && local < freezeStart + beat[1];
 }
-export function wallTime(n: number, t: number) {
-  if (!hasStop(n)) return t;
-  return t + Math.floor(t / 3.9) * 1.3 + (t % 3.9 > 1.85 ? 1.3 : 0);
+export function actionTime(c: Clock, t: number) {
+  const beat = rhythm(c);
+  if (!beat) return t;
+  const [period, duration] = beat;
+  return t - Math.floor(t / period) * duration - Math.min(duration, Math.max(0, t % period - freezeStart));
+}
+export function wallTime(c: Clock, t: number) {
+  const beat = rhythm(c);
+  if (!beat) return t;
+  const [period, duration] = beat;
+  const moving = period - duration;
+  return t + (Math.floor(t / moving) + Number(t % moving > freezeStart)) * duration;
 }
 
 export function scarlet(c: Script) {
   const { no, d, ring, shoot, random, spread, fan, repeat, wander, motion, target, boss, effects, beam, bounce } = c;
   const high = d >= 2;
   if (no === 33 || no === 34) {
+    const half = (c.clip?.period ?? 8) / 2;
     motion(t => {
-      const local = t % 4;
-      const dir = Math.floor(t / 4) % 2 ? -1 : 1;
+      const local = t % half * 4 / half;
+      const dir = Math.floor(t / half) % 2 ? -1 : 1;
       const dx = local < 1.73 ? ease(local / 1.65) : local < 3.54 ? -1 : 0;
       return { x: 216 + dir * dx * 133, y: 98 + 32 * Math.abs(dx) };
     });
-    repeat(4, (start) => {
+    repeat(half, (start) => {
       for (let j = 0; j < 8; j++) {
-        const t = start + 0.18 * j;
-        ring(t, boss(t), 11 + 3 * d, j * 0.24, 96 + d * 10, 'red', 'grain', 5);
+        const t = start + (d === 0 ? .113 : .18) * j;
+        ring(t, boss(t), 11 + 3 * d, j * 0.24, [176, 144, 102, 115][d], 'red', 'grain', 5);
       }
       for (let j = 0; j < 3; j++) {
-        const t = start + 1.86 + j * 0.21, p = boss(t);
+        const t = start + (d === 0 ? 1.65 : 1.86) + j * (d === 0 ? .14 : .21), p = boss(t);
         const a = towards(p, target(t));
-        fan(t, p, 11, a, 0.14, 158 + d * 15, 'blue', 'dart', 7);
+        fan(t, p, d === 0 ? 15 : 11, a, 0.14, (d === 0 ? 185 : 158 + d * 15), 'blue', 'dart', 7);
         if (high) fan(t, p, 11, a + 0.07, 0.14, 133 + d * 10, 'violet', 'dart', 6.6);
       }
     }, 0.23);
@@ -44,8 +64,9 @@ export function scarlet(c: Script) {
   if (no >= 35 && no <= 40) {
     // 在停止时刻把已有的粒子切为三段。复动时保留每一枚的原始坐标。
     const doll = no === 37 || no === 40, clock = no === 36 || no === 39;
-    repeat(5.2, (s, i, p) => {
-      const stop = s + 1.85, resume = s + 3.15;
+    const [period, hold] = rhythm(c);
+    repeat(period, (s, i, p) => {
+      const stop = s + freezeStart, resume = stop + hold;
       const lead = target(s + 0.35);
       const aim = towards(p, lead);
       function suspend(t: number, a: number, speed: number, hue: Hue, shape: 'dart' | 'orb' | 'grain' | 'flame', r: number) {
@@ -54,7 +75,7 @@ export function scarlet(c: Script) {
         if (!inField(q, r)) return;
         const turn = clock && high && random() < 0.46 ? spread(1.8) : 0;
         shoot(stop, q, a + turn, 0, hue, shape, r, resume - stop);
-        shoot(resume, q, a + turn, speed, hue, shape, r, 3.9);
+        shoot(resume, q, a + turn, speed, hue, shape, r, period - hold);
       }
       if (doll) {
         const n = [3, 4, 9, 15][d];
@@ -93,10 +114,10 @@ export function scarlet(c: Script) {
         const aimed = doll ? false : clock ? j % 3 === 0 : high || j % 9 === 4;
         const a = aimed ? towards(from, q) : doll ? random() * tau : pi / 2 + spread(2.4);
         const color = (clock || doll) && !aimed ? 'green' : 'blue';
-        const show = stop + 0.12 + j / n * 0.94;
+        const show = stop + hold * (0.09 + j / n * 0.75);
         shoot(show, from, a, 0, color, 'dart', 7, resume - show);
         if (doll && !high) bounce(resume, from, a, 148 + d * 11, color, 'dart', 7);
-        else shoot(resume, from, a, 137 + d * 13 + random() * 26, color, 'dart', 7, 3.9);
+        else shoot(resume, from, a, 137 + d * 13 + random() * 26, color, 'dart', 7, period - hold);
       }
     }, 0);
     return;
@@ -106,7 +127,7 @@ export function scarlet(c: Script) {
     repeat(0.032, (t, i, p) => {
       for (let j = 0; j < 2 + d; j++) {
         const a = tau * random();
-        shoot(t, polar(p, a, 31), a, 93 + 164 * random(), j ? 'blue' : 'cyan', 'orb', 5);
+        shoot(t, polar(p, a, 31), a, (d === 3 ? 80 : 145) + 164 * random(), j ? 'blue' : 'cyan', 'orb', 5);
       }
     });
     return;
@@ -128,14 +149,14 @@ export function scarlet(c: Script) {
         const angle = randomize ? tau * random() : a + Math.sin(k / 3) * 0.87;
         const color = k % 2 ? 'red' : 'rose';
         shoot(t + s, q, angle, 0, color, 'orb', 4, release - t - s);
-        shoot(release, q, angle, 78 + random() * 57, color, 'orb', 4);
+        shoot(release, q, angle, 55 + random() * 47, color, 'orb', 4);
       }
     }
   }
   switch (no) {
     case 42: case 47:
       motion(() => center);
-      repeat(4.3, (t, i, p) => {
+      repeat(c.clip?.period ?? 4.3, (t, i, p) => {
         effects.push((time, paint) => {
           for (let j = 0; j < 6; j++) {
             const a = j * pi / 3 + pi / 2 + i * 0.4;
@@ -146,13 +167,13 @@ export function scarlet(c: Script) {
           }
         });
       });
-      repeat(0.47, (t, i, p) => {
+      repeat((c.clip?.period ?? 5.64) / 12, (t, i, p) => {
         ring(t, p, 12 + 2 * d, 0.16 * i, 104 + d * 9, 'blue', high ? 'orb' : 'ring', high ? 8 : 5);
         if (i % 2 === 0) ring(t, p, 9 + d, -0.23 * i, 83, 'red', 'orb', high ? 12 : 6);
       });
       break;
     case 43: case 48:
-      repeat(1.45, (t, i, p) => {
+      repeat((c.clip?.period ?? 4.35) / 3, (t, i, p) => {
         const offset = random() * tau;
         for (let k = 0; k < 4; k++) {
           const s = t + k * 0.113;
@@ -176,31 +197,45 @@ export function scarlet(c: Script) {
       });
       break;
     case 44: case 49:
-      repeat(2.78, (t, i, p) => trails(t, p, high ? 16 + 2 * d : 13 + i, i * 0.35, !high, false, high));
+      repeat(c.clip?.period ?? 2.78, (t, i, p) => trails(t, p, high ? 16 + 2 * d : 13 + i, i * 0.35, !high, false, high));
       break;
     case 45: case 50: {
       function cluster(t: number, p: XY, a: number) {
         shoot(t, p, a, 184, 'red', 'orb', 13);
         for (let k = 0; k < 12 + d * 2; k++) {
-          shoot(t, p, a + spread(0.42), 114 + 62 * random(), k % 2 ? 'red' : 'rose', 'orb', k % 4 ? 4.1 : 7);
+          shoot(t, p, a + spread(0.42), (high ? 114 : 80) + 62 * random(), k % 2 ? 'red' : 'rose', 'orb', k % 4 ? 4.1 : 7);
         }
       }
-      if (!high) repeat(0.98, (t, i, p) => {
-        const a = towards(p, target(t)), n = i % 5 === 2 ? 3 : 5;
-        for (let j = 0; j < n; j++) cluster(t, p, a + (j - (n - 1) / 2) * pi / 4);
-      });
-      else repeat(3.85, (t, i, p) => {
+      if (!high) repeat(c.clip?.period ?? 8.1, base => {
+        // 相邻两次五路、一次三路、两次密集五路。最后一组结束后有明显的空档。
+        [0, .93, 2.6, 4.56, 4.97].forEach((offset,i) => {
+          const t = base + offset, p = boss(t);
+          const a = towards(p, target(t)), n = i === 2 ? 3 : 5;
+          for (let j = 0; j < n; j++) cluster(t, p, a + (j - (n - 1) / 2) * pi / 4);
+        });
+      }, .05);
+      else repeat((c.clip?.period ?? 7.7) / 2, (t, i, p) => {
         const n = i % 2 ? 3 : 5, dir = i % 2 ? -1 : 1;
         const a = towards(p, target(t));
         for (let j = 0; j < 25 + n; j++) {
-          const s = t + j * (d === 3 ? 0.092 : 0.107);
+          const s = t + j * (d === 3 ? 0.078 : 0.091);
           cluster(s, boss(s), a + dir * Math.max(0, j - n + 1) * tau / 25);
         }
       });
       break;
     }
-    case 46: case 51:
-      repeat(3.87, (t, i, p) => trails(t, p, !high ? 16 : i % 2 ? 18 + d * 3 : 56, i * 0.42, false, !high, i % 2 === 0));
+    case 46:
+      repeat(3.87, (t, i, p) => trails(t, p, 16, i * .42, false, true, i % 2 === 0));
+      break;
+    case 51:
+      // 这一组的时间间隔受原片消弹影响，只使用本段样本的相对时刻。
+      repeat(c.clip?.period ?? 13, (base, wave) => {
+        const times = d === 2 ? [0, 2.83, 6.43, 9.03] : [0, 2.97, 6.63, 9.57];
+        times.forEach((offset, j) => {
+          const t = base + offset;
+          trails(t, boss(t), j ? 18 + d * 3 : 56, (4 * wave + j) * .42, false, false, j % 2 === 0);
+        });
+      }, .05);
       break;
     default: throw new Error('未定义的五至六面演示 ' + no);
   }
