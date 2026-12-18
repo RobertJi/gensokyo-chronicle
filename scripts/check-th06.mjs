@@ -7,6 +7,7 @@ import { makeChart, along, polar } from '../src/lib/th06/chart.ts';
 import { rhythm, freezeStart, stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { gate, mazeCenter } from '../src/lib/th06/measured.ts';
+import { musicians } from '../src/lib/th07/ensemble.ts';
 import { pcbCases } from './th07-cases.mjs';
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const pcb = process.argv.includes('--th07');
@@ -93,9 +94,11 @@ function check(c, hz = 240) {
     function consider(value, type) {
       if (value < gap) { gap = value; at = t; kind = type; }
     }
-    if (!c.survival) consider(Math.hypot(c.boss(t).x - p.x, c.boss(t).y - p.y) - 23, 'boss');
+    if (!c.survival) {
+      for (const b of musicians(c,t) ?? [c.boss(t)]) consider(Math.hypot(b.x - p.x, b.y - p.y) - 23, 'boss');
+    }
     c.visit(t, (shape, _, r, x, y, a, speed, l) => {
-      if (shape === 'guide' || (!l && Math.abs(p.y - y) > r + 28)) return;
+      if (shape === 'guide' || shape === 'note' || (!l && Math.abs(p.y - y) > r + 28)) return;
       consider(distance(p, x, y, a, l) - r - 3, shape);
     });
   }
@@ -129,7 +132,7 @@ function solve(c, margin, prefix, fixed, penalties, hz) {
     }
   }
   function sample(shape, col, radius, x, y, a, speed, length) {
-    if (shape === 'guide') return;
+    if (shape === 'guide' || shape === 'note') return;
     if (!length) {
       if (y >= top * 8 - radius - 22) mark(x, y, radius);
     } else {
@@ -149,8 +152,7 @@ function solve(c, margin, prefix, fixed, penalties, hz) {
       const s = Math.min(t + k / (hz * 4), c.clear);
       c.visit(s, sample);
       if (!c.survival) {
-        const b = c.boss(s);
-        mark(b.x, b.y, 22);
+        for (const b of musicians(c,s) ?? [c.boss(s)]) mark(b.x, b.y, 22);
       }
     }
     for (const bad of penalties) if (Math.abs(bad.at - t) < 0.115) mark(bad.x, bad.y, 2);
@@ -247,7 +249,7 @@ if (plan) writeFileSync(file, '{\n' + cases.map(([id, rank]) => id + '-' + rank)
   .map(k => '  "' + k + '": ' + JSON.stringify(routes[k])).join(',\n') + '\n}\n');
 console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px');
 if (!only.length && pcb) {
-  assert.equal(cases.length, 44);
+  assert.equal(cases.length, 68);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
   assert.equal(cases.length, 124);

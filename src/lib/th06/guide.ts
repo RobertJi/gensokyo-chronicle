@@ -9,8 +9,8 @@ export function sources(c: Script) {
   const n = c.no;
   if (c.id.startsWith('th07-')) {
     const no = Number(c.id.slice(5));
-    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
-    if (c.clip) links.push(['实机 ' + c.rank[0] + ' ↗', sourceURL(c.clip)]);
+    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
+    if (c.clip) links.push(['实机 ' + c.rank[0] + (no >= 45 ? ' · ' + ['左上','右上','左下','右下'][c.d] : '') + ' ↗', sourceURL(c.clip)]);
     return links;
   }
   const wiki = 'https://wikiwiki.jp/thk/%E7%B4%85/';
@@ -84,6 +84,15 @@ const badges: Record<number, string[]> = {
   51: ['','','次轮廿四路','次轮廿七路'],
 };
 export function badge(id: string, rank: Rank) {
+  if (id === 'th07-45') return rank === 'Easy' ? '单层小弹' : '三层小弹';
+  if (id === 'th07-47') return rank === 'Hard' ? '三层鳞弹' : '四层鳞弹';
+  if (id === 'th07-49') return rank === 'Easy' ? '蓝弹单发' : '蓝弹双发';
+  if (id === 'th07-53') return rank === 'Easy' ? '每簇三发' : '每簇六发';
+  if (id === 'th07-57') return rank === 'Easy' ? '四臂交错' : '八臂交错';
+  if (id === 'th07-59') return rank === 'Hard' ? '黄弹长短不一' : '黄弹五连';
+  if (id === 'th07-61') return rank === 'Easy' ? '三层错位' : '起始角变化';
+  if (id === 'th07-63') return rank === 'Hard' ? '双层螺旋' : '三层螺旋';
+  if (id === 'th07-65') return rank === 'Easy' ? '三股旋臂' : '加金色弹环';
   if (id === 'th07-27') return rank === 'Hard' ? '蓝弹单列' : '蓝弹四向';
   if (id === 'th07-29') return ['四个人偶','六个人偶','十个人偶'][names.indexOf(rank)];
   if (id === 'th07-33') return rank === 'Easy' ? '四向米弹' : '七向米弹';

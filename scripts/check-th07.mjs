@@ -2,16 +2,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeChart } from '../src/lib/th06/chart.ts';
+import { musicians } from '../src/lib/th07/ensemble.ts';
 import { visitDolls } from '../src/lib/th07/puppetry.ts';
 import { nextFrame, sourceURL } from '../src/lib/th06/reference.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { pcbCases } from './th07-cases.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
-const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json') };
+const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json') };
 const paths = read('src/lib/th07/routes.json');
 const keys = pcbCases().map(({ no, lv }) => no + '-' + lv[0]);
-assert.equal(new Set(keys).size, 44);
+assert.equal(new Set(keys).size, 68);
 assert.deepEqual(Object.keys(samples), keys);
 assert.deepEqual(Object.keys(paths), keys);
 
@@ -26,12 +27,27 @@ function correlation(a, b) {
 function frame(c, t) {
   const row = [0, 0, 0, 0, 0];
   const arrows = [], blue = [];
+  const cells = new Map();
   const no = Number(c.id.slice(5));
   const cluster = no === 33 || no === 35;
   c.visit(t, (shape, color, r, x, y, a, speed, length) => {
     x /= 1.125;
     y /= 1.125;
-    if (length || x < 5 || x >= 379 || y < 40 || y >= 406) return;
+    if (length || shape === 'beam' || x < 5 || x >= 379 || y < 40 || y >= 406) return;
+    if (no >= 45) {
+      // 四格原片每个场地缩为一半。按一个局部极大值窗口合并紧贴的亮点。
+      const size = 8;
+      const cell = Math.floor(y/size)*64+Math.floor(x/size);
+      for (const dy of [-64,0,64]) for (const dx of [-1,0,1]) {
+        const points = cells.get(cell+dy+dx);
+        if (points?.some(([a,b])=>(x-a)**2+(y-b)**2<size*size)) return;
+      }
+      if (!cells.has(cell)) cells.set(cell,[]);
+      cells.get(cell).push([x,y]);
+      // 音符没有白芯，只有外缘高光可被检出。
+      row[y < 160 ? 0 : y < 240 ? 1 : y < 320 ? 2 : 3] += shape === 'note' ? .5 : 1;
+      return;
+    }
     // 多层鳞弹在刚展开时重叠，按原片亮点的分辨尺度合并相邻中心。
     const blueStar = c.id === 'th07-15' && color === 'blue';
     if ((no > 10 && shape === 'arrow') || (cluster && shape === 'grain') || (no === 27 && shape === 'orb')) {
@@ -78,6 +94,70 @@ function distinctions(c) {
     visitDolls(c, t, p => points.push(p));
     return points;
   };
+  const no = Number(c.id.slice(5));
+  if (no >= 45) {
+    const count = (t, shape, color) => shots(t, (k,h) => k === shape && (!color || h === color)).length;
+    const cast = musicians(c,0);
+    if (no < 49 || no >= 61) {
+      assert.deepEqual(cast.map(p => p.owner), ['lunasa','merlin','lyrica']);
+      assert.equal(new Set(cast.map(p => p.x)).size, 3);
+    } else assert.equal(cast, undefined);
+
+    if (no < 49) {
+      assert.equal(count(1,'note'), 31);
+      assert.equal(count(2.35,'arrow') + count(2.35,'orb'), 0);
+      assert.equal(count(2.37,c.d < 2 ? 'orb' : 'arrow'), [1,3,3,4][c.d]);
+      assert.ok(count(4.6,c.d < 2 ? 'arrow' : 'orb','red') >= 40);
+    } else if (no < 53) {
+      assert.ok(count(1,'note','red') >= 10);
+      assert.ok(count(3,c.d < 2 ? 'arrow' : 'orb','red') > 20);
+      assert.ok(count(4.1,'note','blue') > 10);
+      if (no === 51) assert.ok(count(2.6,'orb') > 110);
+    } else if (no < 57) {
+      assert.equal(count(.6,'beam'), 6*26);
+      assert.equal(count(3.96,'beam'), 5);
+      assert.ok(count(4,'arrow','red') > 0);
+      assert.equal(count(4,'grain','blue') > 0, no === 55);
+    } else if (no < 61) {
+      if (no === 57) {
+        assert.equal(count(.01,'arrow','red'), c.d ? 8 : 4);
+        assert.ok(count(1.42,'arrow','blue'));
+      } else {
+        assert.equal(count(.52,'arrow','red'), 0);
+        assert.equal(count(.92,'arrow','gold'), c.d === 2 ? 84 : 120);
+        assert.ok(count(2.4,'arrow','red') > 400);
+        assert.ok(count(4.1,'arrow','blue'));
+      }
+    } else if (no === 61) {
+      assert.equal(count(.6,'grain'), 16*5*3);
+      assert.equal(count(4,'beam'), 2);
+      assert.ok(count(4,'orb','blue') > 0);
+      assert.ok(musicians(c,4)[1].x > musicians(c,4)[2].x);
+      assert.ok(musicians(c,9)[1].x < musicians(c,9)[2].x);
+    } else if (no === 63) {
+      assert.equal(count(.1,'grain'), 8*c.d);
+      assert.equal(count(1.9,'beam'), 2);
+      assert.ok(count(4,'needle'));
+      if (c.d === 3) assert.deepEqual(c.boss(0),c.boss(4));
+    } else {
+      assert.equal(count(.06,'grain','gold'), [0,12,24,40][c.d]);
+      assert.equal(count(5.24,'beam') + count(5.24,'needle'), 0);
+      assert.ok(count(8,'needle') > 15);
+      // 三条光边的起止点都要跟随表演者，包括首轮之后的加速段。
+      for (const t of [6.3, 8, 11.5, 16, 23, 27]) {
+        const ps = musicians(c,t);
+        let i = 0;
+        c.visit(t,(shape,h,r,x,y,a,s,l) => {
+          if (shape !== 'beam') return;
+          const from = ps[i], to = ps[(i+1)%3];
+          assert.ok(Math.hypot(x-from.x,y-from.y) < .01);
+          assert.ok(Math.hypot(x+l*Math.cos(a)-to.x,y+l*Math.sin(a)-to.y) < .01);
+          i++;
+        });
+        assert.equal(i,3);
+      }
+    }
+  }
   if (c.id === 'th07-27') {
     const guides = shots(1.13, k => k === 'guide');
     assert.ok(guides.length > 0);
@@ -251,7 +331,7 @@ for (const key of keys) {
   const clip = c.clip;
   assert.ok(clip?.period > 0 && clip.seconds > clip.period);
   assert.equal(sources(c)[1][1], sourceURL(clip));
-  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
+  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 45 ? 4 : Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
   assert.equal(samples[key].length, clip.frames[0]);
   let t = 0;
   const recorded = [], rendered = [];

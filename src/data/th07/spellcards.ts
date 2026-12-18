@@ -194,63 +194,92 @@ const notes: Record<string, CardNote> = {
   '騒符「ファントムディニング」': {
     zh: '骚符「幽灵絮语」', origin: 'Phantom Dinning', motif: 'burst',
     meaning: 'Din 是嘈杂的喧闹声。幽灵们的吵闹。三姐妹开场的合奏。',
+    preview: 'th07-45',
+    pattern: '中间的音符卷成一支长臂，伸到外圈才散成一排小弹。两边的红音符稍晚亮起，转成朝纸鹤飞来的鳞弹。',
   },
   '騒符「ライブポルターガイスト」': {
     zh: '骚符「活着的骚灵」', origin: 'Live Poltergeist', motif: 'burst',
     meaning: 'Poltergeist 是德语，意思是「吵闹的灵」，也就是骚灵。Live 可以读作「活的」，也可以读作「现场演出」。开场合奏在 Hard 以上的替代。',
+    preview: 'th07-47',
+    pattern: '盯住中间那串变色的音符。它展开到最外侧时会折向纸鹤，两翼的红音符同时散成小圆弹。',
   },
   '弦奏「グァルネリ・デル・ジェス」': {
     zh: '弦奏「耶稣的瓜奈里」', origin: 'Guarneri del Gesù', motif: 'wave',
     meaning: '十八世纪意大利制琴师朱塞佩·瓜奈里的外号。他做的小提琴和斯特拉迪瓦里琴齐名，帕格尼尼的爱琴就是其中一把。露娜萨的独奏。',
+    preview: 'th07-49',
+    pattern: '露娜萨先撒出红音符，每个音符张开三路鳞弹，接着两轮蓝音符再化作小圆弹。',
   },
   '神弦「ストラディヴァリウス」': {
     zh: '神弦「斯特拉迪瓦里」', origin: 'Stradivarius', motif: 'wave',
     meaning: '斯特拉迪瓦里琴，史上最有名的小提琴。露娜萨独奏在 Hard 下的替代。',
+    preview: 'th07-51',
+    pattern: '音符散出八路小弹，外侧还有一层更快的圆弧。看两侧的弧线如何在正下方交叉。',
   },
   '偽弦「スードストラディヴァリウス」': {
     zh: '伪弦「伪斯特拉迪瓦里」', origin: 'Pseudo Stradivarius', motif: 'wave',
     meaning: 'Pseudo 是「伪」。冒牌的斯特拉迪瓦里琴，世上流传的赝品确实多得数不清。露娜萨独奏在 Lunatic 下的替代。',
+    preview: 'th07-52',
+    pattern: '小弹会从音符所在的位置转向纸鹤。看它瞄准的瞬间，再看下一轮音符落在哪里。',
   },
   '管霊「ヒノファンタズム」': {
     zh: '管灵「日野幻想」', origin: 'Hino Phantasm', motif: 'spiral',
     meaning: '一般认为 Hino 指日本爵士小号手日野皓正。梅露兰的独奏。',
+    preview: 'th07-53',
+    pattern: '从梅露兰身边卷出的光弧先扫过场边，接着五条短光排成谱线，红色鳞弹从谱线上成簇散开。',
   },
   '冥管「ゴーストクリフォード」': {
     zh: '冥管「灵之克里福德」', origin: 'Ghost Clifford', motif: 'spiral',
     meaning: '一般认为 Clifford 指美国爵士小号手克利福德·布朗，他二十五岁时死于车祸。梅露兰独奏在 Hard 下的替代。',
+    preview: 'th07-55',
+    pattern: '短光从一侧平移过来，蓝色米弹对准纸鹤排成细束，红色鳞弹从中间向四周展开。',
   },
   '管霊「ゴーストクリフォード -Lunatic-」': {
     zh: '管灵「灵之克里福德 -Lunatic-」', origin: 'Ghost Clifford', motif: 'spiral',
     meaning: '冥管「灵之克里福德」的 Lunatic 版本，前缀从「冥管」换成了「管灵」。',
+    preview: 'th07-56',
+    pattern: '红色鳞弹同时组成圆环和瞄准纸鹤的快弹列。可以先看快弹怎样穿过前面一圈。',
   },
   '冥鍵「ファツィオーリ冥奏」': {
     zh: '冥键「法奇奥里冥奏」', origin: 'Fazioli', motif: 'rain',
     meaning: 'Fazioli（法奇奥里）是意大利的钢琴品牌，1981 年创立，以手工打造的顶级三角钢琴闻名。莉莉卡的独奏。',
+    preview: 'th07-57',
+    pattern: '红色鳞弹从弯曲的短臂甩出，随后蓝色鳞弹反向展开。两层在下半场交叉。',
   },
   '鍵霊「ベーゼンドルファー神奏」': {
     zh: '键灵「贝森朵夫神奏」', origin: 'Bösendorfer', motif: 'rain',
     meaning: 'Bösendorfer（贝森朵夫）是维也纳的老牌钢琴厂，1828 年创立。莉莉卡独奏在 Hard 以上的替代：「冥奏」升格成了「神奏」。',
+    preview: 'th07-59',
+    pattern: '红蓝两色的长列在外圈卷成一圈小环。黄色短列从另一侧穿过，留意每列的长度。',
   },
   '合葬「プリズムコンチェルト」': {
     zh: '合葬「棱镜协奏曲」', origin: 'Prism Concerto', motif: 'star',
     meaning: 'Prism 取自三姐妹的姓 Prismriver，Concerto 是协奏曲。「合葬」是把「合奏」的「奏」换成了同音的「葬」。',
+    preview: 'th07-61',
+    pattern: '露娜萨同时放出三层速度不同的米弹。两位妹妹先横拉光束，再换边交叉，碰到光束的米弹会改道。',
   },
   '騒葬「スティジャンリバーサイド」': {
     zh: '骚葬「冥河边缘」', origin: 'Stygian Riverside', motif: 'star',
     meaning: 'Stygian 是「冥河的」。Styx 是希腊神话里隔开阴阳两界的河。合葬在 Hard 以上的替代。',
+    preview: 'th07-63',
+    pattern: '梅露兰和莉莉卡沿八字形交错移动。看旋转的短光扫过螺旋时，哪几列米弹改变了方向。',
   },
   '大合葬「霊車コンチェルトグロッソ」': {
     zh: '大合葬「灵车大协奏曲」', origin: 'Concerto Grosso', motif: 'ring',
     meaning: 'Concerto Grosso（大协奏曲）是巴洛克时期的体裁：一小组独奏乐器和整个乐队你来我往。三个人的乐团正好是那一小组。前面加了「灵车」。',
-    pattern: '三姐妹的最后一张符卡。三人围成一圈旋转，同时向内外放弹。',
+    preview: 'th07-65',
+    pattern: '先看中心的三股弹列，再看三姐妹连成的三角形。米弹穿过光边时，会从交点分成不同方向的长弹。',
   },
   '大合葬「霊車コンチェルトグロッソ改」': {
     zh: '大合葬「灵车大协奏曲改」', origin: 'Concerto Grosso', motif: 'ring',
     meaning: '大协奏曲的 Hard 版本，名字后面加了一个「改」。',
+    preview: 'th07-67',
+    pattern: '三股旋转弹列之间插入两层金色米弹。光边转动时，分开的长弹会在三角形外侧相交。',
   },
   '大合葬「霊車コンチェルトグロッソ怪」': {
     zh: '大合葬「灵车大协奏曲怪」', origin: 'Concerto Grosso', motif: 'ring',
     meaning: '大协奏曲的 Lunatic 版本。日语里「怪」和「改」同音，都念 kai。',
+    preview: 'th07-68',
+    pattern: '金色米弹每圈分成二十路。三角形越转越快，穿过不同光边的长弹会在外侧织成密集的交叉纹。',
   },
 
   // ───────── 5 面 妖梦 ─────────

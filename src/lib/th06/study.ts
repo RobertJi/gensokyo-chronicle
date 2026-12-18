@@ -1,8 +1,9 @@
 import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
 import { createIceFairy } from '../iceFairy';
+import { musicians } from '../th07/ensemble.ts';
 import { visitDolls, visitPulses } from '../th07/puppetry.ts';
-import { paintBullet, lightTrails, redRay, marionette, pulseLight } from '../th07/paint.ts';
+import { paintBullet, lightTrails, redRay, prismBeam, noteFlash, marionette, pulseLight } from '../th07/paint.ts';
 import { phoenixLights } from '../th07/mayohiga.ts';
 import { snowLights } from '../th07/snowfield.ts';
 import { type XY, type Path, type Hue, type Rank, type Shape, type Script, type Brush, makeChart, tau, clamp } from './chart.ts';
@@ -271,36 +272,45 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     };
     const drawBoss = () => {
       if (after < 0.25 && !survival) {
-        const cast = no === 57 ? quartet(t) : [boss];
+        const players=musicians(c,t);
+        const cast = players ?? (no === 57 ? quartet(t) : [boss]);
         cast.forEach((p, i) => {
           ctx.save();
-          ctx.globalAlpha = clamp(1 - after * 4) * (i ? 0.85 : 1);
+          ctx.globalAlpha = clamp(1 - after * 4) * (i && !players ? 0.85 : 1);
           sigil(ctx, p, t * 1.12 + i, poster ? 41 : 23, i ? '#cc9afa' : '#bee8ff');
           ctx.translate(p.x, p.y);
           if (poster) ctx.scale(1.86, 1.86);
           if (owner === 'cirno') {
             ctx.scale(.55, .55);
             createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
-          } else figure(ctx, owner, t + i * 0.4);
+          } else figure(ctx, players?.[i].owner ?? owner, t + i * 0.4);
           ctx.restore();
         });
       }
     };
-    if (kyoto && !poster) drawBoss();
+    // 连线先于弹体绘制。三姐妹站在光束前方，飞过的弹体仍能遮住人物。
+    let bossDrawn = kyoto && !poster;
+    if (bossDrawn) drawBoss();
     light(false);
     const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale, age) => {
       if (length) {
         if (after > 0) return;
         if (id === 'th07-27') redRay(ctx,x,y,angle,length,r,shape === 'guide');
+        else if (owner === 'prismriver') prismBeam(ctx,x,y,angle,length,color);
         else if (trails && shape === 'beam') trails.add(x,y,angle,r,length);
         else flares(ctx, x, y, angle, r, length, color, shape === 'guide', clock, bomb);
         return;
+      }
+      if (!poster && owner === 'prismriver' && !bossDrawn) {
+        drawBoss();
+        bossDrawn = true;
       }
       const fade = after < 0 ? 1 : clamp(1 - (after - Math.hypot(x - boss.x, y - boss.y) / 690) / 0.16);
       if (!fade || !scale) return;
       if (trails) {
         trails.finish(ctx);
-        paintBullet(ctx, shape, color, r, x, y, angle, scale * fade, kyoto ? age : undefined);
+        paintBullet(ctx, shape, color, r, x, y, angle, scale * fade, kyoto ? age : undefined, owner === 'prismriver');
+        if (shape === 'note' && age !== undefined && after < 0) noteFlash(ctx,x,y,color,age);
         return;
       }
       const image = tile(shape, color);
@@ -317,7 +327,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     if (after < 1.1) c.visit(t, paint);
     trails?.finish(ctx);
     light(true);
-    if (!kyoto || poster) drawBoss();
+    if (!bossDrawn) drawBoss();
     if (replay && !bomb) {
       crane(ctx, clock, c.point(t), c.point(t - 0.05), after);
       if (after < 0) {
@@ -338,6 +348,9 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const sample: Record<string, number> = {
+    'th07-45': 5.51, 'th07-47': 5.8, 'th07-49': 4.17, 'th07-51': 2.89, 'th07-52': 4.46,
+    'th07-53': 5.04, 'th07-55': 5.2, 'th07-56': 5.05, 'th07-57': 2.85, 'th07-59': 2.3,
+    'th07-61': 9.62, 'th07-63': 5.1, 'th07-65': 7.82, 'th07-67': 8.1, 'th07-68': 8.56,
     'th07-1': 3.24, 'th07-3': 3.48, 'th07-7': 3.03, 'th07-9': 2.04, 'th07-10': 2.46,
     'th07-11': 4.38, 'th07-13': 4.18, 'th07-15': 1.15, 'th07-17': 1.56, 'th07-18': 5.91,
     'th07-19': 2.73, 'th07-21': 3.51, 'th07-22': 3.91, 'th07-23': 2.19, 'th07-25': 4.29, 'th07-26': 3.29,

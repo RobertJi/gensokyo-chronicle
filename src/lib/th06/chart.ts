@@ -5,6 +5,7 @@ import { library } from './library.ts';
 import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
+import { ensemble } from '../th07/ensemble.ts';
 import { puppetry } from '../th07/puppetry.ts';
 import { mayohiga } from '../th07/mayohiga.ts';
 import { snowfield } from '../th07/snowfield.ts';
@@ -13,7 +14,7 @@ export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', '
 export type Rank = typeof names[number];
 export type XY = { x: number, y: number };
 export type Path = number[][]; // 秒、横坐标、纵坐标
-export type Shape = 'orb' | 'grain' | 'dart' | 'flame' | 'gem' | 'star' | 'ring' | 'beam' | 'guide' | 'arrow';
+export type Shape = 'orb' | 'grain' | 'dart' | 'flame' | 'gem' | 'star' | 'ring' | 'beam' | 'guide' | 'arrow' | 'note' | 'needle';
 export type Hue = 'red' | 'rose' | 'violet' | 'blue' | 'cyan' | 'green' | 'gold' | 'orange' | 'silver';
 export type Brush = (shape: Shape, color: Hue, r: number, x: number, y: number, angle: number,
   speed: number, length: number, scale: number, age?: number) => void;
@@ -124,7 +125,8 @@ function timeline(id: string, rank: Rank, path: Path) {
 export function makeChart(id: string, rank: Rank, path: Path) {
   const chart = timeline(id, rank, path);
   const n = chart.no;
-  if (id.startsWith('th07-') && Number(id.slice(5)) >= 27) puppetry(chart);
+  if (id.startsWith('th07-') && Number(id.slice(5)) >= 45) ensemble(chart);
+  else if (id.startsWith('th07-') && Number(id.slice(5)) >= 27) puppetry(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 11) mayohiga(chart);
   else if (id.startsWith('th07-')) snowfield(chart);
   else if (chart.bomb) player(chart);

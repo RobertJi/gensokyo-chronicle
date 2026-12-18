@@ -1,6 +1,7 @@
 """Measure TH07 using local, unmodified 480p recordings (PyAV, OpenCV, NumPy).
 Pass paths in order: Easy, Normal, Hard part 2, Lunatic, then Normal final spell (stage 1 only).
 Stage 3 takes one more Hard reference (BV1Ts411x7XR) for the second and third boss spells.
+Stage 4 takes six ENHL videos, parts 27, 29, 31, 33, 34 and 35 in that order.
 Cut clips need their original timestamps. No images are written to the repository.
 """
 import json
@@ -83,21 +84,41 @@ def colored(im, number, age):
     return strips
 
 
+def quartet(im, quadrant):
+    # ENHL recording. Each playfield occupies 192 x 224 pixels. Detect peaks on the
+    # original grid so interpolation does not turn one highlight into several peaks.
+    y, x = 8 + (quadrant // 2) * 240, 16 + (quadrant % 2) * 320
+    field = im[y:y+224, x:x+192]
+    light = cv.cvtColor(field, cv.COLOR_BGR2GRAY)
+    blurred = cv.GaussianBlur(light, (3, 3), .6)
+    peaks = (blurred == cv.dilate(blurred, np.ones((5, 5), np.uint8)))
+    peaks &= (blurred >= 158) & (cv.subtract(blurred, cv.blur(blurred, (9, 9))) > 35)
+    peaks[:, :3] = peaks[:, 189:] = False
+    dots = cv.connectedComponentsWithStats(peaks.astype(np.uint8))[3][1:, 1]
+    return np.histogram(dots, [20, 80, 120, 160, 203])[0].tolist()
+
+
 def extract(files, stage=1):
-    first, last = {1: (1, 10), 2: (11, 26), 3: (27, 44)}[stage]
+    first, last = {1: (1, 10), 2: (11, 26), 3: (27, 44), 4: (45, 68)}[stage]
     clips = {k: w for k, w in windows.items() if first <= int(k.split('-')[1]) <= last}
     records = {k: {} for k in clips}
     videos = (['BV1Ts411T7CT', 'BV1ta411275Y', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W', 'BV1Yt4y1X7kV']
               if stage == 1 else ['BV1Dx411v778', 'BV1Yt4y1X7kV', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W'])
     if stage == 3:
         videos.append("BV1Ts411x7XR")
+    if stage == 4:
+        videos = [27, 29, 31, 33, 34, 35]
     for video, paths in zip(videos, files, strict=True):
-        keys = [k for k, w in clips.items() if w['video'] == video]
+        keys = [k for k, w in clips.items() if w['part' if stage == 4 else 'video'] == video]
         for file in paths:
             with av.open(file) as stream:
                 stream.streams.video[0].thread_type = 'AUTO'
                 for frame in stream.decode(video=0):
                     ms = round(frame.time * 1000)
+                    if stage == 4:
+                        raw = frame.to_ndarray(format='bgr24')
+                        if raw.shape[:2] != (480, 640):
+                            raise ValueError('Stage 4 expects 640 x 480 split-screen footage')
                     for key in keys:
                         w = clips[key]
                         index = round((frame.time - w['start']) * 30)
@@ -105,6 +126,10 @@ def extract(files, stage=1):
                             continue
                         if abs(ms - 1000 * (w['start'] + index / 30)) > 1:
                             raise ValueError(f'{key} timestamp mismatch at {ms}')
+                        if stage == 4:
+                            q = ['Easy', 'Normal', 'Hard', 'Lunatic'].index(key.split('-')[-1])
+                            records[key][index] = [ms, *quartet(raw, q)]
+                            continue
                         im = field(frame.to_ndarray(format='bgr24'), video)
                         number = int(key.split('-')[1])
                         if number in (15, 17, 18, 19, 23, 25):
@@ -126,7 +151,7 @@ def extract(files, stage=1):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', type=int, choices=[1, 2, 3], default=1)
+    parser.add_argument('--stage', type=int, choices=[1, 2, 3, 4], default=1)
     parser.add_argument('files', nargs='+', help='Use | to join time-preserving segments of one video.')
     args = parser.parse_args()
     extract([arg.split('|') for arg in args.files], args.stage)

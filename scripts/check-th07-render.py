@@ -93,8 +93,34 @@ def kyoto(page):
           round(wreath.mean()), round(magnitude))
 
 
+def ensemble(page):
+    # Sample the horizontal beam before the next wave crosses the same height.
+    width = profile(capture(page, 61, 'Easy', 135), (90,320), (155,320), 10)
+    dims = sizes(capture(page, 68, 'Lunatic', 480), 245, lambda b,g,r: r-g > 12 and b-g > 6)
+    assert np.allclose(dims[2:], (15,7), atol=1.25), dims
+    # Check the number of loops and spokes in the visible arc, independently of starting angle.
+    y,x = np.indices((448,384))
+    strength = []
+    for card,rank,frame,cy,inner,outer,n in [
+        (59,'Hard',146,104,120,141,18),
+        (59,'Lunatic',146,104,145,167,24),
+        (63,'Lunatic',144,96,55,80,8),
+    ]:
+        image = capture(page,card,rank,frame).mean(axis=2)
+        angle = np.arctan2(y-cy+.5,x-191.5)
+        r = np.hypot(x-191.5,y-cy+.5)
+        mask = (r >= inner) & (r < outer) & ((y >= 112) if card == 59 else (y < 200))
+        def amplitude(k):
+            return abs(np.mean(image[mask] * np.exp(1j*k*angle[mask])))
+        score = amplitude(n)
+        assert score > 15 and score > max(amplitude(n-2), amplitude(n+2)), (card,rank,score)
+        strength.append(round(score))
+    print('合葬光宽、大合葬长弹、两档小环与八臂螺旋强度', width, dims[2:], strength)
+
+
 def check(page):
     kyoto(page)
+    ensemble(page)
     red = lambda b, g, r: r-b > 36
     blue = lambda b, g, r: b-r > 28
     white = lambda b, g, r: abs(b-r) < 24 and g > 170

@@ -41,8 +41,11 @@ const riceTints: Partial<Record<Hue, [string, string, string]>> = {
   blue:  ['#5552eb','#cccaff','#f6f6ff'],
   gold:  ['#c4d539','#edf7aa','#fcffdf'],
   cyan:  ['#24c5d9','#a7f4ff','#e2ffff'],
+  rose:  ['#f46da8','#ffbee4','#fff5ff'],
+  violet:['#9552ef','#dac4ff','#fff5ff'],
+  orange:['#f7983d','#ffce9b','#fff1e3'],
 };
-function kyotoGrain(p: Pen, color: Hue) {
+function paleGrain(p: Pen, color: Hue) {
   const [rim, soft, white] = riceTints[color]!;
   const body = new Path2D('M7.55 0C4.4 -5 -4.4 -5 -7.55 0C-4.4 5 4.4 5 7.55 0');
   p.lineJoin = 'round';
@@ -122,16 +125,90 @@ function orb(p: Pen, color: Hue, radius: number) {
   p.fillRect(-16,-16,32,32);
 }
 
-function sprite(shape: Shape, color: Hue, large: boolean, kyoto: boolean) {
-  const key = shape + color + (large ? 'L' : '') + (kyoto ? 'K' : '');
+// 音符的头部与旗尾一起绘制。转化前没有判定，白色的小高光留在符头一侧。
+function music(p: Pen, color: Hue) {
+  const path = new Path2D('M-6 3L-6 -7L7 -10L7 4L5 4L5 -6L-4 -4L-4 5Z');
+  for (const [x,y] of [[-7,6],[4,4]]) {
+    path.moveTo(x+4,y);
+    path.ellipse(x,y,4.1,3,-.51,0,Math.PI*2);
+  }
+  p.lineWidth = 1.5;
+  p.strokeStyle = '#190e34';
+  p.stroke(path);
+  const light = p.createLinearGradient(0,-10,0,10);
+  light.addColorStop(0,'#fff8fd');
+  light.addColorStop(.28,edge[color]);
+  light.addColorStop(.73,edge[color]);
+  light.addColorStop(1,'#fff3df');
+  p.fillStyle = light;
+  p.fill(path);
+  p.fillStyle = '#ffffffc2';
+  for (const [x,y] of [[-9,5],[2,3]]) p.fillRect(x,y,2,1.5);
+}
+
+export function noteFlash(ctx: Pen, x: number, y: number, hue: Hue, remaining: number) {
+  if (remaining >= .15) return;
+  const r = 17 * unit;
+  const light = ctx.createRadialGradient(x,y,0,x,y,r);
+  light.addColorStop(0,'#fff');
+  light.addColorStop(.32,'#fff8fece');
+  light.addColorStop(.58,edge[hue]+'96');
+  light.addColorStop(1,edge[hue]+'00');
+  ctx.save();
+  ctx.globalAlpha *= clamp(1-remaining/.15);
+  ctx.fillStyle = light;
+  ctx.fillRect(x-r,y-r,2*r,2*r);
+  ctx.restore();
+}
+
+function needle(p: Pen,color: Hue) {
+  const path=new Path2D('M-8 0Q-1 -6.7 8 0Q-1 6.7 -8 0');
+  p.strokeStyle='#180d31bc';
+  p.lineWidth=1.75;
+  p.stroke(path);
+  const g=p.createLinearGradient(0,-3.35,0,3.35);
+  for (const stop of [0,.18,.41,.59,.82,1])
+    g.addColorStop(stop,stop<.4||stop>.6 ? edge[color] : '#fff');
+  p.fillStyle=g;
+  p.fill(path);
+  p.scale(.83,.55);
+  p.fillStyle='#fff9ec';
+  p.fill(path);
+}
+
+export function prismBeam(ctx: Pen,x: number,y: number,a: number,l: number,hue: Hue) {
+  const r=6.4*unit;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(a);
+  const g=ctx.createLinearGradient(0,-2*r,0,2*r);
+  for (const k of [-1,-.67,-.44,-.26,-.12,0,.12,.26,.44,.67,1]) {
+    const h=Math.abs(k);
+    g.addColorStop((k+1)/2,h>.8 ? edge[hue]+'00' : h>.5 ? edge[hue]+'55' :
+      h>.35 ? edge[hue]+'db' : h>.2 ? '#f2ecffed' : '#ffffff');
+  }
+  ctx.fillStyle=g;
+  ctx.fillRect(0,-2*r,l,4*r);
+  const tip=ctx.createRadialGradient(0,0,0,0,0,14*unit);
+  tip.addColorStop(0,'#fff'); tip.addColorStop(.3,'#fff9fc');
+  tip.addColorStop(.62,edge[hue]+'92'); tip.addColorStop(1,edge[hue]+'00');
+  ctx.fillStyle=tip;
+  ctx.fillRect(-16,-16,32,32);
+  ctx.restore();
+}
+
+function sprite(shape: Shape, color: Hue, large: boolean, pale: boolean) {
+  const key = shape + color + (large ? 'L' : '') + (pale ? 'P' : '');
   let image = sprites.get(key);
   if (image) return image;
   image = document.createElement('canvas');
   image.width = image.height = 96;
   const p = image.getContext('2d')!;
   p.setTransform(3,0,0,3,48,48);
-  if (shape === 'arrow') arrow(p, color);
-  else if (shape === 'grain' && kyoto) kyotoGrain(p, color);
+  if (shape === 'note') music(p,color);
+  else if (shape === 'needle') needle(p,color);
+  else if (shape === 'arrow') arrow(p, color);
+  else if (shape === 'grain' && pale && riceTints[color]) paleGrain(p, color);
   else if (shape === 'grain') grain(p, color);
   else {
     const radius = color === 'cyan' ? (large ? 12 : 6.95) : color === 'silver' ? 3.65 : 5.75;
@@ -142,13 +219,13 @@ function sprite(shape: Shape, color: Hue, large: boolean, kyoto: boolean) {
 }
 
 export function paintBullet(ctx: Pen, shape: Shape, color: Hue, r: number,
-    x: number, y: number, angle: number, scale: number, kyotoAge?: number) {
+    x: number, y: number, angle: number, scale: number, kyotoAge?: number, pale = false) {
   if (shape === 'ring') {
     const w = 34*unit*scale;
     ctx.drawImage(violetGlobe(),x-w,y-w,2*w,2*w);
     return;
   }
-  const image = sprite(shape, color, r >= 9, kyotoAge !== undefined);
+  const image = sprite(shape, color, r >= 9, pale || kyotoAge !== undefined);
   const w = 16 * unit * scale;
   if (shape === 'orb') {
     ctx.drawImage(image, x-w, y-w, 2*w, 2*w);

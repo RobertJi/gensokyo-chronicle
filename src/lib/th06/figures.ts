@@ -1,6 +1,9 @@
 // 服饰、头饰与配色依据项目提供的各作 characters/ 同名立绘。
 // 以胸前为原点，头、袖口、裙摆和翼根分别运动。
 const wardrobe: Record<string, [string, string, string, string]> = {
+  lunasa: ['#f9d273','#a47742','#343047','#fbc550'],
+  merlin: ['#bddcff','#757ac7','#f7e9f2','#fc87a2'],
+  lyrica: ['#a86554','#5f3b42','#cc344b','#fac454'],
   alice: ['#ffdb72', '#b97639', '#3e68b6', '#fc8099'],
   chen: ['#7d4937', '#43283a', '#d12232', '#ffcb4e'],
   letty: ['#d8c9ff', '#9174c6', '#6054ae', '#f9c356'],
@@ -20,6 +23,7 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   const [hair, shade, dress, tie] = wardrobe[id];
   const bat = id === 'remilia', gem = id === 'flandre', book = id === 'patchouli';
   const witch = id === 'marisa', maid = id === 'sakuya', shrine = id === 'reimu';
+  const musician = id === 'lunasa' || id === 'merlin' || id === 'lyrica';
   const puppeteer = id === 'alice';
   const winter = id === 'letty', cat = id === 'chen';
   const wave = Math.sin(t * 3.8), lift = (Math.cos(3.1 * t) + 1) / 2;
@@ -159,6 +163,15 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     dot(-10.5,-9,1.88,2.54,tie,.6);
     dot(-10.5,-9,1,1.47,shade);
   }
+  if (musician) {
+    shape('M-10 -14Q-7 -19 -1 -24L1 -24Q6 -20 10 -14L6 -12L-8 -12Z', dress, 1.1);
+    shape('M-11 -13Q0 -17 11 -13L12 -11Q0 -14 -12 -11Z', silk, .72);
+    if (id==='lunasa') shape('M0 -29Q-3 -25 3 -26Q1 -22 -2 -24Q-5 -27 0 -29Z','#ffe676',.5);
+    else {
+      shape('M0 -29L1 -26L4 -26L1.5 -24L2 -21L0 -23L-2 -21L-1.5 -24L-4 -26L-1 -26Z','#ffe36a',.5);
+      if (id==='lyrica') shape('M2 -27Q10 -27 12 -22L2 -25Z','#ffc45c',.55);
+    }
+  }
   if (gem || book || bat) {
     shape('M-11 -11Q-12 -20 -2 -19Q8 -22 11 -12L9 -10L6 -12L3 -11L0 -13L-4 -11L-7 -12L-10 -10Z', book ? '#f4c8fa' : '#ffede5', 1.2);
     shape('M-11 -13Q0 -17 10 -13Q0 -15 -11 -12', '#da4366', 0);
@@ -188,6 +201,33 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     shape('M-3 -3L-3 5L3 5L3 -3Z','#7d4051',.55,'#eeb662');
     dot(0,1,1.3,1.7,'#ffd77c',.55);
     dot(3.7,3.5,1.5,1.4,skin,.6);
+  }
+  if (musician) {
+    ctx.save();
+    ctx.translate(0,4+wave*.64);
+    if (id==='lunasa') {
+      ctx.rotate(-.31);
+      shape('M-5 -3Q-12 -6 -12 0Q-11 5 -6 3Q-2 7 1 4L3 0Q2 -5 -5 -3Z','#ba5a32',1.1);
+      shape('M-7 0L12 -1L15 -2L15 1L-7 1Z','#823729',.8);
+      shape('M-6 -.8L13 -.9L13 -.2L-6 .1Z','#ffdb9a',0);
+      ctx.translate(wave*2,0);
+      shape('M-9 8L5 -10L6 -10L-8 9Z','#fff5ce',.62);
+    } else if (id==='merlin') {
+      ctx.rotate(-.16+.1*wave);
+      shape('M-7 -2L6 -2Q13 -3 17 -7L17 5Q11 1 6 1L-7 1Z','#ffbf37',.9);
+      shape('M7 0Q8 7 -2 6Q-9 6 -8 1L-6 0Q-7 5 -1 4Q6 4 5 0Z','#ef9a33',.7);
+      for (let j=0;j<3;j++) dot(-4+j*3,-3,1.2,2.1,'#fff3a0',.5);
+      dot(17,-1,1.9,6,'#ffed77',.77);
+    } else {
+      ctx.rotate(-.13+.04*wave);
+      shape('M-15 -2L15 -2L17 5L-17 5Z',ink,1,'#ec9585');
+      for (let j=-6;j<=6;j++) {
+        ctx.fillStyle=j===Math.round(wave*5)?'#ffdc78':silk;
+        ctx.fillRect(j*2.34-1,0,2,4);
+        if ((j+7)%7!==3 && j%7!==0) ctx.fillRect(j*2.34+.45,-1,.7,2);
+      }
+    }
+    ctx.restore();
   }
   if (book) {
     ctx.translate(0, lift);
