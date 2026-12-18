@@ -32,23 +32,32 @@ const notes: Record<string, CardNote> = {
   '霜符「フロストコラムス」': {
     zh: '霜符「霜柱」', origin: 'Frost Columns', motif: 'rain',
     meaning: 'Frost Columns，霜柱：冬夜里土壤中的水分结冰，把地表顶起来的一根根细冰柱。',
-    pattern: '琪露诺作为道中 Boss 用的符卡，只在 Hard 以上出现。',
+    preview: 'th07-1',
+    pattern: '琪露诺换位后，冰雾仍沿原来的方向向下延伸。蓝白米弹从雾中分批射出，Hard 每圈四路，Lunatic 增至八路。',
   },
   '寒符「リンガリングコールド」': {
     zh: '寒符「延长的冬日」', origin: 'Lingering Cold', motif: 'ring',
     meaning: 'Lingering Cold，久久不散的寒气。说的正是这个到五月还不肯走的冬天。',
+    preview: 'th07-3',
+    pattern: '青色圆弹瞄准自机排成一列，随后像鸟翼一样向两侧展开。刚避开中间的大玉，还要留意雾里散出的蓝弹。',
   },
   '冬符「フラワーウィザラウェイ」': {
     zh: '冬符「花之凋零」', origin: 'Flower Wither Away', motif: 'burst',
     meaning: 'Flower Wither Away，花枯萎凋谢。冬天一到，花就谢了。',
+    preview: 'th07-7',
+    pattern: '五道弧光卷成花瓣，光点折回时沿途撒出白色米弹。Normal 还多出两路慢弹，先分开，再折返交叉。',
   },
   '白符「アンデュレイションレイ」': {
     zh: '白符「波状光」', origin: 'Undulation Ray', motif: 'beam',
     meaning: 'Undulation 是波浪般的起伏。起伏波动的光线。冬符在 Hard 难度下的替代。',
+    preview: 'th07-9',
+    pattern: '一串光点绕蕾蒂向外旋转。蓝色米弹从光点成排飞出，逐渐拉成弧线，后面还跟着细长的光束。',
   },
   '怪符「テーブルターニング」': {
     zh: '怪符「桌灵转」', origin: 'Table-Turning', motif: 'spiral',
     meaning: 'Table-Turning 是十九世纪欧美流行的降灵术：众人围坐，手按桌面，桌子会自己转动或倾斜来「回答」问题。日本的「狐狗狸」就是它传过去以后变成的。',
+    preview: 'th07-10',
+    pattern: '五个方向同时展开蓝色箭头弹。外圈渐渐拉开，内侧的小花还在旋转。蕾蒂换位后，前后两轮的弹列会交错穿过。',
   },
 
   // ───────── 2 面 橙 ─────────

@@ -1,0 +1,12 @@
+{
+  "th07-1-Hard":    { "video": "BV1qo4y1U7Nd", "part": 2, "start": 66.300, "period": 7.4, "count": 245 },
+  "th07-1-Lunatic": { "video": "BV1yM4y1M72W", "start": 72.300, "period": 7.4, "count": 245 },
+  "th07-3-Easy":    { "video": "BV1Ts411T7CT", "start": 214.500, "period": 6.333333333333333, "count": 210 },
+  "th07-3-Normal":  { "video": "BV1ta411275Y", "start": 107.554, "period": 6.333333333333333, "count": 210 },
+  "th07-3-Hard":    { "video": "BV1qo4y1U7Nd", "part": 2, "start": 123.767, "period": 6.333333333333333, "count": 210 },
+  "th07-3-Lunatic": { "video": "BV1yM4y1M72W", "start": 121.800, "period": 6.366666666666666, "count": 211 },
+  "th07-7-Easy":    { "video": "BV1Ts411T7CT", "start": 252.000, "period": 7.333333333333333, "count": 236 },
+  "th07-7-Normal":  { "video": "BV1Yt4y1X7kV", "start": 142.489, "period": 7.333333333333333, "count": 236 },
+  "th07-9-Hard":    { "video": "BV1qo4y1U7Nd", "part": 2, "start": 156.767, "period": 11.833333333333334, "count": 378 },
+  "th07-10-Lunatic": { "video": "BV1yM4y1M72W", "start": 153.167, "period": 13.6, "count": 433 }
+}

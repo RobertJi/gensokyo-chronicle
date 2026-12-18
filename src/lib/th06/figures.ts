@@ -1,6 +1,7 @@
-// 服饰、头饰与配色依据项目提供的 public/images/th06/characters/ 同名立绘。
+// 服饰、头饰与配色依据项目提供的各作 characters/ 同名立绘。
 // 以胸前为原点，头、袖口、裙摆和翼根分别运动。
 const wardrobe: Record<string, [string, string, string, string]> = {
+  letty: ['#d8c9ff', '#9174c6', '#6054ae', '#f9c356'],
   rumia: ['#ffca50', '#f69631', '#24203c', '#eb3544'],
   meiling: ['#f25536', '#992034', '#147e59', '#ffd25a'],
   patchouli: ['#bb83e4', '#704298', '#ebb5ed', '#ed4c6d'],
@@ -17,6 +18,7 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   const [hair, shade, dress, tie] = wardrobe[id];
   const bat = id === 'remilia', gem = id === 'flandre', book = id === 'patchouli';
   const witch = id === 'marisa', maid = id === 'sakuya', shrine = id === 'reimu';
+  const winter = id === 'letty';
   const wave = Math.sin(t * 3.8), lift = (Math.cos(3.1 * t) + 1) / 2;
   const draw = (path: Path2D, color: string, line = 0.8, edge = ink) => {
     if (line) {
@@ -64,6 +66,10 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
       });
     }
   });
+  if (winter) pair(() => {
+    dot(8, -2, 4.6, 5.1, shade, 1);
+    dot(9, -1.7, 3.2, 3.8, hair);
+  });
   if (book || shrine || id === 'meiling' || witch) {
     shape('M-9 -9Q-11 6 -15 11Q-8 12 -5 8L6 11L13 8Q9 3 10 -9Z', shade);
     pair(() => shape('M9 -7 Q9 6 12 9 Q7 8 6 -3Z', hair, 0));
@@ -87,6 +93,12 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   if (book) pair(() => shape('M2 2L5 11L4 11Z', shade, 0));
   shape('M-5 3L5 3L5 4.6L-5 4.6Z', bat || gem ? '#d42242' : tie, 0.4);
   shape('M0 0L3 -1L3 2L1 2L2 5L-2 5L-1 2L-3 2L-3 -1Z', tie, 0.6);
+  if (winter) {
+    shape('M-4 0L4 0L3 5L7 11Q0 14 -7 11L-3 5Z', '#efe8ff', .5);
+    shape('M-5 1Q-10 6 -17 2L-15 6Q-10 9 -4 4Z', '#dad8ff');
+    shape('M-7 -1Q0 2 7 -1L6 2L0 4L-6 2Z', silk, .6);
+    shape('M-2 2L0 4L2 2L1 5H.6V7H-.6V5H-1Z', tie, .5);
+  }
   ctx.restore();
   ctx.save();
   ctx.rotate(Math.sin(t * 2.8) * 0.044);
@@ -109,6 +121,11 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   dot(0, -2.3, 0.7, 0.36, '#ae4251');
   shape('M-10 -7Q-11 -17 0 -17Q10 -17 10 -7L5 -10L6 -7L1 -10L0 -6L-3 -10L-6 -7L-6 -10Z', hair);
   shape('M-7 -11Q-1 -16 7 -12 Q1 -13 -7 -11', '#fff1aa', 0);
+  if (winter) {
+    shape('M-11 -12Q-10 -20 -1 -20Q9 -20 10 -13L4 -14L0 -13Z', '#d7d0fb', 1.1);
+    for (let j = -3; j <= 3; j++) dot(j * 3.4, -15 + j * j * .38, 2.5, 2.1, silk, .4);
+    shape('M-6 -16L-9 -21L-3 -19L0 -21L-1 -16Z', '#a58adf');
+  }
   if (gem || book || bat) {
     shape('M-11 -11Q-12 -20 -2 -19Q8 -22 11 -12L9 -10L6 -12L3 -11L0 -13L-4 -11L-7 -12L-10 -10Z', book ? '#f4c8fa' : '#ffede5', 1.2);
     shape('M-11 -13Q0 -17 10 -13Q0 -15 -11 -12', '#da4366', 0);

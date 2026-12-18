@@ -5,12 +5,13 @@ import { library } from './library.ts';
 import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
+import { snowfield } from '../th07/snowfield.ts';
 
 export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb'] as const;
 export type Rank = typeof names[number];
 export type XY = { x: number, y: number };
 export type Path = number[][]; // 秒、横坐标、纵坐标
-export type Shape = 'orb' | 'grain' | 'dart' | 'flame' | 'gem' | 'star' | 'ring' | 'beam' | 'guide';
+export type Shape = 'orb' | 'grain' | 'dart' | 'flame' | 'gem' | 'star' | 'ring' | 'beam' | 'guide' | 'arrow';
 export type Hue = 'red' | 'rose' | 'violet' | 'blue' | 'cyan' | 'green' | 'gold' | 'orange' | 'silver';
 export type Brush = (shape: Shape, color: Hue, r: number, x: number, y: number, angle: number,
   speed: number, length: number, scale: number) => void;
@@ -121,7 +122,8 @@ function timeline(id: string, rank: Rank, path: Path) {
 export function makeChart(id: string, rank: Rank, path: Path) {
   const chart = timeline(id, rank, path);
   const n = chart.no;
-  if (chart.bomb) player(chart);
+  if (id.startsWith('th07-')) snowfield(chart);
+  else if (chart.bomb) player(chart);
   else if (rank === 'Phantom') extra(chart);
   else if (n < 15) early(chart);
   else if (n <= 32) library(chart);

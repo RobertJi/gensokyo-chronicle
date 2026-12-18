@@ -1,4 +1,5 @@
 import windows from './windows.json' with { type: 'json' };
+import snow from '../th07/windows.json' with { type: 'json' };
 import type { Rank } from './chart.ts';
 
 // 视频的绝对秒数。片段只取宣言后、收取或使用 Bomb 前能看到弹道的部分。
@@ -51,6 +52,12 @@ for (const [key, item] of Object.entries(windows)) {
   clips[key] = {
     ...item, study, seconds: item.end / 1e6 - item.start, frames: [count, first, step],
   };
+}
+
+// 一面各档原片均为 30 fps，时间戳误差在离线逐帧检查中核对。
+for (const [key, { count, ...clip }] of Object.entries(snow)) {
+  clips[key] = { ...clip, seconds: count / 30, frames: [count, 0, 1000 / 30],
+    study: key.startsWith('th07-3-') ? 'burst' : 'cadence' };
 }
 
 export function reference(id: string, rank: Rank): Clip | undefined {

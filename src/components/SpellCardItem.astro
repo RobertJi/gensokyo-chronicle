@@ -14,7 +14,7 @@ const { card: s, owner, gameId, hideOwner = false } = Astro.props;
 const svg = patternSvg(s.id + s.ja, s.motif, 'currentColor');
 const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')));
 const playable = hasPreview(s);
-const scene = playable && findImage('th06/scenes/' + backdrop(s));
+const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
 ---
 
 <article class="entry" id={'card-' + s.id} data-person={s.owner}>

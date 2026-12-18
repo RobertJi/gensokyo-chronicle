@@ -1,4 +1,7 @@
 import routes from './routes.json';
+import pcbRoutes from '../th07/routes.json';
+import { createIceFairy } from '../iceFairy';
+import { snowLights } from '../th07/snowfield.ts';
 import { type XY, type Path, type Hue, type Rank, type Shape, type Script, type Brush, makeChart, tau, clamp } from './chart.ts';
 import { figure } from './figures.ts';
 import { actionTime, stopped, wallTime } from './scarlet.ts';
@@ -25,6 +28,7 @@ function tile(kind: Shape, color: Hue) {
     glow(pen, 47, tint + 'ca');
     const path = new Path2D();
     switch (kind) {
+      case 'arrow': path.addPath(new Path2D('M32 0Q20 -16 -19 -25L-11 0L-19 25Q20 16 32 0Z')); break;
       case 'grain': path.ellipse(0, 0, 30, 13, 0, 0, tau); break;
       case 'gem': path.addPath(new Path2D('M30 0L0 -16L-30 0L0 16Z')); break;
       case 'dart': path.addPath(new Path2D('M30 0Q17 -12 -13 -10L-15 -5L-29 -4L-29 4L-15 5L-13 10Q17 12 30 0Z')); break;
@@ -44,7 +48,12 @@ function tile(kind: Shape, color: Hue) {
     pen.stroke(path);
     pen.fillStyle = tint;
     pen.fill(path);
-    pen.scale(0.68, kind === 'dart' ? 0.48 : 0.63);
+    if (kind === 'arrow') {
+      pen.strokeStyle = '#d5eaff';
+      pen.lineWidth = 3;
+      pen.stroke(path);
+      pen.scale(.56, .49);
+    } else pen.scale(0.68, kind === 'dart' ? 0.48 : 0.63);
     pen.fillStyle = '#fffef9';
     if (kind === 'ring') {
       pen.globalCompositeOperation = 'destination-out';
@@ -166,7 +175,8 @@ function shots(c: Script) {
   }).sort((a, b) => a.start - b.start);
 }
 export function study(id: string, rank: Rank, owner: string, poster = false) {
-  const path = (routes as Record<string, Path>)[id + '-' + rank];
+  const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
+  const path = paths[id + '-' + rank];
   if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
   const c = makeChart(id, rank, path ?? [[0, user.x, user.y]]);
   const { no, clear, bomb, survival } = c;
@@ -179,6 +189,14 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     ctx.clearRect(0, 0, 432, 504);
     ctx.save();
     ctx.globalAlpha = clamp(1 - after * 3);
+    if (id.startsWith('th07-')) snowLights(c, t, (p, radius, alpha) => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha *= alpha;
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, radius, '#cfe5ffef');
+      ctx.restore();
+    });
     if (stopped(c, t)) {
       ctx.fillStyle = '#673e8980';
       ctx.fillRect(0, 0, 432, 504);
@@ -251,7 +269,10 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
         sigil(ctx, p, t * 1.12 + i, poster ? 41 : 23, i ? '#cc9afa' : '#bee8ff');
         ctx.translate(p.x, p.y);
         if (poster) ctx.scale(1.86, 1.86);
-        figure(ctx, owner, t + i * 0.4);
+        if (owner === 'cirno') {
+          ctx.scale(.55, .55);
+          createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
+        } else figure(ctx, owner, t + i * 0.4);
         ctx.restore();
       });
     }
@@ -275,6 +296,7 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const sample: Record<string, number> = {
+    'th07-1': 3.24, 'th07-3': 3.48, 'th07-7': 3.03, 'th07-9': 2.04, 'th07-10': 2.46,
     1: 1.65, 3: 2.65, 8: 2.5, 10: 2.14, 16: 2.9, 24: 2.9, 33: 2.95, 34: 2.95, 42: 2.85, 47: 2.85, 52: 6.6, 53: 2.7, 56: 1.14, 57: 3.45, 58: 4.7, 61: 1.38, 62: 2.7, 64: 5.8, 63: 17,
     P1: 3.76, P2: 3.05, P3: 4.2, P4: 3.15,
   };

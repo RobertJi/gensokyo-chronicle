@@ -1,11 +1,17 @@
 import { names, type Rank, type Script } from './chart.ts';
 import { stopped, rhythm, freezeStart } from './scarlet.ts';
+import { coldPhase } from '../th07/snowfield.ts';
 import { sourceURL } from './reference.ts';
 import { phaseAt } from './measuredExtra.ts';
 
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th07-')) {
+    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/1']];
+    if (c.clip) links.push(['实机 ' + c.rank[0] + ' ↗', sourceURL(c.clip)]);
+    return links;
+  }
   const wiki = 'https://wikiwiki.jp/thk/%E7%B4%85/';
   if (c.bomb) return [['自机说明 ↗', wiki + 'Player']];
   if (c.rank === 'Phantom') {
@@ -23,11 +29,12 @@ export function sources(c: Script) {
 
 const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom' };
 export function registration(button: HTMLButtonElement, owner: string) {
-  const id = button.dataset.preview!.slice(5);
+  const preview = button.dataset.preview!;
+  const id = preview.replace(/^th06-/, '');
   const ranks: Rank[] = button.dataset.ranks ? button.dataset.ranks.split(',').map(v => short[v]) : ['Bomb'];
   const initial = ranks.includes('Normal') ? 'Normal' : ranks[0];
   const note = button.closest('article')!.querySelector('.cbody .soft')!.textContent!.replace(/^\s*弹幕\s*/, '');
-  const hash = (rank: Rank) => '#th06-' + id.toLowerCase() + (rank === initial ? '' : '-' + rank.toLowerCase());
+  const hash = (rank: Rank) => '#' + preview.toLowerCase() + (rank === initial ? '' : '-' + rank.toLowerCase());
   return { button, owner, id, ranks, initial, note, hash };
 }
 export type Entry = ReturnType<typeof registration>;
@@ -76,6 +83,9 @@ const badges: Record<number, string[]> = {
   51: ['','','次轮廿四路','次轮廿七路'],
 };
 export function badge(id: string, rank: Rank) {
+  if (id === 'th07-1') return rank === 'Hard' ? '每圈四路' : '每圈八路';
+  if (id === 'th07-3') return ['四对翼弹', '五对翼弹', '双层展开', '三层展开'][names.indexOf(rank)];
+  if (id === 'th07-7') return rank === 'Easy' ? '三路米弹' : '多两路折返';
   return badges[Number(id)]?.[names.indexOf(rank)] ?? '';
 }
 
@@ -86,6 +96,14 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
     return note.split('。')[0] + '。';
   }
   if (t >= c.clear && c.clip && !c.survival) return '符卡收取。纸鹤路线和收取时刻由本站模拟。';
+  if (c.id === 'th07-1') return '看冰雾移动的方向。' + (c.d === 2 ? '四路米弹沿十字散开。' : '八路米弹同时散开，斜向也有弹列。') +
+    '快弹先穿过去，慢弹还留在原地附近。';
+  if (c.id === 'th07-3' && coldPhase(c, t) < 3.8)
+    return '大玉朝发射时的自机位置前进。后面的青弹先排成一列，' + ['再分成四对向两侧展开。', '再分成五对向两侧展开。', '再分两层向两侧展开。', '再分三层向两侧展开。'][c.d];
+  if (c.id === 'th07-7' && t % (c.clip!.period! / 2) < 2) return '先跟住一道弧光。光点向内折回时，五条弧线会一起变成花瓣的边缘。';
+  if (c.id === 'th07-7' && c.d === 1) return '注意星角两侧的米弹。它们先分开，减速后原路折返，从彼此之间穿过。';
+  if (c.id === 'th07-9' && t % c.clip!.period! > 8) return '两道旋向相反的光弧在中间相遇。留意交叉后继续向下的细光束。';
+  if (c.id === 'th07-10' && t % c.clip!.period! > 2.6 && t % c.clip!.period! < 4.9) return '蕾蒂向左移，第一轮箭头弹仍以原来的中心向外飞。看下方各列间距怎样变化。';
   if (t >= c.clear) return c.survival ? '倒计时结束，耐久符卡收取。' : '符卡收取。拖动进度条，可以回到任意一波弹幕。';
   if (c.clip && t >= c.clip.seconds && t < c.clip.seconds + 2 && n === 9 && c.rank === 'Hard')
     return '原片在这里使用了 Bomb。演示继续按原来的节奏出弹。';

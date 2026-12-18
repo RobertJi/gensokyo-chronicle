@@ -4,7 +4,8 @@ import { bossAt, isHail, patternAt, stage, type IceLevel, type Section } from '.
 import { orbColors } from './iceField';
 
 type BossSprite = (ctx: CanvasRenderingContext2D) => (seconds: number, section: Section, level: IceLevel) => void;
-export type Preview = Exclude<NonNullable<SpellCard['preview']>, `th06-${string}`>;
+export type Preview = Exclude<NonNullable<SpellCard['preview']>, `th${string}-${string}`>;
+export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-'));
 export const previews = {
   'icicle-fall': { section: 'opening', level: 'Normal', time: 3.4 },
   hailstorm: { section: 'opening', level: 'Hard', time: 1.55 },
@@ -20,9 +21,10 @@ export function previewFor(section: Section, level: IceLevel): Preview | undefin
 
 // 以符卡所属人物为准。没有对应精灵时保留普通纹样，不借用其他角色。
 export const bossSprites = new Map<string, BossSprite>([['cirno', createIceFairy]]);
-export const hasPreview = (card: SpellCard) => !!card.preview && (card.preview.startsWith('th06-') || bossSprites.has(card.owner));
+export const hasPreview = (card: SpellCard) => !!card.preview && (isChart(card.preview) || bossSprites.has(card.owner));
 
 export function backdrop(card: SpellCard) {
+  if (card.preview?.startsWith('th07-')) return 'snowfield';
   if (card.stage.startsWith('Extra')) return 'basement';
   if (card.stage.startsWith('6')) return 'clock-tower';
   return ({

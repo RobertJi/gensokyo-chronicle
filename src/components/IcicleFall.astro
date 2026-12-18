@@ -78,7 +78,7 @@ const lake = findImage('th06/scenes/misty-lake');
   import { nextFrame, reference, sourceURL } from '../lib/th06/reference';
   import { registration, badge, explain as describeStudy, sources, type Entry } from '../lib/th06/guide';
   import type { Rank } from '../lib/th06/chart';
-  import { bossSprites, drawPoster, previews, previewFor, type Preview } from '../lib/spellPreview';
+  import { bossSprites, drawPoster, isChart, previews, previewFor, type Preview } from '../lib/spellPreview';
   import { freezeBeat, freezePhase, freezeTime } from '../lib/cirnoPatterns';
   import {
     dodgeStart, durationFor, flight, hailWaveAt, iceBeat, openingTime, isHail, levels, type IceLevel, type Section,
@@ -136,7 +136,7 @@ const lake = findImage('th06/scenes/misty-lake');
     }, { rootMargin: '260px' });
     for (const button of document.querySelectorAll<HTMLButtonElement>('button[aria-controls="ice-player"]')) {
       const owner = button.closest<HTMLElement>('[data-person]')!.dataset.person!;
-      if (button.dataset.preview?.startsWith('th06-')) {
+      if (isChart(button.dataset.preview)) {
         const entry = registration(button, owner);
         for (const rank of entry.ranks) cards.set(entry.hash(rank), { entry, rank });
         button.hidden = false;
