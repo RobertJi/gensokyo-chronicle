@@ -8,7 +8,8 @@ import { phaseAt } from './measuredExtra.ts';
 export function sources(c: Script) {
   const n = c.no;
   if (c.id.startsWith('th07-')) {
-    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (Number(c.id.slice(5)) >= 11 ? 2 : 1)]];
+    const no = Number(c.id.slice(5));
+    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
     if (c.clip) links.push(['实机 ' + c.rank[0] + ' ↗', sourceURL(c.clip)]);
     return links;
   }
@@ -83,6 +84,12 @@ const badges: Record<number, string[]> = {
   51: ['','','次轮廿四路','次轮廿七路'],
 };
 export function badge(id: string, rank: Rank) {
+  if (id === 'th07-27') return rank === 'Hard' ? '蓝弹单列' : '蓝弹四向';
+  if (id === 'th07-29') return ['四个人偶','六个人偶','十个人偶'][names.indexOf(rank)];
+  if (id === 'th07-33') return rank === 'Easy' ? '四向米弹' : '七向米弹';
+  if (id === 'th07-35') return rank === 'Hard' ? '六向米弹' : '六向快弹';
+  if (id === 'th07-37') return rank === 'Easy' ? '四个人偶' : '七个人偶';
+  if (id === 'th07-41') return ['六颗大玉','九颗大玉','十二颗大玉'][names.indexOf(rank)];
   if (id === 'th07-11') return rank === 'Easy' ? '红圈十六路' : '红圈更密';
   if (id === 'th07-13') return rank === 'Hard' ? '四层交错' : '五层交错';
   if (id === 'th07-15') return rank === 'Easy' ? '约 3.6 秒换向' : '约 3.9 秒换向';
@@ -101,6 +108,15 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
     return note.split('。')[0] + '。';
   }
   if (t >= c.clear && c.clip && !c.survival) return '符卡收取。纸鹤路线和收取时刻由本站模拟。';
+  if (c.id === 'th07-27' && t % c.clip!.period! < 1.55)
+    return '先看人偶下方的细红线。' + (c.d === 2 ? '蓝色小弹沿一个方向飞出。' : '同一个弹源会同时向四个方向放出蓝色小弹。');
+  if ((c.id === 'th07-29' || c.id === 'th07-32') && t % c.clip!.period! < 2)
+    return c.d === 3 ? '注意白色鳞弹分成红色之后的位置。下一次分裂会从这里长出一层绿弹。'
+      : '选中一颗蓝色鳞弹，看它怎样分成七颗白弹。每颗白弹又各自带出七颗红弹。';
+  if (c.id === 'th07-35' && t % c.clip!.period! > 4)
+    return '换到红色这一波，注意左边靠下的人偶。它的米弹会从纸鹤侧面进入。';
+  if (c.id === 'th07-41' && t % c.clip!.period! > 3.4)
+    return '第一圈大玉开始回转。蓝色鳞弹穿过黄、橙两层，第二圈大玉也从中央升起。';
   if (c.id === 'th07-1') return '看冰雾移动的方向。' + (c.d === 2 ? '四路米弹沿十字散开。' : '八路米弹同时散开，斜向也有弹列。') +
     '快弹先穿过去，慢弹还留在原地附近。';
   if (c.id === 'th07-3' && coldPhase(c, t) < 3.8)

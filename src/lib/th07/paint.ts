@@ -1,4 +1,4 @@
-import type { Hue, Shape } from '../th06/chart.ts';
+import { clamp, type Hue, type Shape, type XY } from '../th06/chart.ts';
 
 // 以下尺寸都在 384 × 448 的实机场地上量取。画布统一缩放一次，判定仍由弹道脚本提供。
 const unit = 432 / 384;
@@ -35,6 +35,60 @@ function arrow(p: Pen, color: Hue) {
   p.fill(core);
 }
 
+// 京人偶的亮芯几乎铺满米弹，只在边沿保留一圈颜色。使用场地像素，判定不随亮芯放大。
+const riceTints: Partial<Record<Hue, [string, string, string]>> = {
+  green: ['#26c877','#b7f9ca','#eafff0'],
+  blue:  ['#5552eb','#cccaff','#f6f6ff'],
+  gold:  ['#c4d539','#edf7aa','#fcffdf'],
+  cyan:  ['#24c5d9','#a7f4ff','#e2ffff'],
+};
+function kyotoGrain(p: Pen, color: Hue) {
+  const [rim, soft, white] = riceTints[color]!;
+  const body = new Path2D('M7.55 0C4.4 -5 -4.4 -5 -7.55 0C-4.4 5 4.4 5 7.55 0');
+  p.lineJoin = 'round';
+  p.lineWidth = 2.05;
+  p.strokeStyle = '#0c0c269a';
+  p.stroke(body);
+  p.fillStyle = rim;
+  p.fill(body);
+  const light = p.createLinearGradient(-7,0,7,0);
+  light.addColorStop(0,soft);
+  light.addColorStop(.32,white);
+  light.addColorStop(.62,'#fff');
+  light.addColorStop(1,soft);
+  p.fillStyle = light;
+  p.scale(.94,color === 'green' ? .97 : .9);
+  p.fill(body);
+}
+
+export function pulseLight(ctx: Pen, sources: XY[], hue: Hue, age: number, front: boolean) {
+  // 青弹出膛时仍有蓝紫色的辉光。相邻光斑在内圈相接，停火时自然散去。
+  const tint = hue === 'cyan' ? 'blue' : hue;
+  const key = 'pulse'+tint;
+  let image = sprites.get(key);
+  if (!image) {
+    image = document.createElement('canvas');
+    image.width = image.height = 96;
+    const p = image.getContext('2d')!;
+    const [rim,soft,white] = riceTints[tint]!;
+    const glow = p.createRadialGradient(48,48,0,48,48,48);
+    glow.addColorStop(0,white);
+    glow.addColorStop(.4,white+'fc');
+    glow.addColorStop(.61,soft+'df');
+    glow.addColorStop(.8,rim+'66');
+    glow.addColorStop(1,rim+'00');
+    p.fillStyle = glow;
+    p.fillRect(0,0,96,96);
+    sprites.set(key,image);
+  }
+  const w = (18.5-age*.53)*unit;
+  ctx.save();
+  const opacity = front ? (hue === 'green' ? .49 : hue === 'gold' ? .58 : .76) : .93;
+  ctx.globalAlpha *= opacity*clamp((age+6)/2)*clamp((7-age)/5);
+  for (const p of sources) ctx.drawImage(image,p.x-w,p.y-w,2*w,2*w);
+  ctx.restore();
+}
+
 function grain(p: Pen, color: Hue) {
   const body = new Path2D('M7 0 Q.4 -6.2 -7 0 Q.4 6.2 7 0');
   p.strokeStyle = '#0c0929d9';
@@ -68,8 +122,8 @@ function orb(p: Pen, color: Hue, radius: number) {
   p.fillRect(-16,-16,32,32);
 }
 
-function sprite(shape: Shape, color: Hue, large: boolean) {
-  const key = shape + color + (large ? 'L' : '');
+function sprite(shape: Shape, color: Hue, large: boolean, kyoto: boolean) {
+  const key = shape + color + (large ? 'L' : '') + (kyoto ? 'K' : '');
   let image = sprites.get(key);
   if (image) return image;
   image = document.createElement('canvas');
@@ -77,6 +131,7 @@ function sprite(shape: Shape, color: Hue, large: boolean) {
   const p = image.getContext('2d')!;
   p.setTransform(3,0,0,3,48,48);
   if (shape === 'arrow') arrow(p, color);
+  else if (shape === 'grain' && kyoto) kyotoGrain(p, color);
   else if (shape === 'grain') grain(p, color);
   else {
     const radius = color === 'cyan' ? (large ? 12 : 6.95) : color === 'silver' ? 3.65 : 5.75;
@@ -87,13 +142,19 @@ function sprite(shape: Shape, color: Hue, large: boolean) {
 }
 
 export function paintBullet(ctx: Pen, shape: Shape, color: Hue, r: number,
-    x: number, y: number, angle: number, scale: number) {
-  const image = sprite(shape, color, r >= 9);
+    x: number, y: number, angle: number, scale: number, kyotoAge?: number) {
+  if (shape === 'ring') {
+    const w = 34*unit*scale;
+    ctx.drawImage(violetGlobe(),x-w,y-w,2*w,2*w);
+    return;
+  }
+  const image = sprite(shape, color, r >= 9, kyotoAge !== undefined);
   const w = 16 * unit * scale;
   if (shape === 'orb') {
     ctx.drawImage(image, x-w, y-w, 2*w, 2*w);
   } else {
     ctx.save();
+    if (kyotoAge !== undefined) ctx.globalAlpha *= clamp((kyotoAge*60-3)/5);
     ctx.translate(x,y);
     ctx.rotate(angle);
     ctx.drawImage(image, -w,-w,2*w,2*w);
@@ -190,4 +251,92 @@ export function lightTrails(id: string) {
     lines.length = 0;
   }
   return { add, finish };
+}
+
+// 大玉的暗心仍能透出背景。白边约 10 像素，和普通小圆弹的亮芯方向相反。
+function violetGlobe() {
+  const key = 'violet-globe';
+  let image = sprites.get(key);
+  if (image) return image;
+  image = document.createElement('canvas');
+  image.width = image.height = 204;
+  const pen = image.getContext('2d')!;
+  const fill = pen.createRadialGradient(102,102,0,102,102,102);
+  for (const [radius,color] of [
+    [0,'#06002ca8'],[.26,'#0c025bc4'],[.39,'#3702afdf'],[.49,'#8162fdf6'],
+    [.59,'#e4e0ff'],[.72,'#ffffff'],[.85,'#fffaff'],[.88,'#eee9ff'],
+    [.908,'#150a2a99'],[1,'#24074f00'],
+  ] as const) fill.addColorStop(radius,color);
+  pen.fillStyle = fill;
+  pen.fillRect(0,0,204,204);
+  sprites.set(key,image);
+  return image;
+}
+
+export function redRay(ctx: Pen, x: number, y: number, angle: number, length: number, r: number, warning: boolean) {
+  if (r <= 0) return;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  if (warning) {
+    ctx.fillStyle = '#ff958ec7';
+    ctx.fillRect(0,-.58,length,1.16);
+  } else {
+    const radius = r*2.65;
+    const fill = ctx.createLinearGradient(0,-radius,0,radius);
+    for (const [distance,color] of [[0,'#fff'],[.1,'#fff8ee'],[.2,'#ffb1b0'],
+      [.31,'#ff6462'],[.5,'#ff2224b4'],[.72,'#ff3e513b'],[1,'#ff384000']] as const) {
+      fill.addColorStop(.5-distance/2,color);
+      if (distance) fill.addColorStop(.5+distance/2,color);
+    }
+    ctx.fillStyle = fill;
+    ctx.fillRect(0,-radius,length,radius*2);
+  }
+  ctx.restore();
+}
+
+// 小人偶沿用本站立绘的红蝴蝶结、白围裙与深蓝裙摆。发弹前亮起同色光圈。
+export function marionette(ctx: Pen, hue: Hue, age: number, x: number, y: number, fade: number) {
+  let sprite = sprites.get('doll');
+  if (!sprite) {
+    sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 72;
+    const p = sprite.getContext('2d')!;
+    p.setTransform(3,0,0,3,36,36);
+    const shape = (d: string, fill: string, width = .65) => {
+      const path = new Path2D(d);
+      p.strokeStyle = '#261632';
+      p.lineWidth = width;
+      p.stroke(path);
+      p.fillStyle = fill;
+      p.fill(path);
+    };
+    shape('M-3 0L-8 3L-7 5L-4 4L-7 8Q0 12 7 8L4 4L7 5L8 3L3 0Z','#4057a6',1);
+    shape('M-3 0L3 0L5 7Q0 10 -5 7Z','#fff0d9');
+    shape('M-7 -1Q-7 -9 0 -8Q7 -9 7 -1L8 2L4 2L2 0H-2L-4 2L-8 2Z','#efae46');
+    shape('M-5 -3Q-2 -3 -1 -6L5 -3Q5 2 0 2Q-5 2 -5 -3Z','#ffe4bb');
+    shape('M0 -8L-5 -11L-5 -6L0 -7L5 -6L5 -11Z','#fd5462');
+    p.fillStyle = '#221840';
+    for (const x of [-2.8,1.55]) p.fillRect(x,-2.6,1.25,2.1);
+    p.fillStyle = '#e94354';
+    p.fillRect(-1.4,2,2.8,2.1);
+    sprites.set('doll',sprite);
+  }
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.globalAlpha *= fade;
+  ctx.rotate(.14*Math.sin(age*5+x*.024));
+  const flash = clamp(1-Math.abs(age+.07)*6);
+  ctx.fillStyle = edge[hue] + '35';
+  ctx.beginPath();
+  ctx.arc(0,0,(11+flash*7)*unit,0,2*Math.PI);
+  ctx.fill();
+  ctx.drawImage(sprite,-14,-14,28,28);
+  if (flash) {
+    ctx.strokeStyle = edge[hue];
+    ctx.globalAlpha *= flash;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
 }

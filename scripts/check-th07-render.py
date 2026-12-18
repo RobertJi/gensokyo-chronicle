@@ -61,7 +61,40 @@ def profile(image, p, q, expected):
     return width
 
 
+def kyoto(page):
+    # Isolate the rice cores below the source ring. The silhouette alone misses a thin, dark core.
+    green = capture(page, 40, 'Lunatic', 148)
+    dims = sizes(green, 175, lambda b, g, r: g-r > 12 and g-b > 6)
+    assert np.allclose(dims[2:], (14, 8), atol=1), dims
+    cores = (green[175:405].min(axis=2) > 140).astype('uint8')
+    _, _, boxes, _ = cv.connectedComponentsWithStats(cores)
+    areas = [a for x,y,w,h,a in boxes if max(w,h) <= 17 and 18 < a < 127]
+    assert len(areas) >= 20 and 56 <= np.median(areas) <= 78, areas
+
+    # At 3.5 s the blue lights form a bright wreath with bullets crossing in front of the boss.
+    # By 6.13 s firing has stopped, revealing a spiral in the middle and the dolls at radius 48.
+    y,x = np.indices(green.shape[:2])
+    radius = np.hypot(x-191.5, y-119.5)
+    blue = capture(page, 40, 'Lunatic', 210).mean(axis=2)
+    wreath = blue[(radius >= 40) & (radius < 55)]
+    assert wreath.mean() > 204 and wreath.std() < 45, (wreath.mean(), wreath.std())
+    assert blue[radius < 18].mean() > 148
+    rest = capture(page, 40, 'Lunatic', 368).mean(axis=2)
+    band = np.hypot(x-191.5, y-127.5)
+    assert rest[(band >= 40) & (band < 55)].mean() < wreath.mean()-25
+    # The 14 petals should remain visible outside the glow, even on a small screen.
+    angle = np.arctan2(y-111.5,x-191.5)
+    band = np.hypot(x-191.5, y-111.5)
+    petals = capture(page, 40, 'Lunatic', 100).mean(axis=2)
+    annulus = (band >= 60) & (band < 90)
+    magnitude = abs(np.mean(petals[annulus] * np.exp(14j*angle[annulus])))
+    assert magnitude > 18, magnitude
+    print('京人偶米弹、亮芯面积、光环平均亮度、十四瓣强度', dims[2:], np.median(areas),
+          round(wreath.mean()), round(magnitude))
+
+
 def check(page):
+    kyoto(page)
     red = lambda b, g, r: r-b > 36
     blue = lambda b, g, r: b-r > 28
     white = lambda b, g, r: abs(b-r) < 24 and g > 170
@@ -74,6 +107,14 @@ def check(page):
         assert np.allclose(dims, target, atol=1.25), (dims, target)
     thin = profile(ray, (290,253), (294,289), 6)
     star = profile(capture(page, 17, 'Hard', 42), (150,98), (230,98), 11)
+    puppet = profile(capture(page, 27, 'Hard', 112), (158,266), (157,370), 7)
+    spell = capture(page, 41, 'Normal', 199)
+    rings = (spell.min(axis=2) > 198).astype('uint8')
+    contours = cv.findContours(rings, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE)[0]
+    diameters = [w for c in contours for x,y,w,h in [cv.boundingRect(c)]
+                 if 50 < w < 72 and abs(w-h) < 3]
+    assert len(diameters) >= 4 and abs(np.median(diameters)-60) < 2, diameters
+    print('文乐光束、大玉外径', puppet, np.median(diameters))
     print('鳞弹、米弹、红弹、白弹', egg[:2], grain[2:], ball[:2], rain[:2], '细光、星形轨迹', thin, star)
 
 
@@ -81,9 +122,12 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chrome')
         page = browser.new_page()
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
         base = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:4321'
         page.goto(base.rstrip('/') + '/th07/spellcards/?demos=1', wait_until='domcontentloaded')
         for w, h in [(1280, 800), (390, 844)]:
             page.set_viewport_size({'width': w, 'height': h})
             check(page)
         browser.close()
+        assert not errors, errors[:3]

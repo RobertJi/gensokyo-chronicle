@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 export function pcbCases() {
   const rows = JSON.parse(readFileSync('src/data/cards/th07.json', 'utf8'));
   const groups = new Map();
-  return rows.filter(row => ['One', 'Two'].includes(row.stage)).map(({ no, ja, lv }) => {
+  return rows.filter(row => ['One', 'Two', 'Three'].includes(row.stage)).map(({ no, ja, lv }) => {
     const name = ja.replace(/ -[A-Za-z]+-」$/, '」');
     if (!groups.has(name)) groups.set(name, 'th07-' + no);
     return { no: groups.get(name), lv };

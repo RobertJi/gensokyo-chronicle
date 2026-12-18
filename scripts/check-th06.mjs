@@ -247,7 +247,7 @@ if (plan) writeFileSync(file, '{\n' + cases.map(([id, rank]) => id + '-' + rank)
   .map(k => '  "' + k + '": ' + JSON.stringify(routes[k])).join(',\n') + '\n}\n');
 console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px');
 if (!only.length && pcb) {
-  assert.equal(cases.length, 26);
+  assert.equal(cases.length, 44);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
   assert.equal(cases.length, 124);

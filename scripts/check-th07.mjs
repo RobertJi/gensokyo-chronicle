@@ -2,15 +2,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeChart } from '../src/lib/th06/chart.ts';
+import { visitDolls } from '../src/lib/th07/puppetry.ts';
 import { nextFrame, sourceURL } from '../src/lib/th06/reference.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { pcbCases } from './th07-cases.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
-const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json') };
+const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json') };
 const paths = read('src/lib/th07/routes.json');
 const keys = pcbCases().map(({ no, lv }) => no + '-' + lv[0]);
-assert.equal(new Set(keys).size, 26);
+assert.equal(new Set(keys).size, 44);
 assert.deepEqual(Object.keys(samples), keys);
 assert.deepEqual(Object.keys(paths), keys);
 
@@ -25,16 +26,18 @@ function correlation(a, b) {
 function frame(c, t) {
   const row = [0, 0, 0, 0, 0];
   const arrows = [], blue = [];
-  const chen = Number(c.id.slice(5)) > 10;
+  const no = Number(c.id.slice(5));
+  const cluster = no === 33 || no === 35;
   c.visit(t, (shape, color, r, x, y, a, speed, length) => {
     x /= 1.125;
     y /= 1.125;
     if (length || x < 5 || x >= 379 || y < 40 || y >= 406) return;
     // 多层鳞弹在刚展开时重叠，按原片亮点的分辨尺度合并相邻中心。
     const blueStar = c.id === 'th07-15' && color === 'blue';
-    if (chen && shape === 'arrow') {
+    if ((no > 10 && shape === 'arrow') || (cluster && shape === 'grain') || (no === 27 && shape === 'orb')) {
       const points = blueStar ? blue : arrows;
-      if (points.some(([a,b]) => (x-a)**2 + (y-b)**2 < 8**2)) return;
+      const separation = cluster ? 6 : 8;
+      if (points.some(([a,b]) => (x-a)**2 + (y-b)**2 < separation**2)) return;
       points.push([x,y]);
     }
     if (blueStar) {
@@ -70,6 +73,99 @@ function distinctions(c) {
     });
     return out;
   };
+  const puppets = t => {
+    const points = [];
+    visitDolls(c, t, p => points.push(p));
+    return points;
+  };
+  if (c.id === 'th07-27') {
+    const guides = shots(1.13, k => k === 'guide');
+    assert.ok(guides.length > 0);
+    assert.deepEqual(guides, shots(1.86, k => k === 'beam'));
+    assert.equal(shots(1.13, k => k === 'beam').length, 0);
+    assert.ok(shots(1.94, (_, hue) => hue === 'blue').length > (c.d === 3 ? 175 : 25));
+  }
+  if (c.id === 'th07-29' || c.id === 'th07-32') {
+    assert.equal(puppets(0).length, [4,6,10,8][c.d]);
+    assert.deepEqual(puppets(0).map(({x,y}) => [x,y]), shots(0, (_, hue) => hue === 'blue'));
+    const arrows = col => (k, hue) => k === 'arrow' && hue === col;
+    assert.ok(shots(1.21, arrows('silver')).length);
+    assert.ok(shots(2.74, arrows(c.d === 3 ? 'green' : 'red')).length > 60);
+    assert.equal(shots(1.21, arrows('green')).length, 0);
+  }
+  if (c.id === 'th07-33' || c.id === 'th07-35') {
+    assert.equal(shots(.05, k => k === 'grain').length, [12,35,30,30][c.d]);
+    if (c.d >= 2) {
+      assert.ok(puppets(2).some(p => p.x > 330 && p.y >= 395));
+      assert.ok(puppets(5.8).some(p => p.x < 102 && p.y >= 395));
+    }
+  }
+  if (['th07-37','th07-39','th07-40'].includes(c.id)) {
+    assert.equal(puppets(1).length, [4,7,6,14][c.d]);
+    for (const t of [2.98,3.1,6.05,7.82,10.1]) {
+      const boss = c.boss(t);
+      const formation = puppets(t);
+      assert.equal(formation.length, [4,7,6,14][c.d]);
+      for (const p of formation) assert.ok(Math.abs(Math.hypot(p.x-boss.x,p.y-boss.y) - 54) < .1);
+    }
+    for (const [t, color] of [[1,'green'],[4,'blue'],[7,'gold'],[9,'cyan']])
+      assert.ok(shots(t, (k,h) => h === color && k === (c.d === 2 ? 'arrow' : 'grain')).length > 0);
+    assert.ok(shots(8.3, (_,h) => h === 'gold').length);
+  }
+  if (c.id === 'th07-40') {
+    const orbit = t => {
+      const p = puppets(t)[0], b = c.boss(t);
+      return Math.hypot(p.x-b.x,p.y-b.y)/1.125;
+    };
+    assert.equal(Math.round(c.clip.period*60),670);
+    assert.equal(Math.round(orbit(67/60)),96);
+    assert.equal(Math.round(orbit(130/60)),48);
+    assert.equal(c.boss(4).y-c.boss(3).y,18);
+    assert.equal(Math.round(orbit(674/60)),48);
+    assert.equal(Math.round(orbit(764/60)),96);
+    const next = new Set();
+    c.visit(674/60, (_,hue,r,x,y,angle) => { if (hue === 'green') next.add(angle); });
+    assert.equal(next.size,2);
+    // 在每次齐射的那一帧核对弹源、颗数、弹速与夹角。检查换色前的空隙。
+    for (const [color, start, step, ways] of [
+      ['green',4,9,2], ['blue',184,9,3], ['gold',394,7,2], ['cyan',534,7,3],
+    ]) {
+      assert.equal(shots((start-1)/60, (_,h) => h === color).length,0);
+      for (let i=0;i<20;i++) {
+        const t = (start+i*step)/60;
+        const at = puppets(t);
+        const directions = [];
+        c.visit(t,(shape,hue,r,x,y,angle,speed,length,scale,age) => {
+          if (age !== 0) return;
+          assert.equal(hue,color);
+          assert.equal(shape,'grain');
+          assert.equal(speed/1.125, ways === 2 ? 66+3*i : 126-3*i);
+          const j = Math.floor(directions.length/ways);
+          assert.deepEqual({x,y},at[j]);
+          if (directions.length % ways) assert.ok(Math.abs(angle-directions.at(-1)-2*Math.PI/ways)<1e-6);
+          directions.push(angle);
+        });
+        assert.equal(directions.length,14*ways);
+        const turn = directions[ways]-directions[0];
+        assert.ok(Math.abs(turn-(start < 394 ? 2*Math.PI/14 : 0))<1e-6);
+      }
+    }
+  }
+  if (c.id === 'th07-41' || c.id === 'th07-44') {
+    const balls = t => shots(t, k => k === 'ring');
+    const r = t => Math.hypot(balls(t)[0][0]-216, balls(t)[0][1]-126);
+    assert.equal(balls(2.41).length, [6,9,12,12][c.d]);
+    assert.ok(r(3.34) > r(2.41) && r(3.34) > r(4.18));
+    assert.equal(c.sample.size > 0,c.d === 3);
+    const origin = c.boss(5.12);
+    assert.equal(origin.x < 216, c.d === 3);
+    const layers = new Set();
+    c.visit(5.12, (shape,hue,r,x,y,angle,speed) => {
+      if (shape === 'arrow' && hue === 'blue' && Math.hypot(x-origin.x,y-origin.y) < 50) layers.add(speed);
+    });
+    assert.equal(layers.size,4);
+    assert.ok(shots(3.1, (k,h) => k === 'arrow' && h === 'blue').length);
+  }
   if (c.id === 'th07-1') {
     const n = shots(.13, (k, hue, speed) => hue === 'blue' && speed > 100).length;
     assert.equal(n, c.d === 2 ? 4 : 8);
@@ -155,7 +251,7 @@ for (const key of keys) {
   const clip = c.clip;
   assert.ok(clip?.period > 0 && clip.seconds > clip.period);
   assert.equal(sources(c)[1][1], sourceURL(clip));
-  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 11 ? 2 : 1)));
+  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
   assert.equal(samples[key].length, clip.frames[0]);
   let t = 0;
   const recorded = [], rendered = [];

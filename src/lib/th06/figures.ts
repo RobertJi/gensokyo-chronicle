@@ -1,6 +1,7 @@
 // 服饰、头饰与配色依据项目提供的各作 characters/ 同名立绘。
 // 以胸前为原点，头、袖口、裙摆和翼根分别运动。
 const wardrobe: Record<string, [string, string, string, string]> = {
+  alice: ['#ffdb72', '#b97639', '#3e68b6', '#fc8099'],
   chen: ['#7d4937', '#43283a', '#d12232', '#ffcb4e'],
   letty: ['#d8c9ff', '#9174c6', '#6054ae', '#f9c356'],
   rumia: ['#ffca50', '#f69631', '#24203c', '#eb3544'],
@@ -19,6 +20,7 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   const [hair, shade, dress, tie] = wardrobe[id];
   const bat = id === 'remilia', gem = id === 'flandre', book = id === 'patchouli';
   const witch = id === 'marisa', maid = id === 'sakuya', shrine = id === 'reimu';
+  const puppeteer = id === 'alice';
   const winter = id === 'letty', cat = id === 'chen';
   const wave = Math.sin(t * 3.8), lift = (Math.cos(3.1 * t) + 1) / 2;
   const draw = (path: Path2D, color: string, line = 0.8, edge = ink) => {
@@ -105,6 +107,11 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     shape('M-1 2L1 2L3 7L0 6L-2 7Z', silk, .4);
     shape('M-9 9Q0 12 9 9L10 10Q0 13 -10 10Z', tie, .3);
   }
+  if (puppeteer) {
+    shape('M-5 -2Q-2 1 5 -2L10 3L6 3L5 5L0 2L-5 5L-6 3L-10 3Z', silk, .6);
+    shape('M-4 0L0 1L4 0L3 3L1 2L2 5L-1 4L0 2L-3 3Z', tie, .5);
+    shape('M-4 4L-9 9L-6 9L-4 12L-2 4Z',tie,.4);
+  }
   if (winter) {
     shape('M-4 0L4 0L3 5L7 11Q0 14 -7 11L-3 5Z', '#efe8ff', .5);
     shape('M-5 1Q-10 6 -17 2L-15 6Q-10 9 -4 4Z', '#dad8ff');
@@ -121,7 +128,7 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     const open = (t + id.length / 5) % 3.7 > 0.12;
     dot(3.6, -5.1, 1.45, open ? 2.05 : 0.44, ink);
     if (open) {
-      dot(3.55, -4.18, 1.05, 0.74, bat || gem || id === 'rumia' ? '#fe284e' : tie);
+      dot(3.55, -4.18, 1.05, 0.74, bat || gem || id === 'rumia' ? '#fe284e' : puppeteer ? '#4187eb' : tie);
       dot(3.2, -6, 0.52, 0.54, silk);
     }
     dot(5.7, -3, 1.3, 0.55, '#fc9387');
@@ -133,6 +140,10 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   dot(0, -2.3, 0.7, 0.36, '#ae4251');
   shape('M-10 -7Q-11 -17 0 -17Q10 -17 10 -7L5 -10L6 -7L1 -10L0 -6L-3 -10L-6 -7L-6 -10Z', hair);
   shape('M-7 -11Q-1 -16 7 -12 Q1 -13 -7 -11', '#fff1aa', 0);
+  if (puppeteer) {
+    shape('M-9 -12Q0 -22 9 -12L10 -9Q0 -17 -10 -9Z','#be273f',.8);
+    pair(() => shape('M7 -8Q11 -5 9 -2L11 0Q8 2 6 0L7 -2Z',hair,.55));
+  }
   if (winter) {
     shape('M-11 -12Q-10 -20 -1 -20Q9 -20 10 -13L4 -14L0 -13Z', '#d7d0fb', 1.1);
     for (let j = -3; j <= 3; j++) dot(j * 3.4, -15 + j * j * .38, 2.5, 2.1, silk, .4);
@@ -170,6 +181,14 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     shape('M0 0L-4 -4L-5 2L-1 1L-3 6L0 4L2 6L1 1L5 2L4 -4Z', witch ? silk : '#e22b4b');
   }
   ctx.restore();
+  if (puppeteer) {
+    ctx.translate(7,4+.5*wave);
+    ctx.rotate(.19+lift*.13);
+    shape('M-4 -4L4 -4L4 6L-4 6Z','#563047',1.3,'#ffc966');
+    shape('M-3 -3L-3 5L3 5L3 -3Z','#7d4051',.55,'#eeb662');
+    dot(0,1,1.3,1.7,'#ffd77c',.55);
+    dot(3.7,3.5,1.5,1.4,skin,.6);
+  }
   if (book) {
     ctx.translate(0, lift);
     shape('M-9 3L0 5L9 3L8 10L0 12L-8 10Z', '#653552', 1.3, '#ffdb79');

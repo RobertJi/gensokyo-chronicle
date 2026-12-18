@@ -5,6 +5,7 @@ import { library } from './library.ts';
 import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
+import { puppetry } from '../th07/puppetry.ts';
 import { mayohiga } from '../th07/mayohiga.ts';
 import { snowfield } from '../th07/snowfield.ts';
 
@@ -15,7 +16,7 @@ export type Path = number[][]; // 秒、横坐标、纵坐标
 export type Shape = 'orb' | 'grain' | 'dart' | 'flame' | 'gem' | 'star' | 'ring' | 'beam' | 'guide' | 'arrow';
 export type Hue = 'red' | 'rose' | 'violet' | 'blue' | 'cyan' | 'green' | 'gold' | 'orange' | 'silver';
 export type Brush = (shape: Shape, color: Hue, r: number, x: number, y: number, angle: number,
-  speed: number, length: number, scale: number) => void;
+  speed: number, length: number, scale: number, age?: number) => void;
 export const pi = Math.PI, tau = pi * 2;
 export const rainbow: Hue[] = ['red', 'orange', 'gold', 'green', 'cyan', 'blue', 'violet'];
 export const polar = (p: XY, a: number, d: number) => ({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d });
@@ -113,7 +114,7 @@ function timeline(id: string, rank: Rank, path: Path) {
       if (t < b.start || t >= b.end) continue;
       const age = t - b.start, x = b.x + age * b.vx, y = b.y + age * b.vy;
       if (x < -b.r || x > 432 + b.r || y < -b.r || y > 504 + b.r) continue;
-      paint(b.shape, b.color, b.r, x, y, b.angle, b.speed, 0, 1);
+      paint(b.shape, b.color, b.r, x, y, b.angle, b.speed, 0, 1, age);
     }
   }
   return { no, id, d, rank, bomb, survival, clip, duration, clear, boss, motion, wander, point, sample, target, effects,
@@ -123,7 +124,8 @@ function timeline(id: string, rank: Rank, path: Path) {
 export function makeChart(id: string, rank: Rank, path: Path) {
   const chart = timeline(id, rank, path);
   const n = chart.no;
-  if (id.startsWith('th07-') && Number(id.slice(5)) >= 11) mayohiga(chart);
+  if (id.startsWith('th07-') && Number(id.slice(5)) >= 27) puppetry(chart);
+  else if (id.startsWith('th07-') && Number(id.slice(5)) >= 11) mayohiga(chart);
   else if (id.startsWith('th07-')) snowfield(chart);
   else if (chart.bomb) player(chart);
   else if (rank === 'Phantom') extra(chart);

@@ -1,5 +1,6 @@
 """Measure TH07 using local, unmodified 480p recordings (PyAV, OpenCV, NumPy).
 Pass paths in order: Easy, Normal, Hard part 2, Lunatic, then Normal final spell (stage 1 only).
+Stage 3 takes one more Hard reference (BV1Ts411x7XR) for the second and third boss spells.
 Cut clips need their original timestamps. No images are written to the repository.
 """
 import json
@@ -83,10 +84,13 @@ def colored(im, number, age):
 
 
 def extract(files, stage=1):
-    clips = {k: w for k, w in windows.items() if (1 if int(k.split('-')[1]) <= 10 else 2) == stage}
+    first, last = {1: (1, 10), 2: (11, 26), 3: (27, 44)}[stage]
+    clips = {k: w for k, w in windows.items() if first <= int(k.split('-')[1]) <= last}
     records = {k: {} for k in clips}
     videos = (['BV1Ts411T7CT', 'BV1ta411275Y', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W', 'BV1Yt4y1X7kV']
               if stage == 1 else ['BV1Dx411v778', 'BV1Yt4y1X7kV', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W'])
+    if stage == 3:
+        videos.append("BV1Ts411x7XR")
     for video, paths in zip(videos, files, strict=True):
         keys = [k for k, w in clips.items() if w['video'] == video]
         for file in paths:
@@ -122,7 +126,7 @@ def extract(files, stage=1):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', type=int, choices=[1, 2], default=1)
+    parser.add_argument('--stage', type=int, choices=[1, 2, 3], default=1)
     parser.add_argument('files', nargs='+', help='Use | to join time-preserving segments of one video.')
     args = parser.parse_args()
     extract([arg.split('|') for arg in args.files], args.stage)

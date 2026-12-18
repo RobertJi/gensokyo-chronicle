@@ -1,7 +1,8 @@
 import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
 import { createIceFairy } from '../iceFairy';
-import { paintBullet, lightTrails } from '../th07/paint.ts';
+import { visitDolls, visitPulses } from '../th07/puppetry.ts';
+import { paintBullet, lightTrails, redRay, marionette, pulseLight } from '../th07/paint.ts';
 import { phoenixLights } from '../th07/mayohiga.ts';
 import { snowLights } from '../th07/snowfield.ts';
 import { type XY, type Path, type Hue, type Rank, type Shape, type Script, type Brush, makeChart, tau, clamp } from './chart.ts';
@@ -216,6 +217,8 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       ctx.stroke();
       ctx.restore();
     });
+    if (owner === 'alice') visitDolls(c,t,(p,hue,age,fade) =>
+      marionette(ctx,hue,age,p.x,p.y,fade));
     if (stopped(c, t)) {
       ctx.fillStyle = '#673e8980';
       ctx.fillRect(0, 0, 432, 504);
@@ -261,10 +264,35 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       });
       ctx.stroke();
     }
-    const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale) => {
+    const kyoto = id === 'th07-40';
+    // 花心会从爱丽丝身前穿过。新弹先在光中显形，较早射出的弹仍可横穿下一轮闪光。
+    const light = (front: boolean) => {
+      if (kyoto && after < 0) visitPulses(c,t,(sources,hue,age) => pulseLight(ctx,sources,hue,age,front));
+    };
+    const drawBoss = () => {
+      if (after < 0.25 && !survival) {
+        const cast = no === 57 ? quartet(t) : [boss];
+        cast.forEach((p, i) => {
+          ctx.save();
+          ctx.globalAlpha = clamp(1 - after * 4) * (i ? 0.85 : 1);
+          sigil(ctx, p, t * 1.12 + i, poster ? 41 : 23, i ? '#cc9afa' : '#bee8ff');
+          ctx.translate(p.x, p.y);
+          if (poster) ctx.scale(1.86, 1.86);
+          if (owner === 'cirno') {
+            ctx.scale(.55, .55);
+            createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
+          } else figure(ctx, owner, t + i * 0.4);
+          ctx.restore();
+        });
+      }
+    };
+    if (kyoto && !poster) drawBoss();
+    light(false);
+    const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale, age) => {
       if (length) {
         if (after > 0) return;
-        if (trails && shape === 'beam') trails.add(x,y,angle,r,length);
+        if (id === 'th07-27') redRay(ctx,x,y,angle,length,r,shape === 'guide');
+        else if (trails && shape === 'beam') trails.add(x,y,angle,r,length);
         else flares(ctx, x, y, angle, r, length, color, shape === 'guide', clock, bomb);
         return;
       }
@@ -272,7 +300,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       if (!fade || !scale) return;
       if (trails) {
         trails.finish(ctx);
-        paintBullet(ctx, shape, color, r, x, y, angle, scale * fade);
+        paintBullet(ctx, shape, color, r, x, y, angle, scale * fade, kyoto ? age : undefined);
         return;
       }
       const image = tile(shape, color);
@@ -288,21 +316,8 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     };
     if (after < 1.1) c.visit(t, paint);
     trails?.finish(ctx);
-    if (after < 0.25 && !survival) {
-      const cast = no === 57 ? quartet(t) : [boss];
-      cast.forEach((p, i) => {
-        ctx.save();
-        ctx.globalAlpha = clamp(1 - after * 4) * (i ? 0.85 : 1);
-        sigil(ctx, p, t * 1.12 + i, poster ? 41 : 23, i ? '#cc9afa' : '#bee8ff');
-        ctx.translate(p.x, p.y);
-        if (poster) ctx.scale(1.86, 1.86);
-        if (owner === 'cirno') {
-          ctx.scale(.55, .55);
-          createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
-        } else figure(ctx, owner, t + i * 0.4);
-        ctx.restore();
-      });
-    }
+    light(true);
+    if (!kyoto || poster) drawBoss();
     if (replay && !bomb) {
       crane(ctx, clock, c.point(t), c.point(t - 0.05), after);
       if (after < 0) {
@@ -326,6 +341,8 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
     'th07-1': 3.24, 'th07-3': 3.48, 'th07-7': 3.03, 'th07-9': 2.04, 'th07-10': 2.46,
     'th07-11': 4.38, 'th07-13': 4.18, 'th07-15': 1.15, 'th07-17': 1.56, 'th07-18': 5.91,
     'th07-19': 2.73, 'th07-21': 3.51, 'th07-22': 3.91, 'th07-23': 2.19, 'th07-25': 4.29, 'th07-26': 3.29,
+    'th07-27': 1.81, 'th07-29': 3.36, 'th07-32': 4.71, 'th07-33': 2.09, 'th07-35': 2.44,
+    'th07-37': 4.18, 'th07-39': 2.28, 'th07-40': 4.71, 'th07-41': 3.52, 'th07-44': 4.78,
     1: 1.65, 3: 2.65, 8: 2.5, 10: 2.14, 16: 2.9, 24: 2.9, 33: 2.95, 34: 2.95, 42: 2.85, 47: 2.85, 52: 6.6, 53: 2.7, 56: 1.14, 57: 3.45, 58: 4.7, 61: 1.38, 62: 2.7, 64: 5.8, 63: 17,
     P1: 3.76, P2: 3.05, P3: 4.2, P4: 3.15,
   };
