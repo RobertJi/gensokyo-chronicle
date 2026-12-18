@@ -1,6 +1,7 @@
 // 服饰、头饰与配色依据项目提供的各作 characters/ 同名立绘。
 // 以胸前为原点，头、袖口、裙摆和翼根分别运动。
 const wardrobe: Record<string, [string, string, string, string]> = {
+  yuyuko: ['#ffc5d9','#bf6b96','#9cb0ed','#4e3a91'],
   youmu: ['#f7f6ff','#a599bb','#257862','#272137'],
   lunasa: ['#f9d273','#a47742','#343047','#fbc550'],
   merlin: ['#bddcff','#757ac7','#f7e9f2','#fc87a2'],
@@ -58,6 +59,17 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number, swi
   ctx.lineJoin = 'round';
   ctx.translate(0, wave * 0.94 - 1.2);
   const gardener = id === 'youmu';
+  const poet = id === 'yuyuko';
+  if (poet) {
+    shape('M-10 -11Q-16 -6 -11 -3Q-16 6 -9 4Q-7 10 -5 5H5Q11 9 10 4Q15 6 12 -2Q15 -9 7 -13Z',shade);
+    pair(()=>{
+      ctx.rotate(wave*.06);
+      shape('M4 1Q16 -2 17 4L15 14Q11 10 6 11Z',dress,.85);
+      shape('M16 3L14 13L12 12L14 3Z',silk,.4);
+      dot(10,7,.88,.88,silk);
+    });
+    shape('M-4 4L4 4L14 14Q0 19 -14 14Z',tie,1.1);
+  }
   if (gardener) {
     ctx.save();
     ctx.translate(-20+1.9*Math.cos(t*2.4),-5+3.5*Math.sin(t*2.9));
@@ -162,6 +174,13 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number, swi
   dot(0, -2.3, 0.7, 0.36, '#ae4251');
   shape('M-10 -7Q-11 -17 0 -17Q10 -17 10 -7L5 -10L6 -7L1 -10L0 -6L-3 -10L-6 -7L-6 -10Z', hair);
   shape('M-7 -11Q-1 -16 7 -12 Q1 -13 -7 -11', '#fff1aa', 0);
+  if (poet) {
+    pair(()=>shape('M6 -11Q12 -8 10 -5Q8 -2 12 0Q6 2 7 -4Q9 -8 6 -11Z',hair,.62));
+    shape('M-12 -12Q-12 -18 -5 -19Q6 -24 12 -13L11 -10Q2 -16 -12 -10Z',dress,1.05);
+    for(let i=-3;i<=3;i++)dot(i*3.35,-13+i*i*.29,2.16,1.84,silk,.48);
+    shape('M-6 -14L1 -24L6 -14Z',silk,.75);
+    shape('M-2 -15C-6 -18 2 -22 3 -18Q3 -16 1 -16Q-1 -16 0 -18Q2 -19 1 -17Q3 -18 1 -19Q-3 -18 -2 -15Z','#dc4b66',.24,'#dc4b66');
+  }
   if (puppeteer) {
     shape('M-9 -12Q0 -22 9 -12L10 -9Q0 -17 -10 -9Z','#be273f',.8);
     pair(() => shape('M7 -8Q11 -5 9 -2L11 0Q8 2 6 0L7 -2Z',hair,.55));
@@ -227,6 +246,15 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number, swi
     shape('M-3 -3L-3 5L3 5L3 -3Z','#7d4051',.55,'#eeb662');
     dot(0,1,1.3,1.7,'#ffd77c',.55);
     dot(3.7,3.5,1.5,1.4,skin,.6);
+  }
+  if (poet) {
+    ctx.save();
+    ctx.translate(-7,5+lift);ctx.rotate(-.34+.16*wave);
+    shape('M0 0L-10 -7Q-4 -15 7 -9Z','#ffbdd5',.8);
+    shape('M0 0L-6 -9L-5 -10L0 -1L2 -10L3 -10Z',tie,.4);
+    shape('M-10 -7Q-4 -15 7 -9L6 -8Q-4 -13 -9 -6Z',silk,.38);
+    dot(0,0,1.66,1.46,skin,.45);
+    ctx.restore();
   }
   if (gardener) {
     ctx.save();

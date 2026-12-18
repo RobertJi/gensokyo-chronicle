@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 export function pcbCases() {
   const rows = JSON.parse(readFileSync('src/data/cards/th07.json', 'utf8'));
   const groups = new Map();
-  return rows.filter(row => ['One', 'Two', 'Three', 'Four', 'Five'].includes(row.stage)).map(({ no, ja, lv }) => {
-    const name = ja.replace(/ -[A-Za-z]+-」$/, '」');
+  return rows.filter(row => ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].includes(row.stage)).map(({ no, ja, lv }) => {
+    const name = ja.replace(/ -[^-「」]+-」$/, '」');
     if (!groups.has(name)) groups.set(name, 'th07-' + no);
     return { no: groups.get(name), lv };
   });

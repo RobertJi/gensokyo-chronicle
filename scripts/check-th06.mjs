@@ -70,6 +70,8 @@ function testStudy(c) {
 }
 const start = { x: 216, y: 432 };
 function goal(id, t, boss) {
+  // 墨染樱的蝶弹在起手时取向。沿底部左右引弹，让纸鹤从两侧交替折返。
+  if (id === 'th07-109') return { x: 216 + 135*Math.sin((t-1)*Math.PI/4.7), y: 430 };
   if (id === '59') return polar(mazeCenter, gate(Math.max(0.6, t - 0.8)), 129);
   if (id === '63' && t < 15) return { x: 216 - 161 * Math.sin(t * 0.89), y: 252 + 179 * Math.cos(t * 0.89) };
   if (id === '56') return { x: 216 + 121 * Math.sin((t - 1) * Math.PI / 4), y: 234 + 186 * Math.cos(t * Math.PI / 2) };
@@ -249,7 +251,7 @@ if (plan) writeFileSync(file, '{\n' + cases.map(([id, rank]) => id + '-' + rank)
   .map(k => '  "' + k + '": ' + JSON.stringify(routes[k])).join(',\n') + '\n}\n');
 console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px');
 if (!only.length && pcb) {
-  assert.equal(cases.length, 88);
+  assert.equal(cases.length, 116);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
   assert.equal(cases.length, 124);

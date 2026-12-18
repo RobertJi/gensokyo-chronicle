@@ -163,7 +163,31 @@ def swords(page):
           np.median(diameters), np.round(tint))
 
 
+def blossoms(page):
+    # P47 and P55. Measure the continuous bright band away from the emitter.
+    red = profile(capture(page, 93, 'Normal', 414), (214,246), (215,398), 20)
+    light = profile(capture(page, 113, 'Lunatic', 141), (305,292), (368,401), 11)
+    # Sample an annulus in the lower half. The repeated butterfly columns dominate
+    # the angular spectrum, even where a laser crosses the ring.
+    counts = []
+    phi = np.linspace(.16, np.pi-.16, 1080)
+    radii = np.arange(197,229)[:,None]
+    x, y = 192+radii*np.cos(phi), 96+radii*np.sin(phi)
+    for rank in ['Easy','Normal','Hard','Lunatic']:
+        annulus = capture(page, 113, rank, 167)
+        values = cv.remap(annulus.min(axis=2), x.astype('float32'), y.astype('float32'), cv.INTER_LINEAR)
+        # The visible arc is shorter than half a circle. Evaluate whole-circle
+        # harmonics at the actual sampled angles to avoid rounding a partial cycle.
+        signal = values.mean(axis=0)
+        harmonics = np.arange(12, 45)
+        spectrum = abs(np.exp(1j*harmonics[:, None]*phi) @ (signal-signal.mean()))
+        counts.append(int(harmonics[np.argmax(spectrum)]))
+    assert counts == [20,28,28,28], counts
+    print('亡我乡光带、反魂蝶光带与首轮蝶环路数', red, light, counts)
+
+
 def check(page):
+    blossoms(page)
     kyoto(page)
     swords(page)
     ensemble(page)

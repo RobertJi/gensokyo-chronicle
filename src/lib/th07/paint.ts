@@ -1,3 +1,4 @@
+import { butterfly } from './blossomArt.ts';
 import { clamp, type Hue, type Shape, type XY } from '../th06/chart.ts';
 
 // 以下尺寸都在 384 × 448 的实机场地上量取。画布统一缩放一次，判定仍由弹道脚本提供。
@@ -240,7 +241,8 @@ function sprite(shape: Shape, color: Hue, large: boolean, pale: boolean) {
   image.width = image.height = 96;
   const p = image.getContext('2d')!;
   p.setTransform(3,0,0,3,48,48);
-  if (shape === 'note') music(p,color);
+  if (shape === 'butterfly') butterfly(p,color);
+  else if (shape === 'note') music(p,color);
   else if (shape === 'needle') needle(p,color);
   else if (shape === 'arrow') arrow(p, color);
   else if (shape === 'grain' && pale && riceTints[color]) paleGrain(p, color);

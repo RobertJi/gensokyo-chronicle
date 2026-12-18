@@ -78,14 +78,19 @@ export function swordplay(c:Script) {
   else if(no<77) repeat(c.d?99:98,210,74);
   else if(no<81) hard ? repeat(c.d===2?201:202,225,49) : repeat(0,195,74);
   else if(no<85) slows.push([0,49]);
-  else repeat(0,138.2,70);
+  else if(no<89) repeat(0,138.2,70);
+  else {
+    slows.push([0,25],[97,122],[193,219]);
+    repeat(295,101,25);
+  }
   const score=timeline(c,slows);
   if(no<73) fasting(c,score);
   else if(no<77) crossing(c,score);
   else if(no===77) punishment(c,score);
   else if(no===79) attachment(c,score);
   else if(no<85) enlightenment(c,score);
-  else heavens(c,score);
+  else if(no<89) heavens(c,score);
+  else realms(c,score);
 }
 
 // 道中：一闪先留下横痕。蓝色小环沿着刀痕依次张开，低难度收束后再散开。
@@ -308,6 +313,45 @@ function heavens(c:Script,s:Score) {
     if(d===3) for(const delay of [0,11]) {
       const f=end+delay, aim=towards(p,c.target(f/30));
       for(let j=-1;j<=1;j++) s.bullet(s.seconds(f),p,aim+j*.56,176,'red','ring');
+    }
+  });
+}
+
+// 六道剑。两组相差四十五度的方形剑痕先后出现，鳞弹从边缘聚拢，下一次慢镜中变白。
+function realms(c:Script,s:Score) {
+  const d=c.d;
+  function height(w:number){return Math.max(96,168-12*w)}
+  c.motion(t=>{
+    const u=t*30/98;
+    return xy(192,height(Math.floor(u))-12*ease((u%1-.74)/.24)*(u<6?1:0));
+  });
+  s.motion.slows.forEach(([first],w)=>{
+    const p=xy(192,height(w));
+    s.motion.cuts.push(first+38);
+    for(let k=0;k<8;k++) {
+      const a=k*pi/4+(w%2)*pi/8, start=at(p,a,158);
+      const end=at(p,a+pi/2,158);
+      const length=158*Math.SQRT2;
+      const dir=towards(start,end);
+      s.mark(first+33+k,first+58+k,start,dir,length);
+      const n=[31,38,44,53][d];
+      for(let j=0;j<n;j++) {
+        const m=j/(n-1);
+        const q=mix(start,end,m);
+        const f=first+63+14*m+k*.91;
+        if(j%5===0)s.flash(f-6,q,'rose');
+        const angle=towards(q,p)+c.spread(2.56);
+        const speed=98+176*c.random()+d*12;
+        const birth=s.seconds(f), hold=.43;
+        s.span(birth,birth+hold,(t,paint)=>{
+          const age=t-birth;
+          if(age<0||age>=hold)return;
+          const k=age/hold;
+          const x=at(q,angle,age*speed*(.22+.26*k*k));
+          paint('arrow','rose',2.9,x.x,x.y,angle,speed*unit*(.22+.78*k*k),0,.92);
+        });
+        s.bullet(birth+hold,at(q,angle,hold*speed*.48),angle,speed,'rose','arrow',6,.92);
+      }
     }
   });
 }

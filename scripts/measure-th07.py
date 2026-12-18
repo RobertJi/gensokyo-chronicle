@@ -123,11 +123,28 @@ def sword_points(field, part):
     return np.histogram(dots, [20, 80, 120, 160, 203])[0].tolist()
 
 
+def blossom_density(field, part):
+    # White borders overlap for several frames when butterflies and large orbs emerge.
+    # Count the area covered by light, so a single rim is not treated as many bullets.
+    b, g, r = cv.split(field)
+    mask = (cv.min(cv.min(b, g), r) >= 184).astype('uint8')
+    if part == 45:
+        # During the slowdown the scale bullets turn white. Do not count the purple screen flash.
+        if field[22:200:3, ::3].min(2).mean() > 75:
+            return [0, 0, 0, 0]
+        mask = ((cv.subtract(cv.min(b, r), g) > 54) & (b > 149)).astype('uint8')
+    if part == 47:
+        mask = ((g > 136) & (cv.min(b, r) < 140)).astype('uint8')
+    return [int(mask[a:b, 3:189].sum()) for a, b in [(20,80),(80,120),(120,160),(160,203)]]
+
+
 def quartet(im, quadrant, finale_index=None, part=0):
     # ENHL recording. Each playfield occupies 192 x 224 pixels. Detect peaks on the
     # original grid so interpolation does not turn one highlight into several peaks.
     y, x = 8 + (quadrant // 2) * 240, 16 + (quadrant % 2) * 320
     field = im[y:y+224, x:x+192]
+    if part >= 45:
+        return blossom_density(field, part)
     if part in (39, 42) or (part == 41 and quadrant < 2):
         return sword_points(field, part)
     light = cv.cvtColor(field, cv.COLOR_BGR2GRAY)
@@ -153,7 +170,7 @@ def sword_tint(im, quadrant, part):
 
 
 def extract(files, stage=1):
-    first, last = {1: (1, 10), 2: (11, 26), 3: (27, 44), 4: (45, 68), 5: (69, 88)}[stage]
+    first, last = {1: (1, 10), 2: (11, 26), 3: (27, 44), 4: (45, 68), 5: (69, 88), 6: (89, 116)}[stage]
     clips = {k: w for k, w in windows.items() if first <= int(k.split('-')[1]) <= last}
     records = {k: {} for k in clips}
     videos = (['BV1Ts411T7CT', 'BV1ta411275Y', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W', 'BV1Yt4y1X7kV']
@@ -164,6 +181,8 @@ def extract(files, stage=1):
         videos = [27, 29, 31, 33, 34, 35]
     if stage == 5:
         videos = [37, 39, 41, 42, 43]
+    if stage == 6:
+        videos = [45, 47, 49, 51, 53, 54, 55]
     for video, paths in zip(videos, files, strict=True):
         keys = [k for k, w in clips.items() if w['part' if stage >= 4 else 'video'] == video]
         for file in paths:
@@ -210,7 +229,7 @@ def extract(files, stage=1):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', type=int, choices=[1, 2, 3, 4, 5], default=1)
+    parser.add_argument('--stage', type=int, choices=[1, 2, 3, 4, 5, 6], default=1)
     parser.add_argument('files', nargs='+', help='Use | to join time-preserving segments of one video.')
     args = parser.parse_args()
     extract([arg.split('|') for arg in args.files], args.stage)

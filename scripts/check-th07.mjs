@@ -10,10 +10,10 @@ import { sources } from '../src/lib/th06/guide.ts';
 import { pcbCases } from './th07-cases.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
-const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json'), ...read('scripts/th07-stage5.json') };
+const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json'), ...read('scripts/th07-stage5.json'), ...read('scripts/th07-stage6.json') };
 const paths = read('src/lib/th07/routes.json');
 const keys = pcbCases().map(({ no, lv }) => no + '-' + lv[0]);
-assert.equal(new Set(keys).size, 88);
+assert.equal(new Set(keys).size, 116);
 assert.deepEqual(Object.keys(samples), keys);
 assert.deepEqual(Object.keys(paths), keys);
 
@@ -25,7 +25,32 @@ function correlation(a, b) {
   return covariance / Math.sqrt(mean(a.map(v => (v - x) ** 2)) * mean(b.map(v => (v - y) ** 2)));
 }
 
+// 同屏录像的白芯和外环会重叠。以 192 × 224 网格累加可见面积，重叠部分只计一次。
+function blossomFrame(c,t) {
+  const mask = new Uint8Array(192*224);
+  const whiteScales = c.id==='th07-89' && swordCue(c,t)?.slow;
+  const row = [0,0,0,0];
+  c.visit(t,(kind,h,r,x,y,a,v,length,scale)=>{
+    if (length || whiteScales) return;
+    x=x/2.25-.5; y=y/2.25-.5;
+    const ring=kind==='ring';
+    const radius=ring?15:kind==='butterfly'?(h==='red'?2.35:3.25):kind==='arrow'?1.85:kind==='grain'?1.6:scale*1.68;
+    const left=Math.max(3,Math.ceil(x-radius)), right=Math.min(188,x+radius);
+    for(let j=Math.max(20,Math.ceil(y-radius));j<=Math.min(202,y+radius);j++) {
+      const lo=ring?9**2:0, yy=(j-y)**2;
+      for(let i=left;i<=right;i++){
+        const d=(i-x)**2+yy;
+        if(d<lo || d>radius**2 || mask[j*192+i])continue;
+        mask[j*192+i]=1;
+        row[j<80?0:j<120?1:j<160?2:3]++;
+      }
+    }
+  });
+  return row;
+}
+
 function frame(c, t) {
+  if (Number(c.id.slice(5)) >= 89) return blossomFrame(c,t);
   const row = [0, 0, 0, 0, 0];
   const arrows = [], blue = [];
   const cells = new Map();
@@ -188,6 +213,59 @@ function verifySwords(c, recorded) {
     assert.equal(shots(74,'ring','red').length,c.d===3?3:0);
     assert.equal(shots(91,'ring','red').length,c.d===3?6:0);
     assert.ok(shots(104,'arrow').length > 300);
+  }
+}
+
+// 六面的大玉、蝶翼有重叠，单看亮区面积不能发现漏掉的光束、星角或瞄准方向。
+function verifyBlossoms(c) {
+  const d=c.d, no=Number(c.id.slice(5));
+  function shots(time,kind,hue) {
+    const out=[];
+    c.visit(time,(shape,h,r,x,y,a,v,l)=>{
+      if(shape===kind && (!hue || h===hue))out.push({x:x/1.125,y:y/1.125,h,r,a,v,l});
+    });
+    return out;
+  }
+  assert.equal(c.survival,no===113);
+  assert.equal(c.clip.part,[45,47,49,51,53,54,55][Math.floor((no-89)/4)]);
+  if(no===89){
+    assert.equal(shots(1.57,'guide').length,8);
+    assert.ok(shots(3,'arrow').length>160);
+    assert.ok(swordCue(c,3.6).slow && !swordCue(c,4.3).slow);
+  }else if(no===93){
+    const a=shots(6.9,'beam','red'), b=shots(14.4,'beam','rose');
+    assert.equal(a.length,5);
+    assert.equal(b.length,5);
+    assert.ok(Math.abs(Math.sin(a[0].a)-(d?1:Math.SQRT1_2))<.01);
+    assert.ok(Math.cos(a[4].a)>.5 && Math.cos(b[4].a)<-.5);
+    assert.equal(shots(2,'arrow','green').length>0,d>=2);
+  }else if(no===97){
+    assert.equal(shots(.08,'butterfly').length,10);
+    assert.ok(shots(4.8,'ring').length>0);
+    assert.ok(c.sample.size>=22);
+  }else if(no<=104){
+    assert.equal(shots(2.42,'orb','blue').length,(d+1)*(d?20:12));
+    assert.equal(shots(7.1,'beam').length,8);
+    assert.ok(shots(4,'orb','silver').length>120);
+  }else if(no===105){
+    assert.equal(shots(1.1,'butterfly','gold').length>0,d>=1);
+    assert.equal(shots(1.1,'butterfly','green').length>0,d>=2);
+    const tips=shots(2.66,'butterfly','blue');
+    const radii=tips.map(p=>Math.hypot(p.x-192,p.y-96));
+    assert.ok(Math.min(...radii)>130 && Math.max(...radii)>195);
+    assert.ok(shots(6.5,'butterfly','violet').length>15);
+  }else if(no===109){
+    assert.equal(shots(.4,'ring').length,[24,32,38,44][d]*5);
+    assert.equal(shots(11,'ring').length>0,d>=2);
+    assert.ok(shots(12,'grain').length>0);
+  }else if(no===113){
+    for (let i=0;i<4;i++) {
+      const t=6.9*i;
+      assert.equal(shots(t+.1,'butterfly','blue').length,(d?28:20)+3*i);
+      assert.equal(shots(t+1.9,'beam').length,6+2*i);
+      assert.ok(shots(t+3.5,'butterfly','red').length);
+      assert.equal(shots(t+6,'ring','red').length>0,d>=2);
+    }
   }
 }
 
@@ -430,7 +508,7 @@ for (const key of keys) {
   const clip = c.clip;
   assert.ok(clip?.period > 0 && clip.seconds > clip.period);
   assert.equal(sources(c)[1][1], sourceURL(clip));
-  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 69 ? 5 : Number(c.id.slice(5)) >= 45 ? 4 : Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
+  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 89 ? 6 : Number(c.id.slice(5)) >= 69 ? 5 : Number(c.id.slice(5)) >= 45 ? 4 : Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
   assert.equal(samples[key].length, clip.frames[0]);
   let t = 0;
   const recorded = [], rendered = [];
@@ -448,7 +526,8 @@ for (const key of keys) {
   const first = verifyDensity(recorded.slice(0, end), rendered.slice(0, end), key);
   const all = verifyDensity(recorded, rendered, key);
   if ([65,67,68].includes(Number(c.id.slice(5)))) verifyFinale(c, recorded);
-  if (Number(c.id.slice(5)) >= 69) verifySwords(c, recorded);
+  if (Number(c.id.slice(5)) >= 69 && Number(c.id.slice(5)) < 89) verifySwords(c, recorded);
+  if (Number(c.id.slice(5)) >= 89) verifyBlossoms(c);
   distinctions(c);
   console.log(key, recorded.length, '帧，首轮全场 / 中下场', first, '全部取样', all);
 }

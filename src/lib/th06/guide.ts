@@ -10,7 +10,7 @@ export function sources(c: Script) {
   const n = c.no;
   if (c.id.startsWith('th07-')) {
     const no = Number(c.id.slice(5));
-    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
+    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 89 ? 6 : no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
     if (c.clip) links.push(['实机 ' + c.rank[0] + (no >= 45 ? ' · ' + ['左上','右上','左下','右下'][c.d] : '') + ' ↗', sourceURL(c.clip)]);
     return links;
   }
@@ -85,6 +85,12 @@ const badges: Record<number, string[]> = {
   51: ['','','次轮廿四路','次轮廿七路'],
 };
 export function badge(id: string, rank: Rank) {
+  if (id === 'th07-89') return ['疏列鳞弹', '增密鳞弹', '交错鳞弹', '密集鳞弹'][names.indexOf(rank)];
+  if (id === 'th07-93') return ['彷徨的魂', '宿罪', '无路之路', '自尽'][names.indexOf(rank)];
+  if (id === 'th07-97') return ['眩惑', '死蝶', '毒蛾', '魔境'][names.indexOf(rank)];
+  if (id === 'th07-105') return ['伪灵', '亡灵', '幻灵', '神灵'][names.indexOf(rank)];
+  if (id === 'th07-109') return ['封印', '亡我', '春眠', '开花'][names.indexOf(rank)];
+  if (id === 'th07-113') return ['一分咲', '三分咲', '五分咲', '八分咲'][names.indexOf(rank)];
   if (id === 'th07-69') return rank === 'Easy' ? '十四瓣' : '十八瓣';
   if (id === 'th07-73') return rank === 'Easy' ? '疏散碎弹' : '密集碎弹';
   if (id === 'th07-77') return rank === 'Easy' ? '短列交叉' : '长列交叉';
@@ -124,6 +130,18 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
     return note.split('。')[0] + '。';
   }
   if (t >= c.clear && c.clip && !c.survival) return '符卡收取。纸鹤路线和收取时刻由本站模拟。';
+  if (c.id === 'th07-113') {
+    if (t >= c.clear) return '耐久演示结束。这里截取前段，实机仍会继续加密。';
+    const wave = Math.floor(t / 6.9);
+    const phase = t - wave * 6.9;
+    if (phase < 2.84) return '第 ' + (wave + 1) + ' 轮。蓝紫蝶环分成 ' + ((c.d ? 28 : 20) + 3 * wave) + ' 路，光束沿固定方向亮起。';
+    if (c.d >= 2 && phase > 5.58) return '红色大玉从剪影前飞出，下一轮蓝紫蝶环紧随其后。';
+    return '红蝶在飞行中略微转弯。盯住纸鹤斜上方，留意两列之间的空隙。';
+  }
+  if (c.id === 'th07-93' && t % 7.5 > 4)
+    return '看五束光停下的位置。' + (c.d === 0 ? '第一轮最下方的光束停在右下约四十五度。' : '第一轮最下方的光束扫到近乎正下方。');
+  if (c.id === 'th07-109' && t > 10.6 && c.d >= 2)
+    return '高难度的大玉会再次出现。这一轮有一列沿幽幽子正下方飞来。';
   const cue = swordCue(c,t);
   if (cue?.slow) {
     if (c.id === 'th07-79') return '红蓝小弹正在向中线聚拢。等减速结束，再看它们瞄准纸鹤的位置。';
