@@ -1,9 +1,8 @@
-"""Measure the first stage using local, unmodified 480p recordings (PyAV, OpenCV, NumPy).
-Pass paths in order: Easy, Normal, Hard part 2, Lunatic, Normal final spell.
+"""Measure TH07 using local, unmodified 480p recordings (PyAV, OpenCV, NumPy).
+Pass paths in order: Easy, Normal, Hard part 2, Lunatic, then Normal final spell (stage 1 only).
 Cut clips need their original timestamps. No images are written to the repository.
 """
 import json
-import sys
 from pathlib import Path
 
 import av
@@ -45,30 +44,85 @@ def measure(im, cold):
     return strips
 
 
-def extract(files):
-    records = {}
-    for video, file in zip(['BV1Ts411T7CT', 'BV1ta411275Y', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W', 'BV1Yt4y1X7kV'], files, strict=True):
-        keys = [k for k, w in windows.items() if w['video'] == video]
-        with av.open(file) as stream:
-            for key in keys:
-                records[key] = []
-            for frame in stream.decode(video=0):
-                ms = round(frame.time * 1000)
-                for key in keys:
-                    w = windows[key]
-                    if not -1 <= ms - round(w['start'] * 1000) < w['count'] * 1000 / 30 - 1:
-                        continue
-                    im = field(frame.to_ndarray(format='bgr24'), video)
-                    records[key].append([ms, *measure(im, key.startswith('th07-3-'))])
-                if all(len(records[k]) >= windows[k]['count'] for k in keys):
-                    break
+def colored(im, number, age):
+    # Reject pale player shots. For Seimei E/N the blue aura overlaps the blue arrows.
+    b, g, r = cv.split(cv.blur(im, (11, 11)).astype(np.int16))
+    light = cv.GaussianBlur(cv.cvtColor(im, cv.COLOR_BGR2GRAY), (5, 5), 1.05)
+    peaks = (light == cv.dilate(light, np.ones((9, 9), np.uint8))) & (light > 148)
+    red = (r - b > 28) & (r > 104) & (r - g > 21)
+    blue = (b - r > 25) & (b > 104) & (b - g > 20)
+    if number in (17, 18):
+        blue = ((b - r > 34) & (g - r > 36) & (b > 125)) | ((b - r > 46) & (b > 137) & (b - g > 36))
+        red = (r > 121) & (b > 128) & (r - g > 36)
+
+    def heights(mask):
+        dots = cv.dilate((peaks & mask).astype('uint8'), np.ones((4, 4), 'uint8'))
+        points = cv.connectedComponentsWithStats(dots)[3][1:]
+        x, y = points.astype(int).T
+        return y[(x >= 5) & (x < 379) & (y >= 40) & (y < 406)]
+
+    y = heights(red if number in (15, 19) else (red | blue))
+    if number == 19 and age >= 7.65:
+        # Small separate white circles replace the red fans. Keep both colors over the boundary.
+        b, g, r = cv.split(im.astype('int16'))
+        low = np.minimum(np.minimum(r, g), b)
+        white = (low > 175) & (np.maximum(np.maximum(r, g), b) - low < 70)
+        stats = cv.connectedComponentsWithStats(white.astype('uint8'))[2][1:]
+        x, top, w, h, a = stats.T
+        valid = ((w >= 4) & (w <= 9) & (h >= 4) & (h <= 9) & (a >= 14) & (a <= 54)
+                 & (np.abs(h - w) <= 2) & (a >= .5*h*w))
+        dots = top[valid] + h[valid] / 2
+        y = np.r_[y, dots[dots < 406]]
+    strips = np.histogram(y, [40, 160, 240, 320, 406])[0].tolist()
+    if number == 15:
+        # Isolate bright blue cores below the star, beyond the blue launch effect.
+        prominent = light.astype(np.int16) - (b + g + r) // 3 > 44
+        lower = heights((b - r > 30) & (b > 104) & (b - g > 23) & prominent)
+        strips.append(int(np.sum(lower >= 240)))
+    return strips
+
+
+def extract(files, stage=1):
+    clips = {k: w for k, w in windows.items() if (1 if int(k.split('-')[1]) <= 10 else 2) == stage}
+    records = {k: {} for k in clips}
+    videos = (['BV1Ts411T7CT', 'BV1ta411275Y', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W', 'BV1Yt4y1X7kV']
+              if stage == 1 else ['BV1Dx411v778', 'BV1Yt4y1X7kV', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W'])
+    for video, paths in zip(videos, files, strict=True):
+        keys = [k for k, w in clips.items() if w['video'] == video]
+        for file in paths:
+            with av.open(file) as stream:
+                stream.streams.video[0].thread_type = 'AUTO'
+                for frame in stream.decode(video=0):
+                    ms = round(frame.time * 1000)
+                    for key in keys:
+                        w = clips[key]
+                        index = round((frame.time - w['start']) * 30)
+                        if not 0 <= index < w['count'] or index in records[key]:
+                            continue
+                        if abs(ms - 1000 * (w['start'] + index / 30)) > 1:
+                            raise ValueError(f'{key} timestamp mismatch at {ms}')
+                        im = field(frame.to_ndarray(format='bgr24'), video)
+                        number = int(key.split('-')[1])
+                        if number in (15, 17, 18, 19, 23, 25):
+                            sample = colored(im, number, index / 30)
+                        else:
+                            sample = measure(im, number == 3)
+                        records[key][index] = [ms, *sample]
+                    if all(len(records[k]) == clips[k]['count'] for k in keys):
+                        break
         for k in keys:
-            if len(records[k]) != windows[k]['count']:
+            if len(records[k]) != clips[k]['count']:
                 raise ValueError(f"{k} has only {len(records[k])} frames")
-    out = ROOT / 'scripts/th07-stage1.json'
-    out.write_text('{\n' + ',\n'.join('  "' + key + '": ' +
-                   json.dumps(records[key], separators=(',', ':')) for key in windows) + '\n}\n')
+    out = ROOT / f'scripts/th07-stage{stage}.json'
+    out.write_bytes(('{\n' + ',\n'.join('  "' + key + '": ' +
+                    json.dumps([rows[i] for i in range(len(rows))], separators=(',', ':'))
+                    for key, rows in records.items()) + '\n}\n').encode())
 
 
 if __name__ == '__main__':
-    extract(sys.argv[1:])
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--stage', type=int, choices=[1, 2], default=1)
+    parser.add_argument('files', nargs='+', help='Use | to join time-preserving segments of one video.')
+    args = parser.parse_args()
+    extract([arg.split('|') for arg in args.files], args.stage)

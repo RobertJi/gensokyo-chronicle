@@ -8,7 +8,7 @@ import { phaseAt } from './measuredExtra.ts';
 export function sources(c: Script) {
   const n = c.no;
   if (c.id.startsWith('th07-')) {
-    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/1']];
+    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (Number(c.id.slice(5)) >= 11 ? 2 : 1)]];
     if (c.clip) links.push(['实机 ' + c.rank[0] + ' ↗', sourceURL(c.clip)]);
     return links;
   }
@@ -83,6 +83,11 @@ const badges: Record<number, string[]> = {
   51: ['','','次轮廿四路','次轮廿七路'],
 };
 export function badge(id: string, rank: Rank) {
+  if (id === 'th07-11') return rank === 'Easy' ? '红圈十六路' : '红圈更密';
+  if (id === 'th07-13') return rank === 'Hard' ? '四层交错' : '五层交错';
+  if (id === 'th07-15') return rank === 'Easy' ? '约 3.6 秒换向' : '约 3.9 秒换向';
+  if (id === 'th07-19') return rank === 'Easy' ? '约 7.8 秒转白' : '约 7.9 秒转白';
+  if (id === 'th07-23') return rank === 'Easy' ? '疏排双瓣' : '密排双瓣';
   if (id === 'th07-1') return rank === 'Hard' ? '每圈四路' : '每圈八路';
   if (id === 'th07-3') return ['四对翼弹', '五对翼弹', '双层展开', '三层展开'][names.indexOf(rank)];
   if (id === 'th07-7') return rank === 'Easy' ? '三路米弹' : '多两路折返';
@@ -104,6 +109,16 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
   if (c.id === 'th07-7' && c.d === 1) return '注意星角两侧的米弹。它们先分开，减速后原路折返，从彼此之间穿过。';
   if (c.id === 'th07-9' && t % c.clip!.period! > 8) return '两道旋向相反的光弧在中间相遇。留意交叉后继续向下的细光束。';
   if (c.id === 'th07-10' && t % c.clip!.period! > 2.6 && t % c.clip!.period! < 4.9) return '蕾蒂向左移，第一轮箭头弹仍以原来的中心向外飞。看下方各列间距怎样变化。';
+  if (c.id === 'th07-13' && t < 2.55)
+    return '先看第一圈蓝弹。' + (c.d === 2 ? '每一路分成四层，' : '每一路分成五层，') + '转弯后会遇到反向展开的绿弹。';
+  if (c.id === 'th07-15' && Math.floor(t / c.clip!.period!) % 2)
+    return '这次先到右下角。看两侧的弹列怎样从直线展开变成交叉穿行。';
+  if ((c.id === 'th07-17' || c.id === 'th07-18') && t % c.clip!.period! > 3.22)
+    return '蓝色小圆弹从橙身边转出来。下一次画星时，它们还在不断向外散开。';
+  if (c.id === 'th07-19' && t % c.clip!.period! > 7.9)
+    return '跟住一颗白弹。它从原来红弹的位置开始下落，越接近底部，速度越快。';
+  if ((c.id === 'th07-21' || c.id === 'th07-22') && Math.floor(t / c.clip!.period!) % 2)
+    return '这一趟改从中央斜向右下。等红蓝两串弹环交错后，橙会带着黄弹横穿回来。';
   if (t >= c.clear) return c.survival ? '倒计时结束，耐久符卡收取。' : '符卡收取。拖动进度条，可以回到任意一波弹幕。';
   if (c.clip && t >= c.clip.seconds && t < c.clip.seconds + 2 && n === 9 && c.rank === 'Hard')
     return '原片在这里使用了 Bomb。演示继续按原来的节奏出弹。';

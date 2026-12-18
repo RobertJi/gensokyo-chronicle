@@ -1,6 +1,7 @@
 // 服饰、头饰与配色依据项目提供的各作 characters/ 同名立绘。
 // 以胸前为原点，头、袖口、裙摆和翼根分别运动。
 const wardrobe: Record<string, [string, string, string, string]> = {
+  chen: ['#7d4937', '#43283a', '#d12232', '#ffcb4e'],
   letty: ['#d8c9ff', '#9174c6', '#6054ae', '#f9c356'],
   rumia: ['#ffca50', '#f69631', '#24203c', '#eb3544'],
   meiling: ['#f25536', '#992034', '#147e59', '#ffd25a'],
@@ -18,7 +19,7 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   const [hair, shade, dress, tie] = wardrobe[id];
   const bat = id === 'remilia', gem = id === 'flandre', book = id === 'patchouli';
   const witch = id === 'marisa', maid = id === 'sakuya', shrine = id === 'reimu';
-  const winter = id === 'letty';
+  const winter = id === 'letty', cat = id === 'chen';
   const wave = Math.sin(t * 3.8), lift = (Math.cos(3.1 * t) + 1) / 2;
   const draw = (path: Path2D, color: string, line = 0.8, edge = ink) => {
     if (line) {
@@ -66,6 +67,12 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
       });
     }
   });
+  if (cat) pair(() => {
+    ctx.translate(4,7);
+    ctx.rotate(.23 * wave);
+    shape('M0 0Q10 5 12 -6Q15 -15 18 -10Q16 -11 15 -5Q12 9 0 3Z', shade, .85);
+    shape('M12 -6Q15 -15 18 -10Q16 -11 15 -5Z', '#fff1ce', .45);
+  });
   if (winter) pair(() => {
     dot(8, -2, 4.6, 5.1, shade, 1);
     dot(9, -1.7, 3.2, 3.8, hair);
@@ -79,7 +86,7 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     dot(3.5, 16.2, 2.2, 1.4, ink);
     ctx.translate(4, 0);
     ctx.rotate(id === 'rumia' ? -0.42 + wave * 0.055 : book ? 0.65 : 0.28 - 0.57 * lift);
-    shape('M-1 -2Q4 -4 5 0L10 1L9 6L2 4Z', shrine || id === 'rumia' || witch ? silk : dress);
+    shape('M-1 -2Q4 -4 5 0L10 1L9 6L2 4Z', shrine || id === 'rumia' || witch || cat ? silk : dress);
     shape('M7 0L10 1L9 6L6 5Z', silk, 0.45);
     dot(10, 3.5, 1.8, 1.7, skin, 0.7);
     if (maid) shape('M10 2L11 -6L12 1Z', '#aceeff');
@@ -93,6 +100,11 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   if (book) pair(() => shape('M2 2L5 11L4 11Z', shade, 0));
   shape('M-5 3L5 3L5 4.6L-5 4.6Z', bat || gem ? '#d42242' : tie, 0.4);
   shape('M0 0L3 -1L3 2L1 2L2 5L-2 5L-1 2L-3 2L-3 -1Z', tie, 0.6);
+  if (cat) {
+    shape('M-6 -1Q0 2 6 -1L3 3L0 2L-3 3Z', silk, .6);
+    shape('M-1 2L1 2L3 7L0 6L-2 7Z', silk, .4);
+    shape('M-9 9Q0 12 9 9L10 10Q0 13 -10 10Z', tie, .3);
+  }
   if (winter) {
     shape('M-4 0L4 0L3 5L7 11Q0 14 -7 11L-3 5Z', '#efe8ff', .5);
     shape('M-5 1Q-10 6 -17 2L-15 6Q-10 9 -4 4Z', '#dad8ff');
@@ -125,6 +137,16 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     shape('M-11 -12Q-10 -20 -1 -20Q9 -20 10 -13L4 -14L0 -13Z', '#d7d0fb', 1.1);
     for (let j = -3; j <= 3; j++) dot(j * 3.4, -15 + j * j * .38, 2.5, 2.1, silk, .4);
     shape('M-6 -16L-9 -21L-3 -19L0 -21L-1 -16Z', '#a58adf');
+  }
+  if (cat) {
+    shape('M-11 -11Q-13 -20 -2 -20Q9 -21 11 -12L5 -14L0 -13Z', '#159b61', 1.15);
+    pair(() => {
+      shape('M6 -14L11 -21L12 -10Z', shade);
+      shape('M8 -14L10 -18L11 -12Z', '#f49386', .4);
+    });
+    for (let j = -3; j <= 3; j++) dot(j * 3, -14 + j * j * .27, 2.1, 1.48, silk, .45);
+    dot(-10.5,-9,1.88,2.54,tie,.6);
+    dot(-10.5,-9,1,1.47,shade);
   }
   if (gem || book || bat) {
     shape('M-11 -11Q-12 -20 -2 -19Q8 -22 11 -12L9 -10L6 -12L3 -11L0 -13L-4 -11L-7 -12L-10 -10Z', book ? '#f4c8fa' : '#ffede5', 1.2);

@@ -54,7 +54,7 @@ for (const [key, item] of Object.entries(windows)) {
   };
 }
 
-// 一面各档原片均为 30 fps，时间戳误差在离线逐帧检查中核对。
+// 妖妖梦已收录的各档原片均为 30 fps，时间戳误差在离线逐帧检查中核对。
 for (const [key, { count, ...clip }] of Object.entries(snow)) {
   clips[key] = { ...clip, seconds: count / 30, frames: [count, 0, 1000 / 30],
     study: key.startsWith('th07-3-') ? 'burst' : 'cadence' };

@@ -5,6 +5,7 @@ import { library } from './library.ts';
 import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
+import { mayohiga } from '../th07/mayohiga.ts';
 import { snowfield } from '../th07/snowfield.ts';
 
 export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb'] as const;
@@ -122,7 +123,8 @@ function timeline(id: string, rank: Rank, path: Path) {
 export function makeChart(id: string, rank: Rank, path: Path) {
   const chart = timeline(id, rank, path);
   const n = chart.no;
-  if (id.startsWith('th07-')) snowfield(chart);
+  if (id.startsWith('th07-') && Number(id.slice(5)) >= 11) mayohiga(chart);
+  else if (id.startsWith('th07-')) snowfield(chart);
   else if (chart.bomb) player(chart);
   else if (rank === 'Phantom') extra(chart);
   else if (n < 15) early(chart);

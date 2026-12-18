@@ -7,10 +7,10 @@ import { makeChart, along, polar } from '../src/lib/th06/chart.ts';
 import { rhythm, freezeStart, stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { gate, mazeCenter } from '../src/lib/th06/measured.ts';
+import { pcbCases } from './th07-cases.mjs';
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const pcb = process.argv.includes('--th07');
-const cards = pcb ? read('src/data/cards/th07.json').filter(row => row.stage === 'One')
-  .map(({no, lv}) => ({ no: 'th07-' + (no < 3 ? 1 : no < 7 ? 3 : no < 9 ? 7 : no), lv }))
+const cards = pcb ? pcbCases()
   : read('src/data/cards/th06.json').filter(row => row.no < 4 || row.no > 7);
 if (!pcb) for (const no of ['EX1', 'EX2', 'EX3']) cards.push({ no, lv: ['Phantom'] });
 const file = pcb ? 'src/lib/th07/routes.json' : 'src/lib/th06/routes.json';
@@ -247,7 +247,7 @@ if (plan) writeFileSync(file, '{\n' + cases.map(([id, rank]) => id + '-' + rank)
   .map(k => '  "' + k + '": ' + JSON.stringify(routes[k])).join(',\n') + '\n}\n');
 console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px');
 if (!only.length && pcb) {
-  assert.equal(cases.length, 10);
+  assert.equal(cases.length, 26);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
   assert.equal(cases.length, 124);

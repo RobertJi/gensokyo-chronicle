@@ -1,6 +1,8 @@
 import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
 import { createIceFairy } from '../iceFairy';
+import { paintBullet, lightTrails } from '../th07/paint.ts';
+import { phoenixLights } from '../th07/mayohiga.ts';
 import { snowLights } from '../th07/snowfield.ts';
 import { type XY, type Path, type Hue, type Rank, type Shape, type Script, type Brush, makeChart, tau, clamp } from './chart.ts';
 import { figure } from './figures.ts';
@@ -176,6 +178,7 @@ function shots(c: Script) {
 }
 export function study(id: string, rank: Rank, owner: string, poster = false) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
+  const trails = id.startsWith('th07-') ? lightTrails(id) : undefined;
   const path = paths[id + '-' + rank];
   if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
   const c = makeChart(id, rank, path ?? [[0, user.x, user.y]]);
@@ -195,6 +198,22 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       ctx.globalAlpha *= alpha;
       ctx.globalCompositeOperation = 'lighter';
       glow(ctx, radius, '#cfe5ffef');
+      ctx.restore();
+    });
+    if (id === 'th07-11' || id === 'th07-13') phoenixLights(c, t, (p,r,hue,alpha) => {
+      ctx.save();
+      ctx.globalAlpha *= alpha * .58;
+      ctx.translate(p.x,p.y);
+      glow(ctx, 1.7 * r, palette[hue] + '99');
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, tau);
+      ctx.strokeStyle = palette[hue];
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 2, 3.6, 4.35);
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
       ctx.restore();
     });
     if (stopped(c, t)) {
@@ -244,11 +263,18 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     }
     const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale) => {
       if (length) {
-        if (after <= 0) flares(ctx, x, y, angle, r, length, color, shape === 'guide', clock, bomb);
+        if (after > 0) return;
+        if (trails && shape === 'beam') trails.add(x,y,angle,r,length);
+        else flares(ctx, x, y, angle, r, length, color, shape === 'guide', clock, bomb);
         return;
       }
       const fade = after < 0 ? 1 : clamp(1 - (after - Math.hypot(x - boss.x, y - boss.y) / 690) / 0.16);
       if (!fade || !scale) return;
+      if (trails) {
+        trails.finish(ctx);
+        paintBullet(ctx, shape, color, r, x, y, angle, scale * fade);
+        return;
+      }
       const image = tile(shape, color);
       const w = r * 1.5 * scale * fade * (poster ? 1.34 : 1);
       if (shape === 'orb' || shape === 'ring') ctx.drawImage(image, x - w, y - w, w * 2, w * 2);
@@ -261,6 +287,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       }
     };
     if (after < 1.1) c.visit(t, paint);
+    trails?.finish(ctx);
     if (after < 0.25 && !survival) {
       const cast = no === 57 ? quartet(t) : [boss];
       cast.forEach((p, i) => {
@@ -297,6 +324,8 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   if (!ctx) return;
   const sample: Record<string, number> = {
     'th07-1': 3.24, 'th07-3': 3.48, 'th07-7': 3.03, 'th07-9': 2.04, 'th07-10': 2.46,
+    'th07-11': 4.38, 'th07-13': 4.18, 'th07-15': 1.15, 'th07-17': 1.56, 'th07-18': 5.91,
+    'th07-19': 2.73, 'th07-21': 3.51, 'th07-22': 3.91, 'th07-23': 2.19, 'th07-25': 4.29, 'th07-26': 3.29,
     1: 1.65, 3: 2.65, 8: 2.5, 10: 2.14, 16: 2.9, 24: 2.9, 33: 2.95, 34: 2.95, 42: 2.85, 47: 2.85, 52: 6.6, 53: 2.7, 56: 1.14, 57: 3.45, 58: 4.7, 61: 1.38, 62: 2.7, 64: 5.8, 63: 17,
     P1: 3.76, P2: 3.05, P3: 4.2, P4: 3.15,
   };
