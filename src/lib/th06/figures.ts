@@ -1,6 +1,7 @@
 // 服饰、头饰与配色依据项目提供的各作 characters/ 同名立绘。
 // 以胸前为原点，头、袖口、裙摆和翼根分别运动。
 const wardrobe: Record<string, [string, string, string, string]> = {
+  youmu: ['#f7f6ff','#a599bb','#257862','#272137'],
   lunasa: ['#f9d273','#a47742','#343047','#fbc550'],
   merlin: ['#bddcff','#757ac7','#f7e9f2','#fc87a2'],
   lyrica: ['#a86554','#5f3b42','#cc344b','#fac454'],
@@ -19,7 +20,7 @@ const wardrobe: Record<string, [string, string, string, string]> = {
 const ink = '#241535', silk = '#fff8ef', skin = '#ffe1bf';
 const shapes = new Map<string, Path2D>();
 
-export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
+export function figure(ctx: CanvasRenderingContext2D, id: string, t: number, swing = 0) {
   const [hair, shade, dress, tie] = wardrobe[id];
   const bat = id === 'remilia', gem = id === 'flandre', book = id === 'patchouli';
   const witch = id === 'marisa', maid = id === 'sakuya', shrine = id === 'reimu';
@@ -56,6 +57,23 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.translate(0, wave * 0.94 - 1.2);
+  const gardener = id === 'youmu';
+  if (gardener) {
+    ctx.save();
+    ctx.translate(-20+1.9*Math.cos(t*2.4),-5+3.5*Math.sin(t*2.9));
+    ctx.rotate(.15*wave);
+    const aura=ctx.createRadialGradient(0,0,1,0,0,12);
+    aura.addColorStop(0,'#f9fffff9');
+    aura.addColorStop(.45,'#c7fcffaf');
+    aura.addColorStop(1,'#99dcff00');
+    ctx.fillStyle=aura;
+    ctx.fillRect(-12,-12,24,24);
+    shape('M2 5C-5 6 -9 15 4 15Q13 16 6 20C17 16 7 13 1 13Q-5 12 5 5Z','#dcffffab',.42,'#edffff');
+    dot(0,0,5.3,5.8,'#e1f3ffad');
+    ctx.restore();
+    shape('M-16 11L15 -9L16 -7L-14 14Z',ink,.75,'#fce3a0');
+    shape('M-10 -10Q-12 -1 -10 4L-6 5L7 3L11 4Q13 -1 10 -11Z',shade);
+  }
   if (bat || gem) pair(() => {
     ctx.translate(3, 0);
     ctx.rotate(wave * 0.15);
@@ -92,7 +110,7 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     dot(3.5, 16.2, 2.2, 1.4, ink);
     ctx.translate(4, 0);
     ctx.rotate(id === 'rumia' ? -0.42 + wave * 0.055 : book ? 0.65 : 0.28 - 0.57 * lift);
-    shape('M-1 -2Q4 -4 5 0L10 1L9 6L2 4Z', shrine || id === 'rumia' || witch || cat ? silk : dress);
+    shape('M-1 -2Q4 -4 5 0L10 1L9 6L2 4Z', shrine || id === 'rumia' || witch || cat || gardener ? silk : dress);
     shape('M7 0L10 1L9 6L6 5Z', silk, 0.45);
     dot(10, 3.5, 1.8, 1.7, skin, 0.7);
     if (maid) shape('M10 2L11 -6L12 1Z', '#aceeff');
@@ -163,6 +181,14 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     dot(-10.5,-9,1.88,2.54,tie,.6);
     dot(-10.5,-9,1,1.47,shade);
   }
+  if (gardener) {
+    pair(() => shape('M7 -11Q12 -9 10 2L7 3L8 -2L6 1Q9 -5 7 -11Z',hair,.65));
+    shape('M-9 -12Q-2 -22 9 -12Q1 -17 -9 -10Z',tie);
+    shape('M-8 -14L-11 -21L-6 -20L-5 -15L-2 -17L-3 -12L-9 -11L-14 -15L-13 -18Z',tie,.8,'#f0e6fb');
+    dot(-8,-14,1.9,1.7,ink);
+    shape('M-4 8Q-1 5 -2 9Q-2 11 -5 11Q-2 10 -4 8Z',silk,0);
+    dot(2,6,1,1,silk);
+  }
   if (musician) {
     shape('M-10 -14Q-7 -19 -1 -24L1 -24Q6 -20 10 -14L6 -12L-8 -12Z', dress, 1.1);
     shape('M-11 -13Q0 -17 11 -13L12 -11Q0 -14 -12 -11Z', silk, .72);
@@ -201,6 +227,17 @@ export function figure(ctx: CanvasRenderingContext2D, id: string, t: number) {
     shape('M-3 -3L-3 5L3 5L3 -3Z','#7d4051',.55,'#eeb662');
     dot(0,1,1.3,1.7,'#ffd77c',.55);
     dot(3.7,3.5,1.5,1.4,skin,.6);
+  }
+  if (gardener) {
+    ctx.save();
+    ctx.translate(10,3+wave*.6);
+    ctx.rotate(-1.04+wave*.08+swing*1.94);
+    shape('M-7 -1H2V1H-7Z',ink,.6,'#ffce79');
+    shape('M2 -1Q21 0 28 -4Q25 1 2 1Z','#f4ffff',.85,'#686091');
+    shape('M2 0Q20 1 27 -3Q23 2 2 1Z','#96e4ff',0);
+    dot(2,0,1.1,3.6,'#ffcc72',.7);
+    dot(-1,0,1.65,1.55,skin,.5);
+    ctx.restore();
   }
   if (musician) {
     ctx.save();

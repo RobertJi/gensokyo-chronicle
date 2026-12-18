@@ -1,6 +1,8 @@
 import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
 import { createIceFairy } from '../iceFairy';
+import { swordCue } from '../th07/netherworld.ts';
+import { swordField, swordTrace } from '../th07/paint.ts';
 import { musicians } from '../th07/ensemble.ts';
 import { visitDolls, visitPulses } from '../th07/puppetry.ts';
 import { paintBullet, lightTrails, redRay, prismBeam, noteFlash, marionette, pulseLight } from '../th07/paint.ts';
@@ -180,7 +182,7 @@ function shots(c: Script) {
 }
 export function study(id: string, rank: Rank, owner: string, poster = false) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
-  const finale = id.startsWith('th07-') && Number(id.slice(5)) >= 65;
+  const finale = owner === 'prismriver' && Number(id.slice(5)) >= 65;
   const trails = id.startsWith('th07-') ? lightTrails(id) : undefined;
   const path = paths[id + '-' + rank];
   if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
@@ -191,10 +193,23 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     const t = Math.min(seconds, clear), after = seconds - clear;
     const observe = !replay && !poster;
     const boss = c.boss(t);
+    const cue = swordCue(c,t);
     ctx.setTransform(ctx.canvas.width / 432, 0, 0, ctx.canvas.height / 504, 0, 0);
     ctx.clearRect(0, 0, 432, 504);
     ctx.save();
     ctx.globalAlpha = clamp(1 - after * 3);
+    if (cue) {
+      swordField(ctx,t,boss,cue.slow,cue.swing);
+      for (const {p,frame,h} of cue.flares) {
+        const age=(t*30-frame)/10;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.globalAlpha*=.75*(1-age);
+        glow(ctx,26+32*age,palette[h]+'c9');
+        glow(ctx,14+12*age,'#fffaffd9');
+        ctx.restore();
+      }
+    }
     if (id.startsWith('th07-')) snowLights(c, t, (p, radius, alpha) => {
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -261,6 +276,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       ctx.beginPath();
       c.visit(t, (_, color, r, x, y, angle, speed) => {
         if (!speed) return;
+        if (cue?.slow) speed *= .25;
         ctx.moveTo(x, y);
         ctx.lineTo(x - Math.cos(angle) * speed * 0.14, y - Math.sin(angle) * speed * 0.14);
       });
@@ -284,7 +300,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           if (owner === 'cirno') {
             ctx.scale(.55, .55);
             createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
-          } else figure(ctx, players?.[i].owner ?? owner, t + i * 0.4);
+          } else figure(ctx, players?.[i].owner ?? owner, t + i * 0.4, cue?.swing);
           ctx.restore();
         });
       }
@@ -297,7 +313,8 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale, age) => {
       if (length) {
         if (after > 0) return;
-        if (id === 'th07-27') redRay(ctx,x,y,angle,length,r,shape === 'guide');
+        if (cue && shape === 'guide') swordTrace(ctx,x,y,angle,length,scale);
+        else if (id === 'th07-27') redRay(ctx,x,y,angle,length,r,shape === 'guide');
         else if (owner === 'prismriver') {
           prismBeam(ctx,x,y,angle,length,color,finale);
           if (finale) beams.push([x,y,angle,length,color]);
@@ -314,7 +331,8 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       if (!fade || !scale) return;
       if (trails) {
         trails.finish(ctx);
-        paintBullet(ctx, shape, color, r, x, y, angle, scale * fade, kyoto ? age : undefined, owner === 'prismriver');
+        const tint = cue?.slow && shape !== 'ring' && shape !== 'orb' ? 'silver' : color;
+        paintBullet(ctx, shape, tint, r, x, y, angle, scale * fade, kyoto ? age : undefined, owner === 'prismriver' || !!cue);
         if (shape === 'note' && age !== undefined && after < 0) noteFlash(ctx,x,y,color,age);
         return;
       }
@@ -361,6 +379,9 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const sample: Record<string, number> = {
+    'th07-69': 4.35, 'th07-71': 5.16, 'th07-72': 5.12, 'th07-73': 7.94, 'th07-75': 8.88,
+    'th07-76': 8.92, 'th07-77': 6.08, 'th07-79': 6.36, 'th07-81': 8.84, 'th07-83': 9.9,
+    'th07-84': 10.32, 'th07-85': 3.55, 'th07-87': 3.72, 'th07-88': 3.62,
     'th07-45': 5.51, 'th07-47': 5.8, 'th07-49': 4.17, 'th07-51': 2.89, 'th07-52': 4.46,
     'th07-53': 5.04, 'th07-55': 5.2, 'th07-56': 5.05, 'th07-57': 2.85, 'th07-59': 2.3,
     'th07-61': 9.62, 'th07-63': 5.1, 'th07-65': 7.82, 'th07-67': 12.6, 'th07-68': 12.6,

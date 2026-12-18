@@ -1,5 +1,6 @@
 import { names, type Rank, type Script } from './chart.ts';
 import { stopped, rhythm, freezeStart } from './scarlet.ts';
+import { swordCue } from '../th07/netherworld.ts';
 import { coldPhase } from '../th07/snowfield.ts';
 import { sourceURL } from './reference.ts';
 import { phaseAt } from './measuredExtra.ts';
@@ -9,7 +10,7 @@ export function sources(c: Script) {
   const n = c.no;
   if (c.id.startsWith('th07-')) {
     const no = Number(c.id.slice(5));
-    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
+    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
     if (c.clip) links.push(['实机 ' + c.rank[0] + (no >= 45 ? ' · ' + ['左上','右上','左下','右下'][c.d] : '') + ' ↗', sourceURL(c.clip)]);
     return links;
   }
@@ -84,6 +85,12 @@ const badges: Record<number, string[]> = {
   51: ['','','次轮廿四路','次轮廿七路'],
 };
 export function badge(id: string, rank: Rank) {
+  if (id === 'th07-69') return rank === 'Easy' ? '十四瓣' : '十八瓣';
+  if (id === 'th07-73') return rank === 'Easy' ? '疏散碎弹' : '密集碎弹';
+  if (id === 'th07-77') return rank === 'Easy' ? '短列交叉' : '长列交叉';
+  if (id === 'th07-79') return rank === 'Hard' ? '两侧平射' : '增加弹量';
+  if (id === 'th07-81') return rank === 'Easy' ? '慢速红弹' : '快速红弹';
+  if (id === 'th07-85') return rank === 'Easy' ? '疏排鳞弹' : '密排鳞弹';
   if (id === 'th07-45') return rank === 'Easy' ? '单层小弹' : '三层小弹';
   if (id === 'th07-47') return rank === 'Hard' ? '三层鳞弹' : '四层鳞弹';
   if (id === 'th07-49') return rank === 'Easy' ? '蓝弹单发' : '蓝弹双发';
@@ -117,6 +124,13 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
     return note.split('。')[0] + '。';
   }
   if (t >= c.clear && c.clip && !c.survival) return '符卡收取。纸鹤路线和收取时刻由本站模拟。';
+  const cue = swordCue(c,t);
+  if (cue?.slow) {
+    if (c.id === 'th07-79') return '红蓝小弹正在向中线聚拢。等减速结束，再看它们瞄准纸鹤的位置。';
+    if (t > 3) return '樱花浮现，弹幕减速。趁这一段看清弹列之间的缝隙，樱花退去时弹速会恢复。';
+    return '樱花浮现时，妖梦进入减速段。' + note.split('。')[0] + '。';
+  }
+  if (cue?.swing) return '留意妖梦挥剑后留下的白色剑痕。' + note.split('。')[0] + '。';
   if (c.id === 'th07-27' && t % c.clip!.period! < 1.55)
     return '先看人偶下方的细红线。' + (c.d === 2 ? '蓝色小弹沿一个方向飞出。' : '同一个弹源会同时向四个方向放出蓝色小弹。');
   if ((c.id === 'th07-29' || c.id === 'th07-32') && t % c.clip!.period! < 2)

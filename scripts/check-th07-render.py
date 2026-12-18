@@ -132,8 +132,40 @@ def ensemble(page):
     print('合葬光宽、大合葬长弹、两档小环与八臂螺旋强度', width, dims[2:], strength)
 
 
+def swords(page):
+    # P39 lower-right quadrant, after normal speed resumes and just before the cut.
+    cut = capture(page, 76, 'Lunatic', 360)
+    light = cv.cvtColor(cut, cv.COLOR_BGR2GRAY)
+    for y in (72,128,184,240,296):
+        core = light[y-1:y+1,55:330].max(axis=0)
+        assert np.mean(core > 195) > .8, (y, np.mean(core > 195))
+    band = np.median(light[234:247,65:315],axis=1)
+    assert 2 <= np.sum(band > 150) <= 4 and max(band)>205, band
+
+    aimed = capture(page,84,'Lunatic',510)
+    red = ((aimed[:,:,2]>154) & (aimed[:,:,2]-aimed[:,:,1]>45)).astype('uint8')
+    contours = cv.findContours(red,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE)[0]
+    balls = [(w,h) for c in contours for x,y,w,h in [cv.boundingRect(c)]
+             if 17<=w<=26 and 17<=h<=26]
+    assert len(balls)>=6 and np.allclose(np.median(balls,axis=0),(22,22),atol=1.5), balls
+
+    finale = capture(page,88,'Lunatic',216)
+    mask = (finale.min(axis=2)>184).astype('uint8')
+    rings = cv.findContours(mask,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE)[0]
+    diameters = [w for c in rings for x,y,w,h in [cv.boundingRect(c)] if 55<w<66 and abs(w-h)<3]
+    assert len(diameters)==6 and abs(np.median(diameters)-60)<2, diameters
+    tint = []
+    for frame in (267,380):
+        im = capture(page,72,'Lunatic',frame)
+        tint.append(np.median(im[30:415,5:-5,2]-im[30:415,5:-5,1]))
+    assert tint[1]-tint[0] > 32, tint
+    print('五道剑痕、红色中弹、六颗大玉、减速前后色差', np.sum(band>150), np.median(balls,axis=0),
+          np.median(diameters), np.round(tint))
+
+
 def check(page):
     kyoto(page)
+    swords(page)
     ensemble(page)
     red = lambda b, g, r: r-b > 36
     blue = lambda b, g, r: b-r > 28

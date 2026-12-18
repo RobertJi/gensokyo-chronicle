@@ -24,7 +24,7 @@ export const bossSprites = new Map<string, BossSprite>([['cirno', createIceFairy
 export const hasPreview = (card: SpellCard) => !!card.preview && (isChart(card.preview) || bossSprites.has(card.owner));
 
 export function backdrop(card: SpellCard) {
-  if (card.preview?.startsWith('th07-')) return card.stage.startsWith('4') ? 'above-clouds' : card.owner === 'alice' ? 'snowy-forest' : card.owner === 'chen' ? 'mayohiga' : 'snowfield';
+  if (card.preview?.startsWith('th07-')) return card.stage.startsWith('5') ? 'stairway' : card.stage.startsWith('4') ? 'above-clouds' : card.owner === 'alice' ? 'snowy-forest' : card.owner === 'chen' ? 'mayohiga' : 'snowfield';
   if (card.stage.startsWith('Extra')) return 'basement';
   if (card.stage.startsWith('6')) return 'clock-tower';
   return ({

@@ -2,6 +2,7 @@
 Pass paths in order: Easy, Normal, Hard part 2, Lunatic, then Normal final spell (stage 1 only).
 Stage 3 takes one more Hard reference (BV1Ts411x7XR) for the second and third boss spells.
 Stage 4 takes six ENHL videos, parts 27, 29, 31, 33, 34 and 35 in that order.
+Stage 5 takes five ENHL videos, parts 37, 39, 41, 42 and 43.
 Cut clips need their original timestamps. No images are written to the repository.
 """
 import json
@@ -99,11 +100,36 @@ def beam_contrast(field, index):
     return [round(inner-(middle+right)/2), round(outer-(left+middle)/2)]
 
 
-def quartet(im, quadrant, finale_index=None):
+def sword_points(field, part):
+    # Separate circular white cores from touching globe rims and long sword traces.
+    b, g, r = cv.split(field.astype('int16'))
+    core = field.min(2)
+    _, labels, stats, _ = cv.connectedComponentsWithStats((core > 140).astype('uint8'))
+    _, _, w, h, area = stats.T
+    compact = (area >= 3) & (area <= 94) & (w <= 14) & (h <= 14)
+    light = cv.GaussianBlur(core, (3, 3), .6)
+    peaks = (light > 148) & (light == cv.dilate(light, np.ones((5, 5), np.uint8)))
+    peaks &= compact[labels] & (cv.subtract(light, cv.blur(light, (9, 9))) > 42)
+    if part == 41:
+        # High-pass in the direction of the cut removes the long, nearly vertical highlights.
+        peaks = (light > 132) & (light == cv.dilate(light, np.ones((5, 5), np.uint8)))
+        peaks &= (cv.subtract(light, cv.blur(light, (1, 15))) > 48)
+        peaks &= (cv.subtract(light, cv.blur(light, (7, 7))) > 28)
+    if part == 39:
+        red = (r > 143) & (r-g > 54) & (r-b > -49)
+        peaks &= cv.blur(red.astype('float32'), (9, 9)) > .08
+    peaks[:, :3] = peaks[:, 189:] = False
+    dots = cv.connectedComponentsWithStats(peaks.astype('uint8'))[3][1:, 1]
+    return np.histogram(dots, [20, 80, 120, 160, 203])[0].tolist()
+
+
+def quartet(im, quadrant, finale_index=None, part=0):
     # ENHL recording. Each playfield occupies 192 x 224 pixels. Detect peaks on the
     # original grid so interpolation does not turn one highlight into several peaks.
     y, x = 8 + (quadrant // 2) * 240, 16 + (quadrant % 2) * 320
     field = im[y:y+224, x:x+192]
+    if part in (39, 42) or (part == 41 and quadrant < 2):
+        return sword_points(field, part)
     light = cv.cvtColor(field, cv.COLOR_BGR2GRAY)
     blurred = cv.GaussianBlur(light, (3, 3), .6)
     peaks = (blurred == cv.dilate(blurred, np.ones((5, 5), np.uint8)))
@@ -116,8 +142,18 @@ def quartet(im, quadrant, finale_index=None):
     return counts
 
 
+def sword_tint(im, quadrant, part):
+    y, x = 8 + (quadrant // 2) * 240, 16 + (quadrant % 2) * 320
+    field = im[y+15:y+207:3, x+2:x+189:3]
+    # Pink backdrop during slowdown. Ignore the many coloured globe rims on P39.
+    tint = field[:, :, 2].astype('int16') - field[:, :, 1]
+    if part == 39:
+        return int(np.percentile(tint, 10) >= -3)
+    return int(np.median(tint) > 9)
+
+
 def extract(files, stage=1):
-    first, last = {1: (1, 10), 2: (11, 26), 3: (27, 44), 4: (45, 68)}[stage]
+    first, last = {1: (1, 10), 2: (11, 26), 3: (27, 44), 4: (45, 68), 5: (69, 88)}[stage]
     clips = {k: w for k, w in windows.items() if first <= int(k.split('-')[1]) <= last}
     records = {k: {} for k in clips}
     videos = (['BV1Ts411T7CT', 'BV1ta411275Y', 'BV1qo4y1U7Nd', 'BV1yM4y1M72W', 'BV1Yt4y1X7kV']
@@ -126,17 +162,19 @@ def extract(files, stage=1):
         videos.append("BV1Ts411x7XR")
     if stage == 4:
         videos = [27, 29, 31, 33, 34, 35]
+    if stage == 5:
+        videos = [37, 39, 41, 42, 43]
     for video, paths in zip(videos, files, strict=True):
-        keys = [k for k, w in clips.items() if w['part' if stage == 4 else 'video'] == video]
+        keys = [k for k, w in clips.items() if w['part' if stage >= 4 else 'video'] == video]
         for file in paths:
             with av.open(file) as stream:
                 stream.streams.video[0].thread_type = 'AUTO'
                 for frame in stream.decode(video=0):
                     ms = round(frame.time * 1000)
-                    if stage == 4:
+                    if stage >= 4:
                         raw = frame.to_ndarray(format='bgr24')
                         if raw.shape[:2] != (480, 640):
-                            raise ValueError('Stage 4 expects 640 x 480 split-screen footage')
+                            raise ValueError('ENHL recording expects 640 x 480 split-screen footage')
                     for key in keys:
                         w = clips[key]
                         index = round((frame.time - w['start']) * 30)
@@ -144,9 +182,12 @@ def extract(files, stage=1):
                             continue
                         if abs(ms - 1000 * (w['start'] + index / 30)) > 1:
                             raise ValueError(f'{key} timestamp mismatch at {ms}')
-                        if stage == 4:
+                        if stage >= 4:
                             q = ['Easy', 'Normal', 'Hard', 'Lunatic'].index(key.split('-')[-1])
-                            records[key][index] = [ms, *quartet(raw, q, index if video == 35 else None)]
+                            row = quartet(raw, q, index if video == 35 else None, video)
+                            if stage == 5:
+                                row.append(sword_tint(raw, q, video))
+                            records[key][index] = [ms, *row]
                             continue
                         im = field(frame.to_ndarray(format='bgr24'), video)
                         number = int(key.split('-')[1])
@@ -169,7 +210,7 @@ def extract(files, stage=1):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', type=int, choices=[1, 2, 3, 4], default=1)
+    parser.add_argument('--stage', type=int, choices=[1, 2, 3, 4, 5], default=1)
     parser.add_argument('files', nargs='+', help='Use | to join time-preserving segments of one video.')
     args = parser.parse_args()
     extract([arg.split('|') for arg in args.files], args.stage)

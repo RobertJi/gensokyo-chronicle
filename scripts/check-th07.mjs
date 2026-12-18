@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeChart } from '../src/lib/th06/chart.ts';
+import { swordCue } from '../src/lib/th07/netherworld.ts';
 import { musicians } from '../src/lib/th07/ensemble.ts';
 import { visitDolls } from '../src/lib/th07/puppetry.ts';
 import { nextFrame, sourceURL } from '../src/lib/th06/reference.ts';
@@ -9,10 +10,10 @@ import { sources } from '../src/lib/th06/guide.ts';
 import { pcbCases } from './th07-cases.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
-const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json') };
+const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json'), ...read('scripts/th07-stage5.json') };
 const paths = read('src/lib/th07/routes.json');
 const keys = pcbCases().map(({ no, lv }) => no + '-' + lv[0]);
-assert.equal(new Set(keys).size, 68);
+assert.equal(new Set(keys).size, 88);
 assert.deepEqual(Object.keys(samples), keys);
 assert.deepEqual(Object.keys(paths), keys);
 
@@ -34,6 +35,7 @@ function frame(c, t) {
     x /= 1.125;
     y /= 1.125;
     if (length || shape === 'beam' || x < 5 || x >= 379 || y < 40 || y >= 406) return;
+    if (no >= 73 && no <= 76 && shape === 'ring') return;
     if (no >= 45) {
       // 四格原片每个场地缩为一半。按一个局部极大值窗口合并紧贴的亮点。
       const size = 8;
@@ -127,6 +129,68 @@ function verifyFinale(c, recorded) {
   assert.ok(rate(26) > 120 && rate(13) < 60);
 }
 
+function verifySwords(c, recorded) {
+  const no = Number(c.id.slice(5));
+  const shots = (frame, type, color) => {
+    const out = [];
+    c.visit(frame/30, (kind,hue,r,x,y,a,v,length) => {
+      if (kind === type && (!color || hue === color)) out.push({x:x/1.125,y:y/1.125,a,v:v/1.125,length});
+    });
+    return out;
+  };
+  // 用实际逐帧背景换色定位减速。压缩会使交界处的少数帧不易分辨。
+  const flags = recorded.map((row,i) => Number(swordCue(c,i/30).slow > 0));
+  const differences = flags.map((flag,i) => flag !== recorded[i][4]);
+  assert.ok(differences.filter(Boolean).length <= 7, c.id + ' 减速窗口偏移');
+  for (let i=0; i<flags.length; i++) {
+    if (differences[i]) assert.ok(flags.slice(Math.max(0,i-4),i+5).includes(recorded[i][4]));
+  }
+  assert.equal(c.duration,30);
+  assert.ok(sources(c)[1][0].includes(['左上','右上','左下','右下'][c.d]));
+
+  if (no < 73) {
+    assert.equal(shots(79,'guide')[0].y,[120,120,184,248][c.d]);
+    assert.equal(shots(89,'arrow').length,0);
+    assert.equal(shots(108,'arrow').length,17*[14,18,20,24][c.d]);
+    assert.ok((c.boss(2).x-216)*(c.boss(3).x-216)<0);
+  } else if (no < 77) {
+    const heights = shots(180,'guide').map(p=>p.y);
+    assert.deepEqual(heights,[[184],[184],[120,184,248],[72,128,184,240,296]][c.d]);
+    const before = shots(197,'ring'), after = shots(203,'ring');
+    assert.ok(before.length>after.length && after.length>0);
+    assert.equal(shots(197,'orb').length,0);
+    assert.ok(shots(207,'orb').length>=(c.d>1 ? 180:50));
+    const cut = swordCue(c,199/30).flares;
+    assert.ok(cut.length && cut.every(({p}) => heights.some(y => Math.abs(p.y/1.125-y) <= 40)));
+  } else if (no === 77) {
+    const lanes = shots(112,'guide').map(p=>p.x);
+    assert.deepEqual(lanes,[320,288,256,224,192,160,128,96,64,32]);
+    for (const hue of ['green','blue']) {
+      const points = shots(170,'grain',hue);
+      assert.ok(points.length > 60);
+      assert.ok(points.every(p => Math.sin(p.a)*(hue==='green'?-1:1)>0));
+    }
+  } else if (no === 79) {
+    assert.ok(shots(86,'orb','blue').every(p=>Math.cos(p.a)>0));
+    assert.ok(shots(86,'orb','red').every(p=>Math.cos(p.a)<0));
+    const frame = c.d===2?250:251;
+    const p=c.point(frame/30);
+    const aimed=shots(frame,'orb').filter(q=>Math.sin(q.a)>.1);
+    assert.ok(aimed.length>10 && aimed.every(q=>
+      Math.cos(q.a-Math.atan2(p.y/1.125-q.y,p.x/1.125-q.x)) > .997));
+  } else if (no < 85) {
+    assert.equal(shots(55,'guide')[0].y,432);
+    assert.ok(shots(195,'grain').length>10);
+    assert.equal(shots(205,'orb','red').length,0);
+    assert.equal(shots(208,'orb','red')[0].v,[90,162,174,300][c.d]);
+  } else {
+    assert.equal(shots(69,'arrow').length,0);
+    assert.equal(shots(74,'ring','red').length,c.d===3?3:0);
+    assert.equal(shots(91,'ring','red').length,c.d===3?6:0);
+    assert.ok(shots(104,'arrow').length > 300);
+  }
+}
+
 function distinctions(c) {
   const shots = (t, keep) => {
     const out = [];
@@ -141,7 +205,7 @@ function distinctions(c) {
     return points;
   };
   const no = Number(c.id.slice(5));
-  if (no >= 45) {
+  if (no >= 45 && no < 69) {
     const count = (t, shape, color) => shots(t, (k,h) => k === shape && (!color || h === color)).length;
     const cast = musicians(c,0);
     if (no < 49 || no >= 61) {
@@ -366,7 +430,7 @@ for (const key of keys) {
   const clip = c.clip;
   assert.ok(clip?.period > 0 && clip.seconds > clip.period);
   assert.equal(sources(c)[1][1], sourceURL(clip));
-  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 45 ? 4 : Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
+  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 69 ? 5 : Number(c.id.slice(5)) >= 45 ? 4 : Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
   assert.equal(samples[key].length, clip.frames[0]);
   let t = 0;
   const recorded = [], rendered = [];
@@ -383,7 +447,8 @@ for (const key of keys) {
   const end = Math.round(clip.period * 30) + 1;
   const first = verifyDensity(recorded.slice(0, end), rendered.slice(0, end), key);
   const all = verifyDensity(recorded, rendered, key);
-  if (Number(c.id.slice(5)) >= 65) verifyFinale(c, recorded);
+  if ([65,67,68].includes(Number(c.id.slice(5)))) verifyFinale(c, recorded);
+  if (Number(c.id.slice(5)) >= 69) verifySwords(c, recorded);
   distinctions(c);
   console.log(key, recorded.length, '帧，首轮全场 / 中下场', first, '全部取样', all);
 }

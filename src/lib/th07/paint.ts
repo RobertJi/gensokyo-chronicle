@@ -257,7 +257,7 @@ export function paintBullet(ctx: Pen, shape: Shape, color: Hue, r: number,
     x: number, y: number, angle: number, scale: number, kyotoAge?: number, pale = false) {
   if (shape === 'ring') {
     const w = 34*unit*scale;
-    ctx.drawImage(violetGlobe(),x-w,y-w,2*w,2*w);
+    ctx.drawImage(globe(color),x-w,y-w,2*w,2*w);
     return;
   }
   const image = sprite(shape, color, r >= 9, pale || kyotoAge !== undefined);
@@ -366,19 +366,21 @@ export function lightTrails(id: string) {
 }
 
 // 大玉的暗心仍能透出背景。白边约 10 像素，和普通小圆弹的亮芯方向相反。
-function violetGlobe() {
-  const key = 'violet-globe';
+function globe(color:Hue) {
+  const key = 'globe-'+color;
   let image = sprites.get(key);
   if (image) return image;
   image = document.createElement('canvas');
   image.width = image.height = 204;
   const pen = image.getContext('2d')!;
   const fill = pen.createRadialGradient(102,102,0,102,102,102);
-  for (const [radius,color] of [
-    [0,'#06002ca8'],[.26,'#0c025bc4'],[.39,'#3702afdf'],[.49,'#8162fdf6'],
+  const red = color === 'red';
+  for (const [radius,tint] of [
+    [0,red ? '#400514be':'#06002ca8'],[.26,red ? '#790c18df':'#0c025bc4'],
+    [.39,red ? '#bd1637f0':'#3702afdf'],[.49,red ? '#ff7777':'#8162fdf6'],
     [.59,'#e4e0ff'],[.72,'#ffffff'],[.85,'#fffaff'],[.88,'#eee9ff'],
     [.908,'#150a2a99'],[1,'#24074f00'],
-  ] as const) fill.addColorStop(radius,color);
+  ] as const) fill.addColorStop(radius,tint);
   pen.fillStyle = fill;
   pen.fillRect(0,0,204,204);
   sprites.set(key,image);
@@ -449,6 +451,102 @@ export function marionette(ctx: Pen, hue: Hue, age: number, x: number, y: number
     ctx.globalAlpha *= flash;
     ctx.lineWidth = 2;
     ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// 妖梦的斩痕只作预告。白芯比外缘窄，斩击与出弹共用同一段坐标。
+export function swordTrace(ctx:Pen,x:number,y:number,a:number,length:number,opacity:number) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(a);
+  ctx.globalAlpha*=opacity;
+  const g=ctx.createLinearGradient(0,-10,0,10);
+  for (const [t,color] of [[0,'#81c6ff00'],[.32,'#97baff66'],[.42,'#bbcfffaa'],
+    [.47,'#fdfafffa'],[.53,'#fffffffa'],[.58,'#d8deffbd'],[.68,'#b594ff66'],[1,'#b797f300']] as const)
+    g.addColorStop(t,color);
+  ctx.fillStyle=g;
+  ctx.fillRect(0,-10,length,20);
+  ctx.restore();
+}
+
+export function swordField(ctx:Pen,t:number,boss:XY,slow:number,swing:number) {
+  ctx.save();
+  if(slow>0) {
+    ctx.globalAlpha*=slow;
+    const wash=ctx.createRadialGradient(boss.x,boss.y,28,boss.x,boss.y,540);
+    wash.addColorStop(0,'#6e2347cc');
+    wash.addColorStop(.5,'#510d36db');
+    wash.addColorStop(1,'#2e092bdc');
+    ctx.fillStyle=wash;
+    ctx.fillRect(0,0,432,504);
+    // 慢镜里的樱花是背景纹样，与带白芯的鳞弹保持明暗差。
+    ctx.fillStyle='#ef809725';
+    for(let i=0;i<80;i++) {
+      ctx.save();
+      ctx.translate((i%9)*57+(Math.floor(i/9)%2)*28-24,
+        (Math.floor(i/9)*67+t*9)%595-35);
+      ctx.rotate(i*.32+t*.26);
+      ctx.beginPath();
+      for(let j=0;j<5;j++) {
+        ctx.rotate(Math.PI*.4);
+        ctx.moveTo(0,0);
+        ctx.bezierCurveTo(-7,-8,-5,-16,-2,-18);
+        ctx.lineTo(0,-15);
+        ctx.lineTo(2,-18);
+        ctx.bezierCurveTo(5,-16,7,-8,0,0);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.translate(boss.x,boss.y);
+  ctx.rotate(t*(slow?.32:1.22));
+  const radius=156+Math.sin(t*3)*4;
+  const halo=ctx.createRadialGradient(0,0,radius-20,0,0,radius+12);
+  halo.addColorStop(0,'#b5ebff00');
+  halo.addColorStop(.59,'#e8edff66');
+  halo.addColorStop(.64,'#fffaffc9');
+  halo.addColorStop(.72,'#dbdcff58');
+  halo.addColorStop(1,'#b4ddff00');
+  ctx.globalAlpha*=.38+.54*slow;
+  ctx.fillStyle=halo;
+  ctx.fillRect(-174,-174,348,348);
+  ctx.strokeStyle='#fffaff9c';
+  ctx.lineWidth=1.25;
+  ctx.beginPath();
+  ctx.arc(0,0,radius-6,0,2*Math.PI);
+  ctx.stroke();
+  for(let i=0;i<24;i++) {
+    ctx.rotate(Math.PI/12);
+    ctx.beginPath();
+    ctx.moveTo(radius-8,0);
+    ctx.lineTo(radius-19,4);
+    ctx.lineTo(radius-12,-3);
+    ctx.stroke();
+  }
+  if(slow) {
+    ctx.fillStyle='#ffdfff80';
+    for(let i=0;i<7;i++) {
+      ctx.rotate(Math.PI*2/7);
+      ctx.beginPath();
+      ctx.moveTo(8,0);
+      ctx.quadraticCurveTo(35,-24,83,-5);
+      ctx.quadraticCurveTo(58,-3,55,7);
+      ctx.quadraticCurveTo(31,-2,8,0);
+      ctx.fill();
+    }
+  }
+  if(swing) {
+    ctx.globalAlpha=swing;
+    ctx.fillStyle='#e5faffce';
+    ctx.rotate(swing*2.5);
+    ctx.beginPath();
+    ctx.arc(0,0,67,-2.2,.8);
+    ctx.quadraticCurveTo(93,-59,-39,-54);
+    ctx.fill();
   }
   ctx.restore();
 }

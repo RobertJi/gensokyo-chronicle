@@ -5,6 +5,7 @@ import { library } from './library.ts';
 import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
+import { swordplay } from '../th07/netherworld.ts';
 import { ensemble } from '../th07/ensemble.ts';
 import { puppetry } from '../th07/puppetry.ts';
 import { mayohiga } from '../th07/mayohiga.ts';
@@ -125,7 +126,8 @@ function timeline(id: string, rank: Rank, path: Path) {
 export function makeChart(id: string, rank: Rank, path: Path) {
   const chart = timeline(id, rank, path);
   const n = chart.no;
-  if (id.startsWith('th07-') && Number(id.slice(5)) >= 45) ensemble(chart);
+  if (id.startsWith('th07-') && Number(id.slice(5)) >= 69) swordplay(chart);
+  else if (id.startsWith('th07-') && Number(id.slice(5)) >= 45) ensemble(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 27) puppetry(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 11) mayohiga(chart);
   else if (id.startsWith('th07-')) snowfield(chart);
