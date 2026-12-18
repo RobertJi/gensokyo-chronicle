@@ -149,6 +149,16 @@ def swords(page):
              if 17<=w<=26 and 17<=h<=26]
     assert len(balls)>=6 and np.allclose(np.median(balls,axis=0),(22,22),atol=1.5), balls
 
+    # P42 at 14.883 s. Check visible cores on the centre ray and the right
+    # wing, including its inward turn. Positions interpolate frames 296 and 297.
+    fan = capture(page,84,'Lunatic',593)
+    middle = [(51,149),(49,170),(47,189),(45,208),(43,225),(41,241),(40,256),(38,282)]
+    wing = [(79,140),(92,158),(102,175),(111,192),(118,208),(124,223),(129,238),
+            (131,252),(134,265),(135,278),(134,299),(130,318)]
+    for row in [middle,wing]:
+        hits = [fan[y-2:y+3,x-2:x+3].min(axis=2).max() > 196 for x,y in row]
+        assert sum(hits) >= len(row)-1, (row,hits)
+
     finale = capture(page,88,'Lunatic',216)
     mask = (finale.min(axis=2)>184).astype('uint8')
     rings = cv.findContours(mask,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE)[0]

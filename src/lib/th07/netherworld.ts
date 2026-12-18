@@ -245,17 +245,31 @@ function attachment(c:Script,s:Score) {
 }
 
 // 最下方横斩留下冰白色米弹，向上升起。每次齐射只在起手时读取一次自机位置。
+// P42 四个分屏的出弹中心。坐标以 384 × 448 计，纸鹤的走位单独决定每轮朝向。
+const humanSword = [
+  {wave:57, open:22, count:7, radius:34, speed:1.1, pitch:12.2, step:.37, drop:.34, tip:100.7, tipSpeed:3.15,
+    centers:[[122,48],[201,90],[130,47],[48,83],[133,53],[48,83],[125,47],[214,63],[129,92],[64,48],[154,74],[78,48]]},
+  {wave:62, open:26, count:12, radius:36, speed:1.08, pitch:13.9, step:.41, drop:.41, tip:146.8, tipSpeed:5.38,
+    centers:[[136,76],[55,47],[138,81],[56,48],[147,51],[68,90],[139,47],[64,99],[138,44],[86,100],[153,73]]},
+  {wave:62, open:26, count:12, radius:36.45, speed:1.065, pitch:15.2, step:.45, drop:.45, tip:158.1, tipSpeed:5.83,
+    centers:[[113,47],[198,77],[120,47],[209,49],[138,104],[70,52],[136,107],[226,101],[145,54],[238,84],[141,82]]},
+  {wave:66, open:30, count:16, radius:38, speed:1.05, pitch:21.55, step:.61, drop:.616, tip:231, tipSpeed:10,
+    centers:[[130,61],[53,110],[140,85],[70,47],[156,76],[74,48],[162,86],[65,82],[131,48],[212,87]]},
+];
+
 function enlightenment(c:Script,s:Score) {
-  const d=c.d;
-  const points=[xy(54,50),xy(122,52),xy(d%2 ? 47:208,66),xy(123,48),xy(64,65),xy(165,46)];
-  const wave=[57,62,62,65][d];
-  const locations=(i:number)=>points[1+i%(points.length-1)];
+  const d=c.d, fan=humanSword[d], start=183;
+  // 让蓄力过程与匀速段在弹列前端连续相接。
+  const lead=9.5, reachAtOpen=fan.tip+(fan.open-47)*fan.tipSpeed;
+  const exponent=(fan.open-lead)*fan.tipSpeed/reachAtOpen;
+  const points=fan.centers.map(([x,y])=>xy(x,y));
+  const locations=(i:number)=>points[i%points.length];
   c.motion(t=>{
     const f=t*30;
     if(f<52)return mix(xy(323,392),xy(52,392),ease((f-48)/4));
-    if(f<153)return mix(xy(52,392),points[0],ease((f-52)/101));
-    if(f<190)return mix(points[0],points[1],ease((f-153)/34));
-    const n=(f-190)/wave, i=Math.floor(n);
+    if(f<153)return mix(xy(52,392),xy(54,50),ease((f-52)/101));
+    if(f<start)return mix(xy(54,50),points[0],ease((f-153)/(start-153)));
+    const n=(f-start)/fan.wave, i=Math.floor(n);
     return mix(locations(i),locations(i+1),ease((n%1-.46)/.51));
   });
   s.mark(49,30*c.clear,xy(0,432),0,384);
@@ -266,19 +280,40 @@ function enlightenment(c:Script,s:Score) {
     if(d>0 && c.random()<d*.21)
       s.bullet(s.seconds(f),xy(c.random()*384,432),-pi/2,54+c.random()*12,'silver','grain',10,.92);
   }
-  for(let first=190;first<30*c.clear;first+=wave) {
+  for(let first=start;first<30*c.clear;first+=fan.wave) {
     const p=c.boss(first/30), aim=towards(p,c.target(first/30));
-    for(let j=0;j<9;j++)s.flash(first+2*j,p,'red');
-    const gap=[36,27,27,22][d]*deg;
-    for(const a of [aim-gap,aim,aim+gap,aim-pi/2,aim+pi/2]) {
-      const n=[9,12,13,15][d];
-      for(let j=0;j<n;j++) {
-        const f=first+16+j*[2.75,1.93,1.85,1.54][d];
-        const dir=a+(j/n-.5)*[.08,.13,.19,.32][d];
-        const q=at(p,dir,15);
-        const v=[90,162,174,300][d]*(1-.29*j/n);
-        s.bullet(s.seconds(f),q,dir,v,'red','orb',7,1.87);
+    // 六列直射先展开。另三列共用这次瞄准，中列笔直，两翼从根部到尖端逐颗内收。
+    // 在起手后第 47 帧量半径，按相邻帧的位移反推出弹时的位置。最前一颗单独测量。
+    for(let j=0;j<fan.count;j++) {
+      const tip=j===fan.count-1;
+      const radius=tip ? fan.tip : fan.radius+j*(fan.pitch-fan.drop*j);
+      const speed=tip ? fan.tipSpeed : fan.speed+j*fan.step;
+      const spread=(45-1.5*j)*deg;
+      function launch(angle:number,upper:boolean) {
+        const open=fan.open-(upper?lead:0);
+        const end=s.seconds(first+open);
+        const reach=radius+(fan.open-47)*speed;
+        // 六列先从同一颗亮芯中展开。下面三列在光团散开时才露出。
+        const begin=s.seconds(first+(upper?0:open-1.5));
+        s.span(begin,end,(time,paint)=>{
+          if(time<begin || time>=end)return;
+          const age=time-begin, ratio=age/(end-begin);
+          const r=upper ? reach*ratio**exponent
+            : reach-(end-time)*30*speed;
+          const q=at(p,angle,r);
+          paint('orb','red',5,q.x,q.y,angle,speed*30*unit,0,1.87*(upper?1:ease(ratio)),age);
+        });
+        s.bullet(end,at(p,angle,reach),angle,speed*30,'red','orb',14,1.87);
       }
+      for(let k=0;k<6;k++) launch(aim+(105+k*30)*deg,true);
+      for(const a of [aim-spread,aim,aim+spread])launch(a,false);
+    }
+    // 蓄力光先聚在剑尖，接着分为三团，沿各列前端散去。
+    const angle=(45-1.5*(fan.count-1))*deg;
+    for(let f=0;f<fan.open-2;f+=2) {
+      const r=fan.tip+(f-47)*fan.tipSpeed;
+      if (r<=0) s.flash(first+f,p,'red');
+      else for(const a of [aim-angle,aim,aim+angle]) s.flash(first+f,at(p,a,r),'red');
     }
   }
 }

@@ -184,6 +184,7 @@ function shots(c: Script) {
 export function study(id: string, rank: Rank, owner: string, poster = false) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
   const finale = owner === 'prismriver' && Number(id.slice(5)) >= 65;
+  const humanSword = ['th07-81','th07-83','th07-84'].includes(id);
   const trails = id.startsWith('th07-') ? lightTrails(id) : undefined;
   const path = paths[id + '-' + rank];
   if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
@@ -202,13 +203,21 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     if (owner === 'yuyuko') blossomField(ctx,c,t);
     if (cue) {
       swordField(ctx,t,boss,cue.slow,cue.swing);
-      for (const {p,frame,h} of cue.flares) {
+      if (!humanSword) drawFlares();
+    }
+    function drawFlares() {
+      for (const {p,frame,h} of cue?.flares ?? []) {
         const age=(t*30-frame)/10;
         ctx.save();
         ctx.translate(p.x,p.y);
         ctx.globalAlpha*=.75*(1-age);
-        glow(ctx,26+32*age,palette[h]+'c9');
-        glow(ctx,14+12*age,'#fffaffd9');
+        if (humanSword) {
+          glow(ctx,78-30*age,'#fc3444ff');
+          glow(ctx,57-27*age,'#ffe5ddff');
+        } else {
+          glow(ctx,26+32*age,palette[h]+'c9');
+          glow(ctx,14+12*age,'#fffaffd9');
+        }
         ctx.restore();
       }
     }
@@ -312,8 +321,10 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       }
     };
     // 连线先于弹体绘制。三姐妹站在光束前方，飞过的弹体仍能遮住人物。
-    let bossDrawn = kyoto && !poster;
+    let bossDrawn = (kyoto || humanSword) && !poster;
     if (bossDrawn) drawBoss();
+    // 人界剑一组的蓄力光遮住剑尖，弹列从红光中展开。
+    if (humanSword) drawFlares();
     light(false);
     const beams: [number,number,number,number,Hue][] = [];
     const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale, age) => {
@@ -419,8 +430,8 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
     'th07-102': 4.67, 'th07-103': 4.93, 'th07-104': 5.26, 'th07-105': 2.74,
     'th07-109': 11.4, 'th07-113': 2.86,
     'th07-69': 4.35, 'th07-71': 5.16, 'th07-72': 5.12, 'th07-73': 7.94, 'th07-75': 8.88,
-    'th07-76': 8.92, 'th07-77': 6.08, 'th07-79': 6.36, 'th07-81': 8.84, 'th07-83': 9.9,
-    'th07-84': 10.32, 'th07-85': 3.55, 'th07-87': 3.72, 'th07-88': 3.62,
+    'th07-76': 8.92, 'th07-77': 6.08, 'th07-79': 6.36, 'th07-81': 7.96, 'th07-83': 7.76,
+    'th07-84': 9.88, 'th07-85': 3.55, 'th07-87': 3.72, 'th07-88': 3.62,
     'th07-45': 5.51, 'th07-47': 5.8, 'th07-49': 4.17, 'th07-51': 2.89, 'th07-52': 4.46,
     'th07-53': 5.04, 'th07-55': 5.2, 'th07-56': 5.05, 'th07-57': 2.85, 'th07-59': 2.3,
     'th07-61': 9.62, 'th07-63': 5.1, 'th07-65': 7.82, 'th07-67': 12.6, 'th07-68': 12.6,

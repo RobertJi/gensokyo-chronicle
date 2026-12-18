@@ -95,7 +95,7 @@ export function badge(id: string, rank: Rank) {
   if (id === 'th07-73') return rank === 'Easy' ? '疏散碎弹' : '密集碎弹';
   if (id === 'th07-77') return rank === 'Easy' ? '短列交叉' : '长列交叉';
   if (id === 'th07-79') return rank === 'Hard' ? '两侧平射' : '增加弹量';
-  if (id === 'th07-81') return rank === 'Easy' ? '慢速红弹' : '快速红弹';
+  if (id === 'th07-81') return rank === 'Easy' ? '每列七颗' : '每列十二颗';
   if (id === 'th07-85') return rank === 'Easy' ? '疏排鳞弹' : '密排鳞弹';
   if (id === 'th07-45') return rank === 'Easy' ? '单层小弹' : '三层小弹';
   if (id === 'th07-47') return rank === 'Hard' ? '三层鳞弹' : '四层鳞弹';

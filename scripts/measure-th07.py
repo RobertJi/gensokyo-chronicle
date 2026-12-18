@@ -123,6 +123,21 @@ def sword_points(field, part):
     return np.histogram(dots, [20, 80, 120, 160, 203])[0].tolist()
 
 
+def sword_red_centers(field):
+    # P42. Keep isolated white cores with a red rim. Use the original half-size
+    # grid for segmentation, then report pixel centres in the 384 x 448 field.
+    b, g, r = cv.split(field.astype('float32'))
+    core = ((r > 122) & (g >= 118) & (b > 116)).astype('uint8')
+    _, _, stats, centers = cv.connectedComponentsWithStats(core)
+    rim = ((r > 116) & (r-g > 45) & (r-b > 45)).astype('float32')
+    w, h, area = stats[:, 2:].T
+    x, y = centers.round().astype(int).T
+    keep = (w > 2) & (h > 2) & (w < 11) & (h < 11) & (area >= 8)
+    keep &= cv.blur(rim, (13, 13))[y, x] > .162
+    points = np.rint(2*centers[keep]+1).astype(int)
+    return [[x, y] for x, y in points.tolist() if 10 < x < 374 and 38 < y < 410]
+
+
 def blossom_density(field, part):
     # White borders overlap for several frames when butterflies and large orbs emerge.
     # Count the area covered by light, so a single rim is not treated as many bullets.
@@ -146,7 +161,10 @@ def quartet(im, quadrant, finale_index=None, part=0):
     if part >= 45:
         return blossom_density(field, part)
     if part in (39, 42) or (part == 41 and quadrant < 2):
-        return sword_points(field, part)
+        counts = sword_points(field, part)
+        if part == 42:
+            counts.append(sword_red_centers(field))
+        return counts
     light = cv.cvtColor(field, cv.COLOR_BGR2GRAY)
     blurred = cv.GaussianBlur(light, (3, 3), .6)
     peaks = (blurred == cv.dilate(blurred, np.ones((5, 5), np.uint8)))
@@ -205,7 +223,7 @@ def extract(files, stage=1):
                             q = ['Easy', 'Normal', 'Hard', 'Lunatic'].index(key.split('-')[-1])
                             row = quartet(raw, q, index if video == 35 else None, video)
                             if stage == 5:
-                                row.append(sword_tint(raw, q, video))
+                                row.insert(4, sword_tint(raw, q, video))
                             records[key][index] = [ms, *row]
                             continue
                         im = field(frame.to_ndarray(format='bgr24'), video)

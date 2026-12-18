@@ -69,7 +69,14 @@ function testStudy(c) {
   }
 }
 const start = { x: 216, y: 432 };
-function goal(id, t, boss) {
+function goal(id, t, boss, rank) {
+  // P42 开场靠左引出第一组红弹，随后沿下半场横移。具体走位由避弹计算决定。
+  if (['th07-81','th07-83','th07-84'].includes(id)) {
+    const angle = Math.PI * (t<6 ? (t-6)/12 : Math.max(0,t-9.3)/6.2);
+    const fast = rank === 'Hard' || rank === 'Lunatic';
+    const bait = fast && (Math.abs(t-6.1) < .16 || Math.abs(t-8.2) < .21);
+    return { x: 216-200*Math.cos(angle), y: {Easy:432, Normal:344, Hard:336, Lunatic:360}[rank], bait };
+  }
   // 墨染樱的蝶弹在起手时取向。沿底部左右引弹，让纸鹤从两侧交替折返。
   if (id === 'th07-109') return { x: 216 + 135*Math.sin((t-1)*Math.PI/4.7), y: 430 };
   if (id === '59') return polar(mazeCenter, gate(Math.max(0.6, t - 0.8)), 129);
@@ -145,7 +152,7 @@ function solve(c, margin, prefix, fixed, penalties, hz) {
   const last = Math.round(c.clear * hz);
   for (let j = fixed + 1; j <= last; j++) {
     const t = j / hz;
-    const q = goal(c.id, t, c.boss(t));
+    const q = goal(c.id, t, c.boss(t), c.rank);
     const hold = stopped(c, t) || stopped(c, (j - 1) / hz);
     const next = new Float32Array(size).fill(Infinity);
     const from = new Int16Array(size);
@@ -170,7 +177,7 @@ function solve(c, margin, prefix, fixed, penalties, hz) {
       }
       if (min === Infinity) continue;
       ok = true;
-      next[i] = min + block[i] + (X(i) - q.x) ** 2 * (special ? 0.0008 : 0.00014)
+      next[i] = min + block[i] + (X(i) - q.x) ** 2 * (q.bait ? 0.005 : special ? 0.0008 : 0.00014)
         + (Y(i) - q.y) ** 2 * (special ? 0.0008 : 0.00029);
       from[i] = a;
     }
@@ -191,7 +198,7 @@ function simplify(path) {
     p[1] * 2 !== path[i - 1][1] + path[i + 1][1] || p[2] * 2 !== path[i - 1][2] + path[i + 1][2]);
 }
 function search(id, rank) {
-  const initial = goal(id, 0, start);
+  const initial = goal(id, 0, start, rank);
   const origin = [0, Math.round(initial.x / 8) * 8, Math.round(initial.y / 8) * 8];
   let failure;
   const penalties = [];

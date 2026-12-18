@@ -154,6 +154,48 @@ function verifyFinale(c, recorded) {
   assert.ok(rate(26) > 120 && rate(13) < 60);
 }
 
+// P42 四个分屏的红色中弹。按演示中实际的纸鹤位置取向，比较原片可辨的白芯。
+function verifyRedFan(c, recorded, shots) {
+  const d=c.d, count=[7,12,12,16][d];
+  const errors=[], end=Math.round(c.clip.period*30);
+  for(let f=196;f<recorded.length;f++) {
+    const model=shots(f,'orb','red');
+    const distances=recorded[f][5].map(([x,y])=>
+      Math.min(...model.map(p=>Math.hypot(p.x-x,p.y-y))));
+    errors.push(...distances);
+    if(d===3 && f===296) {
+      // 第二轮同时能看见第一轮留下的弧线，单看数量很容易漏掉一组。
+      assert.ok(distances.filter(e=>e<=5).length>=47,'俗谛常住第二轮弹列错位');
+    }
+    if(f===end || f===recorded.length-1) {
+      const median=errors.sort((a,b)=>a-b)[Math.floor(errors.length/2)];
+      const close=errors.filter(e=>e<=5).length/errors.length;
+      console.log(c.rank, f, '帧处累计',errors.length,'个红弹亮芯，最近弹心距离中位数',median.toFixed(2),'px，5 px 内占比',close.toFixed(3));
+      assert.ok(errors.length>3500 && median<3.2 && close>(f===end ? .78 : .7),c.id+' 红弹阵形偏离原片');
+    }
+  }
+
+  // 检查起手、六条直线及下方三列，避免漏列和左右同向弯折。
+  const origin=c.boss(183/30), crane=c.point(183/30);
+  const axis=Math.atan2(crane.y-origin.y,crane.x-origin.x);
+  const bearing=({a})=>Math.atan2(Math.sin(a-axis),Math.cos(a-axis))*180/Math.PI;
+  assert.equal(shots(182,'orb','red').length,0);
+  const early=shots(195,'orb','red');
+  assert.equal(early.length,6*count);
+  for (const a of [-165,-135,-105,105,135,165])
+    assert.equal(early.filter(p=>Math.abs(bearing(p)-a)<.01).length,count);
+  const lower=shots(218,'orb','red').filter(p=>Math.abs(bearing(p))<60);
+  assert.equal(lower.length,3*count);
+  const middle=lower.filter(p=>Math.abs(bearing(p))<.01);
+  assert.equal(middle.length,count);
+  assert.ok(Math.abs(Math.max(...middle.map(p=>p.v))-[94.5,161.4,174.9,300][d])<.1);
+  for(const side of [-1,1]) {
+    const wing=lower.filter(p=>side*bearing(p)>1).sort((a,b)=>a.v-b.v);
+    assert.equal(wing.length,count);
+    wing.forEach((p,i)=>assert.ok(Math.abs(side*bearing(p)-(45-1.5*i))<.1));
+  }
+}
+
 function verifySwords(c, recorded) {
   const no = Number(c.id.slice(5));
   const shots = (frame, type, color) => {
@@ -206,8 +248,7 @@ function verifySwords(c, recorded) {
   } else if (no < 85) {
     assert.equal(shots(55,'guide')[0].y,432);
     assert.ok(shots(195,'grain').length>10);
-    assert.equal(shots(205,'orb','red').length,0);
-    assert.equal(shots(208,'orb','red')[0].v,[90,162,174,300][c.d]);
+    verifyRedFan(c,recorded,shots);
   } else {
     assert.equal(shots(69,'arrow').length,0);
     assert.equal(shots(74,'ring','red').length,c.d===3?3:0);
