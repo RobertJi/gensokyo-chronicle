@@ -133,54 +133,76 @@ function fasting(c:Script,s:Score) {
   });
 }
 
-// 楼观剑横斩。大玉沿螺旋离开画面上沿，只有被刀痕切到的那几颗改为散弹。
+// P39 的大玉从 (192,32) 出发。同一条半径上有快慢两串，先顺向扫过，再反向卷回。
 function crossing(c:Script,s:Score) {
-  const d=c.d, origin=xy(192,0), levels=[[184],[184],[120,184,248],[72,128,184,240,296]][d];
+  const d=c.d, origin=xy(192,32), levels=[[184],[184],[120,184,248],[72,128,184,240,296]][d];
   const flank=(i:number)=>xy(i%2?48:336,184);
+  const cuts=s.motion.slows.map(([,end])=>end+29);
   c.motion(t=>{
     const f=t*30,i=Math.floor(f/210);
     const p=mix(flank(i+1),flank(i),ease((f-(170+i*210))/5));
     return i===0?mix(xy(192,68),p,ease((f-18)/59)):p;
   });
-  for(const [,end] of s.motion.slows) {
+  s.motion.slows.forEach(([,end],i)=>{
     s.motion.cuts.push(end);
-    for(const h of levels) s.mark(end,end+28,xy(0,h),0,384);
-  }
-  const speed=[120,132,153,180][d];
-  const emit=(t:number,a:number,v:number)=>{
-    let life=9;
-    for(const [,end] of s.motion.slows) {
-      const frame=end+26, age=s.seconds(frame)-t;
-      if(age<0 || age>=life) continue;
-      const q=at(origin,a,v*age);
-      if(q.x< -25 || q.x>457) continue;
-      const h=levels.reduce((p,y)=>Math.abs(y-q.y/unit)<Math.abs(p-q.y/unit)?y:p);
-      if(Math.abs(h-q.y/unit)>40) continue;
-      life=age;
-      const hue=h===184?'red':'rose';
-      s.flash(frame,q,hue);
-      const n=[13,16,18,17][d];
-      // 先闪光，再从原弹心放出碎弹。七个录像采样间隔中不会凭空产生新的判定。
-      const phase=c.random()*tau;
-      for(let i=0;i<n;i++) {
-        const angle=phase+tau*i/n+c.spread(.35);
-        const w=[34,34,38,30][d]+c.random()*44;
-        s.bullet(s.seconds(frame+7),q,angle,w,hue,'orb',9,1.18);
-      }
-    }
-    s.bullet(t,origin,a,v,'violet','ring',life);
-  };
-  s.motion.slows.forEach(([,end],wave)=>{
-    const impact=s.seconds(end+26);
-    for(let j=0;j<17;j++) {
-      const a=(10+j*10)*deg;
-      const angle=wave%2 ? pi-a:a;
-      // 外圈先后飞出，内圈紧靠在上沿，横斩时保留没有接触光边的大玉。
-      emit(Math.max(0,impact-4.76)+j*.237,angle,speed);
-      const radius=([151,154,158,167][d]+(8-j)*2.9+(d<2?wave%2*32:0));
-      emit(impact-2.68+j*.016,angle,radius/(2.68-j*.016));
-    }
+    for(const h of levels) s.mark(end,cuts[i],xy(0,h),0,384);
   });
+
+  const fragments:{frame:number,q:XY,hue:Hue}[]=[];
+  function shatter(frame:number,q:XY,hue:Hue) {
+    s.flash(frame,q,hue);
+    const start=s.seconds(frame), count=hue==='red' ? [8,12,16,20][d] : [0,0,17,16][d];
+    // 大玉内先出现大小不同的亮芯。碎弹从接近静止加速，约 50 帧后达到每帧 2–4 像素。
+    for(let j=0;j<count;j++) {
+      const p=at(q,c.random()*tau,16*Math.sqrt(c.random()));
+      const a=c.random()*tau, v=(2+1.9*c.random())*30*unit;
+      const size=c.random(), scale=size<(d===0 ? .34 : .21) ? 1.87 : size<.76 ? 1.25 : .65;
+      const radius=scale>1.4?5:scale>1?2.7:2;
+      const vx=Math.cos(a)*v, vy=Math.sin(a)*v, ramp=50/30;
+      s.span(start,start+10,(time,paint)=>{
+        const t=time-start;
+        if(t<0 || t>=10)return;
+        const travel=t<ramp ? t*t/(2*ramp) : t-ramp/2;
+        const x=p.x+vx*travel, y=p.y+vy*travel;
+        if(x>=-15 && x<=447 && y>=-15 && y<=519)
+          paint('orb',hue,radius,x,y,a,v*clamp(t/ramp),0,scale,t);
+      });
+    }
+  }
+
+  // 用横斩前一帧的中列半径和相邻大玉的径向间距反推每颗的起点时间。
+  // 未被斩到的大玉继续移动，下一次横斩仍能切到它。
+  function coil(frame:number,mid:number,step:number,speed:number) {
+    for(let j=-7;j<=7;j++) {
+      const a=(90+12*j)*deg, v=speed*30;
+      const t=s.seconds(frame-1)-(mid+j*step)/v;
+      if(t<0 || t>=c.clear)continue;
+      let life=16;
+      for(const cut of cuts) {
+        const age=s.seconds(cut)-t;
+        if(age<=0 || age>=life) continue;
+        const q=at(origin,a,v*age), y=q.y/unit;
+        if(q.x< -25 || q.x>457 || !levels.some(h=>Math.abs(h-y)<=(d<2 ? 50 : d===2 ? 55 : 40))) continue;
+        life=age;
+        fragments.push({frame:cut,q,hue:d<2 || Math.abs(y-184)<=40 ? 'red':'rose'});
+        break;
+      }
+      s.bullet(t,origin,a,v,'violet','ring',life);
+    }
+  }
+  // 高难度每次横斩都能看到第二条快弹弧。低难度的两次横斩分别落在去程和回程。
+  cuts.forEach((frame,i)=>{
+    if(d<2 && i%2) return;
+    const pitch=[30,22.5,18.5,30][d];
+    const speed=d===3?6:4;
+    coil(frame,[321,387,420,625][d],-pitch,speed);
+    coil(frame,[-171,23,123,183][d],pitch,speed);
+    const slow=[9,6.6,5.4,5.4][d];
+    coil(frame,[106,124,132,132][d],-slow,1.2);
+    coil(frame,[-52,9,38,41][d],slow,1.2);
+  });
+  // 碎弹始终盖在下一批大玉前面。
+  for(const {frame,q,hue} of fragments) shatter(frame,q,hue);
 }
 
 // 竖向的十条剑痕从右到左亮起。蓝、绿两列先相向飞，再从尖端张成三股。

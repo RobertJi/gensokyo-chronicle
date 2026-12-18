@@ -289,28 +289,48 @@ function resurrection(c:Script,s:Score) {
         paint(k?'beam':'guide',i%2?'cyan':'rose',k*5.9,p.x,p.y,a,0,495,1);
       });
     }
-    function bloom(start:number,n:number,layers:number,h:Hue,spin:number,phase:number) {
+    function redBloom(start:number,n:number,layers:number,spin:number,phase:number) {
       for(let layer=0;layer<layers;layer++) {
-        const birth=t+start+layer*(h==='red'?.127:.15);
+        const birth=t+start+layer*.127;
         for(let i=0;i<n;i++){
           const a=tau*i/n+phase;
           s.track(birth,4.65,(u,paint)=>{
             const dir=a+spin*(1-Math.exp(-u*1.2));
-            const v=33+(h==='red'?8+w*6:0);
+            const v=41+w*6;
             const length=12+v*u+18*u*u;
             const q=at(center,dir,length);
             const angle=dir+Math.atan2(length*spin*1.2*Math.exp(-u*1.2),v+36*u);
-            paint('butterfly',h,3.8,q.x,q.y,angle,(v+36*u)*unit,0,1,u);
+            paint('butterfly','red',3.8,q.x,q.y,angle,(v+36*u)*unit,0,1,u);
           });
         }
       }
     }
-    const n=(d===0?20:28)+3*w;
-    bloom(0,n,4,'blue',0,pi/n);
-    bloom(.6,n,4,'violet',0,pi/n);
+    // P55 蓝紫两色相隔五帧，方位相差半列。每色三层，在半径约 150 处
+    // 分成沿同一方向运动的三种速度。分开前只画一次白芯。
+    const n=(d===0?20:28)+3*w, phase=(d===0?6:2.35)*deg;
+    for(let layer=0;layer<6;layer++) {
+      const start=t+layer*5/30, hue=layer%2?'violet':'blue';
+      for(let i=0;i<n;i++) {
+        const a=tau*i/n+phase+(layer%2)*pi/n;
+        s.track(start,6,(u,paint)=>{
+          const f=u*30, dt=f-64;
+          function emit(radius:number,v:number) {
+            const p=at(center,a,radius);
+            if(p.x>=-20 && p.x<=452 && p.y>=-20 && p.y<=524)
+              paint('butterfly',hue,3.8,p.x,p.y,a,v*30*unit,0,1,u);
+          }
+          if(dt<0) emit(3+1.1*f+.0187*f*f,1.1+.0374*f);
+          else {
+            const tail=Math.exp(-dt/28);
+            emit(150+2.5*dt+21*(1-tail),2.5+.75*tail);
+            for(const k of [.092,.194]) emit(150+3.2*dt+k*dt*dt,3.2+2*k*dt);
+          }
+        });
+      }
+    }
     for(let j=0;j<4;j++){
       const count=(d===3?28:d===2?36:32)+[0,0,6,8][j];
-      bloom(2.84+j*.55,count,d===3?4:2,'red',(j%2?1:-1)*.24,(j+.5)*pi/count);
+      redBloom(2.84+j*.55,count,d===3?4:2,(j%2?1:-1)*.24,(j+.5)*pi/count);
     }
     if(d>=2)for(let j=0;j<3;j++)for(let i=0;i<24;i++) {
       const a=(i+.5)*tau/24;

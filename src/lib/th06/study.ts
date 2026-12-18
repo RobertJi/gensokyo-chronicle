@@ -184,6 +184,7 @@ function shots(c: Script) {
 export function study(id: string, rank: Rank, owner: string, poster = false) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
   const finale = owner === 'prismriver' && Number(id.slice(5)) >= 65;
+  const prisonSword = ['th07-73','th07-75','th07-76'].includes(id);
   const humanSword = ['th07-81','th07-83','th07-84'].includes(id);
   const trails = id.startsWith('th07-') ? lightTrails(id) : undefined;
   const path = paths[id + '-' + rank];
@@ -370,8 +371,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           ctx.restore();
           return;
         }
-        const pulse=shape==='butterfly' ? .97+.035*Math.cos(11*t+(age??0)*6) : 1;
-        paintBullet(ctx, shape, tint, r, x, y, angle, scale * fade * pulse, kyoto ? age : undefined, owner === 'prismriver' || !!cue);
+        paintBullet(ctx, shape, tint, r, x, y, angle, scale * fade, kyoto ? age : undefined, owner === 'prismriver' || !!cue, prisonSword && shape==='orb');
         if (shape === 'note' && age !== undefined && after < 0) noteFlash(ctx,x,y,color,age);
         return;
       }

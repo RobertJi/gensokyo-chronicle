@@ -1,32 +1,55 @@
 import { clamp, ease, pi, tau, type Hue, type Script } from '../th06/chart.ts';
 
 type Pen = CanvasRenderingContext2D;
-// 蝶身沿飞行方向。前翅宽，后翅有一对细尾，半透明的翼尖会在密集弹列间叠亮。
+// 按飞行方向画在局部坐标系中，+X 指向前方。前翅外展，后翅较短，薄翼透出底色。
 export function butterfly(p:Pen,h:Hue) {
-  const [ink,light,veil]=h==='red'?['#a41425','#ff795e','#ffd1b9']
-    :h==='gold'?['#ab6b0b','#ffcb50','#fff7bc']:h==='green'?['#166343','#79eda4','#c2fff2']
-    :h==='blue'?['#263591','#8bc4ff','#dbf3ff']:h==='rose'?['#a4255e','#ff8cb7','#ffe7dd']
-    :['#542e9c','#b394ff','#eedaff'];
-  const halo=p.createRadialGradient(0,0,1,0,0,16);
-  halo.addColorStop(0,light+'fa');
-  halo.addColorStop(.54,veil+'99');
-  halo.addColorStop(1,veil+'00');
-  p.fillStyle=halo;p.fillRect(-16,-16,32,32);
-  const wing=new Path2D('M0 0Q3 -9 10.7 -11.2C13.6 -11 10.3 -5 6.3 -4.8Q7.8 -2 1 0L-.5 0Q-8 -1.1 -9.5 -10L-6.9 -8.5Q-1 -11.5 .7 -3Z');
-  const g=p.createLinearGradient(0,0,0,-11);
-  g.addColorStop(0,'#ffffff');g.addColorStop(.42,veil);g.addColorStop(.8,light+'d5');g.addColorStop(1,veil+'66');
-  for(const sign of [1,-1]) {
-    p.save();p.scale(1,sign);
-    p.fillStyle=g;p.fill(wing);
-    p.strokeStyle='#fff7ffed';p.lineWidth=.95;p.stroke(wing);
-    p.strokeStyle=light;p.lineWidth=.84;
-    p.stroke(new Path2D('M0 0Q3 -5 9.8 -9.9M1 -1L5.7 -4.9M-1 -1L-6 -7'));
+  const [ink,edge,light,veil]=h==='red' ? ['#a31030','#eb4354','#ff966e','#fff0ca']
+    :h==='gold' ? ['#945113','#e8981c','#ffd46b','#fff6d8']
+    :h==='green' ? ['#126348','#32ad79','#73ebae','#e0fffc']
+    :h==='blue' ? ['#24206a','#4453ae','#83a9ff','#eaefff']
+    :h==='rose' ? ['#792349','#c44387','#ff93ce','#ffedfa']
+    :['#491e76','#8746ac','#d192ff','#f7eaff'];
+  const halo=p.createRadialGradient(0,0,3,0,0,16);
+  halo.addColorStop(0,light+'98');
+  halo.addColorStop(.36,light+'55');
+  halo.addColorStop(.74,light+'20');
+  halo.addColorStop(1,light+'00');
+  p.fillStyle=halo;
+  p.fillRect(-16,-16,32,32);
+
+  // 翅缘有浅色窄边和弧形缺口，细纹止于翼尖内侧。
+  const fore=new Path2D('M-3 -4 C-1 -9 4 -14.7 9.8 -15.1 C12.9 -15.5 12.1 -12 11 -10.1 Q11.9 -8.6 9.8 -7.2 Q10.1 -5.4 7 -4.9 Q7 -3.3 4 -2.4 L2 -2 Z');
+  const hind=new Path2D('M0 -5 Q-2.7 -12.3 -6.9 -11.8 Q-10 -11.7 -10.2 -9 L-13.7 -10.1 Q-13 -8.7 -10.9 -7.4 Q-11 -5.1 -9 -4.9 Q-8 -2 -4 -2 Z');
+  const veins=new Path2D('M4 -5 Q8 -8 9.9 -13.9 M1 -6 Q4 -11 9.1 -13.9 M6 -4 L9.4 -7.5 M-3 -5 Q-6 -9 -9.7 -9.8 M-5 -3.8 Q-8 -5 -10 -8');
+  const wash=p.createRadialGradient(0,0,5,0,0,19);
+  wash.addColorStop(0,veil+'b9');
+  wash.addColorStop(.42,light+'4c');
+  wash.addColorStop(.74,veil+'50');
+  wash.addColorStop(1,light+'2a');
+  for (const sign of [-1,1]) {
+    p.save();
+    p.scale(1,sign);
+    p.fillStyle=wash;
+    p.strokeStyle=veil+'85';
+    p.lineWidth=.76;
+    p.lineJoin='round';
+    for (const wing of [fore,hind]) { p.fill(wing); p.stroke(wing); }
+    p.strokeStyle=veil+'78';
+    p.lineWidth=.68;
+    p.stroke(veins);
+    p.fillStyle=veil+'c2';
+    for(const [x,y,r] of [[8.9,-10,.85],[9.6,-8.2,.53],[-7.7,-8,.82],[-8.7,-6.5,.5]]) {
+      p.beginPath();p.arc(x,y,r,0,tau);p.fill();
+    }
     p.restore();
   }
-  p.beginPath();p.arc(0,0,5.4,0,tau);
-  p.fillStyle=ink;p.fill();p.strokeStyle='#fff';p.lineWidth=.95;p.stroke();
-  p.beginPath();p.arc(0,0,3.4,0,tau);p.fillStyle='#fffcff';p.fill();
-  p.beginPath();p.arc(1,-.8,2.15,0,tau);p.fillStyle=veil;p.fill();
+  // 白芯和深色环始终同心，外侧第二圈白光柔和地融入翅根。
+  const iris=p.createRadialGradient(0,0,0,0,0,10);
+  for(const [r,color] of [[0,'#ffffff'],[.23,'#ffffff'],[.31,veil],[.39,edge],
+    [.49,ink],[.56,ink],[.63,edge],[.70,veil+'e4'],[.77,veil+'af'],
+    [.87,light+'66'],[1,light+'00']] as const) iris.addColorStop(r,color);
+  p.fillStyle=iris;
+  p.fillRect(-10,-10,20,20);
 }
 
 // 折扇以扇钉为轴。渐变、扇骨与樱枝只绘制一次，回拖时不累积花瓣。

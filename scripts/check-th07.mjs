@@ -30,21 +30,37 @@ function blossomFrame(c,t) {
   const mask = new Uint8Array(192*224);
   const whiteScales = c.id==='th07-89' && swordCue(c,t)?.slow;
   const row = [0,0,0,0];
-  c.visit(t,(kind,h,r,x,y,a,v,length,scale)=>{
-    if (length || whiteScales) return;
-    x=x/2.25-.5; y=y/2.25-.5;
-    const ring=kind==='ring';
-    const radius=ring?15:kind==='butterfly'?(h==='red'?2.35:3.25):kind==='arrow'?1.85:kind==='grain'?1.6:scale*1.68;
+  function spot(x,y,radius,hole=0,core=radius) {
     const left=Math.max(3,Math.ceil(x-radius)), right=Math.min(188,x+radius);
     for(let j=Math.max(20,Math.ceil(y-radius));j<=Math.min(202,y+radius);j++) {
-      const lo=ring?9**2:0, yy=(j-y)**2;
+      const yy=(j-y)**2;
       for(let i=left;i<=right;i++){
-        const d=(i-x)**2+yy;
-        if(d<lo || d>radius**2 || mask[j*192+i])continue;
-        mask[j*192+i]=1;
+        const d=(i-x)**2+yy, index=j*192+i;
+        if(d<hole**2 || d>radius**2 || mask[index]===1)continue;
+        // 翼缘单独经过时低于取样阈值，和另一片翅膀叠在一起时才计入亮区。
+        if(d>core**2 && !mask[index]) { mask[index]=2; continue; }
+        mask[index]=1;
         row[j<80?0:j<120?1:j<160?2:3]++;
       }
     }
+  }
+  c.visit(t,(kind,h,r,x,y,a,v,length,scale)=>{
+    x=x/2.25-.5; y=y/2.25-.5;
+    // P55 的六向白色光带也在亮区取样内。
+    if (c.id==='th07-113' && kind==='beam') {
+      const dx=Math.cos(a), dy=Math.sin(a);
+      for(let d=0;d<=length/2.25;d+=.75) spot(x+dx*d,y+dy*d,r/2.25);
+    }
+    if (length || whiteScales) return;
+    if (c.id==='th07-113' && kind==='butterfly' && h!=='red') {
+      // P55 孤立的蓝紫蝶通常只有约 7 个白芯像素。分速后快速掠过的淡翼更难检出。
+      const perFrame=v/(30*1.125), wing=5.5*Math.min(1,3.5/perFrame);
+      spot(x,y,Math.max(1.55,wing),0,1.55);
+      return;
+    }
+    const ring=kind==='ring';
+    const radius=ring?15:kind==='butterfly'?(h==='red'?2.35:3.25):kind==='arrow'?1.85:kind==='grain'?1.6:scale*1.68;
+    spot(x,y,radius,ring?9:0);
   });
   return row;
 }
@@ -223,12 +239,23 @@ function verifySwords(c, recorded) {
   } else if (no < 77) {
     const heights = shots(180,'guide').map(p=>p.y);
     assert.deepEqual(heights,[[184],[184],[120,184,248],[72,128,184,240,296]][c.d]);
-    const before = shots(197,'ring'), after = shots(203,'ring');
-    assert.ok(before.length>after.length && after.length>0);
-    assert.equal(shots(197,'orb').length,0);
-    assert.ok(shots(207,'orb').length>=(c.d>1 ? 180:50));
-    const cut = swordCue(c,199/30).flares;
-    assert.ok(cut.length && cut.every(({p}) => heights.some(y => Math.abs(p.y/1.125-y) <= 40)));
+    const cutFrame = c.d ? 202 : 201;
+    const before = shots(cutFrame-1,'ring'), after = shots(cutFrame,'ring');
+    assert.ok(before.length>after.length);
+    assert.equal(shots(cutFrame-1,'orb').length,0);
+    const cut = swordCue(c,cutFrame/30).flares;
+    assert.equal(cut.filter(q=>q.h==='red').length,[6,6,10,8][c.d]);
+    assert.ok(cut.every(({p})=>before.some(q=>Math.hypot(p.x/1.125-q.x,p.y/1.125-q.y)<8)));
+    assert.equal(shots(cutFrame,'orb','red').length,[48,72,160,160][c.d]);
+    const topSpeed = f => Math.max(...shots(f,'orb').map(q=>q.v));
+    assert.ok(topSpeed(cutFrame+3)<8 && topSpeed(cutFrame+53)>100);
+    assert.ok(shots(279,'orb','red').length>=[27,32,90,100][c.d]);
+    assert.ok(swordCue(c,(cutFrame+210)/30).flares.length>0);
+    if(c.d===3) {
+      // P39 右下。左下方这三颗大玉在同一帧变为紫色碎弹。
+      for(const [x,y] of [[27,261],[91,259],[147,241]])
+        assert.ok(cut.some(q=>q.h==='rose' && Math.hypot(q.p.x/1.125-x,q.p.y/1.125-y)<9));
+    }
   } else if (no === 77) {
     const lanes = shots(112,'guide').map(p=>p.x);
     assert.deepEqual(lanes,[320,288,256,224,192,160,128,96,64,32]);
@@ -300,6 +327,9 @@ function verifyBlossoms(c) {
     assert.equal(shots(11,'ring').length>0,d>=2);
     assert.ok(shots(12,'grain').length>0);
   }else if(no===113){
+    const blue=shots(.7,'butterfly','blue'), purple=shots(.7,'butterfly','violet');
+    const step=2*Math.PI/(d?28:20);
+    assert.ok(Math.abs(purple[0].a-blue[0].a-step/2)<1e-6);
     for (let i=0;i<4;i++) {
       const t=6.9*i;
       assert.equal(shots(t+.1,'butterfly','blue').length,(d?28:20)+3*i);

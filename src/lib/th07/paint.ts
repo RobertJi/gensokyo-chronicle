@@ -111,16 +111,25 @@ function grain(p: Pen, color: Hue) {
   p.fill(body);
 }
 
-function orb(p: Pen, color: Hue, radius: number) {
-  const tint = edge[color];
+function orb(p: Pen, color: Hue, radius: number, shard = false) {
+  const tint = shard ? (color==='rose' ? '#b80b9b' : '#c91425') : edge[color];
+  if (shard) {
+    // 横斩后的碎弹有深色内缘和宽的红紫色光晕，小弹密集时仍须看得出白芯。
+    const halo=p.createRadialGradient(0,0,radius*.8,0,0,radius*1.65);
+    halo.addColorStop(0,color==='rose'?'#fa35eaa0':'#ff3a378f');
+    halo.addColorStop(.45,color==='rose'?'#db13e543':'#fa122538');
+    halo.addColorStop(1,tint+'00');
+    p.fillStyle=halo;
+    p.fillRect(-16,-16,32,32);
+  }
   const light = p.createRadialGradient(0, 0, 0, 0, 0, radius * 1.24);
-  const core = color === 'cyan' ? (radius > 9 ? .48 : .61) : color === 'silver' ? .91 : .76;
+  const core = shard ? .73 : color === 'cyan' ? (radius > 9 ? .48 : .61) : color === 'silver' ? .91 : .76;
   light.addColorStop(0, '#fff');
   light.addColorStop((core - .09) / 1.24, '#fff');
   light.addColorStop(core / 1.24, '#fffbff');
   light.addColorStop((core + .09) / 1.24, tint);
   light.addColorStop(1 / 1.24, tint);
-  light.addColorStop(1.09 / 1.24, '#080a20e0');
+  light.addColorStop(1.09 / 1.24, shard ? '#420c33cb' : '#080a20e0');
   light.addColorStop(1, '#080a2000');
   p.fillStyle = light;
   p.fillRect(-16,-16,32,32);
@@ -233,8 +242,8 @@ export function prismBeam(ctx: Pen,x: number,y: number,a: number,l: number,hue: 
   ctx.restore();
 }
 
-function sprite(shape: Shape, color: Hue, large: boolean, pale: boolean) {
-  const key = shape + color + (large ? 'L' : '') + (pale ? 'P' : '');
+function sprite(shape: Shape, color: Hue, large: boolean, pale: boolean, shard: boolean) {
+  const key = shape + color + (large ? 'L' : '') + (pale ? 'P' : '') + (shard ? 'S' : '');
   let image = sprites.get(key);
   if (image) return image;
   image = document.createElement('canvas');
@@ -249,20 +258,20 @@ function sprite(shape: Shape, color: Hue, large: boolean, pale: boolean) {
   else if (shape === 'grain') grain(p, color);
   else {
     const radius = color === 'cyan' ? (large ? 12 : 6.95) : color === 'silver' ? 3.65 : 5.75;
-    orb(p, color, radius);
+    orb(p, color, radius, shard);
   }
   sprites.set(key, image);
   return image;
 }
 
 export function paintBullet(ctx: Pen, shape: Shape, color: Hue, r: number,
-    x: number, y: number, angle: number, scale: number, kyotoAge?: number, pale = false) {
+    x: number, y: number, angle: number, scale: number, kyotoAge?: number, pale = false, shard = false) {
   if (shape === 'ring') {
     const w = 34*unit*scale;
     ctx.drawImage(globe(color),x-w,y-w,2*w,2*w);
     return;
   }
-  const image = sprite(shape, color, r >= 9, pale || kyotoAge !== undefined);
+  const image = sprite(shape, color, r >= 9, pale || kyotoAge !== undefined, shard);
   const w = 16 * unit * scale;
   if (shape === 'orb') {
     ctx.drawImage(image, x-w, y-w, 2*w, 2*w);

@@ -142,6 +142,19 @@ def swords(page):
     band = np.median(light[234:247,65:315],axis=1)
     assert 2 <= np.sum(band > 150) <= 4 and max(band)>205, band
 
+    # P39. Include the smaller red shards in the area measurement. In the
+    # 192 x 224 reference at frame 279, the four red rims cover approximately
+    # 1120 / 1510 / 2510 / 2420 px in the playfield excluding the HUD.
+    for card, rank, target in [(73,'Easy',1120),(73,'Normal',1510),(75,'Hard',2510),(76,'Lunatic',2420)]:
+        shards = capture(page, card, rank, 558)
+        b,g,r = cv.split(cv.resize(shards,(192,224),interpolation=cv.INTER_AREA)[19:206])
+        area = np.sum((r > 128) & (r-g > 55) & (r-b > 46))
+        assert .72*target < area < 1.30*target, (rank, area)
+    clusters = capture(page,76,'Lunatic',414)
+    for x,y in [(27,261),(91,259),(147,241)]:
+        b,g,r = cv.split(clusters[y-24:y+24,x-24:x+24])
+        assert np.sum((b-g > 36) & (r-g > 50)) > 100
+
     aimed = capture(page,84,'Lunatic',510)
     red = ((aimed[:,:,2]>154) & (aimed[:,:,2]-aimed[:,:,1]>45)).astype('uint8')
     contours = cv.findContours(red,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE)[0]
@@ -173,25 +186,44 @@ def swords(page):
           np.median(diameters), np.round(tint))
 
 
+def wing_samples(m,n,phase):
+    # Local +u is the direction of travel, v spans the two wings.
+    a=phase+np.arange(n)*2*np.pi/n
+    a=a[(a>.25)&(a<np.pi-.25)]
+    u,v=np.mgrid[-15:16,-15:16]
+    r=3+1.1*63+.0187*63*63
+    z=191.5+95.5j+(u+1j*v+r)*np.exp(1j*a[:,None,None])
+    spots=cv.remap(m.min(axis=2),z.real.astype('float32').reshape(-1,31),z.imag.astype('float32').reshape(-1,31),1)
+    return np.median(spots.reshape(-1,31,31),axis=0)
+
+
+def rays55(annulus, r0):
+    phi = np.linspace(.16, np.pi-.16, 1080)
+    radii = np.arange(r0-3,r0+4)[:,None]
+    x, y = 191.5+radii*np.cos(phi), 95.5+radii*np.sin(phi)
+    values = cv.remap(annulus.min(axis=2), x.astype('float32'), y.astype('float32'), cv.INTER_LINEAR)
+    signal = (values>213).mean(axis=0)
+    harmonics = np.arange(12, 45)
+    spectrum = abs(np.exp(1j*harmonics[:, None]*phi) @ (signal-signal.mean()))
+    return int(harmonics[np.argmax(spectrum)])
+
+
 def blossoms(page):
     # P47 and P55. Measure the continuous bright band away from the emitter.
     red = profile(capture(page, 93, 'Normal', 414), (214,246), (215,398), 20)
     light = profile(capture(page, 113, 'Lunatic', 141), (305,292), (368,401), 11)
-    # Sample an annulus in the lower half. The repeated butterfly columns dominate
-    # the angular spectrum, even where a laser crosses the ring.
+    # At 2.1 s the leading blue annulus is clear of the staggered violet row.
     counts = []
-    phi = np.linspace(.16, np.pi-.16, 1080)
-    radii = np.arange(197,229)[:,None]
-    x, y = 192+radii*np.cos(phi), 96+radii*np.sin(phi)
     for rank in ['Easy','Normal','Hard','Lunatic']:
-        annulus = capture(page, 113, rank, 167)
-        values = cv.remap(annulus.min(axis=2), x.astype('float32'), y.astype('float32'), cv.INTER_LINEAR)
-        # The visible arc is shorter than half a circle. Evaluate whole-circle
-        # harmonics at the actual sampled angles to avoid rounding a partial cycle.
-        signal = values.mean(axis=0)
-        harmonics = np.arange(12, 45)
-        spectrum = abs(np.exp(1j*harmonics[:, None]*phi) @ (signal-signal.mean()))
-        counts.append(int(harmonics[np.argmax(spectrum)]))
+        annulus = capture(page,113,rank,126)
+        counts.append(rays55(annulus,147))
+        easy = rank=='Easy'
+        stamp = wing_samples(annulus,20 if easy else 28,np.deg2rad(6 if easy else 2.35))
+        # Bright white centre, dark band, pale outer ring and two translucent forewings.
+        assert stamp[15,15] > 239 and stamp[15,20] < 95 and stamp[15,23] > 145
+        for side in [-1,1]:
+            assert 60 < stamp[24,15+12*side] < 190
+            assert stamp[26,15+11*side] > stamp[26,15]+32
     assert counts == [20,28,28,28], counts
     print('亡我乡光带、反魂蝶光带与首轮蝶环路数', red, light, counts)
 
