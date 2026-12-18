@@ -171,6 +171,20 @@ export function noteFlash(ctx: Pen, x: number, y: number, hue: Hue, remaining: n
   ctx.restore();
 }
 
+// 黑死蝶后半段。细刀尖沿飞行方向，短柄与刃背保留各自的颜色。
+function knife(p: Pen, color: Hue) {
+  const tint=edge[color];
+  p.lineJoin='round';
+  p.lineWidth=1.4;
+  p.strokeStyle='#150d30';
+  const steel=new Path2D('M-11 -1.7H-6V-4L6 -2.9L12 0L6 2.9H-6V1.7H-11Z');
+  p.fillStyle=tint;
+  p.fill(steel);p.stroke(steel);
+  p.fillStyle='#fffbee';
+  p.fill(new Path2D('M-4 -2L6 -1.45L11 0L3 1.5H-4Z'));
+  p.fillRect(-7,-4,1.4,8);
+}
+
 function needle(p: Pen,color: Hue) {
   const path=new Path2D('M-8 0Q-1 -6.7 8 0Q-1 6.7 -8 0');
   p.strokeStyle='#180d31bc';
@@ -252,6 +266,7 @@ function sprite(shape: Shape, color: Hue, large: boolean, pale: boolean, shard: 
   p.setTransform(3,0,0,3,48,48);
   if (shape === 'butterfly') butterfly(p,color);
   else if (shape === 'note') music(p,color);
+  else if (shape === 'dart') knife(p,color);
   else if (shape === 'needle') needle(p,color);
   else if (shape === 'arrow') arrow(p, color);
   else if (shape === 'grain' && pale && riceTints[color]) paleGrain(p, color);

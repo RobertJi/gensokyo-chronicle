@@ -1,6 +1,6 @@
 # 《妖妖梦》弹幕演示
 
-在 `/th07/spellcards/?demos=1` 查看正篇六面与八云蓝的 77 张符卡，共 128 档演示。图鉴按同名符卡的首个编号分组，难度独立取样。下表中原片链接均定位到对应分集和起手所在的整秒。小数秒和帧数见 `src/lib/th07/windows.json`。
+在 `/th07/spellcards/?demos=1` 查看正篇六面、八云蓝与八云紫的 88 张符卡，共 139 档演示。图鉴按同名符卡的首个编号分组，难度独立取样。下表中原片链接均定位到对应分集和起手所在的整秒。小数秒和帧数见 `src/lib/th07/windows.json`。
 
 ## 一面 · 琪露诺与蕾蒂
 
@@ -171,6 +171,28 @@ P55 把蓝紫蝶的亮芯按飞行方向对齐，在场地尺度上估计白芯�
 
 127 选取先向右下移动的耐久分支，保留起手节奏，未覆盖实机最后的收缩。128 在首轮之后将后续弹种提前加入 30 秒演示。两张的后半段只作图解。敌机以金色九尾纹章定位。所有符卡的首轮和延伸段共用程序弹道。
 
+## 八云紫 · Phantasm
+
+共 11 张，取样 3,816 帧。主录像为[灵梦 B 实机](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=253)。其中「二重黑死蝶」的刀弹阶段遇到结界消弹，该卡改用[完整避弹录像](https://www.bilibili.com/video/BV1Fs411N7dG/?t=5)，连续观察蝶弹和刀弹两段。弹种与阶段顺序另参照 [PH 攻略](https://wikiwiki.jp/thk/%E5%A6%96/PH)。
+
+| 编号 | 符卡与原片 | 首轮对照 | 连续帧 | 观察点 |
+| --- | --- | ---: | ---: | --- |
+| 131 | [梦与现实的诅咒](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=253) | 2.20 秒 | 192 | 左右母玉分裂，绿鳞弹和青米弹交换位置 |
+| 132 | [动与静的均衡](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=303) | 6.67 秒 | 285 | 三向大玉、固定阵眼与螺旋出弹 |
+| 133 | [光与暗的网目](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=355) | 5.00 秒 | 294 | 两色弹团的轨迹、预告线与第二轮光束交角 |
+| 134 | [直线与曲线的梦乡](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=400) | 3.53 秒 | 249 | 成对的六路大玉与鳞弹弧线 |
+| 135 | [八云紫的神隐](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=443) | 3.95 秒 | 225 | 三向弹团、四层蝶环与六束光 |
+| 136 | [栖息于禅寺的妖蝶](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=494) | 16.90 秒 | 544 | 蓝蝶折返、折角光束反转变红 |
+| 137 | [二重黑死蝶](https://www.bilibili.com/video/BV1Fs411N7dG/?t=5) | 12.92 秒 | 438 | 红蓝蝶弹和青粉刀弹各一次展开、停顿和回旋 |
+| 138 | [八云蓝](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=596) | 7.40 秒 | 375 | 式神沿边缘换位，落点发出双层蝶环 |
+| 139 | [人类与妖怪的境界](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=637) | 7.60 秒 | 489 | 耐久起手的光圈开合与蓝弹入圈 |
+| 140 | [生与死的境界](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=713) | 3.20 秒 | 315 | 米弹列的发射间距和角度，取样末段加入紫蝶 |
+| 141 | [弹幕结界](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=782) | 12.55 秒 | 410 | 第一波楔弹靠近、交错、穿心与散开 |
+
+每张均由同一组程序弹道绘制首轮和延伸段。敌机位置用紫色隙间和金色瞳孔标记，138 的式神沿用九尾纹章。逐帧对照采用与八云蓝相同的四区取样方法，各卡按弹色和白芯选取亮区。重叠的蝶弹和刀弹可能合成一块亮区，比较的是密度随时间的变化。阵眼位置、随机散布、纸鹤路线均为拟合。
+
+139 节选光圈先向左上、再向下的路线，未演示耐久后期的蝶弹。140 从 10.5 秒后压缩后续弹种的加入时间。141 的首波保留原速，包含散开后的间歇，演示从 13.65 秒起压缩其余四波。三张均在播放器内标注节选或压缩范围。
+
 ## 对照方法与边界
 
 以每档第一次起手为零点，保留首轮和下一轮起手附近的连续帧。视频时间轴为 30 fps，按解码时间戳定位。演示在同一时间轴上计算位置，经过取样范围后继续计算到 27.5 秒收取，30 秒结束。两种模式使用同一组弹道、发射时的纸鹤位置以及固定随机样本。
@@ -224,4 +246,5 @@ python scripts/measure-th07.py --stage 4 p27.mp4 p29.mp4 p31.mp4 p33.mp4 p34.mp4
 python scripts/measure-th07.py --stage 5 p37.mp4 p39.mp4 p41.mp4 p42.mp4 p43.mp4
 python scripts/measure-th07.py --stage 6 p45.mp4 p47.mp4 p49.mp4 p51.mp4 p53.mp4 p54.mp4 p55.mp4
 python scripts/measure-th07-ran.py extra.mp4 phantasm.mp4
+python scripts/measure-th07-ran.py --yukari phantasm.mp4 butterflies.mp4
 ```

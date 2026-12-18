@@ -1,10 +1,10 @@
-"""Measure the two single-playfield Ran recordings, in original PTS order.
+"""Measure single-playfield Ran and Yukari recordings, in original PTS order.
 
 python scripts/measure-th07-ran.py EX.mp4 PH.mp4 > scripts/th07-stage7.json
+python scripts/measure-th07-ran.py --yukari PH.mp4 butterflies.mp4 > scripts/th07-stage8.json
 Input videos start at the original timestamps. Only numerical samples are kept.
 """
 import json
-import sys
 from pathlib import Path
 
 import av
@@ -25,7 +25,27 @@ def measure(number, image):
     b, g, r = cv.split(image.astype(np.int16))
     # Restrict the mask to the colours under study to suppress red stage
     # backgrounds, item counters, the character portrait and player shots.
-    if number == 119:
+    if number == 131:
+        mask = (g > 143) & (g > r+13)
+    elif number == 132:
+        mask = (b > 162) & (b > r+57) & (b > g+50) & (g > 66)
+    elif number == 136:
+        mask = (b > 213) & (r > 212) & (g > 207)
+    elif number in (133, 134):
+        mask = (g > 173) & (b > 179) & (r > 135)
+    elif number == 135:
+        mask = (b > 194) & (g > 138) & (r > 154)
+    elif number == 140:
+        mask = (b > 171) & (g > 161) & (r > 133) & (np.abs(b-r) < 61)
+    elif number == 138:
+        mask = (g > 160) & (b > 197) & (r > 109)
+    elif number == 137:
+        mask = (g > 130) & (b > 165) & (b+20 > r)
+    elif number == 139:
+        mask = (b > 177) & (b > r+25) & (g > 112)
+    elif number == 141:
+        mask = (b > 206) & (b > g+45) & (g > 91)
+    elif number == 119:
         mask = (g > 138) & (g > r+10) & (g > b+6)
     elif number == 129:
         mask = (g > 165) & (g > b+16)
@@ -43,7 +63,7 @@ def measure(number, image):
         mask = (b > 179) & (g > 128)
     # Where the spell background becomes white or pink, isolate projectile
     # cores from the much larger flashes / spell circle / player sprites.
-    if number in (123, 125, 126, 128, 130):
+    if number in (123, 125, 126, 128, 130, 132, 135, 137, 138, 140):
         if number == 123:
             mask = (b > 188) & (g > 146) & (b > r+9)
         if number == 130:
@@ -55,25 +75,34 @@ def measure(number, image):
     return [int(mask[y:z].sum()) for y, z in [(20, 80), (80, 120), (120, 160), (160, 204)]]
 
 
-def extract(paths):
+def decode(paths):
+    # Split recordings must retain the original time base and be in order.
+    for path in str(paths).split('|'):
+        with av.open(path) as source:
+            yield from source.decode(video=0)
+
+
+def extract(paths, yukari=False):
     windows = json.loads(Path('src/lib/th07/windows.json').read_text())
     result = {}
-    for path, rank in zip(paths, ('Extra', 'Phantasm'), strict=True):
-        clips = [(k, w) for k, w in windows.items() if k.endswith('-'+rank) and 119 <= int(k.split('-')[1]) <= 130]
-        with av.open(path) as container:
-            frames = container.decode(video=0)
-            for key, clip in clips:
-                number = int(key.split('-')[1])
-                rows = result[key] = []
-                for frame in frames:
-                    ms = round(1000 * frame.time)
-                    if ms < round(1000 * clip['start']):
-                        continue
-                    rows.append([ms, *measure(number, field(frame))])
-                    if len(rows) == clip['count']:
-                        break
-                assert len(rows) == clip['count'], key
-    return result
+    groups = [(131, 141, 'BV1S14y1j7uQ'), (137, 137, 'BV1Fs411N7dG')] if yukari else [
+        (119, 128, 'BV1FA4m1w7DT'), (129, 130, 'BV1S14y1j7uQ')]
+    for path, (first, last, video) in zip(paths, groups, strict=True):
+        clips = [(k, w) for k, w in windows.items()
+                 if first <= int(k.split('-')[1]) <= last and w['video'] == video]
+        frames = decode(path)
+        for key, clip in clips:
+            number = int(key.split('-')[1])
+            rows = result[key] = []
+            for frame in frames:
+                ms = round(1000 * frame.time)
+                if ms < round(1000 * clip['start']):
+                    continue
+                rows.append([ms, *measure(number, field(frame))])
+                if len(rows) == clip['count']:
+                    break
+            assert len(rows) == clip['count'], key
+    return {k: result[k] for k in windows if k in result}
 
 
 def output(data):
@@ -82,4 +111,9 @@ def output(data):
 
 
 if __name__ == '__main__':
-    output(extract(sys.argv[1:]))
+    from argparse import ArgumentParser
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--yukari', action='store_true')
+    parser.add_argument('videos', nargs=2)
+    args = parser.parse_args()
+    output(extract(args.videos, args.yukari))

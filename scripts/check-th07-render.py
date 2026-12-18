@@ -13,6 +13,8 @@ def capture(page, card, rank, frame):
     for button in dialog.locator('.levels button:visible').all():
         if rank in button.inner_text() and button.is_enabled():
             button.click()
+    if card >= 131:
+        assert rank in dialog.locator('.levels').inner_text()
     dialog.get_by_role('slider').fill(str(frame))
     canvas = dialog.locator('canvas')
     png = canvas.evaluate("""async c => {
@@ -250,7 +252,27 @@ def fox(page):
     print('八云蓝 12 张弹幕、四臂光束与黄绿分色通过')
 
 
+def boundary(page):
+    stamps = [1.96, 7.59, 8.52, 5.28, 1.49, 5.23, 1.2, 6.12, 11.04, 6.45, 9.84]
+    for card, t in enumerate(stamps, 131):
+        img = capture(page, card, 'Phantasm', round(t*60))
+        b, g, r = cv.split(img[32:410])
+        assert np.count_nonzero((b > 205) & (g > 195) & (r > 190)) > 100, card
+        if card in (133, 137, 141):
+            assert np.count_nonzero((b > 170) & (b > r+48)) > 300, card
+            assert np.count_nonzero((r > 170) & (r > b+30)) > 300, card
+    # White tips move towards the centre in the fifth wave.
+    def white_radius(frame):
+        image = capture(page, 141, 'Phantasm', frame)
+        y, x = np.where(image[36:410].min(axis=2) > 210)
+        return np.median(np.hypot(y+36-224, x-192))
+    before, after = white_radius(1604), white_radius(1625)
+    assert before > after+35, (before, after)
+    print('八云紫 11 张弹幕、网目分色与末波收缩通过', before, after)
+
+
 def check(page):
+    boundary(page)
     fox(page)
     blossoms(page)
     kyoto(page)

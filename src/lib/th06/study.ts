@@ -2,6 +2,7 @@ import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
 import { createIceFairy } from '../iceFairy';
 import { foxLights } from '../th07/shikigami.ts';
+import { boundaryField, gapSeal } from '../th07/boundaryArt.ts';
 import { foxField, foxSeal } from '../th07/foxArt.ts';
 import { blossomField } from '../th07/blossomArt.ts';
 import { swordCue } from '../th07/netherworld.ts';
@@ -185,6 +186,10 @@ function shots(c: Script) {
 }
 export function study(id: string, rank: Rank, owner: string, poster = false) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
+  const phantasm = owner === 'yukari';
+  const bonus = phantasm || owner === 'ran';
+  const elbows = id==='th07-124' || id==='th07-136';
+  const enclosure = id==='th07-127' || id==='th07-139';
   const finale = owner === 'prismriver' && Number(id.slice(5)) >= 65;
   const prisonSword = ['th07-73','th07-75','th07-76'].includes(id);
   const humanSword = ['th07-81','th07-83','th07-84'].includes(id);
@@ -203,13 +208,14 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     ctx.clearRect(0, 0, 432, 504);
     ctx.save();
     ctx.globalAlpha = clamp(1 - after * 3);
-    if (owner === 'ran') {
-      foxField(ctx,c,t);
+    if (bonus) {
+      if (phantasm) boundaryField(ctx,c,t);
+      else foxField(ctx,c,t);
       foxLights(c,t,(kind,p,hue,size,opacity,from) => {
         ctx.save();
         ctx.globalAlpha*=opacity;
         if (kind==='seal') sigil(ctx,p,-t*1.6,size,'#ffd5df');
-        if (from && kind==='cat') {
+        if (from && (kind==='cat' || kind==='fox')) {
           ctx.strokeStyle='#f4e0ff';
           ctx.lineWidth=4.2;
           ctx.beginPath();
@@ -228,9 +234,10 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           }
         }
         ctx.translate(p.x,p.y);
-        if (kind==='cat') {
+        if (kind==='cat' || kind==='fox') {
           ctx.scale(.76,.76);
-          figure(ctx,'chen',t);
+          if (kind==='fox') foxSeal(ctx,t);
+          else figure(ctx,'chen',t);
         } else if (kind==='flash') {
           ctx.globalCompositeOperation='lighter';
           glow(ctx,size,palette[hue]+'ee');
@@ -353,8 +360,10 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
             ctx.filter='brightness(0)';
             ctx.globalAlpha*=.84;
           }
-          if (owner === 'ran') {
-            if (!survival) foxSeal(ctx,t);
+          if (phantasm) {
+            gapSeal(ctx,t);
+          } else if (owner === 'ran') {
+            foxSeal(ctx,t);
           } else if (owner === 'cirno') {
             ctx.scale(.55, .55);
             createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
@@ -379,7 +388,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           prismBeam(ctx,x,y,angle,length,color,finale);
           if (finale) beams.push([x,y,angle,length,color]);
         }
-        else if (owner === 'yuyuko' || owner === 'ran') {
+        else if (owner === 'yuyuko' || bonus) {
           if (shape === 'guide') {
             ctx.save();
             ctx.strokeStyle = '#eedbf6ac';
@@ -390,14 +399,14 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           } else {
             // 亮带比判定芯宽。P47 稳定段约 20 px，P55 的双色光约 11 px。
             const width=id==='th07-93'?r*1.62:id==='th07-113'?r*1.23:r;
-            if (id==='th07-124') prismBeam(ctx,x,y,angle,length,color,true);
+            if (elbows) prismBeam(ctx,x,y,angle,length,color,true);
             else flares(ctx,x,y,angle,width,length,color,false,clock,false);
-            if (owner==='ran' && r>0) {
+            if (bonus && r>0) {
               ctx.save();
               ctx.translate(x,y);
               ctx.globalCompositeOperation='lighter';
-              glow(ctx,id==='th07-127'?38:id==='th07-124'?28:15,palette[color]+'d4');
-              glow(ctx,id==='th07-127'?19:10,'#fffde9ff');
+              glow(ctx,enclosure?38:elbows?28:15,palette[color]+'d4');
+              glow(ctx,enclosure?19:10,'#fffde9ff');
               ctx.restore();
             }
           }
@@ -415,7 +424,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       if (trails) {
         trails.finish(ctx);
         const tint = cue?.slow && shape !== 'ring' && shape !== 'orb' ? 'silver' : color;
-        if ((id==='th07-109'||id==='th07-113'||owner==='ran') && shape==='ring') {
+        if ((id==='th07-109'||id==='th07-113'||bonus) && shape==='ring') {
           ctx.save();
           ctx.globalCompositeOperation='lighten';
           paintBullet(ctx,shape,tint,r,x,y,angle,scale*fade);
@@ -423,8 +432,8 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           return;
         }
         let magnify=1;
-        if (owner==='ran' && shape==='orb') magnify=r>=6 ? 1.66 : r>=5 ? 1.43 : r>4 ? 1.2 : 1;
-        if (owner==='ran' && shape==='butterfly') magnify=.92;
+        if (bonus && shape==='orb') magnify=r>=6 ? 1.66 : r>=5 ? 1.43 : r>4 ? 1.2 : 1;
+        if (bonus && shape==='butterfly') magnify=.92;
         paintBullet(ctx, shape, tint, r, x, y, angle, scale * fade * magnify, kyoto ? age : undefined, owner === 'prismriver' || !!cue, prisonSword && shape==='orb');
         if (shape === 'note' && age !== undefined && after < 0) noteFlash(ctx,x,y,color,age);
         return;
@@ -480,6 +489,9 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const sample: Record<string, number> = {
+    'th07-131': 1.93, 'th07-132': 7.18, 'th07-133': 8.6, 'th07-134': 5.38,
+    'th07-135': 1.38, 'th07-136': 5.71, 'th07-137': 1.68, 'th07-138': 6.62,
+    'th07-139': 10.2, 'th07-140': 15.35, 'th07-141': 26.14,
     'th07-119': 1.83, 'th07-120': 7.05, 'th07-121': 2.88, 'th07-122': 5.94,
     'th07-123': 1.51, 'th07-124': 5.23, 'th07-125': 1.59, 'th07-126': 8.43,
     'th07-127': 9.58, 'th07-128': 15.4, 'th07-129': 3.03, 'th07-130': 5.44,

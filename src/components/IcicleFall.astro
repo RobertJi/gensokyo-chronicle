@@ -247,7 +247,7 @@ const lake = findImage('th06/scenes/misty-lake');
         const ms = Math.round((clip.start + seconds) * 1000);
         const [scope, explanation] = scopes[clip.study ?? 'layer'];
         const tag = clip.period && clip.study !== 'sample' ? scope + ' · ' + clip.period.toFixed(2) + ' 秒' : scope;
-        detail = seconds >= (chart?.clear ?? replayClear) ? (chart?.id === 'th07-127' ? '节选结束' : '演示收取') : !within ? '延伸模拟' : playing ? tag :
+        detail = seconds >= (chart?.clear ?? replayClear) ? ((chart?.id === 'th07-127' || chart?.id === 'th07-139') ? '节选结束' : '演示收取') : !within ? '延伸模拟' : playing ? tag :
           '原片约 ' + stamp(ms / 1000) + '.' + String(ms % 1000).padStart(3, '0');
         const coverage = '对照片段 ' + clip.seconds.toFixed(2) + ' 秒。' + explanation;
         if (referenceLabel.title !== coverage) referenceLabel.title = coverage;

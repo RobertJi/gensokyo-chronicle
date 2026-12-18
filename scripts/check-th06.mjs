@@ -7,6 +7,7 @@ import { makeChart, along, polar } from '../src/lib/th06/chart.ts';
 import { rhythm, freezeStart, stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { gate, mazeCenter } from '../src/lib/th06/measured.ts';
+import { humanCage, templeAngle } from '../src/lib/th07/boundaries.ts';
 import { cage, wheel } from '../src/lib/th07/shikigami.ts';
 import { musicians } from '../src/lib/th07/ensemble.ts';
 import { pcbCases } from './th07-cases.mjs';
@@ -85,6 +86,15 @@ function goal(id, t, boss, rank) {
     return { x: 216 + (id === 'th07-121' ? -153 : 164) * Math.cos(t * 2 * Math.PI / period), y: id === 'th07-121' ? 428 : 323 };
   }
   if (id === 'th07-122') return { x: boss.x, y: 373 };
+  if (id === 'th07-132') return {x: 216+143*Math.sin(1.24*t), y:365+58*Math.cos(1.24*t)};
+  if (id === 'th07-133') return t<.86 ? {x:390,y:78} : {x:209,y:412};
+  if (id === 'th07-135') return {x: 216-139*Math.sin((t-1)*Math.PI/3.95), y: 344};
+  if (id === 'th07-136') return polar({x:216,y:252},templeAngle(t)+.97,103);
+  if (id === 'th07-139') return humanCage(t);
+  if (id === 'th07-141') {
+    const a=t*1.05;
+    return t>=23.85 ? polar({x:216,y:252}, a, Math.min(81,(t-23.85)*24)) : {x:216,y:252};
+  }
   if (id === 'th07-127') return cage(t);
   if (id === 'th07-124') return polar({x:216,y:252}, wheel(t) + 1.01, 105);
   if (id === 'th07-130') return { x: 230+72*Math.sin(t*1.13), y: 244-66*Math.cos(t*1.24) };
@@ -126,7 +136,7 @@ function check(c, hz = 240) {
 const W = 55, H = 64, size = W * H;
 const X = i => (i % W) * 8, Y = i => Math.floor(i / W) * 8;
 function solve(c, margin, prefix, fixed, penalties, hz) {
-  const special = ['56', '59', '62', '63', 'th07-122', 'th07-123', 'th07-124', 'th07-127', 'th07-130'].includes(c.id);
+  const special = ['56', '59', '62', '63', 'th07-122', 'th07-123', 'th07-124', 'th07-127', 'th07-130', 'th07-132', 'th07-133', 'th07-135', 'th07-136', 'th07-139', 'th07-141'].includes(c.id);
   const top = special ? 4 : 28, bottom = 60;
   const history = [];
   const moves = [];
@@ -215,6 +225,7 @@ function search(id, rank) {
   const settings = [[10,6], [10,4.2], [10,2.6], [10,1], [10,3.5], [10,1.8], [20,5], [20,3], [20,2], [20,1], [20,0.7]];
   // 鳞弹交叉处很窄，额外尝试更细的时间步。仍按 240 Hz 复查整条折线。
   if (id==='th07-122') settings.push([20,1.7],[20,1.45],[24,2],[24,1.7],[24,1.45],[24,1.25],[24,1.1]);
+  if (id==='th07-141') settings.unshift([24,2.8]);
   for (const [hz,margin] of settings) {
     if (hz === 20 && margin === 5) penalties.length = 0;
     let path = [origin], fixed = 0;
@@ -271,7 +282,7 @@ if (plan) writeFileSync(file, '{\n' + cases.map(([id, rank]) => id + '-' + rank)
   .map(k => '  "' + k + '": ' + JSON.stringify(routes[k])).join(',\n') + '\n}\n');
 console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px');
 if (!only.length && pcb) {
-  assert.equal(cases.length, 128);
+  assert.equal(cases.length, 139);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
   assert.equal(cases.length, 124);

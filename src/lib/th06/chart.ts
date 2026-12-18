@@ -5,6 +5,7 @@ import { library } from './library.ts';
 import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
+import { boundaries } from '../th07/boundaries.ts';
 import { shikigami } from '../th07/shikigami.ts';
 import { blossoming } from '../th07/blossoming.ts';
 import { swordplay } from '../th07/netherworld.ts';
@@ -49,7 +50,7 @@ function timeline(id: string, rank: Rank, path: Path) {
   const no = Number(id) || 0; // 自机和新典追加符卡只通过字符串 id 区分
   const d = names.indexOf(rank);
   const bomb = rank === 'Bomb';
-  const survival = no === 63 || id === 'th07-113' || id === 'th07-127';
+  const survival = no === 63 || id === 'th07-113' || id === 'th07-127' || id === 'th07-139' || id === 'th07-141';
   const clip = reference(id, rank);
   const duration = bomb ? 8 : replayDuration;
   const clear = bomb ? 7 : replayClear;
@@ -128,7 +129,8 @@ function timeline(id: string, rank: Rank, path: Path) {
 export function makeChart(id: string, rank: Rank, path: Path) {
   const chart = timeline(id, rank, path);
   const n = chart.no;
-  if (id.startsWith('th07-') && Number(id.slice(5)) >= 119) shikigami(chart);
+  if (id.startsWith('th07-') && Number(id.slice(5)) >= 131) boundaries(chart);
+  else if (id.startsWith('th07-') && Number(id.slice(5)) >= 119) shikigami(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 93) blossoming(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 69) swordplay(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 45) ensemble(chart);

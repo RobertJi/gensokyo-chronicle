@@ -7,15 +7,18 @@ const middle = point(192,224);
 const mix = (p: XY, q: XY, k: number) => ({ x:p.x+(q.x-p.x)*k, y:p.y+(q.y-p.y)*k });
 const alpha = (t: number) => Math.sin(pi*clamp(t));
 
-type Mark = 'flash' | 'seal' | 'cat' | 'trail';
+type Mark = 'flash' | 'seal' | 'cat' | 'trail' | 'fox';
 type Emit = (kind: Mark, p: XY, hue: Hue, size: number, opacity: number, to?: XY) => void;
 type Layer = (t: number, draw: Emit) => void;
 const layers = new WeakMap<Script, Layer[]>();
 export function foxLights(c: Script, t: number, draw: Emit) {
   for (const layer of layers.get(c) ?? []) layer(t,draw);
 }
-function layer(c: Script, fn: Layer) { layers.get(c)!.push(fn); }
-function flash(c: Script, start: number, p: XY, hue: Hue, size: number, duration = .43) {
+export function layer(c: Script, fn: Layer) {
+  if (!layers.has(c)) layers.set(c,[]);
+  layers.get(c)!.push(fn);
+}
+export function flash(c: Script, start: number, p: XY, hue: Hue, size: number, duration = .43) {
   layer(c,(t,draw) => {
     const f = (t-start)/duration;
     if (f>=0 && f<1) draw('flash',p,hue,size*(.25+.75*f),1-f);
@@ -310,6 +313,5 @@ function possession(c: Script) {
 
 const patterns=[thoughts,generals,lasers,charming,illusion,buddhist,contact,chen,contract,descent,guardians,possession];
 export function shikigami(c: Script) {
-  layers.set(c,[]);
   patterns[Number(c.id.slice(5))-119](c);
 }

@@ -7,14 +7,15 @@ import { musicians } from '../src/lib/th07/ensemble.ts';
 import { visitDolls } from '../src/lib/th07/puppetry.ts';
 import { nextFrame, sourceURL } from '../src/lib/th06/reference.ts';
 import { sources } from '../src/lib/th06/guide.ts';
+import { barrierPhase } from '../src/lib/th07/boundaries.ts';
 import { foxLights } from '../src/lib/th07/shikigami.ts';
 import { pcbCases } from './th07-cases.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
-const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json'), ...read('scripts/th07-stage5.json'), ...read('scripts/th07-stage6.json'), ...read('scripts/th07-stage7.json') };
+const samples = Object.assign({}, ...Array.from({length:8}, (_,i) => read('scripts/th07-stage'+(i+1)+'.json')));
 const paths = read('src/lib/th07/routes.json');
 const keys = pcbCases().map(({ no, lv }) => no + '-' + lv[0]);
-assert.equal(new Set(keys).size, 128);
+assert.equal(new Set(keys).size, 139);
 assert.deepEqual(Object.keys(samples), keys);
 assert.deepEqual(Object.keys(paths), keys);
 
@@ -85,17 +86,19 @@ function foxFrame(c,t) {
     x=x/2.25-.5;y=y/2.25-.5;
     if(k==='guide' || (n===119 && h==='violet') || (n===120 && ['red','rose'].includes(h))) return;
     if(k==='beam') {
-      if(n===127)return;
+      if(n===127 || n===135 || n===139)return;
       for(let j=0;j<l/2.25;j++)disk(x+Math.cos(a)*j,y+Math.sin(a)*j,r/2.25);
       return;
     }
-    if(n===123 && k==='ring') return;
+    if (n===140 && k!=='grain') return;
+    if ((n===123 || n===131 || n===132 || n===135) && k==='ring') return;
     if(k==='ring') disk(x,y,14,8);
-    else if(k==='butterfly') disk(x,y,n===123?4.65:3.2);
+    else if(k==='butterfly') disk(x,y,n===123?4.65:n===137?2.38:n>=131?2.1:3.2);
+    else if(k==='dart') disk(x,y,2);
     else disk(x,y,k==='orb'?2.46:k==='grain'?1.58:2.17);
   });
-  // 天狐四层蝶环刚展开时连成一片，按与原片相同的连通域上限计数。
-  if(n===123) {
+  // 密集蝶弹和米弹会连成一片，按与原片相同的连通域上限计数。
+  if([123,137,140].includes(n)) {
     row.fill(0);
     for(let start=0;start<mask.length;start++) {
       if(!mask[start])continue;
@@ -108,7 +111,7 @@ function foxFrame(c,t) {
           if(mask[j] && Math.abs(j%192-k%192)<=1) {mask[j]=0;q.push(j);}
         }
       }
-      if(q.length>=3 && q.length<=85) for(const k of q) row[k<80*192?0:k<120*192?1:k<160*192?2:3]++;
+      if(q.length>=3 && q.length<=(n===123?85:50)) for(const k of q) row[k<80*192?0:k<120*192?1:k<160*192?2:3]++;
     }
   }
   return row;
@@ -390,12 +393,7 @@ function verifyBlossoms(c) {
   }
 }
 
-function verifyFox(c) {
-  const no=Number(c.id.slice(5));
-  assert.equal(c.rank,no>=129?'Phantasm':'Extra');
-  assert.equal(c.survival,no===127);
-  assert.equal(c.clip.video,no>=129?'BV1S14y1j7uQ':'BV1FA4m1w7DT');
-  assert.ok(sources(c)[1][0].includes(no>=129?'PH':'EX'));
+function extraItems(c) {
   const items=(t,kind,color) => {
     const result=[];
     c.visit(t,(k,h,r,x,y,a,v,l)=>{
@@ -408,6 +406,16 @@ function verifyFox(c) {
     foxLights(c,t,(k,p)=>{if(k===kind) result.push(p);});
     return result;
   };
+  return {items,marks};
+}
+
+function verifyFox(c) {
+  const no=Number(c.id.slice(5));
+  assert.equal(c.rank,no>=129?'Phantasm':'Extra');
+  assert.equal(c.survival,no===127);
+  assert.equal(c.clip.video,no>=129?'BV1S14y1j7uQ':'BV1FA4m1w7DT');
+  assert.ok(sources(c)[1][0].includes(no>=129?'PH':'EX'));
+  const {items,marks}=extraItems(c);
   if(no===119) {
     assert.equal(items(.55,'ring').length,1);
     assert.equal(items(.82,'orb').length,4);
@@ -471,6 +479,84 @@ function verifyFox(c) {
     assert.ok(c.boss(0).y>400 && c.boss(2).y<130);
     for (const h of ['blue','red']) assert.ok(items(4,'arrow',h).length>25);
     assert.ok(!items(11,'orb').length && items(13,'orb','rose').length);
+  }
+}
+
+function verifyBoundary(c) {
+  const no=Number(c.id.slice(5)), {items,marks}=extraItems(c);
+  assert.equal(c.rank,'Phantasm');
+  assert.equal(c.survival,no===139 || no===141);
+  assert.equal(c.clip.video,no===137?'BV1Fs411N7dG':'BV1S14y1j7uQ');
+  if(no===131) {
+    assert.equal(items(.6,'ring','violet').length,2);
+    for(const h of ['green','cyan']) assert.equal(items(.97,'orb',h).length,8);
+    const green=items(1.43,'arrow','green'), cyan=items(1.43,'grain','cyan');
+    assert.ok(green.length && cyan.length && green.every(p=>p.x<216) && cyan.every(p=>p.x>216));
+  } else if(no===132) {
+    assert.equal(items(.97,'ring','violet').length,3);
+    assert.ok(items(6.1,'orb','blue').length>50 && marks(6.1,'seal').length>marks(2,'seal').length);
+  } else if(no===133) {
+    assert.ok(items(1,'guide').length && !items(1,'beam').length);
+    for(const h of ['red','blue']) {
+      assert.equal(items(3.9,'beam',h).length,5);
+      assert.equal(items(9,'beam',h).length,10);
+    }
+    const red=items(9,'beam','red'), blue=items(9,'beam','blue');
+    assert.ok(red.some(p=>blue.some(q=>Math.abs(Math.sin(p.a-q.a))>.9)));
+  } else if(no===134) {
+    assert.equal(items(1.53,'ring','red').length,12);
+    assert.equal(items(2.6,'beam','violet').length,2);
+    assert.ok(items(2.6,'arrow','cyan').length>100);
+  } else if(no===135) {
+    assert.equal(items(.97,'ring','red').length,3);
+    const butterflies=items(.97,'butterfly','violet');
+    assert.equal(butterflies.length,112);
+    assert.equal(new Set(butterflies.map(b=>b.v)).size,4);
+    assert.equal(items(1.55,'beam','rose').length,6);
+    assert.notDeepEqual(c.boss(1),c.boss(4));
+  } else if(no===136) {
+    assert.equal(items(2,'beam','blue').length,4);
+    assert.equal(items(5,'beam','blue').length,8);
+    assert.equal(items(8,'beam','red').length,8);
+    const out=items(.98,'butterfly','blue'), back=items(5.78,'butterfly','blue');
+    assert.equal(out.length,14);
+    for(const [j,p] of out.entries()) {
+      const q=back[j];
+      assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<.01 && Math.cos(p.a-q.a)<-.99);
+    }
+  } else if(no===137) {
+    assert.deepEqual(items(2.6,'butterfly'),items(3.7,'butterfly'));
+    for(const h of ['blue','red']) assert.ok(items(4.9,'butterfly',h).length>30);
+    for(const h of ['cyan','rose']) assert.ok(items(8,'dart',h).length>30);
+    // 内圈回旋时，外圈仍有两色蝶弹留在较远处。
+    const p=c.boss(.47);
+    const distances=items(6.7,'butterfly').map(b=>Math.hypot(b.x-p.x,b.y-p.y));
+    assert.ok(Math.min(...distances)<65 && Math.max(...distances)>210);
+    assert.ok(items(9,'dart').length>60 && items(9,'dart').every(d=>d.v===0));
+    assert.ok(items(11,'dart').length>60 && items(11,'dart').every(d=>d.v>0));
+  } else if(no===138) {
+    assert.ok(marks(1,'fox')[0].x<marks(.44,'fox')[0].x);
+    assert.equal(items(.85,'grain','silver').length,24);
+    for(const h of ['blue','red']) assert.ok(items(3.1,'butterfly',h).length);
+  } else if(no===139) {
+    assert.equal(items(4,'beam').length,24);
+    assert.ok(c.boss(17).x<c.boss(4).x && c.boss(17).y<c.boss(4).y && c.boss(24).y>c.boss(4).y);
+    assert.ok(items(16,'orb','blue').length);
+  } else if(no===140) {
+    for(const [t,k,h] of [[.25,'grain','silver'],[8.28,'butterfly','violet'],[11.82,'ring','red'],
+      [15.6,'arrow','blue'],[18.62,'orb','gold'],[21.2,'orb','cyan'],[23.95,'butterfly','blue']]) {
+      assert.equal(items(t-.1,k,h).length,0);
+      assert.ok(items(t+1.5,k,h).length);
+    }
+  } else {
+    assert.deepEqual([0,13.65,17.05,20.45,23.85,27.5].map(barrierPhase),[0,1,2,3,4,4]);
+    for(const t of [9.9,15,18.5,22,25.8]) {
+      for(const h of ['rose','blue']) assert.ok(items(t,'arrow',h).length>30);
+    }
+    const closing=items(26.9,'arrow','silver'), end=items(27.32,'arrow','silver');
+    const radius=b=>Math.hypot(b.x-216,b.y-252);
+    assert.ok(closing.length>100 && closing.length===end.length);
+    assert.ok(end.every((b,i)=>radius(b)<radius(closing[i])));
   }
 }
 
@@ -734,7 +820,8 @@ for (const key of keys) {
   const all = verifyDensity(recorded, rendered, key);
   if ([65,67,68].includes(Number(c.id.slice(5)))) verifyFinale(c, recorded);
   if (Number(c.id.slice(5)) >= 69 && Number(c.id.slice(5)) < 89) verifySwords(c, recorded);
-  if (Number(c.id.slice(5)) >= 119) verifyFox(c);
+  if (no>=131) verifyBoundary(c);
+  else if (no>=119) verifyFox(c);
   else if (Number(c.id.slice(5)) >= 89) verifyBlossoms(c);
   distinctions(c);
   console.log(key, recorded.length, '帧，首轮全场 / 中下场', first, '全部取样', all);

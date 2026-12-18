@@ -1,5 +1,6 @@
 import { names, type Rank, type Script } from './chart.ts';
 import { stopped, rhythm, freezeStart } from './scarlet.ts';
+import { barrierPhase } from '../th07/boundaries.ts';
 import { swordCue } from '../th07/netherworld.ts';
 import { coldPhase } from '../th07/snowfield.ts';
 import { sourceURL } from './reference.ts';
@@ -133,6 +134,18 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
     return note.split('。')[0] + '。';
   }
   if (t >= c.clear && c.clip && !c.survival) return '符卡收取。纸鹤路线和收取时刻由本站模拟。';
+  if (c.id === 'th07-141') {
+    if (t >= c.clear) return '五波结界演示结束。实机耐久时间更长。';
+    const wave=barrierPhase(t);
+    if (wave===0) return note;
+    return '第' + '一二三四五'[wave] + '波 · 压缩演示。' + [
+      '', '长弧从四周靠近，两色弹列之间留着狭窄的通道。', '长弧拆成一段段短列，交错穿过中心。',
+      '蓝粉两色的短列交替逼近，留意弹列两端的空隙。', '螺旋顺时针转动。楔弹转白时，几条旋臂一起收向中心。',
+    ][wave];
+  }
+  if (c.id === 'th07-139' && t >= c.clear) return '耐久节选结束。实机的光圈还会换位，后段会加入蝶弹。';
+  if (c.id === 'th07-140' && t > 10.5) return '后半段压缩演示。红色大玉和蓝色鳞弹之后，黄、青两色中弹和蓝蝶依次加入。';
+  if (c.id === 'th07-137' && t%12.92 > 6.92) return '这一轮换成刀弹。看青色和粉色两组停在什么位置，再看刀尖朝哪边转动。';
   if (c.id === 'th07-127') {
     if (t >= c.clear) return '耐久节选结束。实机后半段光圈还会收紧。';
     if (t > 12.25) return '这一段从右下开始，光圈接着往左横移。先看圈内的蓝弹，再跟着光圈换位。';
