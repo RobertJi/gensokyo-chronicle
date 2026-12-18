@@ -63,8 +63,8 @@
   "th07-61-Normal": { "video": "BV1C9xg6TEtq", "part": 34, "start": 5.167, "period": 20.0, "count": 639 },
   "th07-63-Hard": { "video": "BV1C9xg6TEtq", "part": 34, "start": 5.167, "period": 8.0, "count": 279 },
   "th07-63-Lunatic": { "video": "BV1C9xg6TEtq", "part": 34, "start": 5.167, "period": 8.0, "count": 279 },
-  "th07-65-Easy": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 489 },
-  "th07-65-Normal": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 489 },
-  "th07-67-Hard": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 489 },
-  "th07-68-Lunatic": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 489 }
+  "th07-65-Easy": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 825 },
+  "th07-65-Normal": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 825 },
+  "th07-67-Hard": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 825 },
+  "th07-68-Lunatic": { "video": "BV1C9xg6TEtq", "part": 35, "start": 3.9, "period": 15.0, "count": 825 }
 }

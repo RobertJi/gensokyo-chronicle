@@ -176,11 +176,46 @@ function needle(p: Pen,color: Hue) {
   p.fill(path);
 }
 
-export function prismBeam(ctx: Pen,x: number,y: number,a: number,l: number,hue: Hue) {
+// 大合葬的白芯从发射端渐亮，在外侧光柱的末端收尖。每种颜色只生成一次。
+function taper(hue: Hue) {
+  const key = 'concert-' + hue;
+  let sprite = sprites.get(key);
+  if (sprite) return sprite;
+  sprite = document.createElement('canvas');
+  sprite.width = 624;
+  sprite.height = 96;
+  const p = sprite.getContext('2d')!;
+  p.setTransform(3,0,0,3,0,48);
+  const rim = hue === 'rose' ? '#f23766' : hue === 'violet' ? '#7370ff' : edge[hue];
+  for (const [r,color] of [[15,rim+'21'], [11,rim+'38'], [8,rim+'77'],
+      [6.5,rim+'bb'], [5.7,'#ffedffab'], [4.7,'#fffaffeb'], [3,'#ffffff']] as const) {
+    p.fillStyle = color;
+    p.beginPath();
+    p.moveTo(0,0);
+    p.bezierCurveTo(53,-1.38*r,155,-1.38*r,208,0);
+    p.bezierCurveTo(155,1.38*r,53,1.38*r,0,0);
+    p.fill();
+  }
+  const fade = p.createLinearGradient(0,0,208,0);
+  for (const [x,color] of [[0,'#fff0'], [.13,'#fff4'], [.32,'#fff'], [.82,'#fff'], [1,'#fff0']] as const)
+    fade.addColorStop(x,color);
+  p.globalCompositeOperation = 'destination-in';
+  p.fillStyle = fade;
+  p.fillRect(0,-16,208,32);
+  sprites.set(key,sprite);
+  return sprite;
+}
+
+export function prismBeam(ctx: Pen,x: number,y: number,a: number,l: number,hue: Hue,finale: boolean) {
   const r=6.4*unit;
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(a);
+  if (finale) {
+    ctx.drawImage(taper(hue),0,-16*unit,l,32*unit);
+    ctx.restore();
+    return;
+  }
   const g=ctx.createLinearGradient(0,-2*r,0,2*r);
   for (const k of [-1,-.67,-.44,-.26,-.12,0,.12,.26,.44,.67,1]) {
     const h=Math.abs(k);

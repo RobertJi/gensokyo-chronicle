@@ -180,6 +180,7 @@ function shots(c: Script) {
 }
 export function study(id: string, rank: Rank, owner: string, poster = false) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
+  const finale = id.startsWith('th07-') && Number(id.slice(5)) >= 65;
   const trails = id.startsWith('th07-') ? lightTrails(id) : undefined;
   const path = paths[id + '-' + rank];
   if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
@@ -292,11 +293,15 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     let bossDrawn = kyoto && !poster;
     if (bossDrawn) drawBoss();
     light(false);
+    const beams: [number,number,number,number,Hue][] = [];
     const paint: Brush = (shape, color, r, x, y, angle, speed, length, scale, age) => {
       if (length) {
         if (after > 0) return;
         if (id === 'th07-27') redRay(ctx,x,y,angle,length,r,shape === 'guide');
-        else if (owner === 'prismriver') prismBeam(ctx,x,y,angle,length,color);
+        else if (owner === 'prismriver') {
+          prismBeam(ctx,x,y,angle,length,color,finale);
+          if (finale) beams.push([x,y,angle,length,color]);
+        }
         else if (trails && shape === 'beam') trails.add(x,y,angle,r,length);
         else flares(ctx, x, y, angle, r, length, color, shape === 'guide', clock, bomb);
         return;
@@ -326,6 +331,14 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     };
     if (after < 1.1) c.visit(t, paint);
     trails?.finish(ctx);
+    if (beams.length) {
+      // 前景长弹穿过亮芯时仍能看清光束方向。
+      ctx.save();
+      ctx.globalAlpha *= .4;
+      ctx.globalCompositeOperation = 'lighter';
+      for (const beam of beams) prismBeam(ctx,...beam,true);
+      ctx.restore();
+    }
     light(true);
     if (!bossDrawn) drawBoss();
     if (replay && !bomb) {
@@ -350,7 +363,7 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   const sample: Record<string, number> = {
     'th07-45': 5.51, 'th07-47': 5.8, 'th07-49': 4.17, 'th07-51': 2.89, 'th07-52': 4.46,
     'th07-53': 5.04, 'th07-55': 5.2, 'th07-56': 5.05, 'th07-57': 2.85, 'th07-59': 2.3,
-    'th07-61': 9.62, 'th07-63': 5.1, 'th07-65': 7.82, 'th07-67': 8.1, 'th07-68': 8.56,
+    'th07-61': 9.62, 'th07-63': 5.1, 'th07-65': 7.82, 'th07-67': 12.6, 'th07-68': 12.6,
     'th07-1': 3.24, 'th07-3': 3.48, 'th07-7': 3.03, 'th07-9': 2.04, 'th07-10': 2.46,
     'th07-11': 4.38, 'th07-13': 4.18, 'th07-15': 1.15, 'th07-17': 1.56, 'th07-18': 5.91,
     'th07-19': 2.73, 'th07-21': 3.51, 'th07-22': 3.91, 'th07-23': 2.19, 'th07-25': 4.29, 'th07-26': 3.29,

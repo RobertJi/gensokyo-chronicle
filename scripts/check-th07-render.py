@@ -115,6 +115,20 @@ def ensemble(page):
         score = amplitude(n)
         assert score > 15 and score > max(amplitude(n-2), amplitude(n+2)), (card,rank,score)
         strength.append(round(score))
+    # At 12.60 s sample the white cores independently of the simulation code.
+    inner = [(122,150,173,81), (235,104,270,183), (219,225,133,216)]
+    outer = [(77,136,76,50), (270,73,345,115), (229,271,155,315)]
+    for card,rank in [(65,'Easy'), (65,'Normal'), (67,'Hard'), (68,'Lunatic')]:
+        image = capture(page,card,rank,756)
+        light = image.min(axis=2)
+        for i,(x,y,u,v) in enumerate(inner+outer):
+            line = cv.remap(light, np.linspace(x,u,72,dtype='float32')[:,None],
+                            np.linspace(y,v,72,dtype='float32')[:,None], cv.INTER_LINEAR)
+            ratio = np.mean(line > 165)
+            if i < 3 or card >= 67:
+                assert ratio > .75, (card,rank,i,ratio)
+            else:
+                assert ratio < .5, (card,rank,i,ratio)
     print('合葬光宽、大合葬长弹、两档小环与八臂螺旋强度', width, dims[2:], strength)
 
 

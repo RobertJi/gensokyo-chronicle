@@ -81,6 +81,52 @@ function verifyDensity(recorded, rendered, key) {
   return [full, field].map(x => x.toFixed(2)).join(' / ');
 }
 
+// P35 的两组光束必须分别核对。单看全场弹数，缺失外侧三束也可能通过。
+function verifyFinale(c, recorded) {
+  assert.equal(recorded.length, c.clear*30);
+  let inner = false, turns = 0;
+  for (const [frame,row] of recorded.entries()) {
+    const t = frame/30, ps = musicians(c,t);
+    // 内圈亮起后的压缩暗帧偶尔低于点亮阈值，取较低的熄灭阈值。
+    inner = row[4] > (inner ? 65 : 90);
+    const outer = row[5] > 110;
+    assert.equal(inner, frame >= 188);
+    assert.equal(outer, frame >= 338 && c.d >= 2);
+    const beams = [];
+    c.visit(t,(shape,hue,r,x,y,a,speed,l,scale,age) => {
+      if (shape === 'beam') beams.push({x,y,a,l,hue});
+      if (shape !== 'needle' || !outer || age > 1e-7) return;
+      const radial = Math.hypot(x-216,y-180)/1.125;
+      if (radial < 135) return;
+      // 新长弹在三角形外出现时，起点必须落在这一帧的某根外侧光柱上。
+      assert.ok(beams.slice(3).some(b => {
+        const dx = x-b.x, dy = y-b.y;
+        const along = dx*Math.cos(b.a)+dy*Math.sin(b.a);
+        return along >= 0 && along <= b.l && Math.abs(dx*Math.sin(b.a)-dy*Math.cos(b.a)) <= 5*1.125;
+      }));
+      turns++;
+    });
+    assert.equal(beams.length, outer ? 6 : inner ? 3 : 0);
+    for (const [i,b] of beams.entries()) {
+      const from = ps[i%3], to = ps[(i+1)%3];
+      assert.ok(Math.hypot(b.x-from.x,b.y-from.y) < .01);
+      if (i < 3) {
+        assert.ok(Math.hypot(b.x+b.l*Math.cos(b.a)-to.x,b.y+b.l*Math.sin(b.a)-to.y) < .01);
+      } else {
+        const edge = beams[i-3];
+        assert.equal(b.hue,edge.hue);
+        assert.ok(Math.abs(b.l/1.125-204) < .01);
+        assert.ok(Math.abs(Math.cos(edge.a-b.a)-Math.cos(37*Math.PI/180)) < .0001);
+        assert.ok(Math.sin(edge.a-b.a)>0);
+      }
+    }
+  }
+  if (c.d >= 2) assert.ok(turns > 100, '外侧光柱未引起连续的二次转向');
+  const angle = t => Math.atan2(c.boss(t).y-180,c.boss(t).x-216);
+  const rate = t => (angle(t+.1)-angle(t))*1800/Math.PI;
+  assert.ok(rate(26) > 120 && rate(13) < 60);
+}
+
 function distinctions(c) {
   const shots = (t, keep) => {
     const out = [];
@@ -143,19 +189,8 @@ function distinctions(c) {
       assert.equal(count(.06,'grain','gold'), [0,12,24,40][c.d]);
       assert.equal(count(5.24,'beam') + count(5.24,'needle'), 0);
       assert.ok(count(8,'needle') > 15);
-      // 三条光边的起止点都要跟随表演者，包括首轮之后的加速段。
-      for (const t of [6.3, 8, 11.5, 16, 23, 27]) {
-        const ps = musicians(c,t);
-        let i = 0;
-        c.visit(t,(shape,h,r,x,y,a,s,l) => {
-          if (shape !== 'beam') return;
-          const from = ps[i], to = ps[(i+1)%3];
-          assert.ok(Math.hypot(x-from.x,y-from.y) < .01);
-          assert.ok(Math.hypot(x+l*Math.cos(a)-to.x,y+l*Math.sin(a)-to.y) < .01);
-          i++;
-        });
-        assert.equal(i,3);
-      }
+      assert.equal(count(338/30-1/60,'beam'),3);
+      assert.equal(count(338/30,'beam'),c.d >= 2 ? 6 : 3);
     }
   }
   if (c.id === 'th07-27') {
@@ -348,6 +383,7 @@ for (const key of keys) {
   const end = Math.round(clip.period * 30) + 1;
   const first = verifyDensity(recorded.slice(0, end), rendered.slice(0, end), key);
   const all = verifyDensity(recorded, rendered, key);
+  if (Number(c.id.slice(5)) >= 65) verifyFinale(c, recorded);
   distinctions(c);
   console.log(key, recorded.length, '帧，首轮全场 / 中下场', first, '全部取样', all);
 }

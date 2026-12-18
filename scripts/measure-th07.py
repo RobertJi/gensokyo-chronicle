@@ -84,7 +84,22 @@ def colored(im, number, age):
     return strips
 
 
-def quartet(im, quadrant):
+def beam_contrast(field, index):
+    # P35. Compare the two recorded directions with nearby rays. Exclude off-screen
+    # samples and the HUD so a passing bullet or a clipped tip cannot dominate.
+    t = index / 30
+    phase = 30.36 + 36*(t-6.4) + 2.7*max(t-9.71, 0)**2
+    angle = np.radians(phase + np.arange(3) * 120)[:,None,None]
+    rays = angle + np.radians([150, 113, 95, 131, 169])[None,:,None]
+    points = 192 + 160j + 124*np.exp(1j*angle) + np.arange(64,172,3)*np.exp(1j*rays)
+    x, y = ((points.real-1)/2).astype('float32'), ((points.imag-1)/2).astype('float32')
+    light = cv.remap(field.min(axis=2), x.reshape(15,-1), y.reshape(15,-1), cv.INTER_LINEAR)
+    mask = (x > 2) & (x < 189) & (y > 16) & (y < 221)
+    inner, outer, left, middle, right = np.mean(light.reshape(mask.shape), axis=(0,2), where=mask)
+    return [round(inner-(middle+right)/2), round(outer-(left+middle)/2)]
+
+
+def quartet(im, quadrant, finale_index=None):
     # ENHL recording. Each playfield occupies 192 x 224 pixels. Detect peaks on the
     # original grid so interpolation does not turn one highlight into several peaks.
     y, x = 8 + (quadrant // 2) * 240, 16 + (quadrant % 2) * 320
@@ -95,7 +110,10 @@ def quartet(im, quadrant):
     peaks &= (blurred >= 158) & (cv.subtract(blurred, cv.blur(blurred, (9, 9))) > 35)
     peaks[:, :3] = peaks[:, 189:] = False
     dots = cv.connectedComponentsWithStats(peaks.astype(np.uint8))[3][1:, 1]
-    return np.histogram(dots, [20, 80, 120, 160, 203])[0].tolist()
+    counts = np.histogram(dots, [20, 80, 120, 160, 203])[0].tolist()
+    if finale_index is not None:
+        counts.extend(beam_contrast(field, finale_index))
+    return counts
 
 
 def extract(files, stage=1):
@@ -128,7 +146,7 @@ def extract(files, stage=1):
                             raise ValueError(f'{key} timestamp mismatch at {ms}')
                         if stage == 4:
                             q = ['Easy', 'Normal', 'Hard', 'Lunatic'].index(key.split('-')[-1])
-                            records[key][index] = [ms, *quartet(raw, q)]
+                            records[key][index] = [ms, *quartet(raw, q, index if video == 35 else None)]
                             continue
                         im = field(frame.to_ndarray(format='bgr24'), video)
                         number = int(key.split('-')[1])

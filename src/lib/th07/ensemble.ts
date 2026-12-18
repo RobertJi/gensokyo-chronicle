@@ -259,12 +259,13 @@ function keys(c: Script) {
 }
 
 
-// 光束的位置同时驱动绘制、转向和纸鹤判定。每颗弹只在第一次碰到光束时改变一次方向。
-type Bar = { from: XY, to: XY, hue: Hue };
+// 用同一组线段绘制光束、计算弹道交点和检查纸鹤路线。外侧光柱可以让长弹再次转向。
+type Bar = { from: XY, to: XY, hue: Hue, outer?: boolean };
+const triangleStart=188/30, outerStart=338/30;
 function refraction(c: Script, bars: (t: number) => Bar[], final: boolean) {
-  const frames = Array.from({length:Math.ceil(c.clear*60)+1},(_,i) => bars(i/60).map(({from,to,hue})=>{
+  const frames = Array.from({length:Math.ceil(c.clear*60)+1},(_,i) => bars(i/60).map(({from,to,hue,outer})=>{
     const dx=to.x-from.x, dy=to.y-from.y, length=Math.hypot(dx,dy);
-    return {from,dx:dx/length,dy:dy/length,length,hue};
+    return {from,dx:dx/length,dy:dy/length,length,hue,outer};
   }));
   c.effects.push((t,paint)=>{
     for (const {from,to,hue} of bars(t)) {
@@ -272,34 +273,47 @@ function refraction(c: Script, bars: (t: number) => Bar[], final: boolean) {
       if (length>.1) paint('beam',hue,2.6,from.x,from.y,towards(from,to),0,length,1);
     }
   });
-  return (t: number, p: XY, a: number, v: number, color: Hue, k: number) => {
-    if (t>=c.clear) return;
+  function impact(t: number, p: XY, a: number, v: number, outer: boolean) {
     const vx=Math.cos(a)*v*u, vy=Math.sin(a)*v*u;
-    for (let i=Math.ceil(t*60);i<frames.length;i++) {
+    const first=outer ? Math.max(t,outerStart) : t;
+    for (let i=Math.ceil(first*60);i<frames.length;i++) {
       const age=i/60-t, x=p.x+vx*age, y=p.y+vy*age;
       if (x < -8 || x>440 || y < -8 || y>512) break;
       for (const bar of frames[i]) {
+        if (!!bar.outer!==outer) continue;
         const rx=x-bar.from.x, ry=y-bar.from.y;
         const s=rx*bar.dx+ry*bar.dy;
         if (s<0 || s>bar.length || Math.abs(rx*bar.dy-ry*bar.dx)>5*u) continue;
-        shot(c,t,p,a,v,color,'grain',age);
-        const hit={x,y};
-        const sign=bar.hue==='green' || bar.hue==='blue' ? -1 : 1;
-        const exit=a+sign*(final ? .48 : c.d<2 ? -pi/4 : .69);
-        const speed=final ? 91+9*(k%3) : (c.d<2 ? 48:93)+9*(k%4);
-        if (final) {
-          shot(c,i/60,hit,exit,speed,'rose','needle');
-          shot(c,i/60,hit,exit-sign*.51,speed+25,bar.hue==='green'?'gold':bar.hue==='violet'?'blue':'rose','needle');
-        } else if (c.d<2) {
-          shot(c,i/60,hit,exit+k*.012,speed,'blue','orb');
-          shot(c,i/60,hit,exit-.45*sign,speed*1.14,'violet','orb');
-        } else {
-          shot(c,i/60,hit,exit,speed,color,'needle');
-        }
-        return;
+        return {point:{x,y},time:i/60,hue:bar.hue};
       }
     }
-    shot(c,t,p,a,v,color,'grain');
+  }
+  function needle(t: number,p: XY,a: number,v: number,color: Hue) {
+    const next=c.d>=2 ? impact(t,p,a,v,true) : undefined;
+    shot(c,t,p,a,v,color,'needle',next ? next.time-t : undefined);
+    // 按第二次相交处截断旧轨迹，避免光柱停在同一颗弹上时反复折转。
+    if (next) shot(c,next.time,next.point,a-pi/4,v*.96,color,'needle');
+  }
+  return (t: number, p: XY, a: number, v: number, color: Hue, k: number) => {
+    if (t>=c.clear) return;
+    const hit=impact(t,p,a,v,false);
+    shot(c,t,p,a,v,color,'grain',hit ? hit.time-t : undefined);
+    if (!hit) return;
+    const {time,point,hue}=hit;
+    const sign=hue==='green' || hue==='blue' ? -1 : 1;
+    if (final) {
+      // 保留米弹各层的速度差。高速列与相邻的长弹错开，外侧光柱扫到时再独立折转。
+      const tint=hue==='green'?'gold':hue==='violet'?'blue':'rose';
+      const reverse=k%4===0;
+      needle(time,point,a+(reverse ? .49:-.74),v,reverse?tint:'rose');
+      if (c.d<2 || k%3===0) needle(time,point,a-.31,v*1.2,tint);
+    } else if (c.d<2) {
+      const exit=a-sign*pi/4, speed=48+9*(k%4);
+      shot(c,time,point,exit+k*.012,speed,'blue','orb');
+      shot(c,time,point,exit-.45*sign,speed*1.14,'violet','orb');
+    } else {
+      shot(c,time,point,a+sign*.69,93+9*(k%4),color,'needle');
+    }
   };
 }
 
@@ -385,18 +399,25 @@ function finale(c: Script) {
   const center=xy(192,160), d=c.d;
   const cast=(t: number) => {
     const r=68+56*ease((t-.18)/5.9);
-    const dt=Math.max(0,t-9);
-    const a=(-90+36*(t-6.4)+1.8*Math.min(dt,8)**2+28.8*Math.max(0,dt-8))*deg;
+    // 稳定时每秒 36°，从原片约 13.61 秒起持续加速，外侧光柱也随三人转动。
+    const dt=Math.max(0,t-9.71);
+    const a=(-90+36*(t-6.39)+2.7*dt*dt)*deg;
     return [0,1,2].map(i=>at(center,a+i*tau/3,r));
   };
   trio(c,cast,0);
-  // 开场三人向外绕行。光线闭合以后，中心发出的米弹穿过哪一条边，就从该处转向。
+  const colors: Hue[]=['violet','rose','green'];
   const send=refraction(c,t=>{
-    const k=ease((t-5.25)/1.04);
-    if (!k) return [];
+    if (t<triangleStart) return [];
     const ps=cast(t);
-    const colors: Hue[]=['violet','rose','green'];
-    return ps.map((from,i)=>({from,to:mix(from,ps[(i+1)%3],k),hue:colors[i]}));
+    const edges: Bar[]=ps.map((from,i)=>({from,to:ps[(i+1)%3],hue:colors[i]}));
+    // 同屏录像 P35 第 455 帧，Hard 和 Lunatic 的每个顶点在原边外另开一束同色短光。
+    if (d>=2 && t>=outerStart) {
+      for (const {from,to,hue} of edges.slice(0,3)) {
+        const angle=towards(from,to)-37*deg;
+        edges.push({from,to:at(from,angle,204),hue,outer:true});
+      }
+    }
+    return edges;
   },true);
   const step=[11,7,10,9][d]/60;
   c.repeat(step,(t,i)=>{
