@@ -7,6 +7,7 @@ import { makeChart, along, polar } from '../src/lib/th06/chart.ts';
 import { rhythm, freezeStart, stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { gate, mazeCenter } from '../src/lib/th06/measured.ts';
+import { cage, wheel } from '../src/lib/th07/shikigami.ts';
 import { musicians } from '../src/lib/th07/ensemble.ts';
 import { pcbCases } from './th07-cases.mjs';
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -79,6 +80,15 @@ function goal(id, t, boss, rank) {
   }
   // 墨染樱的蝶弹在起手时取向。沿底部左右引弹，让纸鹤从两侧交替折返。
   if (id === 'th07-109') return { x: 216 + 135*Math.sin((t-1)*Math.PI/4.7), y: 430 };
+  if (id === 'th07-121' || id === 'th07-123') {
+    const period = id === 'th07-121' ? 7.6 : 6.8;
+    return { x: 216 + (id === 'th07-121' ? -153 : 164) * Math.cos(t * 2 * Math.PI / period), y: id === 'th07-121' ? 428 : 323 };
+  }
+  if (id === 'th07-122') return { x: boss.x, y: 373 };
+  if (id === 'th07-127') return cage(t);
+  if (id === 'th07-124') return polar({x:216,y:252}, wheel(t) + 1.01, 105);
+  if (id === 'th07-130') return { x: 230+72*Math.sin(t*1.13), y: 244-66*Math.cos(t*1.24) };
+  if (id === 'th07-129') return {x: 216 + 115*Math.sin(t*1.6), y: 440};
   if (id === '59') return polar(mazeCenter, gate(Math.max(0.6, t - 0.8)), 129);
   if (id === '63' && t < 15) return { x: 216 - 161 * Math.sin(t * 0.89), y: 252 + 179 * Math.cos(t * 0.89) };
   if (id === '56') return { x: 216 + 121 * Math.sin((t - 1) * Math.PI / 4), y: 234 + 186 * Math.cos(t * Math.PI / 2) };
@@ -116,7 +126,7 @@ function check(c, hz = 240) {
 const W = 55, H = 64, size = W * H;
 const X = i => (i % W) * 8, Y = i => Math.floor(i / W) * 8;
 function solve(c, margin, prefix, fixed, penalties, hz) {
-  const special = ['56', '59', '62', '63'].includes(c.id);
+  const special = ['56', '59', '62', '63', 'th07-122', 'th07-123', 'th07-124', 'th07-127', 'th07-130'].includes(c.id);
   const top = special ? 4 : 28, bottom = 60;
   const history = [];
   const moves = [];
@@ -202,7 +212,10 @@ function search(id, rank) {
   const origin = [0, Math.round(initial.x / 8) * 8, Math.round(initial.y / 8) * 8];
   let failure;
   const penalties = [];
-  for (const [hz, margin] of [[10,6], [10,4.2], [10,2.6], [10,1], [10,3.5], [10,1.8], [20,5], [20,3], [20,2], [20,1], [20,0.7]]) {
+  const settings = [[10,6], [10,4.2], [10,2.6], [10,1], [10,3.5], [10,1.8], [20,5], [20,3], [20,2], [20,1], [20,0.7]];
+  // 鳞弹交叉处很窄，额外尝试更细的时间步。仍按 240 Hz 复查整条折线。
+  if (id==='th07-122') settings.push([20,1.7],[20,1.45],[24,2],[24,1.7],[24,1.45],[24,1.25],[24,1.1]);
+  for (const [hz,margin] of settings) {
     if (hz === 20 && margin === 5) penalties.length = 0;
     let path = [origin], fixed = 0;
     for (let pass = 0; pass < 100; pass++) {
@@ -258,7 +271,7 @@ if (plan) writeFileSync(file, '{\n' + cases.map(([id, rank]) => id + '-' + rank)
   .map(k => '  "' + k + '": ' + JSON.stringify(routes[k])).join(',\n') + '\n}\n');
 console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px');
 if (!only.length && pcb) {
-  assert.equal(cases.length, 116);
+  assert.equal(cases.length, 128);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
   assert.equal(cases.length, 124);

@@ -1,6 +1,8 @@
 import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
 import { createIceFairy } from '../iceFairy';
+import { foxLights } from '../th07/shikigami.ts';
+import { foxField, foxSeal } from '../th07/foxArt.ts';
 import { blossomField } from '../th07/blossomArt.ts';
 import { swordCue } from '../th07/netherworld.ts';
 import { swordField, swordTrace } from '../th07/paint.ts';
@@ -201,6 +203,44 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
     ctx.clearRect(0, 0, 432, 504);
     ctx.save();
     ctx.globalAlpha = clamp(1 - after * 3);
+    if (owner === 'ran') {
+      foxField(ctx,c,t);
+      foxLights(c,t,(kind,p,hue,size,opacity,from) => {
+        ctx.save();
+        ctx.globalAlpha*=opacity;
+        if (kind==='seal') sigil(ctx,p,-t*1.6,size,'#ffd5df');
+        if (from && kind==='cat') {
+          ctx.strokeStyle='#f4e0ff';
+          ctx.lineWidth=4.2;
+          ctx.beginPath();
+          ctx.moveTo(from.x,from.y);
+          ctx.lineTo(p.x,p.y);
+          ctx.stroke();
+        }
+        if (from && kind==='trail') {
+          ctx.globalCompositeOperation='lighter';
+          for(let i=0;i<10;i++) {
+            ctx.save();
+            ctx.translate(p.x+(from.x-p.x)*i/10,p.y+(from.y-p.y)*i/10);
+            ctx.globalAlpha*=1-i/10;
+            glow(ctx,size,palette[hue]+'b0');
+            ctx.restore();
+          }
+        }
+        ctx.translate(p.x,p.y);
+        if (kind==='cat') {
+          ctx.scale(.76,.76);
+          figure(ctx,'chen',t);
+        } else if (kind==='flash') {
+          ctx.globalCompositeOperation='lighter';
+          glow(ctx,size,palette[hue]+'ee');
+          ctx.strokeStyle=palette[hue];
+          ctx.lineWidth=4;
+          ctx.beginPath();ctx.arc(0,0,size*.9,0,tau);ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
     if (owner === 'yuyuko') blossomField(ctx,c,t);
     if (cue) {
       swordField(ctx,t,boss,cue.slow,cue.swing);
@@ -309,11 +349,13 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           if (!survival) sigil(ctx, p, t * 1.12 + i, poster ? 41 : 23, i ? '#cc9afa' : '#bee8ff');
           ctx.translate(p.x, p.y);
           if (poster) ctx.scale(1.86, 1.86);
-          if (survival) {
+          if (survival && owner !== 'ran') {
             ctx.filter='brightness(0)';
             ctx.globalAlpha*=.84;
           }
-          if (owner === 'cirno') {
+          if (owner === 'ran') {
+            if (!survival) foxSeal(ctx,t);
+          } else if (owner === 'cirno') {
             ctx.scale(.55, .55);
             createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
           } else figure(ctx, players?.[i].owner ?? owner, t + i * 0.4, cue?.swing);
@@ -337,7 +379,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           prismBeam(ctx,x,y,angle,length,color,finale);
           if (finale) beams.push([x,y,angle,length,color]);
         }
-        else if (owner === 'yuyuko') {
+        else if (owner === 'yuyuko' || owner === 'ran') {
           if (shape === 'guide') {
             ctx.save();
             ctx.strokeStyle = '#eedbf6ac';
@@ -348,7 +390,16 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
           } else {
             // 亮带比判定芯宽。P47 稳定段约 20 px，P55 的双色光约 11 px。
             const width=id==='th07-93'?r*1.62:id==='th07-113'?r*1.23:r;
-            flares(ctx,x,y,angle,width,length,color,false,clock,false);
+            if (id==='th07-124') prismBeam(ctx,x,y,angle,length,color,true);
+            else flares(ctx,x,y,angle,width,length,color,false,clock,false);
+            if (owner==='ran' && r>0) {
+              ctx.save();
+              ctx.translate(x,y);
+              ctx.globalCompositeOperation='lighter';
+              glow(ctx,id==='th07-127'?38:id==='th07-124'?28:15,palette[color]+'d4');
+              glow(ctx,id==='th07-127'?19:10,'#fffde9ff');
+              ctx.restore();
+            }
           }
         }
         else if (trails && shape === 'beam') trails.add(x,y,angle,r,length);
@@ -364,14 +415,17 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
       if (trails) {
         trails.finish(ctx);
         const tint = cue?.slow && shape !== 'ring' && shape !== 'orb' ? 'silver' : color;
-        if ((id==='th07-109'||id==='th07-113') && shape==='ring') {
+        if ((id==='th07-109'||id==='th07-113'||owner==='ran') && shape==='ring') {
           ctx.save();
           ctx.globalCompositeOperation='lighten';
           paintBullet(ctx,shape,tint,r,x,y,angle,scale*fade);
           ctx.restore();
           return;
         }
-        paintBullet(ctx, shape, tint, r, x, y, angle, scale * fade, kyoto ? age : undefined, owner === 'prismriver' || !!cue, prisonSword && shape==='orb');
+        let magnify=1;
+        if (owner==='ran' && shape==='orb') magnify=r>=6 ? 1.66 : r>=5 ? 1.43 : r>4 ? 1.2 : 1;
+        if (owner==='ran' && shape==='butterfly') magnify=.92;
+        paintBullet(ctx, shape, tint, r, x, y, angle, scale * fade * magnify, kyoto ? age : undefined, owner === 'prismriver' || !!cue, prisonSword && shape==='orb');
         if (shape === 'note' && age !== undefined && after < 0) noteFlash(ctx,x,y,color,age);
         return;
       }
@@ -426,6 +480,9 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const sample: Record<string, number> = {
+    'th07-119': 1.83, 'th07-120': 7.05, 'th07-121': 2.88, 'th07-122': 5.94,
+    'th07-123': 1.51, 'th07-124': 5.23, 'th07-125': 1.59, 'th07-126': 8.43,
+    'th07-127': 9.58, 'th07-128': 15.4, 'th07-129': 3.03, 'th07-130': 5.44,
     'th07-89': 4.76, 'th07-93': 5.62, 'th07-97': 6.83, 'th07-101': 3.8,
     'th07-102': 4.67, 'th07-103': 4.93, 'th07-104': 5.26, 'th07-105': 2.74,
     'th07-109': 11.4, 'th07-113': 2.86,

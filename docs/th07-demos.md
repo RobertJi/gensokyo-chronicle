@@ -1,6 +1,6 @@
-# 《妖妖梦》正篇六面弹幕演示
+# 《妖妖梦》弹幕演示
 
-在 `/th07/spellcards/?demos=1` 查看正篇六面共 65 张符卡的 116 档演示。图鉴按同名符卡的首个编号分组，难度独立取样。下表中原片链接均定位到对应分集和起手所在的整秒。小数秒和帧数见 `src/lib/th07/windows.json`。
+在 `/th07/spellcards/?demos=1` 查看正篇六面与八云蓝的 77 张符卡，共 128 档演示。图鉴按同名符卡的首个编号分组，难度独立取样。下表中原片链接均定位到对应分集和起手所在的整秒。小数秒和帧数见 `src/lib/th07/windows.json`。
 
 ## 一面 · 琪露诺与蕾蒂
 
@@ -148,6 +148,29 @@ P55 把蓝紫蝶的亮芯按飞行方向对齐，在场地尺度上估计白芯�
 
 六面逐帧比较全场和中下场的亮区面积变化。P45 统计紫色鳞弹，减速变白时排除全屏闪光。P47 单独统计青、黄、绿色鳞弹，避免把扫过的激光当成弹列。其余各组统计高亮区域。模拟侧把弹芯和大玉白边投影到 192 × 224 网格，重叠部分只计一次。亮区比较检查波次密度的变化和时序。另按时间点检查路数、发射方向、额外弹层及光束。颜色、蝶翼、追踪和转向轨迹、纸鹤路线及后续波次由本站拟合或模拟。
 
+## 八云蓝 · Extra 与 Phantasm 道中
+
+共 12 张，取样 4,352 帧。Extra 取自[咲夜 A 实机](https://www.bilibili.com/video/BV1FA4m1w7DT/)，Phantasm 取自[灵梦 B 实机](https://www.bilibili.com/video/BV1S14y1j7uQ/)。按 [EX 攻略](https://wikiwiki.jp/thk/%E5%A6%96/EX) 和 [PH 攻略](https://wikiwiki.jp/thk/%E5%A6%96/PH) 交叉核对弹种、转向和瞄准时点。117、118 是橙的道中符卡，本组从 119 开始。
+
+| 编号 | 符卡与原片 | 首轮对照 | 连续帧 | 观察点 |
+| --- | --- | ---: | ---: | --- |
+| 119 | [仙狐思念](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=19) | 2.43 秒 | 183 | 母玉先锁定瞄准方向，分裂至菱形格点 |
+| 120 | [十二神将之宴](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=61) | 15.40 秒 | 519 | 十二处发射阵、垂落的鳞弹、中央蝶弹 |
+| 121 | [狐狸妖怪激光](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=101) | 7.60 秒 | 312 | 蓝红两次斜射，光束起点和弹团行进方向 |
+| 122 | [迷人的四面楚歌](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=138) | 3.03 秒 | 264 | 青色鳞弹交叉，二十四路红色大玉 |
+| 123 | [天狐公主](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=184) | 3.40 秒 | 219 | 换位、瞄准弹团及三十二路四层蝶环 |
+| 124 | [终极佛教徒](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=237) | 16.72 秒 | 564 | 蓝臂折角、变红反转、再次变蓝 |
+| 125 | [单方面接触](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=298) | 14.20 秒 | 471 | 蓝红两轮停顿、反向收拢与分散 |
+| 126 | [橙](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=341) | 9.24 秒 | 393 | 四次边缘换位，双层蝶环和中央米弹 |
+| 127 | [狐狗狸的契约](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=378) | 7.70 秒 | 411 | 耐久起手的光圈合拢、成对开合和蓝弹流入 |
+| 128 | [饭纲权现降临](https://www.bilibili.com/video/BV1FA4m1w7DT/?t=455) | 3.03 秒 | 296 | 起手米弹的连续旋转与下一波出弹 |
+| 129 | [前鬼后鬼的守护](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=92) | 6.20 秒 | 297 | 黄绿大玉先向两侧平飞，再转向纸鹤 |
+| 130 | [凭依荼吉尼天](https://www.bilibili.com/video/BV1S14y1j7uQ/?t=118) | 10.00 秒 | 423 | 沿下缘起步、中心回环、穿顶和红蓝弹列 |
+
+单画幅原片用 `scripts/measure-th07-ran.py` 提取。四个横带按弹色或白芯的可见面积比较，个别符卡先用连通域排除大块闪光。124 在第 220 帧后有约 28.33 毫秒的额外间隔，步进和对照都保留这一间隔。首轮指表中所列的发射或移动过程，瞄准方向、弹群散布和后续加密会变化。标定和检查使用同一组样本，结果只表示拟合程度。
+
+127 选取先向右下移动的耐久分支，保留起手节奏，未覆盖实机最后的收缩。128 在首轮之后将后续弹种提前加入 30 秒演示。两张的后半段只作图解。敌机以金色九尾纹章定位。所有符卡的首轮和延伸段共用程序弹道。
+
 ## 对照方法与边界
 
 以每档第一次起手为零点，保留首轮和下一轮起手附近的连续帧。视频时间轴为 30 fps，按解码时间戳定位。演示在同一时间轴上计算位置，经过取样范围后继续计算到 27.5 秒收取，30 秒结束。两种模式使用同一组弹道、发射时的纸鹤位置以及固定随机样本。
@@ -200,4 +223,5 @@ python scripts/measure-th07.py --stage 3 easy-3.mp4 normal-3.mp4 hard-p2.mp4 lun
 python scripts/measure-th07.py --stage 4 p27.mp4 p29.mp4 p31.mp4 p33.mp4 p34.mp4 p35.mp4
 python scripts/measure-th07.py --stage 5 p37.mp4 p39.mp4 p41.mp4 p42.mp4 p43.mp4
 python scripts/measure-th07.py --stage 6 p45.mp4 p47.mp4 p49.mp4 p51.mp4 p53.mp4 p54.mp4 p55.mp4
+python scripts/measure-th07-ran.py extra.mp4 phantasm.mp4
 ```

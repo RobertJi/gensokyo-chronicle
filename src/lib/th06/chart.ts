@@ -5,6 +5,7 @@ import { library } from './library.ts';
 import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
+import { shikigami } from '../th07/shikigami.ts';
 import { blossoming } from '../th07/blossoming.ts';
 import { swordplay } from '../th07/netherworld.ts';
 import { ensemble } from '../th07/ensemble.ts';
@@ -12,7 +13,7 @@ import { puppetry } from '../th07/puppetry.ts';
 import { mayohiga } from '../th07/mayohiga.ts';
 import { snowfield } from '../th07/snowfield.ts';
 
-export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb'] as const;
+export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb', 'Phantasm'] as const;
 export type Rank = typeof names[number];
 export type XY = { x: number, y: number };
 export type Path = number[][]; // 秒、横坐标、纵坐标
@@ -48,7 +49,7 @@ function timeline(id: string, rank: Rank, path: Path) {
   const no = Number(id) || 0; // 自机和新典追加符卡只通过字符串 id 区分
   const d = names.indexOf(rank);
   const bomb = rank === 'Bomb';
-  const survival = no === 63 || id === 'th07-113';
+  const survival = no === 63 || id === 'th07-113' || id === 'th07-127';
   const clip = reference(id, rank);
   const duration = bomb ? 8 : replayDuration;
   const clear = bomb ? 7 : replayClear;
@@ -127,7 +128,8 @@ function timeline(id: string, rank: Rank, path: Path) {
 export function makeChart(id: string, rank: Rank, path: Path) {
   const chart = timeline(id, rank, path);
   const n = chart.no;
-  if (id.startsWith('th07-') && Number(id.slice(5)) >= 93) blossoming(chart);
+  if (id.startsWith('th07-') && Number(id.slice(5)) >= 119) shikigami(chart);
+  else if (id.startsWith('th07-') && Number(id.slice(5)) >= 93) blossoming(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 69) swordplay(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 45) ensemble(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 27) puppetry(chart);

@@ -228,7 +228,30 @@ def blossoms(page):
     print('亡我乡光带、反魂蝶光带与首轮蝶环路数', red, light, counts)
 
 
+def fox(page):
+    stamps = [1.74, 6.6, 2.68, 5.5, 1.38, 4.68, 1.57, 8.1, 9.2, 11.34, 3.62, 4.45]
+    for card, t in enumerate(stamps, 119):
+        rank = 'Extra' if card <= 128 else 'Phantasm'
+        img = capture(page, card, rank, round(t*60))
+        b, g, r = cv.split(img[32:410])
+        assert np.count_nonzero((b > 205) & (g > 195) & (r > 190)) > 350, card
+        if card in (119, 129):
+            assert np.count_nonzero((g > 153) & (g > r + 35) & (g > b + 15)) > 500
+        if card == 129:
+            assert np.count_nonzero((r > 140) & (g > 118) & (g > b + 40)) > 500
+        if card == 124:
+            # Upright and bent arms both rotate about the centre. Look for
+            # the four distinct white peaks halfway along the inner cross.
+            theta = np.arange(360) * np.pi / 180
+            y = np.rint(224 + np.sin(theta)*68).astype(int)
+            x = np.rint(192 + np.cos(theta)*68).astype(int)
+            light = img[y, x].min(axis=1) > 210
+            assert np.count_nonzero(light & ~np.roll(light, 1)) >= 4
+    print('八云蓝 12 张弹幕、四臂光束与黄绿分色通过')
+
+
 def check(page):
+    fox(page)
     blossoms(page)
     kyoto(page)
     swords(page)

@@ -8,7 +8,7 @@ import type { Rank } from './chart.ts';
 const easy = 'BV1As411s7Ze', normal = 'BV1NW41147DH', hard = 'BV19JVZ6QEjn', lunatic = 'BV1dfvRBPE3S';
 // frames 记录帧数、首帧相对零点的毫秒数、帧间隔毫秒数。
 // 仅用于播放器步进。回归测试逐帧检查还原时间与解码 PTS 的偏差。
-type Clip = { study?: 'sample' | 'stop' | 'burst' | 'freeze' | 'cadence' | 'rotation', period?: number, video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
+type Clip = { gap?: number[], study?: 'sample' | 'stop' | 'burst' | 'freeze' | 'cadence' | 'rotation', period?: number, video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
 const x = 'BV11Pb46xEVB', y = 'BV1Jx411D7KL';
 const clips: Record<string, Clip> = {
   '1-Hard':      { video: hard,    start: 57.25,   seconds: 6.5,  frames: [194, 18.14, 33.4125] },
@@ -56,7 +56,7 @@ for (const [key, item] of Object.entries(windows)) {
 
 // 妖妖梦已收录的各档原片均为 30 fps，时间戳误差在离线逐帧检查中核对。
 for (const [key, { count, ...clip }] of Object.entries(snow)) {
-  clips[key] = { ...clip, seconds: count / 30, frames: [count, 0, 1000 / 30],
+  clips[key] = { ...clip, seconds: count / 30 + ('gap' in clip ? clip.gap[1] / 1000 : 0), frames: [count, 0, 1000 / 30],
     study: key.startsWith('th07-3-') ? 'burst' : 'cadence' };
 }
 
@@ -66,8 +66,13 @@ export function reference(id: string, rank: Rank): Clip | undefined {
 
 export function nextFrame(clip: Clip, seconds: number) {
   const [count, first, step] = clip.frames;
-  const index = Math.floor((seconds * 1000 - first) / step + 1e-8) + 1;
-  return index < count ? (first + index * step) / 1000 : clip.seconds;
+  // EX 的原片在 244.928 秒后有一个长帧。步进时保留这段间隔。
+  const [at, delay] = clip.gap ?? [Infinity, 0];
+  const ms = seconds * 1000 - first;
+  const index = ms < at * step + delay - 1e-6
+    ? Math.min(at, Math.floor(ms / step + 1e-8) + 1)
+    : Math.floor((ms - delay) / step + 1e-8) + 1;
+  return index < count ? (first + index * step + (index >= at ? delay : 0)) / 1000 : clip.seconds;
 }
 
 export function sourceURL(clip: Clip, offset = 0) {

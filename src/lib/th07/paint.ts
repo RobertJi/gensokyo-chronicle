@@ -385,10 +385,12 @@ function globe(color:Hue) {
   image.width = image.height = 204;
   const pen = image.getContext('2d')!;
   const fill = pen.createRadialGradient(102,102,0,102,102,102);
-  const red = color === 'red';
+  const [core,inner,outer,rim]=color==='red' ? ['#400514be','#790c18df','#bd1637f0','#ff7777']
+    :color==='green' ? ['#073117ae','#195d1faa','#56cf47dc','#b6ffa0']
+    :color==='gold' ? ['#4c3209ae','#704e14ad','#e2ae33d6','#ffff98']
+    :['#06002ca8','#0c025bc4','#3702afdf','#8162fdf6'];
   for (const [radius,tint] of [
-    [0,red ? '#400514be':'#06002ca8'],[.26,red ? '#790c18df':'#0c025bc4'],
-    [.39,red ? '#bd1637f0':'#3702afdf'],[.49,red ? '#ff7777':'#8162fdf6'],
+    [0,core],[.26,inner],[.39,outer],[.49,rim],
     [.59,'#e4e0ff'],[.72,'#ffffff'],[.85,'#fffaff'],[.88,'#eee9ff'],
     [.908,'#150a2a99'],[1,'#24074f00'],
   ] as const) fill.addColorStop(radius,tint);

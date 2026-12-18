@@ -6,6 +6,7 @@ export function butterfly(p:Pen,h:Hue) {
   const [ink,edge,light,veil]=h==='red' ? ['#a31030','#eb4354','#ff966e','#fff0ca']
     :h==='gold' ? ['#945113','#e8981c','#ffd46b','#fff6d8']
     :h==='green' ? ['#126348','#32ad79','#73ebae','#e0fffc']
+    :h==='cyan' ? ['#25406a','#49769b','#a6ddea','#f3faff']
     :h==='blue' ? ['#24206a','#4453ae','#83a9ff','#eaefff']
     :h==='rose' ? ['#792349','#c44387','#ff93ce','#ffedfa']
     :['#491e76','#8746ac','#d192ff','#f7eaff'];

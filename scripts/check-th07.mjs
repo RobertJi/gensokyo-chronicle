@@ -7,13 +7,14 @@ import { musicians } from '../src/lib/th07/ensemble.ts';
 import { visitDolls } from '../src/lib/th07/puppetry.ts';
 import { nextFrame, sourceURL } from '../src/lib/th06/reference.ts';
 import { sources } from '../src/lib/th06/guide.ts';
+import { foxLights } from '../src/lib/th07/shikigami.ts';
 import { pcbCases } from './th07-cases.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
-const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json'), ...read('scripts/th07-stage5.json'), ...read('scripts/th07-stage6.json') };
+const samples = { ...read('scripts/th07-stage1.json'), ...read('scripts/th07-stage2.json'), ...read('scripts/th07-stage3.json'), ...read('scripts/th07-stage4.json'), ...read('scripts/th07-stage5.json'), ...read('scripts/th07-stage6.json'), ...read('scripts/th07-stage7.json') };
 const paths = read('src/lib/th07/routes.json');
 const keys = pcbCases().map(({ no, lv }) => no + '-' + lv[0]);
-assert.equal(new Set(keys).size, 116);
+assert.equal(new Set(keys).size, 128);
 assert.deepEqual(Object.keys(samples), keys);
 assert.deepEqual(Object.keys(paths), keys);
 
@@ -65,7 +66,56 @@ function blossomFrame(c,t) {
   return row;
 }
 
+// 单画幅录像。按 measure-th07-ran.py 的色域选取相应弹种，光环和弹团都按覆盖面积去重。
+function foxFrame(c,t) {
+  const n=Number(c.id.slice(5)), mask=new Uint8Array(192*224), row=[0,0,0,0];
+  function disk(x,y,r,hole=0) {
+    const left=Math.max(0,Math.ceil(x-r)),right=Math.min(191,x+r);
+    for(let j=Math.max(20,Math.ceil(y-r));j<=Math.min(203,y+r);j++) {
+      const yy=(y-j)**2;
+      for(let i=left;i<=right;i++) {
+        const d=yy+(x-i)**2;
+        if(d>r*r || d<hole*hole || mask[j*192+i]) continue;
+        mask[j*192+i]=1;
+        row[j<80?0:j<120?1:j<160?2:3]++;
+      }
+    }
+  }
+  c.visit(t,(k,h,r,x,y,a,v,l)=>{
+    x=x/2.25-.5;y=y/2.25-.5;
+    if(k==='guide' || (n===119 && h==='violet') || (n===120 && ['red','rose'].includes(h))) return;
+    if(k==='beam') {
+      if(n===127)return;
+      for(let j=0;j<l/2.25;j++)disk(x+Math.cos(a)*j,y+Math.sin(a)*j,r/2.25);
+      return;
+    }
+    if(n===123 && k==='ring') return;
+    if(k==='ring') disk(x,y,14,8);
+    else if(k==='butterfly') disk(x,y,n===123?4.65:3.2);
+    else disk(x,y,k==='orb'?2.46:k==='grain'?1.58:2.17);
+  });
+  // 天狐四层蝶环刚展开时连成一片，按与原片相同的连通域上限计数。
+  if(n===123) {
+    row.fill(0);
+    for(let start=0;start<mask.length;start++) {
+      if(!mask[start])continue;
+      const q=[start];
+      mask[start]=0;
+      for(let i=0;i<q.length;i++) {
+        const k=q[i];
+        for(let dy=-192;dy<=192;dy+=192) for(let dx=-1;dx<=1;dx++) {
+          const j=k+dx+dy;
+          if(mask[j] && Math.abs(j%192-k%192)<=1) {mask[j]=0;q.push(j);}
+        }
+      }
+      if(q.length>=3 && q.length<=85) for(const k of q) row[k<80*192?0:k<120*192?1:k<160*192?2:3]++;
+    }
+  }
+  return row;
+}
+
 function frame(c, t) {
+  if (Number(c.id.slice(5)) >= 119) return foxFrame(c,t);
   if (Number(c.id.slice(5)) >= 89) return blossomFrame(c,t);
   const row = [0, 0, 0, 0, 0];
   const arrows = [], blue = [];
@@ -340,6 +390,90 @@ function verifyBlossoms(c) {
   }
 }
 
+function verifyFox(c) {
+  const no=Number(c.id.slice(5));
+  assert.equal(c.rank,no>=129?'Phantasm':'Extra');
+  assert.equal(c.survival,no===127);
+  assert.equal(c.clip.video,no>=129?'BV1S14y1j7uQ':'BV1FA4m1w7DT');
+  assert.ok(sources(c)[1][0].includes(no>=129?'PH':'EX'));
+  const items=(t,kind,color) => {
+    const result=[];
+    c.visit(t,(k,h,r,x,y,a,v,l)=>{
+      if(k===kind && (!color || h===color)) result.push({x,y,a,v,l});
+    });
+    return result;
+  };
+  const marks=(t,kind) => {
+    const result=[];
+    foxLights(c,t,(k,p)=>{if(k===kind) result.push(p);});
+    return result;
+  };
+  if(no===119) {
+    assert.equal(items(.55,'ring').length,1);
+    assert.equal(items(.82,'orb').length,4);
+    assert.equal(items(.98,'orb').length,16);
+    assert.equal(items(1.28,'arrow').length,160);
+  } else if(no===120) {
+    assert.equal(marks(4,'seal').length,12);
+    assert.equal(items(.82,'butterfly').length,16);
+    for(const h of ['cyan','blue','violet']) assert.ok(items(6,'arrow',h).length);
+  } else if(no===121) {
+    const [lead]=items(.88,'ring'), guides=items(1.02,'guide');
+    assert.ok(guides.length && !items(1.02,'beam').length);
+    for(const b of items(2.7,'beam','blue')) {
+      assert.ok(Math.abs(Math.cos(b.a-lead.a))<.18);
+      assert.ok(Math.abs((b.x-lead.x)*Math.sin(lead.a)-(b.y-lead.y)*Math.cos(lead.a))<.01);
+    }
+    assert.equal(items(2.7,'beam','blue').length,12);
+    assert.ok(items(5.5,'beam','red').length);
+  } else if(no===122) {
+    assert.equal(items(1.6,'ring','red').length,24);
+    assert.ok(items(3,'arrow','cyan').length>220);
+  } else if(no===123) {
+    const butterflies=items(.98,'butterfly','cyan');
+    assert.equal(butterflies.length,128);
+    assert.equal(new Set(butterflies.map(b=>b.v)).size,4);
+    assert.notDeepEqual(c.boss(1),c.boss(3));
+  } else if(no===124) {
+    assert.equal(items(2,'beam','blue').length,4);
+    for(const [t,h] of [[5,'blue'],[9,'red']]) {
+      const beams=items(t,'beam',h);
+      assert.equal(beams.length,8);
+      for(let j=0;j<8;j+=2) {
+        const p=beams[j],q=beams[j+1];
+        assert.ok(Math.abs(Math.cos(p.a-q.a))<1e-6);
+        assert.ok(Math.hypot(p.x+p.l*Math.cos(p.a)-q.x,p.y+p.l*Math.sin(p.a)-q.y)<1e-5);
+      }
+    }
+    assert.ok(items(5,'beam')[0].a<items(4,'beam')[0].a);
+    assert.ok(items(9,'beam')[0].a>items(8,'beam')[0].a);
+  } else if(no===125) {
+    assert.deepEqual(items(2.8,'grain'),items(3.9,'grain'));
+    assert.ok(items(5.4,'grain','blue').every(b=>b.v>0));
+    assert.ok(items(9.8,'grain','red').length);
+  } else if(no===126) {
+    assert.equal(items(.8,'grain').length,24);
+    assert.ok(marks(1.6,'cat')[0].x<marks(.8,'cat')[0].x);
+    assert.ok(items(3,'butterfly','red').length && items(8.1,'butterfly','blue').length);
+  } else if(no===127) {
+    assert.equal(items(4,'beam').length,24);
+    assert.ok(c.boss(17).x>c.boss(4).x && c.boss(22).x<c.boss(4).x);
+    assert.ok(items(16,'orb').length);
+  } else if(no===128) {
+    assert.ok(!items(9,'butterfly').length && items(11,'butterfly').length);
+    for (const [s,k,h] of [[13,'ring','red'],[18,'arrow','blue'],[22,'orb','gold'],[25,'orb','cyan']])
+      assert.ok(items(s,k,h).length);
+  } else if(no===129) {
+    assert.equal(items(.83,'ring','gold')[0].a,0);
+    assert.equal(items(.83,'ring','green')[0].a,Math.PI);
+    for (const h of ['green','gold']) assert.ok(items(2,'ring',h).some(b=>Math.sin(b.a)>.4));
+  } else {
+    assert.ok(c.boss(0).y>400 && c.boss(2).y<130);
+    for (const h of ['blue','red']) assert.ok(items(4,'arrow',h).length>25);
+    assert.ok(!items(11,'orb').length && items(13,'orb','rose').length);
+  }
+}
+
 function distinctions(c) {
   const shots = (t, keep) => {
     const out = [];
@@ -579,7 +713,9 @@ for (const key of keys) {
   const clip = c.clip;
   assert.ok(clip?.period > 0 && clip.seconds > clip.period);
   assert.equal(sources(c)[1][1], sourceURL(clip));
-  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + (Number(c.id.slice(5)) >= 89 ? 6 : Number(c.id.slice(5)) >= 69 ? 5 : Number(c.id.slice(5)) >= 45 ? 4 : Number(c.id.slice(5)) >= 27 ? 3 : Number(c.id.slice(5)) >= 11 ? 2 : 1)));
+  const no = Number(c.id.slice(5));
+  const stage = no >= 129 ? 'PH' : no >= 119 ? 'EX' : no >= 89 ? 6 : no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1;
+  assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + stage));
   assert.equal(samples[key].length, clip.frames[0]);
   let t = 0;
   const recorded = [], rendered = [];
@@ -598,7 +734,8 @@ for (const key of keys) {
   const all = verifyDensity(recorded, rendered, key);
   if ([65,67,68].includes(Number(c.id.slice(5)))) verifyFinale(c, recorded);
   if (Number(c.id.slice(5)) >= 69 && Number(c.id.slice(5)) < 89) verifySwords(c, recorded);
-  if (Number(c.id.slice(5)) >= 89) verifyBlossoms(c);
+  if (Number(c.id.slice(5)) >= 119) verifyFox(c);
+  else if (Number(c.id.slice(5)) >= 89) verifyBlossoms(c);
   distinctions(c);
   console.log(key, recorded.length, '帧，首轮全场 / 中下场', first, '全部取样', all);
 }

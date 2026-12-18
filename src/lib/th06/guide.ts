@@ -10,8 +10,11 @@ export function sources(c: Script) {
   const n = c.no;
   if (c.id.startsWith('th07-')) {
     const no = Number(c.id.slice(5));
-    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + (no >= 89 ? 6 : no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1)]];
-    if (c.clip) links.push(['实机 ' + c.rank[0] + (no >= 45 ? ' · ' + ['左上','右上','左下','右下'][c.d] : '') + ' ↗', sourceURL(c.clip)]);
+    const extra = c.rank === 'Phantasm' ? 'PH' : c.rank === 'Extra' ? 'EX' : '';
+    const stage = extra || (no >= 89 ? 6 : no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1);
+    const links = [['攻略 ↗', 'https://wikiwiki.jp/thk/%E5%A6%96/' + stage]];
+    const quadrant = !extra && no >= 45 ? ' · ' + ['左上','右上','左下','右下'][c.d] : '';
+    if (c.clip) links.push(['实机 ' + (extra || c.rank[0]) + quadrant + ' ↗', sourceURL(c.clip)]);
     return links;
   }
   const wiki = 'https://wikiwiki.jp/thk/%E7%B4%85/';
@@ -33,7 +36,7 @@ const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lun
 export function registration(button: HTMLButtonElement, owner: string) {
   const preview = button.dataset.preview!;
   const id = preview.replace(/^th06-/, '');
-  const ranks: Rank[] = button.dataset.ranks ? button.dataset.ranks.split(',').map(v => short[v]) : ['Bomb'];
+  const ranks: Rank[] = button.dataset.ranks ? button.dataset.ranks.split(',').map(v => v === 'PH' && id.startsWith('th07-') ? 'Phantasm' : short[v]) : ['Bomb'];
   const initial = ranks.includes('Normal') ? 'Normal' : ranks[0];
   const note = button.closest('article')!.querySelector('.cbody .soft')!.textContent!.replace(/^\s*弹幕\s*/, '');
   const hash = (rank: Rank) => '#' + preview.toLowerCase() + (rank === initial ? '' : '-' + rank.toLowerCase());
@@ -130,6 +133,16 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
     return note.split('。')[0] + '。';
   }
   if (t >= c.clear && c.clip && !c.survival) return '符卡收取。纸鹤路线和收取时刻由本站模拟。';
+  if (c.id === 'th07-127') {
+    if (t >= c.clear) return '耐久节选结束。实机后半段光圈还会收紧。';
+    if (t > 12.25) return '这一段从右下开始，光圈接着往左横移。先看圈内的蓝弹，再跟着光圈换位。';
+  }
+  if (c.id === 'th07-124') {
+    const s=t % c.clip!.period!;
+    if (s >= 7.1) return '换成红光后，四条折臂顺时针加速旋转。盯住从中心追出来的三颗一组的红弹。';
+    if (s >= 3.54 || t > c.clip!.period!) return '每束蓝光的末端又伸出一段，和原来的一段成直角。留意两段连接处的白色亮点。';
+  }
+  if (c.id === 'th07-128' && t > 10) return '后段把实机逐次加密的过程压缩进 30 秒。留意红色大玉之间新出现的蓝色楔弹和黄、青两色中弹。';
   if (c.id === 'th07-113') {
     if (t >= c.clear) return '耐久演示结束。这里截取前段，实机仍会继续加密。';
     const wave = Math.floor(t / 6.9);
@@ -142,6 +155,7 @@ export function explain(c: Script, t: number, replay: boolean, note: string) {
     return '看五束光停下的位置。' + (c.d === 0 ? '第一轮最下方的光束停在右下约四十五度。' : '第一轮最下方的光束扫到近乎正下方。');
   if (c.id === 'th07-109' && t > 10.6 && c.d >= 2)
     return '高难度的大玉会再次出现。这一轮有一列沿幽幽子正下方飞来。';
+  if (c.id.startsWith('th07-') && Number(c.id.slice(5)) >= 119) return note;
   const cue = swordCue(c,t);
   if (cue?.slow) {
     if (c.id === 'th07-79') return '红蓝小弹正在向中线聚拢。等减速结束，再看它们瞄准纸鹤的位置。';

@@ -114,5 +114,17 @@
   "th07-113-Easy": { "video": "BV1C9xg6TEtq", "part": 55, "start": 3.867, "period": 6.9, "count": 445 },
   "th07-113-Normal": { "video": "BV1C9xg6TEtq", "part": 55, "start": 3.867, "period": 6.9, "count": 445 },
   "th07-113-Hard": { "video": "BV1C9xg6TEtq", "part": 55, "start": 3.867, "period": 6.9, "count": 445 },
-  "th07-113-Lunatic": { "video": "BV1C9xg6TEtq", "part": 55, "start": 3.867, "period": 6.9, "count": 445 }
+  "th07-113-Lunatic": { "video": "BV1C9xg6TEtq", "part": 55, "start": 3.867, "period": 6.9, "count": 445 },
+  "th07-119-Extra": { "video": "BV1FA4m1w7DT", "start": 19.6, "period": 2.433, "count": 183 },
+  "th07-120-Extra": { "video": "BV1FA4m1w7DT", "start": 61.4, "period": 15.4, "count": 519 },
+  "th07-121-Extra": { "video": "BV1FA4m1w7DT", "start": 101.6, "period": 7.6, "count": 312 },
+  "th07-122-Extra": { "video": "BV1FA4m1w7DT", "start": 138.295, "period": 3.033, "count": 264 },
+  "th07-123-Extra": { "video": "BV1FA4m1w7DT", "start": 184.928, "period": 3.4, "count": 219 },
+  "th07-124-Extra": { "video": "BV1FA4m1w7DT", "start": 237.628, "period": 16.72, "count": 564, "gap": [220, 28.333333333333332] },
+  "th07-125-Extra": { "video": "BV1FA4m1w7DT", "start": 298.09, "period": 14.2, "count": 471 },
+  "th07-126-Extra": { "video": "BV1FA4m1w7DT", "start": 341.89, "period": 9.24, "count": 393 },
+  "th07-127-Extra": { "video": "BV1FA4m1w7DT", "start": 378.985, "period": 7.7, "count": 411 },
+  "th07-128-Extra": { "video": "BV1FA4m1w7DT", "start": 455.585, "period": 3.026, "count": 296 },
+  "th07-129-Phantasm": { "video": "BV1S14y1j7uQ", "start": 92.3, "period": 6.2, "count": 297 },
+  "th07-130-Phantasm": { "video": "BV1S14y1j7uQ", "start": 118.4, "period": 10, "count": 423 }
 }
