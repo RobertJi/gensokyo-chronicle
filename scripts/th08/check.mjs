@@ -81,6 +81,21 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
     assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision);
     assert.ok(measured.rms<error && measured.area[0]>=.80 && measured.area[1]>=.78,key);
     if(no===9)assert.ok(measured.matched/measured.observed>.87 && measured.rms<1.85);
+  }else if(no<=32){
+    // P5–9 keep the whole wave, including merged cores and (P7–9) the
+    // unseen area. Require evidence in the recorded panel above both
+    // phase-shifted controls, as well as one-to-one matches at 4 px.
+    const {count,hits,early,late,seen,found}=measured.visible;
+    const [paired,precision,error,coverage,gain,cores]=[
+      [.40,.41,2.6,.56,.32,0],
+      no<=19?[.31,.50,2.3,.39,.19,0]:[.69,.51,2.3,.81,.50,0],
+      [.32,.20,2.65,.46,.17,.47],
+      [.15,.13,2.6,.21,.08,.51],
+      [.19,.055,2.5,.28,.10,.65]
+    ][part-5];
+    assert.ok(measured.matched/measured.observed>=paired && measured.matched/measured.rendered>=precision && measured.rms<error,key);
+    assert.ok(count>6000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
+    if(cores)assert.ok(seen>1800 && found/seen>=cores,key);
   }else if(no===206){
     // Analytic arcs persist behind overlapping sprites. The count of visible
     // peaks is not an upper bound on bullets. Verify the inverse mapping
@@ -103,6 +118,12 @@ const player=read('src/lib/th08/activation.json');
 assert.equal(player.length,16);
 for(const clip of player)assert.ok(clip.length>60 && clip.every(([t,v],i)=>v>=0&&v<=255&&(!i||t>clip[i-1][0])));
 const low=report.filter(r=>{
+  // The P7–9 capture only counts peaks inside the moving mask. The full
+  // field can grow as the visible area shrinks. Use the colour components
+  // and the time-shifted controls above instead of correlating unlike areas.
+  if(r.no>=22 && r.no<=32)return false;
+  if(r.no>=18 && r.no<=21)return !(r.full>=.83 && r.lower>=.89);
+  if(r.no>=14 && r.no<=17)return r.no===14?!(r.full>=.63 && r.lower>=.55):!(r.full>=.76 && r.lower>=.74);
   // In the two nested waves on Lunatic, merged peaks undercount the
   // second wave. Require area correlation and spatial agreement as well.
   if(r.no===13){

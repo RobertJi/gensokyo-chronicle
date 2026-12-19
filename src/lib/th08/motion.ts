@@ -2,7 +2,8 @@
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
 import { butterflyStorm } from './butterflyStorm.ts';
 import { bugField, wrigglePosition } from './wriggle.ts';
-export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number,bloom?:number)=>void;
+import { mystiaField, mystiaPosition } from './mystia.ts';
+export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number,bloom?:number,seed?:number)=>void;
 export const reach=[1.62,1.25,1.17,1.62,1.35,1.52,2.7,1.48,2.35,1.42,1.35,1.8,1.42,5.35,1.22,1.55];
 // Beam half-width on the measurement grid. The nozzle opens progressively.
 export function halfWidth(id:number,distance:number,alpha:number) {
@@ -150,8 +151,6 @@ function layers(part:number,no:number,t:number,ink:Ink,emitter:(t:number)=>{x:nu
 // Two clips have no readable HUD marker. Angles of the first three rings
 // locate Mystia, and the midpoint of the red wings locates Mokou in P62.
 // Time in seconds, x/y on the same 192 × 224 grid as the other anchors.
-const owl = [[0,96,63],[2.96,96,63],[3.25,120,52],[3.75,140,50],[9.6,140,50],
-  [9.94,112,57],[10.53,96,64]];
 const phoenix = [[0,48,213],[.5,47,189],[1,45,133],[1.5,45,87],[2.5,45,29],[3,47,12],
   [3.5,68,10],[4.5,117,11],[5,136,19],[5.5,143,30],[6,144,49],[8.5,144,195],
   [9.15,140,213],[9.5,129,213],[10.9,53,213],[11.5,45,201],[13,43,132],
@@ -219,7 +218,7 @@ export function unpack(bytes:Uint16Array){
   function emitter(t:number) {
     const local=t%period;
     if(no===206)return {x:96,y:64};
-    if(no===14 || no===203)return positionAt(no===14 ? owl : phoenix,local);
+    if(no===203)return positionAt(phoenix,local);
     // The concentric rings in the first four watches can hide the countdown ring.
     if(part>=46 && part<=49)return {x:96,y:96};
     const ft=sampleTime(local);
@@ -235,11 +234,25 @@ export function unpack(bytes:Uint16Array){
   }
   function sight(t:number) {
     if(!aperture.length)return;
-    const ft=sampleTime(t%period);
+    const night=no>=22 && no<=32;
+    const ft=sampleTime(night?Math.min(t,ms[n-1]/1000):t%period);
     let i=0;
     while(i+4<count && aperture[i+4]<=ft)i+=4;
     const f=i+4<count?clamp((ft-aperture[i])/(aperture[i+4]-aperture[i])):0;
     const value=(k:number)=>aperture[i+k]*(1-f)+(aperture[i+k+4]??0)*f;
+    if(night){
+      // Individual radius estimates spike when a bright row reaches the
+      // rim. Close once, then keep the measured plateau through the tail.
+      const target=[92,88,75,60,55,47,33,22,27,21,19][no-22];
+      const s=no>=30?1:clamp((30*t-(no<26?16:72))/40);
+      const tail=clamp((t-period)/2);
+      // The lower edge of a wide aperture is cropped by the playfield.
+      // Its visible centroid can sit well above the player's position.
+      const y=no<26?Math.min(202,value(2)+46):no<30?value(2)+(1-s)*55+[21,10,3,0][no-26]:value(2);
+      return {x:value(1)*(1-tail)+(96+23*Math.sin(t*.94))*tail,
+        y:y*(1-tail)+(181+8*Math.sin(t*.56))*tail,
+        r:target+(235-target)*(1-s)**3};
+    }
     return {x:value(1),y:value(2),r:value(3)};
   }
   // Hermite interpolation uses elapsed milliseconds. Seeking, slowing down
@@ -300,6 +313,10 @@ export function unpack(bytes:Uint16Array){
   if(no<=13){
     const stageOne=(t:number,ink:Ink)=>bugField(no,t,ink,coefficients);
     return {no,part,start,period,ms,sight,visit:stageOne,emitter:(t:number)=>wrigglePosition(no,t),tracked:stageOne};
+  }
+  if(no<=32){
+    const stageTwo=(t:number,ink:Ink)=>mystiaField(no,t,ink);
+    return {no,part,start,period,ms,sight,visit:stageTwo,emitter:(t:number)=>mystiaPosition(no,t),tracked:stageTwo};
   }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};

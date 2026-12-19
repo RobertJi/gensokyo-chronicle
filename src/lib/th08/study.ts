@@ -7,6 +7,7 @@ import { beam, bullet, crest, colors } from './art.ts';
 import { nightFigure } from './figures.ts';
 import { playerStudy } from './player.ts';
 import { wriggleLights } from './wriggle.ts';
+import { mystiaLights } from './mystia.ts';
 
 type Pen=CanvasRenderingContext2D;
 const cache=new Map<number,Promise<Uint16Array>>();
@@ -152,6 +153,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
     highlights(ctx,m,s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
+    else if(m.no<=32)mystiaLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#d6ccff',a));
     ctx.restore();
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=shots.length && replay?feathers(ctx,t,shots):1;
@@ -160,13 +162,14 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
       ctx.save();ctx.globalAlpha=fade;
       if(!replay && !poster){
         ctx.beginPath();ctx.strokeStyle='#baeaff78';ctx.lineWidth=.85;
-        m.visit(t,(id,x,y,u,v)=>{
+        m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
           if(id>=140)return;
-          ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-6*u,y*2-6*v);
+          const length=m.no>=14 && m.no<=32?6*alpha*(bloom??1):6;
+          ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-length*u,y*2-length*v);
         });
         ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
+      m.visit(t,(id,x,y,u,v,alpha,_key,bloom,seed)=>{
         if(id>=140)beam(ctx,id,x*2,y*2,u*2,v*2,alpha);
         else {
           if(id===118){
@@ -175,7 +178,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
               alpha*clamp(Math.hypot(u,v)*.46)*(1-j*.25));
           }
           // Keep the original core while a seed opens or a bead turns blue.
-          if(bloom!==undefined && bloom<1)bullet(ctx,id===0 ? 1 : 28,x*2,y*2,0,alpha);
+          if(bloom!==undefined && bloom<1)bullet(ctx,seed??(id===0 ? 1 : 28),x*2,y*2,0,alpha*(seed===undefined?1:1-bloom*bloom));
           bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha*(bloom??1));
         }
       });

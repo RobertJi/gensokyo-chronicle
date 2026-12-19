@@ -198,6 +198,20 @@ def extras(m,i):
         if len(x)>25:centre=[int(np.median(x)),min(208,int(np.median(y))+18),min(145,round((len(x)/np.pi)**.5))]
     return beams,orbs,centre
 
+# Measure the cyan seeds and green notes independently of local maxima.
+# A saturated core has a broad flat top and may have no peak at its centre.
+def exposed(m,i):
+    b,g,r=cv.split(m)
+    if i==9:
+        cyan=(g>173)&(b>135)&(cv.subtract(g,r)>6)
+    else:
+        cyan=(g>172)&(b>170)&(cv.subtract(cv.min(g,b),r)>12)
+    _,_,stats,c=cv.connectedComponentsWithStats(cyan.astype('uint8'))
+    size=stats[:,4]
+    low,high=(7,175) if i==9 else (5,120)
+    ok=(size>=low)&(size<high)&(c[:,1]>16)&(c[:,1]<211)
+    return np.round(c[ok]+.5,2).tolist()
+
 def measure(i):
     start,duration,first,last=timing[i-1]
     n=last-first+1
@@ -222,6 +236,8 @@ def measure(i):
                 if i<=4:
                     # Bright area (including merged cores), away from the HUD.
                     coverage[j].append([int((m[y:213,:,1]>160).sum()) for y in (15,56)])
+                if 7<=i<=9:
+                    coverage[j].append(exposed(m,i))
                 if i==38:
                     prev=history[j][0] if history[j] else None
                     records[j].append(entombment(m,prev,frame.time-start))
@@ -234,6 +250,8 @@ def measure(i):
     for no,frames in enumerate(records,first):
         if i<=4:
             Path(str(no)+'.area').write_text(json.dumps(coverage[no-first]))
+        if 7<=i<=9:
+            Path(str(no)+'.exposed').write_text(json.dumps(coverage[no-first]))
         Path(str(no)+'.geo').write_text(json.dumps(geometry[no-first],separators=(',',':')))
         with open(str(no)+'.raw','wb') as f:
             np.array([i,no,len(times),*times,*map(len,frames)],'<i4').tofile(f)

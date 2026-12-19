@@ -79,6 +79,52 @@ function compareStorm(m) {
   const maxPhaseError=Math.max(...controls.map(([tick],i)=>Math.abs(stormClock(m.ms[i]/1000)-tick)));
   return {source:check(true),display:check(false),maxPhaseError:+maxPhaseError.toFixed(3)};
 }
+
+// The recording contains a moving aperture. Compare from visible peaks
+// towards the field, never counting a hidden bullet as a false detection.
+// Also measure accidental matches with the same field shifted by 21 frames.
+function compareVisible(m,source){
+  const stamp=new Uint8Array(192*224);
+  const frames=source.frames.map(({pixels})=>pixels.filter(p=>p.y>=17 && p.y<210));
+  const cores=m.no>=22?JSON.parse(readFileSync(join(root,m.no+'.exposed'))):null;
+  if(cores)assert.equal(cores.length,frames.length);
+  let seen=0,found=0;
+  let count=0,hits=0,early=0,late=0;
+  function covered(points){
+    let n=0;
+    for(const p of points)n+=stamp[Math.floor(p.y)*192+Math.floor(p.x)];
+    return n;
+  }
+  for(let i=0;i<frames.length;i++){
+    stamp.fill(0);
+    const visible=cores?.[i];
+    const paired=visible && new Uint8Array(visible.length);
+    m.visit(m.ms[i]/1000,(id,x,y,u,v,alpha)=>{
+      if(alpha<=0)return;
+      if(visible && (id===1||id===61||id===2)){
+        for(let j=0;j<visible.length;j++){
+          const [a,b]=visible[j];
+          if((a-x)**2+(b-y)**2<=9)paired[j]=1;
+        }
+      }
+      for(let b=Math.max(0,Math.floor(y)-3);b<=Math.min(223,y+3);b++){
+        for(let a=Math.max(0,Math.floor(x)-3);a<=Math.min(191,x+3);a++){
+          if((a+.5-x)**2+(b+.5-y)**2<=9)stamp[b*192+a]=1;
+        }
+      }
+    });
+    count+=frames[i].length;
+    if(paired){
+      seen+=paired.length;
+      for(const p of paired)found+=p;
+    }
+    hits+=covered(frames[i]);
+    early+=covered(frames[(i+frames.length-21)%frames.length]);
+    late+=covered(frames[(i+21)%frames.length]);
+  }
+  return {count,hits,early,late,...(cores && {seen,found})};
+}
+
 for(let no=1;no<=222;no++) {
   const source=sample(readFileSync(join(root,no+'.raw')));
   const data=readFileSync('public/danmaku/th08/'+no+'.bin');
@@ -110,6 +156,7 @@ for(let no=1;no<=222;no++) {
   }
   result[no]={observed,rendered,matched,rms:+Math.sqrt(squared/matched).toFixed(3)};
   if(no<=13)result[no].area=compareArea(m);
+  if(no>=14 && no<=32)result[no].visible=compareVisible(m,source);
   if(no===206)result[no].controls=compareStorm(m);
 }
 writeFileSync('scripts/th08/alignment.json',JSON.stringify(result,null,1)+'\n');
