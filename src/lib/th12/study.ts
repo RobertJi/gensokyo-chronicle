@@ -1,3 +1,4 @@
+import {sky} from './saucer.ts';
 import {aureole,scrollGlow} from './aureole.ts';
 import {spirits} from './cloud.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
@@ -48,7 +49,9 @@ const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85
   43:2.23,44:2.39,45:2.62,46:2.45,47:2.63,48:2.96,49:2.56,50:2.43,51:2.85,52:2.95,53:2.61,54:2.38,55:5.56,56:5.51,57:4.62,
   58:1.91,59:2.07,60:1.84,61:1.57,62:1.73,63:1.95,64:2.1,65:2.05,66:1.9,67:2.21,68:2.13,69:2.03,70:5.74,71:4.9,72:7.35,73:6.79,74:1.87,75:2.35,76:2.42,77:2.55,
   78:2.1,79:2.2,80:2.45,81:2.53,82:3.44,83:3.97,84:3.81,85:3.52,86:4.35,87:3.25,88:3.68,89:3.99,
-  90:12.95,91:12.23,92:9.36,93:7.4,94:6.86,95:5.6,96:4.7,97:1.76,98:1.83,99:1.34,100:1.5};
+  90:12.95,91:12.23,92:9.36,93:7.4,94:6.86,95:5.6,96:4.7,97:1.76,98:1.83,99:1.34,100:1.5,
+  101:1.91,102:3.1,103:2.43,104:2.25,105:2.75,106:1.2,107:4.12,108:5.53,109:3.27,
+  110:3.04,111:3.91,112:6.15,113:5.5};
 export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
   const start=Number(id.slice(5)),first=cards[start-1];
   const card=cards.find(c=>c.no>=start&&c.ja===first.ja&&c.stage===first.stage&&c.lv.includes(rank));
@@ -64,7 +67,8 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
   const c=timeline(id,rank,path);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
-  const shots=poster?[]:Array.from({length:175},(_,k)=>{
+  c.survival=no===112;
+  const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
     const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
   });
@@ -73,7 +77,7 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
     ctx.setTransform(ctx.canvas.width/384,0,0,ctx.canvas.height/448,0,0);
     ctx.clearRect(0,0,384,448);
     ctx.fillStyle='#0a081bd2';ctx.fillRect(0,0,384,448);
-    if(no<55||no>57)circle(ctx,boss.x/1.125,boss.y/1.125,t);
+    if(!c.survival&&(no<55||no>57))circle(ctx,boss.x/1.125,boss.y/1.125,t);
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=replay&&shots.length?feathers(ctx,t,shots):1;
     ctx.restore();
@@ -89,6 +93,7 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
     const fade=clamp(1-after*2.3);
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
+      if(no>=101)sky(ctx,no,t*30);
       if(no>=82&&no<=93||no>=97&&no<=100)aureole(ctx,no,t*30);
       if(no>=31&&no<=42)spirits(ctx,no,t*30);
       if(!replay&&!poster){
@@ -103,13 +108,13 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);
-    if(after<.25){
+    if(!c.survival&&after<.25){
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
       ctx.translate(boss.x,boss.y);shipFigure(ctx,owner,t,poster);ctx.restore();
     }
     if(replay){
       crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);
-      if(after<0)gauge(ctx,t,hp,c.clear);
+      if(after<0&&!c.survival)gauge(ctx,t,hp,c.clear);
     }
     if(after>=0)finish(ctx,after,rank,c.clear,boss);
   }

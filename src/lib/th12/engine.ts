@@ -1,3 +1,5 @@
+import {extra,nueAt} from './nue.ts';
+import {shower,showerAt} from './shower.ts';
 import {lotus,lotusAt} from './lotus.ts';
 import {treasure,treasureAt} from './treasure.ts';
 import {murasa,murasaAt} from './murasa.ts';
@@ -14,7 +16,9 @@ export function field(no:number,data:Uint16Array){
     if(no<=42)return ichirinAt(no,f);
     if(no<=57)return murasaAt(no,f);
     if(no<=77)return treasureAt(no,f);
-    return lotusAt(no,f);
+    if(no<=100)return lotusAt(no,f);
+    if(no<=103)return showerAt(no,f);
+    return nueAt(no,f);
   }
   function visit(time:number,ink:Ink){
     const f=time*30;
@@ -24,7 +28,8 @@ export function field(no:number,data:Uint16Array){
     if(no<=57)return murasa(no,f,ink,data);
     if(no<=77)return treasure(no,f,ink,data);
     if(no<=100)return lotus(no,f,ink,data);
-    throw Error('Missing pattern '+no);
+    if(no<=103)return shower(no,f,ink,data);
+    return extra(no,f,ink,data);
   }
   return {no,emitter,visit,sight:()=>null};
 }

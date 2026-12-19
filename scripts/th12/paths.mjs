@@ -1,3 +1,4 @@
+import {curl} from '../../src/lib/th12/nue.ts';
 import {bladeHalf} from '../../src/lib/th12/lotus.ts';
 import {lobe} from '../../src/lib/th12/treasure.ts';
 import {field} from '../../src/lib/th12/engine.ts';
@@ -14,6 +15,17 @@ export function layout(no,data){
   function obstacles(t,fn){
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===208)return fn(x-22*u,y-22*v,14.6,u*44,v*44);
+      if(id>=205&&id<=207)return fn(x,y,8.2,0,0);
+      if(id===165||id===166||id===167){
+        let px,py;
+        for(let i=0;i<=12;i++){
+          const [dx,dy]=id===167?[u*Math.cos(i*Math.PI/6),v*Math.sin(i*Math.PI/6)]:curl(u,v,id===166,i/12);
+          if(i)fn(px,py,1.64,x+dx-px,y+dy-py);
+          px=x+dx;py=y+dy;
+        }
+        return;
+      }
       if(id===163){
         let px,py;
         for(let i=0;i<=10;i++){

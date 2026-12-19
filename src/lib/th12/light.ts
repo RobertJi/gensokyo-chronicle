@@ -26,7 +26,7 @@ function spot(ctx:Pen,x:number,y:number,a:number,r:number,id:number){
   const prev=ctx.globalAlpha;ctx.globalAlpha*=a;ctx.drawImage(tile,x-r,y-r,2*r,2*r);ctx.globalAlpha=prev;
 }
 export function gleam(ctx:Pen,no:number,id:number,x:number,y:number,alpha:number){
-  const radius=no>=94&&no<=96?9.45:id<110?14.6:no<=65?143:no<=69?54:no<=73?96:57;
+  const radius=no===104&&id===113?29:no>=94&&no<=96?9.45:id<110?14.6:no<=65?143:no<=69?54:no<=73?96:57;
   spot(ctx,x,y,alpha,radius,id);
 }
 export function laser(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,a:number){
@@ -35,7 +35,7 @@ export function laser(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:n
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=a;
   const color=palette[id%10];
   const split=id>=170;
-  const width=(id===146?6.1:no>=66&&no<=69?24:id===152?26:split?15:21)*(.13+.87*a);
+  const width=(id===146||id===149||id===143?no===107?5.2:6.1:no===112?9.5:no>=66&&no<=69?24:id===152?26:split?15:21)*(.13+.87*a);
   if(split){
     const inner=new Path2D();
     inner.moveTo(0,0);inner.lineTo(length,0);

@@ -83,7 +83,24 @@ def kind(n,t,p):
   return 0 if b-r>8 and b-g>8 and b>139 and m>145 else -1
  if n<=100:
   return 57 if b>136 and b-g>11 and b-r>6 and w>128 else -1
- return 0
+ if n==101:
+  if min(b,g)-r>9 and g>136:return 11
+  if b>199 and b-g>1 and w>176:return 0
+  return -1
+ if n in (102,108,110):
+  return 0 if b>184 and b-g>1 and b-r> -10 and w>169 else -1
+ if n==103:return 146 if w>152 and b>141 and g>105 else -1
+ if n==104:
+  if min(g,r)-b>8 and g>111 and m>158:return 143
+  return 18 if w>171 and d>60 else -1
+ if n in (105,112):return 5 if r>206 and r-g>2 and w>203 and m>212 else -1
+ if n==106:
+  return 142 if g>121 and g-r>20 and g-b>10 else -1
+ if n==107:return 149 if b-r>11 and b>139 and w>131 else -1
+ if n==109:return 12 if g>140 and g-r>18 and g-b>15 else -1
+ if n==111:return 13 if min(g,r)-b>21 and g>138 and r>149 else -1
+ if n==113:return 18 if w>151 and abs(b-g)<29 and g>94 and r-g<30 else -1
+ return -1
 
 def read(folder,n):
  meta=json.loads((folder/(str(n)+'.json')).read_text())
@@ -108,7 +125,13 @@ def align(folder,n):
   targets=[]
   for id,x,y,u,v,a in points:
    if a<.32:continue
-   if id==163:
+   if id in (165,166):
+    for p in np.linspace(0,1,13):
+     q=(p-.5)*28;r=(.9 if id==166 else 1)*5.1*np.sin((p-.12)*np.pi)
+     targets.append((x+q*u-r*v,y+q*v+r*u))
+   elif id==167:
+    for q in np.linspace(0,2*np.pi,33):targets.append((x+u*np.cos(q),y+v*np.sin(q)))
+   elif id==163:
     for q in np.linspace(-.237,.237,32):
      targets.append((x+u*(np.cos(q)-1)-v*np.sin(q),y+u*np.sin(q)+v*(np.cos(q)-1)))
    elif 140<=id<200:

@@ -169,3 +169,29 @@ No.80、84、87、88、95 在弹消或遮挡前的可对照时长尤其短。No.
 | 98 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=2000) | 2000.263 | 653 | 37.1% | 4.1% |
 | 99 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1541) | 1541.870 | 731 | 45.7% | 5.8% |
 | 100 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1520) | 1520.400 | 774 | 58.9% | 6.8% |
+
+## Extra · 多多良小伞与封兽鵺
+
+对照[连续实机录像](https://www.bilibili.com/video/BV1Pt411X7ZC/)和[Extra 攻略](https://wikiwiki.jp/thk/%E6%98%9F/EX)。No.101 将蓝白旋臂和散开的雨滴分别计算，No.102 根据每颗亮点从画面左侧飞入的时刻、斜率和速度拟合加速过程。No.103 按白光最亮的一帧定中心和角度，从 32 束开始每次增加两束，后段角度和间隔按前段推算。
+
+No.104、110 分开处理原地散开的黑云和随鵺冲刺的暗幕，遮挡中的弹道为估计。No.105 的八艘红色飞碟与红色中玉保留各自的飞行时间。No.106 复看后把绿色短光弧分为 32 条向外和 32 条折返的轨道，开始时弯向同一侧。No.107 初版将飞碟当作直线飞行。逐艘拟合 16 艘蓝色飞碟的径向速度和转速，按实测光柱的起点和方向放出光束后，亮点覆盖从 7.9% 提高到 57.3%。
+
+No.108 复看发现相邻两圈交会后仍继续向前，外圈沿用较早的发射中心。用第十六次角谐波分圈测定中心和相位，按约 6.89 个分析像素的间距，让相邻弹列沿相反方向走完 33.75 度对应的弦。修正前后的亮点覆盖为 25.3% 和 94.2%。No.109 分开计算垂直绿光、下滑的光环与斜穿的绿色米弹，飞碟被击破的时机固定。No.111 每轮三艘飞碟依次下落，两列黄色米弹先在飞碟身后交叉，再向外散开。后段的击破次序和米弹数量仍有偏差。
+
+No.112 是耐久节选。表中 243 帧约 8.1 秒，包含一次竖向光柱分裂、错开、合拢的完整过程。另看了原片约 592 秒的横向分裂和 614 秒后的网格。网页保留两轮竖向、两轮横向，再进入交叉网格，减少重复轮次，隐藏敌机和自机射击。No.113 的上射光束、斜落光线和白色弹雨独立计时，按开场约 25.8 秒推演到收取。后续实战的其他血量阶段未压入这段演示。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 101 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=93) | 93.200 | 424 | 65.0% | 9.9% |
+| 102 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=112) | 112.400 | 493 | 72.3% | 1.3% |
+| 103 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=132) | 132.666 | 698 | 63.6% | 22.0% |
+| 104 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=259) | 259.766 | 433 | 52.3% | 21.0% |
+| 105 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=291) | 291.000 | 769 | 63.0% | 7.5% |
+| 106 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=340) | 340.833 | 506 | 47.1% | 6.2% |
+| 107 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=370) | 370.333 | 521 | 57.3% | 16.8% |
+| 108 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=398) | 398.933 | 767 | 94.2% | 13.4% |
+| 109 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=446) | 446.433 | 777 | 58.0% | 33.2% |
+| 110 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=499) | 499.066 | 776 | 53.0% | 3.1% |
+| 111 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=546) | 546.433 | 642 | 61.8% | 22.2% |
+| 112 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=573) | 573.300 | 243 | 60.6% | 39.6% |
+| 113 | Extra | [BV1Pt411X7ZC · P1](https://www.bilibili.com/video/BV1Pt411X7ZC/?p=1&t=644) | 644.833 | 775 | 72.6% | 16.4% |

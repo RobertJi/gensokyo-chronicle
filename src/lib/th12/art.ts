@@ -1,3 +1,4 @@
+import {extraMark} from './saucer.ts';
 import {perfumeWing,curvedBlade} from './aureole.ts';
 import {gleam,laser} from './light.ts';
 import {punch,spike} from './cloud.ts';
@@ -92,6 +93,7 @@ function water(ctx:Pen,x:number,y:number,a:number){
 }
 const drops:HTMLCanvasElement[]=[];
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number){
+  if(no>=101)return extraMark(ctx,no,id,x,y,u,v,alpha,t);
   if(no>=78&&no<=100){
     if(id===6)return pink(ctx,x,y,alpha);
     if(id===39)return perfumeWing(ctx,x,y,u,v,alpha);

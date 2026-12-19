@@ -97,6 +97,77 @@ def symphony(n,imgs):
         print(n,i,count,end='  ')
     return [len(out)//3,*out]
 
+# Angular velocities fitted in polar coordinates around Nue. The next
+# eight arrivals reverse the sense of rotation.
+orbits=np.array([[1.02,.8,.8,-75],[1.03,4,.8,-31],[.98,8,.79,12],[.92,9,.81,51],[.9,8,.99,85],[.93,4,1.01,128],[.99,-1,1.03,-185],[1.03,-2,.88,-128],[.96,6,-.58,122],[1.05,0,-.82,175],[1.06,-3,-.86,-136],[.98,-1,-.96,-80],[.95,1,-1.02,-28],[.93,5,-1.02,18],[.95,7,-.93,56],[.83,10,-.9,94]])
+def blue(m):
+ import cv2 as cv
+ b,g,r=m.astype('f').transpose(2,0,1)
+ a=np.minimum(g,r)*np.clip((b-110)*.0095,0,1)
+ return cv.GaussianBlur(a,(3,3),.75)-cv.GaussianBlur(a,(13,13),3.2)
+def ufo(imgs):
+    # Search for the thin ridge *ahead* of a moving UFO. Integrating in
+    # the frame of the beam suppresses the moving player shot underneath.
+    lines=np.stack([blue(m) for m in imgs])
+    out=[]
+    for j,(s,b,turn,off) in enumerate(orbits):
+        ts=np.arange(3,130)[:,None,None]
+        q=(270+(-1 if j<8 else 1)*2.25*ts)+np.arange(-7,8)[None,:,None]
+        angle=np.radians(q)
+        x=96+(b+s*ts)*np.cos(np.radians(turn*ts+off))
+        y=96+(b+s*ts)*np.sin(np.radians(turn*ts+off))
+        z=np.arange(13,113,3)
+        X=np.floor(x+np.cos(angle)*z).astype(int)
+        Y=np.floor(y+np.sin(angle)*z).astype(int)
+        T=(ts+30*j-9+np.rint(z/3.25)).astype(int)
+        mask=(X>1)&(X<191)&(Y>12)&(Y<222)&(T<len(lines)-3)
+        score=sum(lines[(T+k).clip(0,len(lines)-1),Y.clip(0,223),X.clip(0,191)] for k in [0,3,6])
+        avg=(score*mask).sum(-1)/(mask.sum(-1)+6)
+        order=np.argsort(-avg.max(1))
+        keep=[]
+        for i in order:
+            if avg[i].max()<58 or any(abs(i-k)<4 for k in keep):continue
+            keep.append(i)
+            t=int(ts[i,0,0])
+            a=q[i,avg[i].argmax(),0]
+            if t+30*j>len(lines)+6:continue
+            out.append((t+30*j,round(x[i,0,0]*64)+12000,round(y[i,0,0]*64)+12000,round(a%360*128)))
+    return [v for row in sorted(out) for v in row]
+
+def typhoon(imgs):
+    # Parameterise a flight by its crossing of the left edge. Recover
+    # accelerated droplets even if nearest-neighbour tracking loses them.
+    import cv2 as cv
+    mask=np.zeros((len(imgs),224,192),'uint8')
+    seeds=[]
+    for i,img in enumerate(imgs):
+        p=peaks(102,img)
+        for x,y,b,g,r,m,w,z,d in p:
+            if b<209 or w<214 or g>b+2 or r>b+8:continue
+            mask[i,int(y),int(x)]=1
+            if x<13:seeds.append((i,x,y))
+    score=np.stack([cv.GaussianBlur(a.astype('f'),(9,9),1.52)*14 for a in mask])
+    vx,slope,acc=np.meshgrid(np.arange(1.6,3.71,.15),np.arange(.26,.69,.027),[.04,.047,.054])
+    vx=vx.ravel()[:,None];slope=slope.ravel()[:,None];acc=acc.ravel()[:,None]
+    t=np.arange(1,48)
+    dx=vx*t+acc*t*t
+    candidates=[]
+    for i,x,y in seeds:
+        if i<8 or i>=len(imgs)-9:continue
+        X=(x+dx).astype(int);Y=(y+slope*dx).astype(int)
+        v=score[np.minimum(len(imgs)-1,i+t),np.minimum(Y,223),np.minimum(191,X)]
+        v[(X>=192)|(Y>=224)|(i+t>=len(imgs))]=0
+        a=v.sum(1).argmax()
+        if v[a].sum()<6:continue
+        candidates.append((float(v[a].sum()),i,x,y,float(vx[a,0]),float(slope[a,0]),float(acc[a,0])))
+    shots=[]
+    for _,i,x,y,u,s,g in sorted(candidates,reverse=True):
+        if any(abs(j-i)<10 and abs(x-p-(i-j)*(v+h*(i-j)))<4 and abs(y-q-(x-p)*m)<4
+            for j,p,q,v,m,h in shots):continue
+        shots.append((i,x,y,u,s,g))
+    return [a for i,x,y,u,s,g in sorted(shots) for a in
+        (i,round(x*16),round(y*16),round(u*512),round(s*1024),round(g*65535))]
+
 def winder(n,imgs):
     # In launch-time space the two blue streams produce narrow ridges
     # roughly equidistant from the vertical. Resolve the direction before
@@ -160,7 +231,7 @@ def curves(n,tracks,end):
     # Join before fitting so crossing another trail never creates a new
     # start. Extend each end along its tangent. Interior starts and fades
     # receive at least eight ticks to compensate for overlaps.
-    if 82<=n<=96:return []
+    if 82<=n<=96 or n in (102,103,106,107,108,112):return []
     result=[]
     for a in tracks:
         start,x,y,kind=a[0]
@@ -204,6 +275,15 @@ def curves(n,tracks,end):
                 if kind!=43 or not .36<abs(last[1])<.63 or abs(last[0])>.19:continue
             if 70<=n<=73 and (speed<1.8 or speed>3.1):continue
             if n>=74 and not .66<speed<1.25:continue
+        if n>=101:
+            speed=np.linalg.norm(last)
+            if n==101 and (kind!=11 or not .42<speed<2.5):continue
+            if n==104 and (kind!=18 or last[1]<.5 or speed>2.15):continue
+            if n==105 and (speed<.43 or speed>3.84 or last[1]<-1.6):continue
+            if n==109 and (not 2.05<speed<2.7 or last[1]<.36):continue
+            if n==110 and not 1.25<speed<3.45:continue
+            if n==111 and not 1.23<speed<1.82:continue
+            if n==113 and (not .93<speed<3.3 or last[1]<.62):continue
         if 97<=n<=100:
             if not .66<np.linalg.norm(last)<2.6:continue
             if np.hypot(*first)<.69 or len(a)<17:continue
@@ -244,6 +324,8 @@ def calibrate(folder,n):
         fit=curves(n,tracks,len(imgs))
         if 86<=n<=89:fit=galaxy(imgs)
         if 90<=n<=93:fit=winder(n,imgs)
+        if n==102:fit=typhoon(imgs)
+        if n==107:fit=ufo(imgs)
         if 15<=n<=18:fit=symphony(n,imgs)+fit
         print(n,len(fit),flush=True)
     info['fit']=fit
