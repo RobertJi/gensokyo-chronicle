@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { style } from './palette.mjs';
+import { curve, reconnect } from './curves.mjs';
 import { sample } from './observations.mjs';
 
 const root=process.argv[2], output=join(root,'fits');
@@ -41,34 +42,9 @@ function link(data) {
   return done.concat(active.filter(a=>a.length>=2));
 }
 
-// Suppress compression jitter before reducing tracks. Preserve turnarounds
-// by measuring error in time, not distance to an unbounded straight line.
-function simplify(a){
-  const pts=a.map(({i,x,y},k)=>{
-    if(k && k<a.length-1){
-      const p=a[k-1], q=a[k+1], w=(i-p.i)/(q.i-p.i);
-      x=.5*(x+p.x+w*(q.x-p.x));y=.5*(y+p.y+w*(q.y-p.y));
-    }
-    return [i,Math.round(x*4),Math.round(y*4)];
-  });
-  const out=[...pts[0]];
-  function walk(j,k){
-    const [t,x,y]=pts[j],[s,u,v]=pts[k];
-    let split=0,dist=3.4**2;
-    for(let l=j+1;l<k;l++){
-      const [time,xx,yy]=pts[l], f=(time-t)/(s-t);
-      const err=(xx-x-(u-x)*f)**2+(yy-y-(v-y)*f)**2;
-      if(err>dist){dist=err;split=l;}
-    }
-    if(split){walk(j,split);walk(split,k);}
-    else out.push(s,u,v);
-  }
-  walk(0,pts.length-1);
-  return out;
-}
 function fit(root,no){
   const data=sample(readFileSync(join(root,no+'.raw'))), {part,n,times,hist}=data;
-  const paths=link(data), result=[];
+  const paths=link(data), tracks=[];
   for(const a of paths){
     const first=a[0],last=a.at(-1),len=a.length;
     let b=0,g=0,r=0,v=0,w=0,bg=0,contrast=0,travel=0,far=0;
@@ -89,8 +65,9 @@ function fit(root,no){
     if(no>191 && first.x>72 && first.x<120 && last.y<175 && Math.abs(first.x-last.x)<1.45 && speed>3.7)continue;
     const mark=style(part,no,b/len,g/len,r/len,v/len,w/len,bg/len,contrast/len,speed,(first.i+last.i)/60,first);
     if(mark<0)continue;
-    result.push([mark,...simplify(a)]);
+    tracks.push({id:mark,p:a.map(q=>[q.i,q.x,q.y])});
   }
+  const result=reconnect(tracks,n).map(({id,p})=>[id,...curve(p,times)]);
   result.sort((a,b)=>a[1]-b[1]);
   writeFileSync(join(output,no+'.json'),JSON.stringify({no,part,times,hist,result}));
   console.log(no,result.length,Math.round(result.reduce((sum,p)=>sum+p.at(-3)-p[1]+1,0)/n));

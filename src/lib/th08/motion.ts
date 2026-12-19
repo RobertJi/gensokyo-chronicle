@@ -1,6 +1,6 @@
 // All distances here use the 192×224 analysis grid. Rendering scales to
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
-export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number)=>void;
+export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number)=>void;
 export const reach=[1.62,1.25,1.17,1.62,1.35,1.52,2.7,1.48,2.35,1.42,1.35,1.8,1.42,5.35,1.22,1.55];
 // Beam half-width on the measurement grid. The nozzle opens progressively.
 export function halfWidth(id:number,distance:number,alpha:number) {
@@ -145,6 +145,26 @@ function layers(part:number,no:number,t:number,ink:Ink,emitter:(t:number)=>{x:nu
   }
 }
 
+// Two clips have no readable HUD marker. Angles of the first three rings
+// locate Mystia, and the midpoint of the red wings locates Mokou in P62.
+// Time in seconds, x/y on the same 192 × 224 grid as the other anchors.
+const owl = [[0,96,63],[2.96,96,63],[3.25,120,52],[3.75,140,50],[9.6,140,50],
+  [9.94,112,57],[10.53,96,64]];
+const phoenix = [[0,48,213],[.5,47,189],[1,45,133],[1.5,45,87],[2.5,45,29],[3,47,12],
+  [3.5,68,10],[4.5,117,11],[5,136,19],[5.5,143,30],[6,144,49],[8.5,144,195],
+  [9.15,140,213],[9.5,129,213],[10.9,53,213],[11.5,45,201],[13,43,132],
+  [15.5,43,48],[16,54,43],[17.35,54,43],[18,61,39],[18.5,88,49],[19,110,66],
+  [19.5,131,86],[20,136,114],[20.5,135,136],[21,129,156],[21.5,110,170],
+  [22,93,179],[22.5,76,182]];
+function positionAt(path:number[][], time:number) {
+  let i=0;
+  while(i+1<path.length && path[i+1][0]<=time)i++;
+  const [start,x,y]=path[i];
+  if(i+1===path.length)return {x,y};
+  const [end,u,v]=path[i+1], a=clamp((time-start)/(end-start));
+  return {x:x+(u-x)*a,y:y+(v-y)*a};
+}
+
 export function unpack(bytes:Uint16Array){
   const [version,no,part,n,low,high]=bytes;
   if(version!==9 || !part || n<2)throw new Error('无效的弹道数据');
@@ -155,11 +175,32 @@ export function unpack(bytes:Uint16Array){
   offset+=count;
   const size=bytes[offset++], centers=bytes.subarray(offset,offset+size);
   offset+=size;
+  // Share one velocity at each knot. Limit each component at extrema, so
+  // interpolation cannot overshoot a reversal or move a stationary bullet.
+  // In contrast to easing each chord, a straight shot never slows at a knot.
+  const tangents=new Float32Array(bytes.length);
+  function prepare(first:number,end:number){
+    for(let k=first;k<=end;k+=3){
+      const a=k===first?k:k-3, b=k===end?k:k+3;
+      const dt0=(ms[bytes[k]]-ms[bytes[a]])*.03;
+      const dt1=(ms[bytes[b]]-ms[bytes[k]])*.03;
+      for(let axis=1;axis<=2;axis++){
+        const left=dt0?(bytes[k+axis]-bytes[a+axis])/(4*dt0):0;
+        const right=dt1?(bytes[b+axis]-bytes[k+axis])/(4*dt1):0;
+        if(!dt0 || !dt1)tangents[k+axis]=left+right;
+        else if(left*right>0){
+          const slope=(left*dt1+right*dt0)/(dt0+dt1);
+          tangents[k+axis]=Math.sign(slope)*Math.min(Math.abs(slope),2*Math.abs(left),2*Math.abs(right));
+        }
+      }
+    }
+  }
   const bins:number[][]=Array.from({length:Math.ceil(n/12)},()=>[]);
   while(offset<bytes.length){
     const length=bytes[offset++],width=bytes[offset]>=140?5:3;
     if(length<2*width+1 || offset+length>bytes.length)throw new Error('弹道数据不完整');
     const first=bytes[offset+1], end=bytes[offset+length-width];
+    if(width===3)prepare(offset+1,offset+length-width);
     for(let j=Math.floor(first/12);j<=Math.floor(end/12);j++)bins[j].push(offset);
     offset+=length;
   }
@@ -171,7 +212,11 @@ export function unpack(bytes:Uint16Array){
     return i+(at-ms[i])/((ms[i+1]??period*1000)-ms[i]);
   }
   function emitter(t:number) {
-    const ft=sampleTime(t%period);
+    const local=t%period;
+    if(no===14 || no===203)return positionAt(no===14 ? owl : phoenix,local);
+    // The concentric rings in the first four watches can hide the countdown ring.
+    if(part>=46 && part<=49)return {x:96,y:96};
+    const ft=sampleTime(local);
     let i=0;
     while(i+3<size && centers[i+3]<=ft)i+=3;
     const f=i+3<size?clamp((ft-centers[i])/(centers[i+3]-centers[i])):0;
@@ -191,40 +236,61 @@ export function unpack(bytes:Uint16Array){
     const value=(k:number)=>aperture[i+k]*(1-f)+(aperture[i+k+4]??0)*f;
     return {x:value(1),y:value(2),r:value(3)};
   }
-  // Positions and velocities come from the same knots on the first and all
-  // subsequent passes. At the join, outgoing particles coast and fade.
-  function field(ft:number,ink:Ink,tail=0){
+  // Hermite interpolation uses elapsed milliseconds. Seeking, slowing down
+  // or switching views samples the same curve with its analytic velocity.
+  function field(at:number,ink:Ink,tail=0,wrapped=false){
+    const ft=tail?n-1:sampleTime(at);
     const list=bins[Math.min(bins.length-1,Math.floor(ft/12))];
+    const now=tail?period*1000+tail*1000:at*1000;
     for(const index of list){
       const id=bytes[index], width=id>=140?5:3;
-      const end=index+bytes[index-1]-width, last=bytes[end];
-      if(ft<bytes[index+1] || ft>=last+1 || tail && width===5)continue;
+      const end=index+bytes[index-1]-width, last=bytes[end], first=bytes[index+1];
+      if(ft<first || ft>=last+1 || tail && width===5)continue;
       let a=index+1;
       while(a+width<end && bytes[a+width]<=ft)a+=width;
-      const b=a+width,dt=bytes[b]-bytes[a];
-      const dx=(bytes[b+1]-bytes[a+1])/(dt*4),dy=(bytes[b+2]-bytes[a+2])/(dt*4);
-      const age=ft-bytes[a]+tail*30;
-      const x=bytes[a+1]/4+age*dx,y=bytes[a+2]/4+age*dy;
+      const b=a+width;
       if(width===5){
-        const f=age/dt;
+        const f=(ft-bytes[a])/(bytes[b]-bytes[a]);
+        const x=(bytes[a+1]*(1-f)+bytes[b+1]*f)/4;
+        const y=(bytes[a+2]*(1-f)+bytes[b+2]*f)/4;
         const u=(bytes[a+3]*(1-f)+bytes[b+3]*f)/4;
         const v=(bytes[a+4]*(1-f)+bytes[b+4]*f)/4;
-        ink(id,x,y,u-x,v-y,Math.min(1,(ft-bytes[index+1]+1)*.48,(last+1-ft)*.55));
-      }else {
-        const alpha=tail?clamp(1-tail/1.2):Math.min(1,(ft-bytes[index+1]+1)*.77,(last+1-ft)*.9);
-        ink(id,x,y,dx,dy,alpha);
+        ink(id,x,y,u-x,v-y,Math.min(1,(ft-first+1)*.48,(last+1-ft)*.55));
+        continue;
       }
+      let x,y,dx,dy;
+      if(ft>=last){
+        // Coast from the END of the last frame, including the fractional
+        // interval before the loop boundary. Never jump back to its start.
+        const age=(now-ms[last])*.03;
+        dx=tangents[end+1];dy=tangents[end+2];
+        x=bytes[end+1]/4+age*dx;y=bytes[end+2]/4+age*dy;
+      }else{
+        const span=(ms[bytes[b]]-ms[bytes[a]])*.03;
+        const f=(now-ms[bytes[a]])*.03/span;
+        const u=tangents[a+1], v=tangents[a+2];
+        const ax=(bytes[b+1]-bytes[a+1])/(span*4), ay=(bytes[b+2]-bytes[a+2])/(span*4);
+        const cx=u+tangents[b+1]-2*ax, cy=v+tangents[b+2]-2*ay;
+        const bx=ax-u-cx, by=ay-v-cy;
+        x=bytes[a+1]/4+span*f*(u+f*(bx+f*cx));
+        y=bytes[a+2]/4+span*f*(v+f*(by+f*cy));
+        dx=u+f*(2*bx+3*f*cx);dy=v+f*(2*by+3*f*cy);
+      }
+      const entry=first===0 && !wrapped?1:(ft-first+.34)/1.68;
+      const exit=last===n-1?1-tail/1.2:(last+1-ft)/1.68;
+      const f=clamp(Math.min(entry,exit));
+      ink(id,x,y,dx,dy,f*f*(3-2*f),index);
     }
   }
   function visit(t:number,ink:Ink){
     const local=t%period;
-    if(t>=period && local<1.2)field(n-1,ink,Math.max(.00001,local));
+    if(t>=period && local<1.2)field(0,ink,Math.max(.0000001,local));
     layers(part,no,local,ink,emitter);
-    field(sampleTime(local),ink);
+    field(local,ink,0,t>=period);
   }
-  // Diagnostics use only the observations that have a counterpart in the
-  // bright-core measurement. Dark fills and authored lasers are tested in visit.
-  function tracked(t:number,ink:Ink){field(sampleTime(t),ink);}
+  // The stable track index also lets the offline check follow the very
+  // same bullet at adjacent display times, including in a dense crossing.
+  function tracked(t:number,ink:Ink){field(t,ink);}
   return {no,part,start,period,ms,sight,visit,emitter,tracked};
 }
 export type Motion=ReturnType<typeof unpack>;

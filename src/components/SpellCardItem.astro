@@ -151,6 +151,8 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   .watch[aria-busy="true"] { cursor: progress; }
   .watch[aria-busy="true"] .caption { opacity: .65; }
   .watch[data-preview^="th08-"] .stamp { background-color: #100920; }
+  /* 居中施法时也让出精灵和脚下的光环。自机符卡的发动位置更靠下。 */
+  .watch[data-preview^="th08-"]:not([data-preview^="th08-P"]) .play { top: 73%; }
   .watch:is([data-preview="th06-59"], [data-preview="th06-EX2"]) .play {
     top: 76%;
   }

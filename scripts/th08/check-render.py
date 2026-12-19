@@ -50,6 +50,15 @@ check=r"""async ([id,rank,part,no,offset])=>{
   const bright=()=>{
     const {width:w,height:h}=canvas;
     const a=canvas.getContext('2d').getImageData(0,0,w,h).data;
+    // The PCB and IN figure sets share a skin colour. The observation
+    // layer has no crane or HUD, and the blindness mask is disabled here.
+    if(part){
+      let face=0;
+      for(let i=0;i<a.length && face<12;i+=4){
+        if(a[i]===255 && a[i+1]===225 && a[i+2]===191 && a[i+3]===255)face++;
+      }
+      if(face<12)throw Error('missing boss sprite '+no);
+    }
     let n=0;
     for(let i=0;i<a.length;i+=68)if(Math.max(a[i],a[i+1],a[i+2])>143)n++;
     return n;

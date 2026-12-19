@@ -124,13 +124,13 @@ export function beam(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
   ctx.restore();
 }
 
-const emblems:Record<string,[string,number,number]>={
-  wriggle:['萤',2,4],mystia:['羽',6,5],keine:['史',1,8],reimu:['符',5,4],marisa:['星',3,5],
-  reisen:['瞳',5,6],eirin:['弓',0,8],kaguya:['月',3,5],mokou:['火',4,6],tewi:['兔',6,3],
-  sakuya:['时',1,12],youmu:['剑',2,6],alice:['偶',3,7],remilia:['红',5,6],yuyuko:['蝶',6,5],yukari:['隙',7,8],
+const emblems: Record<string, [number,number]> = {
+  wriggle:[2,4], mystia:[6,5], keine:[1,8], reimu:[5,4], marisa:[3,5],
+  reisen:[5,6], eirin:[0,8], kaguya:[3,5], mokou:[4,6], tewi:[6,3],
+  sakuya:[1,12], youmu:[2,6], alice:[3,7], remilia:[5,6], yuyuko:[6,5], yukari:[7,8],
 };
-export function crest(ctx:Pen,owner:string,x:number,y:number,t:number,poster:boolean) {
-  const [glyph,key,petals]=emblems[owner];
+export function crest(ctx:Pen,owner:string,x:number,y:number,t:number) {
+  const [key,petals]=emblems[owner];
   const h=colors[key];
   ctx.save();
   ctx.translate(x,y);
@@ -146,14 +146,5 @@ export function crest(ctx:Pen,owner:string,x:number,y:number,t:number,poster:boo
   }
   for(const r of [89,94,97]){ctx.moveTo(r,0);ctx.arc(0,0,r,0,tau);}
   ctx.stroke();ctx.restore();
-  if(poster)ctx.scale(1.38,1.38);
-  ctx.translate(0,1.7*Math.sin(t*3));
-  ctx.fillStyle='#110e28e8';ctx.strokeStyle=h;ctx.lineWidth=1.8;
-  ctx.beginPath();ctx.arc(0,0,13,0,tau);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#fff2c4';ctx.font='bold 16px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyph,0,1);
-  ctx.rotate(.74*t);ctx.strokeStyle='#ffe7a4';ctx.lineWidth=.9;
-  for(let j=0;j<petals;j++){
-    ctx.rotate(tau/petals);ctx.beginPath();ctx.moveTo(-2,14);ctx.lineTo(0,19);ctx.lineTo(2,14);ctx.stroke();
-  }
   ctx.restore();
 }

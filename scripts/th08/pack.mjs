@@ -2,10 +2,11 @@
 // white cores. A short interruption at a crossing is common in the 4-up source.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { curve, reconnect } from './curves.mjs';
 const root=process.argv[2];
 const read=file=>JSON.parse(readFileSync(join(root,file),'utf8'));
 const sq=x=>x*x;
-function geometry(geo,part,line) {
+function geometry(geo,part,line,times) {
   let active=[];
   const out=[];
   for(let frame=0;frame<=geo.length;frame++) {
@@ -35,6 +36,7 @@ function geometry(geo,part,line) {
         if(!line && part===38 && Math.hypot(track[0][1]-x,track[0][2]-y)<6)continue;
         const hue=part===26||part===43||part===72||part===14?5:part===41?track[0][1]%7:0;
         const kind=line?140+hue:130+([10,38,52,73].includes(part)?7:5);
+        if(!line){out.push({id:kind,p:track});continue;}
         const fit=[kind];
         for(let i=0;i<track.length;i++){
           if(i%2 && i!==track.length-1)continue;
@@ -50,7 +52,7 @@ function geometry(geo,part,line) {
     for(const p of points)if(p)next.push([[frame,...p]]);
     active=next;
   }
-  return out;
+  return line?out:reconnect(out,geo.length).map(({id,p})=>[id,...curve(p,times)]);
 }
 const outDir=join(root,'compiled');
 mkdirSync(outDir,{recursive:true});
@@ -62,8 +64,8 @@ for(const key of process.argv.slice(3)){
   // Half-resolution field. Store positions in quarter cells. Separate clips
   // keep other characters and other difficulties out of the initial bundle.
   const ms=times.map(t=>Math.round((t-times[0])/1000));
-  const start=times[0], geom=geometry(geo,part,false);
-  if(![58,67,72].includes(part))geom.push(...geometry(geo,part,true));
+  const start=times[0], geom=geometry(geo,part,false,times);
+  if(![58,67,72].includes(part))geom.push(...geometry(geo,part,true,times));
   const aperture=[];
   for(let i=0;i<n;i+=4){
     const near=geo.slice(Math.max(0,i-3),i+4).map(p=>p[2]).filter(p=>p.length);

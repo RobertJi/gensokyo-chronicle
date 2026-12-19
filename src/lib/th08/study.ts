@@ -4,6 +4,7 @@ import { url } from '../url';
 import { unpack, tau, type Motion } from './motion.ts';
 import { record } from './catalog.ts';
 import { beam, bullet, crest, colors } from './art.ts';
+import { nightFigure } from './figures.ts';
 import { playerStudy } from './player.ts';
 
 type Pen=CanvasRenderingContext2D;
@@ -22,8 +23,7 @@ function download(no:number,digest:string) {
   return data;
 }
 
-// A small seal locates the emitter. Its movement and the crane's path are
-// diagram annotations and are never used to infer bullet positions.
+// The boss and crane use the shared 432 × 504 frame. Neither affects the measured paths.
 function origin(m:Motion,t:number){
   const {x,y}=m.emitter(t);
   return {x:x*2.25,y:y*2.25};
@@ -120,9 +120,9 @@ const posterTimes:Record<number,number>={
   16:4.25,17:4.45,18:2.66,19:5.45,20:7.4,21:6.25,22:3.6,23:8.62,24:10.1,25:4.9,27:11,
   28:3.62,29:4.9,30:3,31:6.5,32:8,34:5.35,35:7.3,36:8.42,37:1.6,38:8.5,39:7.5,
   41:5.1,42:3.68,43:5,44:5.66,45:3.61,46:3.3,47:3.2,48:4.44,49:4,50:7.63,51:2.28,
-  52:2.17,53:4.08,54:6.4,55:6.25,56:4.5,57:6.52,58:4,60:7.5,61:6.03,62:11.5,
+  52:2.17,53:4.08,54:6.4,55:6.25,56:4.5,57:6.52,58:4,60:7.5,61:6.03,62:18.35,
   63:7,64:10.43,65:8.38,66:2.62,67:4.38,68:3.36,69:3.5,70:6,71:5,72:4.48,
-  73:2.35,74:5,75:2.1,76:3.2,77:3.2,78:4.28,79:3.1,80:3.65,81:8.19,
+  73:2.35,74:5,75:2.1,76:3.2,77:11.92,78:4.28,79:3.1,80:3.65,81:8.19,
 };
 export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
   if(rank==='Bomb')return playerStudy(id,owner,poster);
@@ -148,7 +148,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     ambience(ctx,part,s);
     const fade=clamp(1-after*2.3);
     ctx.save();ctx.globalAlpha=fade;
-    if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t,poster);
+    if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
     highlights(ctx,m,s,boss.x/1.125,boss.y/1.125);
     ctx.restore();
     ctx.save();ctx.scale(1/1.125,1/1.125);
@@ -175,6 +175,16 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
           bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha);
         }
       });
+      ctx.restore();
+    }
+    // Keep the figure above bursts and stars, but under the night-blindness mask.
+    // Endurance changes the timer and shot layer, not the identity of the caster.
+    if (after < .25) {
+      ctx.save();
+      ctx.scale(1/1.125,1/1.125);
+      ctx.translate(boss.x,boss.y);
+      ctx.globalAlpha=clamp(1-after*4);
+      nightFigure(ctx,owner,no,t,poster);
       ctx.restore();
     }
     const sight=m.sight(t);
