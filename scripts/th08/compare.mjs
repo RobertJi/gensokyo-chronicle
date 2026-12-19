@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { sample } from './observations.mjs';
 import { unpack,halfWidth } from '../../src/lib/th08/motion.ts';
+import { hypnosis,exposure } from '../../src/lib/th08/reisen.ts';
 import { stormAt,stormClock } from '../../src/lib/th08/butterflyStorm.ts';
 const root=process.argv[2];
 const result={};
@@ -100,8 +101,9 @@ function compareVisible(m,source){
     stamp.fill(0);
     const visible=cores?.[i];
     const paired=visible && new Uint8Array(visible.length);
+    const veil=m.no>=101&&m.no<=119?hypnosis(m.no,m.ms[i]/1000).veil:0;
     m.visit(m.ms[i]/1000,(id,x,y,u,v,alpha)=>{
-      if(alpha<=0||id>=140)return;
+      if(alpha<=0||id>=140||exposure(m.no,id,veil)<.35)return;
       if(visible && (id===1||id===61||id===2)){
         for(let j=0;j<visible.length;j++){
           const [a,b]=visible[j];
@@ -231,8 +233,9 @@ for(let no=1;no<=222;no++) {
   let observed=0,rendered=0,matched=0,squared=0;
   for(const [j,{pixels,buckets}] of source.frames.entries()){
     observed+=pixels.length;
+    const veil=no>=101&&no<=119?hypnosis(no,m.ms[j]/1000).veil:0;
     m.tracked(m.ms[j]/1000,(id,x,y,u,v,alpha)=>{
-      if(id>=130||alpha<=0||x<0||y<0||x>=192||y>=224)return;
+      if(id>=130||alpha<=0||exposure(no,id,veil)<.35||x<0||y<0||x>=192||y>=224)return;
       rendered++;
       let nearest,dist=4;
       for(let b=Math.max(0,(y-2)>>3);b<=Math.min(27,(y+2)>>3);b++){
@@ -252,7 +255,7 @@ for(let no=1;no<=222;no++) {
   }
   result[no]={observed,rendered,matched,rms:+Math.sqrt(squared/matched).toFixed(3)};
   if(no<=13)result[no].area=compareArea(m);
-  if(no>=14 && no<=100)result[no].visible=compareVisible(m,source);
+  if(no>=14 && no<=119)result[no].visible=compareVisible(m,source);
   if(no>=48 && no<=54 || no===86 || no===87 || m.part===26)result[no].ridges=compareRidges(m);
   if(m.part===25 || m.part===27)result[no].beams=compareBeams(m);
   if(no===206)result[no].controls=compareStorm(m);

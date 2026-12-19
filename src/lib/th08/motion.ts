@@ -3,6 +3,7 @@
 import { butterflyStorm } from './butterflyStorm.ts';
 import { bugField, wrigglePosition } from './wriggle.ts';
 import { keineField, keinePosition } from './keine.ts';
+import { reisenField, reisenPosition } from './reisen.ts';
 import { marisaField, marisaPosition } from './marisa.ts';
 import { reimuField, reimuPosition } from './reimu.ts';
 import { mystiaField, mystiaPosition } from './mystia.ts';
@@ -292,6 +293,10 @@ export function unpack(bytes:Uint16Array){
   if(no<=100){
     const stars=(t:number,ink:Ink)=>marisaField(no,t,coefficients,ink);
     return {no,part,start,period,ms,sight,visit:stars,emitter:(t:number)=>marisaPosition(no,t),tracked:stars};
+  }
+  if(no<=119){
+    const lunar=(t:number,ink:Ink)=>reisenField(no,t,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:lunar,emitter:(t:number)=>reisenPosition(no,t),tracked:lunar};
   }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};

@@ -5,8 +5,9 @@ const tiles=new Map<number,HTMLCanvasElement>();
 // Body sizes are in 384×448 field pixels. Transparent halos are separate.
 const sizes=[12,16,7.5,20,15,15,20,15,22,17,16,24,24,60];
 const oriented=new Set([1,4,5,7,8,9,10,12]);
-function body(id:number){
-  let image=tiles.get(id);
+function body(id:number,lunar:boolean){
+  const key=lunar?id+1000:id;
+  let image=tiles.get(key);
   if(image)return image;
   const type=Math.floor(id/10),h=colors[id%10];
   image=document.createElement('canvas');
@@ -59,10 +60,20 @@ function body(id:number){
     }
     star.closePath();p.lineJoin='round';p.strokeStyle=dark;p.lineWidth=2.3;p.stroke(star);
     p.fillStyle=h;p.fill(star);p.scale(.73,.73);p.fillStyle=white;p.fill(star);
+  }else if(type===9&&lunar){
+    // Short, flat casing and a rounded luminous tip on the stage 5 rounds.
+    halo(13,white,h+'38');
+    path('M-8 -4.25H4Q10 -4.25 10 0Q10 4.25 4 4.25H-8Z',h,dark,1.3);
+    path('M-5.5 -3H4Q8 -3 8 0Q8 3 4 3H-5.5Z',white,white,.7);
+    p.fillStyle=white+'93';p.fillRect(-7.8,-3.8,.9,7.6);
   }else if(type===9){
     path('M-10 0Q-9 -5 -3 -5L6 -5Q14 0 6 5L-3 5Q-9 5 -10 0Z',h,dark,1.65);
     path('M-7 0Q-6 -3 0 -3H6Q10 0 6 3H0Q-6 3 -7 0Z',white,white,.7);
     p.strokeStyle=h+'aa';p.lineWidth=.9;p.beginPath();p.moveTo(-7,0);p.lineTo(1,0);p.stroke();
+  }else if(id===118&&lunar){
+    // The advancing tip on Invisible Full Moon has a narrow trailing point.
+    halo(14,'#fff4ff','#ff88bc66');
+    path('M-12 0L-1 -3.7Q4 -5 5 0Q4 5 -1 3.7Z',white,'#ffb4d9',.95);
   }else if(type===11){
     halo(18,white,h+'d3');circle(6,h+'bb');circle(4.4,white);
   }else if(type===12){
@@ -76,15 +87,15 @@ function body(id:number){
     if(type===6)halo(16,white,h+'55');
     circle(10.7,dark);circle(9.55,h);circle(type===2?7.9:7.25,white);
   }
-  tiles.set(id,image);
+  tiles.set(key,image);
   return image;
 }
-export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=1){
+export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=1,lunar=false){
   const type=Math.floor(id/10),r=sizes[type];
   if(!r || x< -r || y< -r || x>384+r || y>448+r)return;
-  const bitmap=body(id);
+  const bitmap=body(id,lunar&&(type===9||id===118));
   ctx.save();ctx.translate(x,y);
-  if(oriented.has(type))ctx.rotate(angle);
+  if(oriented.has(type)||lunar&&id===118)ctx.rotate(angle);
   ctx.globalAlpha*=opacity;
   ctx.drawImage(bitmap,-r,-r,r*2,r*2);
   ctx.restore();

@@ -1434,117 +1434,231 @@
  },
  "101": {
   "observed": 88827,
-  "rendered": 72667,
-  "matched": 70475,
-  "rms": 1.14
+  "rendered": 74437,
+  "matched": 41856,
+  "rms": 1.796,
+  "visible": {
+   "count": 86611,
+   "hits": 46233,
+   "early": 15071,
+   "late": 14130
+  }
  },
  "102": {
   "observed": 117856,
-  "rendered": 90954,
-  "matched": 87166,
-  "rms": 1.123
+  "rendered": 88207,
+  "matched": 47905,
+  "rms": 1.84,
+  "visible": {
+   "count": 115745,
+   "hits": 53594,
+   "early": 20877,
+   "late": 19465
+  }
  },
  "103": {
   "observed": 108477,
-  "rendered": 97480,
-  "matched": 92987,
-  "rms": 1.152
+  "rendered": 104116,
+  "matched": 59128,
+  "rms": 1.861,
+  "visible": {
+   "count": 105742,
+   "hits": 65269,
+   "early": 26649,
+   "late": 25481
+  }
  },
  "104": {
   "observed": 116354,
-  "rendered": 105410,
-  "matched": 99946,
-  "rms": 1.152
+  "rendered": 128081,
+  "matched": 67342,
+  "rms": 1.962,
+  "visible": {
+   "count": 113668,
+   "hits": 72444,
+   "early": 30524,
+   "late": 29664
+  }
  },
  "105": {
   "observed": 80122,
-  "rendered": 66057,
-  "matched": 63649,
-  "rms": 1.002
+  "rendered": 49421,
+  "matched": 36338,
+  "rms": 1.63,
+  "visible": {
+   "count": 78208,
+   "hits": 39536,
+   "early": 6594,
+   "late": 6387
+  }
  },
  "106": {
   "observed": 151928,
-  "rendered": 116982,
-  "matched": 112041,
-  "rms": 1.056
+  "rendered": 91511,
+  "matched": 61088,
+  "rms": 1.808,
+  "visible": {
+   "count": 149348,
+   "hits": 69133,
+   "early": 20224,
+   "late": 19814
+  }
  },
  "107": {
   "observed": 149968,
-  "rendered": 135374,
-  "matched": 129989,
-  "rms": 1.039
+  "rendered": 116694,
+  "matched": 72420,
+  "rms": 1.882,
+  "visible": {
+   "count": 146971,
+   "hits": 81180,
+   "early": 27734,
+   "late": 26820
+  }
  },
  "108": {
   "observed": 150663,
-  "rendered": 134699,
-  "matched": 129471,
-  "rms": 1.03
+  "rendered": 118959,
+  "matched": 76032,
+  "rms": 1.762,
+  "visible": {
+   "count": 147638,
+   "hits": 82977,
+   "early": 28397,
+   "late": 28148
+  }
  },
  "109": {
   "observed": 55329,
-  "rendered": 41210,
-  "matched": 39375,
-  "rms": 1.15
+  "rendered": 36121,
+  "matched": 23530,
+  "rms": 1.6,
+  "visible": {
+   "count": 53336,
+   "hits": 24323,
+   "early": 1689,
+   "late": 1917
+  }
  },
  "110": {
   "observed": 150647,
-  "rendered": 110835,
-  "matched": 106035,
-  "rms": 1.173
+  "rendered": 86546,
+  "matched": 53949,
+  "rms": 1.809,
+  "visible": {
+   "count": 146950,
+   "hits": 58095,
+   "early": 12380,
+   "late": 15799
+  }
  },
  "111": {
   "observed": 119707,
-  "rendered": 103693,
-  "matched": 98049,
-  "rms": 1.227
+  "rendered": 88257,
+  "matched": 54684,
+  "rms": 1.826,
+  "visible": {
+   "count": 116222,
+   "hits": 59368,
+   "early": 13365,
+   "late": 15910
+  }
  },
  "112": {
   "observed": 137878,
-  "rendered": 120727,
-  "matched": 114643,
-  "rms": 1.206
+  "rendered": 113112,
+  "matched": 68009,
+  "rms": 1.781,
+  "visible": {
+   "count": 133876,
+   "hits": 72557,
+   "early": 15984,
+   "late": 19324
+  }
  },
  "113": {
   "observed": 57554,
-  "rendered": 52892,
-  "matched": 51653,
-  "rms": 0.995
+  "rendered": 64160,
+  "matched": 31665,
+  "rms": 1.66,
+  "visible": {
+   "count": 56707,
+   "hits": 35672,
+   "early": 6908,
+   "late": 4780
+  }
  },
  "114": {
   "observed": 120135,
-  "rendered": 102582,
-  "matched": 98874,
-  "rms": 1.001
+  "rendered": 130666,
+  "matched": 54784,
+  "rms": 1.839,
+  "visible": {
+   "count": 118817,
+   "hits": 63675,
+   "early": 31891,
+   "late": 29987
+  }
  },
  "115": {
   "observed": 101773,
-  "rendered": 96645,
-  "matched": 93126,
-  "rms": 1.015
+  "rendered": 136590,
+  "matched": 56835,
+  "rms": 1.874,
+  "visible": {
+   "count": 100401,
+   "hits": 65875,
+   "early": 30409,
+   "late": 29426
+  }
  },
  "116": {
   "observed": 102598,
-  "rendered": 97485,
-  "matched": 93700,
-  "rms": 1.041
+  "rendered": 151206,
+  "matched": 63132,
+  "rms": 1.959,
+  "visible": {
+   "count": 100663,
+   "hits": 71146,
+   "early": 33623,
+   "late": 31838
+  }
  },
  "117": {
   "observed": 51341,
-  "rendered": 45450,
-  "matched": 42386,
-  "rms": 1.142
+  "rendered": 36776,
+  "matched": 22419,
+  "rms": 1.501,
+  "visible": {
+   "count": 50101,
+   "hits": 23364,
+   "early": 4648,
+   "late": 4958
+  }
  },
  "118": {
   "observed": 56820,
-  "rendered": 51170,
-  "matched": 47585,
-  "rms": 1.154
+  "rendered": 50360,
+  "matched": 26421,
+  "rms": 1.604,
+  "visible": {
+   "count": 55458,
+   "hits": 27526,
+   "early": 5894,
+   "late": 5549
+  }
  },
  "119": {
   "observed": 59983,
-  "rendered": 53861,
-  "matched": 50037,
-  "rms": 1.201
+  "rendered": 46658,
+  "matched": 25421,
+  "rms": 1.629,
+  "visible": {
+   "count": 58440,
+   "hits": 27560,
+   "early": 5645,
+   "late": 5734
+  }
  },
  "120": {
   "observed": 100592,

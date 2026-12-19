@@ -8,6 +8,7 @@ import { nightFigure } from './figures.ts';
 import { playerStudy } from './player.ts';
 import { wriggleLights } from './wriggle.ts';
 import { reimuLights } from './reimu.ts';
+import { exposure, hypnosis, reisenLights } from './reisen.ts';
 import { marisaLights } from './marisa.ts';
 import { keineLights } from './keine.ts';
 import { mystiaLights } from './mystia.ts';
@@ -35,7 +36,7 @@ function origin(m:Motion,t:number){
 }
 
 function ambience(ctx:Pen,part:number,s:number){
-  const red=part>=28 && part<=32 || part===68;
+  const red=part===68;
   const hot=part>=54 && part<=64 || part===71;
   ctx.fillStyle=hot?'#100b2ba9':'#08081caf';
   ctx.fillRect(0,0,384,448);
@@ -53,6 +54,37 @@ function ambience(ctx:Pen,part:number,s:number){
     }
     ctx.restore();
   }
+}
+
+// The reference eyes move in from the two sides during the interruption.
+// Their brightness follows the same clock as the disappearing capsules.
+function redEyes(ctx:Pen,phase:ReturnType<typeof hypnosis>){
+  const {eye,progress,veil}=phase;
+  if(veil<=0)return;
+  ctx.save();
+  const bg=ctx.createRadialGradient(192,213,15,192,213,270);
+  bg.addColorStop(0,'#520521');bg.addColorStop(.57,'#aa0629');bg.addColorStop(1,'#3a0108');
+  ctx.globalAlpha*=.66*veil;
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,384,448);
+  for(const side of [-1,1]){
+    ctx.save();
+    ctx.translate(192+side*(171-81*progress),228);
+    ctx.scale(side,1);
+    ctx.rotate(-.22);
+    ctx.scale(1-.32*progress,eye);
+    ctx.globalAlpha=eye*.81;
+    ctx.shadowColor='#ff0b2b';ctx.shadowBlur=19;
+    const red=ctx.createLinearGradient(0,-29,0,28);
+    red.addColorStop(0,'#ff7e83');red.addColorStop(.3,'#ff1235');red.addColorStop(.8,'#ef041c');red.addColorStop(1,'#980315');
+    ctx.fillStyle=red;
+    ctx.beginPath();ctx.moveTo(-54,7);
+    ctx.bezierCurveTo(-31,-36,29,-35,68,-22);
+    ctx.bezierCurveTo(48,22,-5,38,-54,7);ctx.fill();
+    ctx.fillStyle='#fff0de';ctx.beginPath();ctx.ellipse(-23,-14,18,3,-.16,0,tau);ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 // Broad highlights are not particles. Draw them behind the fitted cores.
@@ -148,6 +180,8 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     ambience(ctx,part,s);
     const fade=clamp(1-after*2.3);
     ctx.save();ctx.globalAlpha=fade;
+    const lunar=m.no>=101&&m.no<=119?hypnosis(m.no,t):null;
+    if(lunar)redEyes(ctx,lunar);
     if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
     highlights(ctx,m,m.no>=55&&m.no<=100?t:s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
@@ -155,6 +189,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     else if(m.no<=54)keineLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#dcdcff',a));
     else if(m.no<=77)reimuLights(m.no,t,(x,y,r,a,c)=>light(ctx,2*x,2*y,2*r,c??'#ffe2ee',a));
     else if(m.no<=100)marisaLights(m.no,t,(x,y,r,a,c)=>light(ctx,2*x,2*y,2*r,c??'#ffefca',a));
+    else if(lunar)reisenLights(m.no,t,(x,y,r,a,c)=>light(ctx,2*x,2*y,2*r,c??'#fff2fa',a));
     ctx.restore();
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=shots.length && replay?feathers(ctx,t,shots):1;
@@ -165,22 +200,24 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         ctx.beginPath();ctx.strokeStyle='#baeaff78';ctx.lineWidth=.85;
         m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
           if(id>=140)return;
-          const length=m.no>=14 && m.no<=100?6*alpha*(bloom??1):6;
+          const length=lunar?6*alpha*(1-lunar.veil):m.no>=14 && m.no<=100?6*alpha*(bloom??1):6;
           ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-length*u,y*2-length*v);
         });
         ctx.stroke();
       }
       m.visit(t,(id,x,y,u,v,alpha,_key,bloom,seed)=>{
+        if(lunar)alpha*=exposure(m.no,id,lunar.veil);
+        if(alpha<=0)return;
         if(id>=140)beam(ctx,id,x*2,y*2,u*2,v*2,alpha,m.part);
         else {
-          if(id===118){
+          if(id===118&&!lunar){
             // A wisp loses its tail when it stops at a node.
             for(let j=3;j>0;j--)bullet(ctx,id,x*2-j*u*1.38,y*2-j*v*1.38,0,
               alpha*clamp(Math.hypot(u,v)*.46)*(1-j*.25));
           }
           // Keep the original core while a seed opens or a bead turns blue.
           if(bloom!==undefined && bloom<1)bullet(ctx,seed??(id===0 ? 1 : 28),x*2,y*2,0,alpha*(seed===undefined?1:1-bloom*bloom));
-          bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha*(bloom??1));
+          bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha*(bloom??1),!!lunar);
         }
       });
       ctx.restore();

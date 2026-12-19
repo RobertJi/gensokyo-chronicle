@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { nextFrame } from '../../src/lib/th06/reference.ts';
 import { unpack } from '../../src/lib/th08/motion.ts';
+import { hypnosis,exposure } from '../../src/lib/th08/reisen.ts';
 const read=f=>JSON.parse(readFileSync(f,'utf8'));
 const rows=read('src/data/cards/th08.json'), index=read('src/lib/th08/index.json');
 const alignment=read('scripts/th08/alignment.json');
@@ -55,13 +56,14 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
     max=Math.max(error,max);
     assert.ok(error<.501 && (!j||t*1000>data.ms[j-1]));
     const hist=[0,0,0,0];
+    const veil=no>=101&&no<=119?hypnosis(no,t).veil:0;
     data.visit(t,(id,x,y,u,v,alpha)=>{
       if(alpha<=0 || x<0 || x>=192 || y<0 || y>=224)return;
       if(!Number.isFinite(x+y+u+v+alpha))throw Error('Non-finite '+no);
       kinds.add(Math.floor(id/10));
     });
     data.tracked(t,(id,x,y,u,v,alpha)=>{
-      if(id<130 && alpha>0 && x>=0 && x<192 && y>=0 && y<224)hist[Math.floor(y/56)]++;
+      if(id<130 && alpha>0 && exposure(no,id,veil)>=.35 && x>=0 && x<192 && y>=0 && y<224)hist[Math.floor(y/56)]++;
     });
     largest=Math.max(largest,total(hist));
     fit.push(hist);rec.push(row);frames++;
@@ -140,6 +142,16 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
       assert.ok(b.record>150000 && b.dice>=(part===25 ? .72 : .64),key);
       assert.ok(b.dice-Math.max(b.early,b.late)>(part===25 ? .08 : .13),key);
     }
+  }else if(no<=119){
+    // During the eye, a single recorded round can leave several ghost
+    // peaks. Test the solid field against both displaced clocks as well.
+    const [recall,precision,error,coverage,gain]=[
+      [.39,.50,2.1,.44,.26],[.38,.60,2,.44,.31],[.34,.58,2,.37,.27],
+      [.43,.40,2.1,.51,.25],[.40,.50,1.8,.44,.34]
+    ][part-28];
+    const {count,hits,early,late}=measured.visible;
+    assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision && measured.rms<error,key);
+    assert.ok(count>49000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
   }else if(no===206){
     // Analytic arcs persist behind overlapping sprites. The count of visible
     // peaks is not an upper bound on bullets. Verify the inverse mapping
@@ -168,6 +180,11 @@ const low=report.filter(r=>{
   if(r.no>=22 && r.no<=32)return false;
   // Triangles, dense overlaps and bright ridges all skew counts of
   // individual points. Also require the aligned vs shifted tests above.
+  if(r.no>=101 && r.no<=119){
+    // P30 has overlapping circles from fixed lamps and bright red eyes.
+    const [full,bottom]=[[.85,.84],[.85,.85],[.50,.58],[.89,.89],[.85,.85]][r.part-28];
+    return !(r.full>=full && r.lower>=bottom);
+  }
   if(r.no>=55 && r.no<=100){
     // Broad light and background highlights dominate the raw count
     // in P24–27. Beam overlap and phase are checked independently.
