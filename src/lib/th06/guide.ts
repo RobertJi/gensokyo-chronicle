@@ -131,6 +131,15 @@ export function badge(id: string, rank: Rank) {
     if(n===70)return ["单轴旋转","双轴旋转"][names.indexOf(rank)];
     if(n===72)return ["","","两侧椭圆弹","追加散射"][names.indexOf(rank)];
     if(n===74)return ["五行光束","八行光束","九行光束"][names.indexOf(rank)];
+    if(n===78)return ["双层光弧","多速旋臂"][names.indexOf(rank)];
+    if(n===82)return ["单层蓝蝶","双层蓝蝶"][names.indexOf(rank)];
+    if(n===84)return ["","","三层旋臂","加快连发"][names.indexOf(rank)];
+    if(n===86)return ["两侧弧光","加密星弹"][names.indexOf(rank)];
+    if(n===88)return ["","","交叠弧光","密集星弹"][names.indexOf(rank)];
+    if(n===90)return ["单列大玉","缩短间隔","三向大玉","连发三向"][names.indexOf(rank)];
+    if(n===94)return ["","逐次折返","快速折返"][names.indexOf(rank)];
+    if(n===97)return ["疏环","密环"][names.indexOf(rank)];
+    if(n===99)return ["","","加速扩散","密集扩散"][names.indexOf(rank)];
     if(n===1)return rank==='Hard'?'宽夹角':'窄夹角';
     if(n===3||n===5)return ['青色疏列','青色扇扫','金色扇扫','交叉密射'][names.indexOf(rank)];
     if(n===7)return rank==='Easy'?'散列':'连续弧线';

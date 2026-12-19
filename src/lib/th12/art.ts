@@ -1,3 +1,4 @@
+import {perfumeWing,curvedBlade} from './aureole.ts';
 import {gleam,laser} from './light.ts';
 import {punch,spike} from './cloud.ts';
 import {beam,bullet} from '../th08/art.ts';
@@ -91,6 +92,17 @@ function water(ctx:Pen,x:number,y:number,a:number){
 }
 const drops:HTMLCanvasElement[]=[];
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number){
+  if(no>=78&&no<=100){
+    if(id===6)return pink(ctx,x,y,alpha);
+    if(id===39)return perfumeWing(ctx,x,y,u,v,alpha);
+    if(id===163)return curvedBlade(ctx,x,y,u,v,alpha);
+    if(id>=140)return laser(ctx,no,id,x,y,u*2,v*2,alpha);
+    if(id===0)return gleam(ctx,no,0,x,y,alpha);
+    if(id===57)return bullet(ctx,id,x,y,t*2.3+Math.atan2(v,u),alpha,false,57);
+    if(id===60)return perfumeWing(ctx,x,y,u,v,alpha,12);
+    if(id===135)return bullet(ctx,id,x,y,0,alpha,false,0);
+    if(id===68)return bullet(ctx,id,x,y,0,alpha,false,68);
+  }
   if(no>=58&&no<=77){
     if(id>=140)return laser(ctx,no,id,x,y,u*2,v*2,alpha);
     if(id===43){

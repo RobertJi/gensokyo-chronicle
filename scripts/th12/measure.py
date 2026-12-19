@@ -65,6 +65,24 @@ def kind(n,t,p):
   return -1
  if n<=73:
   return 95 if r>146 and w>116 and r-g>27 and r-b>15 else -1
+ if n<=81:
+  if b>134 and r>128 and min(r,b)-g>9 and m>156:return 6
+  if n<=81 and b>132 and b-g>12 and b-r>17 and w>126:return 17
+  return -1
+ if n<=85:
+  return 39 if b>110 and b-g>12 and b-r>16 and w>90 else -1
+ if n<=89:
+  if b-g>7 and b-r>24 and b>112:return 70
+  if min(r,g)-b>38 and g>129 and w>97:return 153
+  return -1
+ if n<=93:
+  if b>114 and b-r>4 and b-g>12:return 67 if r>g+5 else 60
+  if r-b>37 and r-g>45 and m>156 and w>130:return 5
+  return -1
+ if n<=96:
+  return 0 if b-r>8 and b-g>8 and b>139 and m>145 else -1
+ if n<=100:
+  return 57 if b>136 and b-g>11 and b-r>6 and w>128 else -1
  return 0
 
 def read(folder,n):
@@ -90,7 +108,10 @@ def align(folder,n):
   targets=[]
   for id,x,y,u,v,a in points:
    if a<.32:continue
-   if 140<=id<200:
+   if id==163:
+    for q in np.linspace(-.237,.237,32):
+     targets.append((x+u*(np.cos(q)-1)-v*np.sin(q),y+u*np.sin(q)+v*(np.cos(q)-1)))
+   elif 140<=id<200:
     m=int(np.hypot(u,v)/2)
     targets.extend((x+u*j/m,y+v*j/m)for j in range(m))
    elif 0<x<192 and 12<y<218:

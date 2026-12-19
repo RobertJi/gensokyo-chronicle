@@ -97,10 +97,70 @@ def symphony(n,imgs):
         print(n,i,count,end='  ')
     return [len(out)//3,*out]
 
+def winder(n,imgs):
+    # In launch-time space the two blue streams produce narrow ridges
+    # roughly equidistant from the vertical. Resolve the direction before
+    # fitting. A nearest-neighbour tracker sees the previous bead instead.
+    import cv2 as cv
+    samples=[]
+    for i,img in enumerate(imgs):
+        x,y,b,g,r,h,w,z,d=peaks(n,img).T
+        k=(b-r>23)&(b-g>19)&(b>119)&(w>125)&(d>56)&(y<219)
+        samples.extend(zip([i]*sum(k),x[k],y[k]))
+    f,x,y=np.array(samples).T
+    score=np.zeros((len(imgs)+80,67),'f')
+    for cx,cy,sign in [(38.5,90.5,1),(63.5,23.5,-1),(152.5,90.5,-1),(127.5,23.5,1)]:
+        r=np.hypot(x-cx,y-cy)
+        a=(np.degrees(np.arctan2(y-cy,x-cx))-90)*sign
+        k=(r>23)&(r<218)&(abs(a)<30)
+        np.add.at(score,((f[k]-r[k]/6.5+60).round().astype(int),(a[k]+33).round().astype(int)),1)
+    score=cv.GaussianBlur(score,(7,9),1.3,1.7)
+    row=score[60+144:len(imgs)+16]
+    # A continuous Viterbi path suppresses stationary decoration and
+    # avoids changing lanes as the two emitter pairs cross.
+    acc=np.zeros(67)
+    choices=[]
+    kernel=np.abs(np.subtract.outer(np.arange(67),np.arange(67)))
+    for obs in row:
+        a=acc[:,None]-kernel*2.-1000*(kernel>1)
+        choices.append(np.argmax(a,axis=0))
+        acc=a.max(0)+np.minimum(obs,14)
+    last=int(np.argmax(acc))
+    out=[]
+    for path in choices[::-1]:
+        out.append(last)
+        last=path[last]
+    degrees=cv.GaussianBlur(np.array(out[::-1],'f')[:,None],(1,7),1.6).ravel()
+    return np.rint(degrees[::3]*128).astype(int).tolist()
+
+def galaxy(imgs):
+    # A short arc passing through the side is easiest to identify in
+    # (time at apex, height at apex) coordinates. Use the entire visible
+    # arc to disambiguate intersections, then store just the two numbers.
+    import cv2 as cv
+    b,g,r=np.moveaxis(imgs.astype(np.int16),3,0)
+    t,y,x=np.nonzero((np.minimum(g,r)>193)&(b<183)&(g-b>48))
+    arcs=[]
+    radius=126
+    for side in [0,1]:
+        if side:x=191-x;y=223-y
+        k=(x>3)&(x<189)&(y>10)&(y<213)
+        q=np.arcsin((radius-x[k])/radius)
+        start=np.rint(t[k]-radius*q/4).astype(int)+120
+        h=np.rint(y[k]+radius*(1-np.cos(q))).astype(int)
+        p=np.zeros((len(imgs)+240,450),'f')
+        np.add.at(p,(start,h),1)
+        score=cv.GaussianBlur(p,(5,13),1.1,2.6)
+        for i,j in zip(*np.where((score==cv.dilate(score,np.ones((13,7))))&(score>24))):
+            if i<130 or i>=len(imgs)+120:continue
+            arcs.append((int(i)-120,side*500+int(j)))
+    return [v for a in sorted(arcs) for v in a]
+
 def curves(n,tracks,end):
     # Join before fitting so crossing another trail never creates a new
     # start. Extend each end along its tangent. Interior starts and fades
     # receive at least eight ticks to compensate for overlaps.
+    if 82<=n<=96:return []
     result=[]
     for a in tracks:
         start,x,y,kind=a[0]
@@ -144,6 +204,13 @@ def curves(n,tracks,end):
                 if kind!=43 or not .36<abs(last[1])<.63 or abs(last[0])>.19:continue
             if 70<=n<=73 and (speed<1.8 or speed>3.1):continue
             if n>=74 and not .66<speed<1.25:continue
+        if 97<=n<=100:
+            if not .66<np.linalg.norm(last)<2.6:continue
+            if np.hypot(*first)<.69 or len(a)<17:continue
+        if 78<=n<=81:
+            speed=np.linalg.norm(last)
+            if not .52<speed<3.35:continue
+            kind=17 if speed>1.87 else 6
         if n in (19,20) and (last[1]<.36 or abs(last[0])>1.16):continue
         if n in (25,26) and abs(last[1])<.14:kind=50
         if np.max(abs(p[:,0]-96))<5 and last[1]<-1.9:continue
@@ -175,6 +242,8 @@ def calibrate(folder,n):
         print(n,len(fit)//5,flush=True)
     else:
         fit=curves(n,tracks,len(imgs))
+        if 86<=n<=89:fit=galaxy(imgs)
+        if 90<=n<=93:fit=winder(n,imgs)
         if 15<=n<=18:fit=symphony(n,imgs)+fit
         print(n,len(fit),flush=True)
     info['fit']=fit

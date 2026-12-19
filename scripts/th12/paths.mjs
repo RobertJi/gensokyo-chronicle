@@ -1,3 +1,4 @@
+import {bladeHalf} from '../../src/lib/th12/lotus.ts';
 import {lobe} from '../../src/lib/th12/treasure.ts';
 import {field} from '../../src/lib/th12/engine.ts';
 import {solve} from '../th08/plan.mjs';
@@ -13,6 +14,16 @@ export function layout(no,data){
   function obstacles(t,fn){
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===163){
+        let px,py;
+        for(let i=0;i<=10;i++){
+          const q=bladeHalf*(i/5-1),sn=Math.sin(q),cs=Math.cos(q)-1;
+          const sx=x+u*cs-v*sn,sy=y+u*sn+v*cs;
+          if(i)fn(px,py,1.48,sx-px,sy-py);
+          px=sx;py=sy;
+        }
+        return;
+      }
       if(id===204)return fn(x,y,16.7,0,0);
       if(id===202||id===203)return fn(x,y,32,0,0);
       if(id===201)return fn(x,y,6.9,0,0);

@@ -49,6 +49,12 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
     for(const [k,[id,x,y,u,v,a]] of now){
       const origin=last.get(k);
       if(id>=140&&id<200){
+        if(id===163&&origin){
+          const dx=x-origin[1],dy=y-origin[2];
+          assert.ok(Math.abs(Math.hypot(u,v)-126)<1e-6);
+          assert.ok(Math.hypot(dx,dy)<1.001&&Math.hypot(dx-u+origin[3],dy-v+origin[4])<1e-6);
+          assert.ok(Math.abs(a-origin[5])<.032);steps++;
+        }
         if(no>=39&&no<=42&&origin){
           const dx=x-origin[1],dy=y-origin[2];
           assert.ok(Math.hypot(dx,dy)<.626&&Math.hypot(dx+u-origin[3],dy+v-origin[4])<.626);

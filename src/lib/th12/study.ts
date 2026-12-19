@@ -1,3 +1,4 @@
+import {aureole,scrollGlow} from './aureole.ts';
 import {spirits} from './cloud.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
@@ -45,7 +46,9 @@ function circle(ctx:Pen,x:number,y:number,t:number){
 const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1,11:1.57,12:1.8,13:1.62,14:1.95,15:1.94,16:1.54,17:1.47,18:1.8,19:4.76,20:3.48,21:2,22:3.35,23:3.12,24:2.94,25:3,26:2.7,
   27:1.52,28:1.42,29:1.96,30:2.35,31:2.38,32:2.59,33:2.52,34:2.63,35:3.14,36:3.13,37:2.06,38:3.58,39:3.6,40:3.15,41:4,42:4.34,
   43:2.23,44:2.39,45:2.62,46:2.45,47:2.63,48:2.96,49:2.56,50:2.43,51:2.85,52:2.95,53:2.61,54:2.38,55:5.56,56:5.51,57:4.62,
-  58:1.91,59:2.07,60:1.84,61:1.57,62:1.73,63:1.95,64:2.1,65:2.05,66:1.9,67:2.21,68:2.13,69:2.03,70:5.74,71:4.9,72:7.35,73:6.79,74:1.87,75:2.35,76:2.42,77:2.55};
+  58:1.91,59:2.07,60:1.84,61:1.57,62:1.73,63:1.95,64:2.1,65:2.05,66:1.9,67:2.21,68:2.13,69:2.03,70:5.74,71:4.9,72:7.35,73:6.79,74:1.87,75:2.35,76:2.42,77:2.55,
+  78:2.1,79:2.2,80:2.45,81:2.53,82:3.44,83:3.97,84:3.81,85:3.52,86:4.35,87:3.25,88:3.68,89:3.99,
+  90:12.95,91:12.23,92:9.36,93:7.4,94:6.86,95:5.6,96:4.7,97:1.76,98:1.83,99:1.34,100:1.5};
 export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
   const start=Number(id.slice(5)),first=cards[start-1];
   const card=cards.find(c=>c.no>=start&&c.ja===first.ja&&c.stage===first.stage&&c.lv.includes(rank));
@@ -86,6 +89,7 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
     const fade=clamp(1-after*2.3);
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
+      if(no>=82&&no<=93||no>=97&&no<=100)aureole(ctx,no,t*30);
       if(no>=31&&no<=42)spirits(ctx,no,t*30);
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
@@ -95,6 +99,7 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
         });ctx.stroke();
       }
       m.visit(t,(id,x,y,u,v,a)=>mark(ctx,no,id,2*x,2*y,u,v,a,t));
+      if(no>=94&&no<=96)scrollGlow(ctx,no,t*30);
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);

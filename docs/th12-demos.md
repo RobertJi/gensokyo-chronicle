@@ -133,3 +133,39 @@ No.59、60、63、64、71、75 的可见片段较短，后续变色、移位和�
 | 75 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1588) | 1588.064 | 207 | 37.6% | 22.0% |
 | 76 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1222) | 1222.616 | 368 | 34.1% | 31.5% |
 | 77 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1194) | 1194.333 | 668 | 53.2% | 34.5% |
+
+## 六面 · 圣白莲
+
+结合[六面攻略](https://wikiwiki.jp/thk/%E6%98%9F/6)拆分旋臂、花心发射点和激光。No.78–81 按弹列反推各轮中心。重叠严重的内圈用连续旋臂补足，中心亮度和部分菱形弹的位置与原片仍有差异。No.82–85 四个发射点各自转动，按画面径向亮度的十六次谐波确定预告线到实线的时刻。Hard 二次测量修正为每 4.5 个分析帧一组。Lunatic 的完整长周期超过演示长度，只测选段。
+
+No.86–89 用亮黄像素拟合半径约 126 的圆弧，储存每束光到达弧顶的时刻和高度。图像检测、画面和纸鹤路线都沿弧线取样。星弹瞄准、被炸消的光束及后段加速为估计。No.90–93 蓝弹相邻间距约 9.75，逐帧近邻会误认上一颗。复核后按每帧 6.5 的速度回推到发射时刻，联合上下两层、左右两侧的角度求摆动轨迹。红色大玉和散射的中玉另行模拟，后续激光的角度及阶段切换时间会随实战输出变化。
+
+No.94–96 对照后分开修正三档折返和散开时间。第一轮横向亮线的弹道按实机量取，纵向及反向折返为近似，后段特别是 Lunatic 的单弹位置仍有偏差。No.97–100 对照花心脉冲和外圈散开后的曲线，调整固定环向自由运动的过渡。后续沿用选段节奏，没有把实战整段压缩到 30 秒。
+
+No.80、84、87、88、95 在弹消或遮挡前的可对照时长尤其短。No.86、92、96 选段内也有局部遮挡。表中统计保留这些时刻，不能据此确认每档完整循环。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 78 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1486) | 1486.600 | 411 | 69.5% | 11.5% |
+| 79 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1833) | 1833.529 | 524 | 60.5% | 19.9% |
+| 80 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1397) | 1397.079 | 199 | 59.4% | 18.7% |
+| 81 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1349) | 1349.067 | 445 | 77.1% | 29.3% |
+| 82 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1521) | 1521.400 | 476 | 72.5% | 7.6% |
+| 83 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1869) | 1869.296 | 530 | 54.4% | 19.5% |
+| 84 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1421) | 1421.473 | 220 | 47.0% | 16.6% |
+| 85 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1392) | 1392.733 | 443 | 73.8% | 20.5% |
+| 86 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1559) | 1559.967 | 673 | 54.7% | 14.7% |
+| 87 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1897) | 1897.763 | 145 | 50.6% | 10.2% |
+| 88 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1447) | 1447.136 | 183 | 56.8% | 16.4% |
+| 89 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1420) | 1420.833 | 457 | 70.3% | 24.0% |
+| 90 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1606) | 1606.767 | 757 | 60.4% | 13.7% |
+| 91 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1925) | 1925.063 | 772 | 54.3% | 15.7% |
+| 92 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1475) | 1475.673 | 778 | 51.6% | 17.2% |
+| 93 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1463) | 1463.500 | 777 | 55.9% | 16.6% |
+| 94 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1960) | 1960.496 | 439 | 30.5% | 20.8% |
+| 95 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1509) | 1509.457 | 331 | 39.3% | 27.0% |
+| 96 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1498) | 1498.667 | 565 | 35.2% | 30.4% |
+| 97 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1658) | 1658.633 | 617 | 43.0% | 4.8% |
+| 98 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=2000) | 2000.263 | 653 | 37.1% | 4.1% |
+| 99 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1541) | 1541.870 | 731 | 45.7% | 5.8% |
+| 100 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1520) | 1520.400 | 774 | 58.9% | 6.8% |

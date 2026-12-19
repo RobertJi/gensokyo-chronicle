@@ -1,3 +1,4 @@
+import {lotus,lotusAt} from './lotus.ts';
 import {treasure,treasureAt} from './treasure.ts';
 import {murasa,murasaAt} from './murasa.ts';
 import {ichirin,ichirinAt} from './ichirin.ts';
@@ -12,7 +13,8 @@ export function field(no:number,data:Uint16Array){
     if(no<=26)return kogasaAt(no,f);
     if(no<=42)return ichirinAt(no,f);
     if(no<=57)return murasaAt(no,f);
-    return treasureAt(no,f);
+    if(no<=77)return treasureAt(no,f);
+    return lotusAt(no,f);
   }
   function visit(time:number,ink:Ink){
     const f=time*30;
@@ -21,6 +23,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=42)return ichirin(no,f,ink,data);
     if(no<=57)return murasa(no,f,ink,data);
     if(no<=77)return treasure(no,f,ink,data);
+    if(no<=100)return lotus(no,f,ink,data);
     throw Error('Missing pattern '+no);
   }
   return {no,emitter,visit,sight:()=>null};
