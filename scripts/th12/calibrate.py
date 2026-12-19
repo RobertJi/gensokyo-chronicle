@@ -321,7 +321,7 @@ def calibrate(folder,n):
         fit=ballistic(n,tracks)
         print(n,len(fit)//5,flush=True)
     else:
-        fit=curves(n,tracks,len(imgs))
+        fit=[] if 43<=n<=46 else curves(n,tracks,len(imgs))
         if 86<=n<=89:fit=galaxy(imgs)
         if 90<=n<=93:fit=winder(n,imgs)
         if n==102:fit=typhoon(imgs)

@@ -1,5 +1,5 @@
 import {braids} from '../th08/braids.ts';
-import {type Ink,clip,dot,ease,rad,random,tau} from './field.ts';
+import {type Ink,clip,dot,ease,rad,random,spline,tau} from './field.ts';
 
 const pulses=[
   [[1,133.8,100.9,-2.94],[106,38.8,77.5,1.36],[211,93.7,176.2,2.28],[312,131,88.8,-3.23],
@@ -10,19 +10,15 @@ const pulses=[
    [287.5,41.9,44.6,-2.6],[358,43,160,-2.67],[416,141.6,176.7,-.04],[476,151.1,59.6,2.42],
    [536.5,49.3,43.9,-2.26],[590,36.6,165.2,-3.49],[651,146,185.6,-3.21],[710,158,57,0],[767,49,53,-1],[823,46,188,3]]
 ];
-const periods=[600,480,720,480,696,464,348,348,660,264,264,528];
+const periods=[696,464,348,348,660,264,264,528];
 const tours=[
-  [[96,64],[58,69],[94,38],[131,51],[96,64]],
-  [[96,64],[137,57],[97,60],[54,35]],
-  [[96,64],[57,54],[97,41],[137,62],[97,46],[52,67]],
-  [[96,64],[138,46],[99,39],[57,48]],
   [[96,64],[66,44],[112,53],[140,63],[107,48],[61,63]],
   [[96,64],[124,48],[96,41],[63,63]],
   [[96,64],[121,51],[76,47]],
   [[96,64],[97,50],[64,62]]
 ];
 function post(n:number,j:number){
-  const list=tours[n-43],p=list[j%list.length];
+  const list=tours[n-47],p=list[j%list.length];
   return {x:p[0],y:p[1]};
 }
 export function murasaAt(n:number,f:number){
@@ -39,8 +35,9 @@ export function murasaAt(n:number,f:number){
     const p=port(n,i),q=port(n,i+1);
     return {x:p.x+(q.x-p.x)*a,y:p.y+(q.y-p.y)*a};
   }
-  const cycle=n<=46?120:116,i=Math.floor(f/cycle),p=post(n,i),q=post(n,i+1);
-  const s=ease((f%cycle-(n<=46?31:93))/(n<=46?27:23));
+  if(n<=46)return castAt(n,f);
+  const cycle=116,i=Math.floor(f/cycle),p=post(n,i),q=post(n,i+1);
+  const s=ease((f%cycle-93)/23);
   return {x:p.x+s*(q.x-p.x),y:p.y+s*(q.y-p.y)};
 }
 const beats=[145,155,154,132];
@@ -61,48 +58,94 @@ function drop(ink:Ink,key:number,x:number,y:number,a:number,t:number,d:number,bi
   dot(ink,col,key,x+u*d+coast*dx,y+v*d+coast*dy+.0075*b*b,dx,dy+.015*b,clip(h/6));
 }
 
+// Observation clock, point of release and bearing relative to vertical.
+// The next throw follows the return, so the periods differ with the aim.
+const casts=[
+  [[0,95.4,64,1.25],[117,49.3,91.2,-62],[235,95.1,45.4,15.7],[365,129.2,39.3,-45.6],
+   [465,92,83,-25],[581,57,91,27],[706,100,57,-38],[827,142,43,22]],
+  [[3,96.8,64.4,9.4],[125,139.3,73.7,-13.3],[246,101,62,23.8],[378,138.2,52.6,-13.6],
+   [496,112.8,77,69],[614,72,50,13],[745,116,69,-12],[867,71,51,25]],
+  [[9,97.8,64.4,17.6],[135,43.8,57.7,-46.65],[267,98,64.7,38.8],[389,44,59.4,-40.1],
+   [532,80.3,43.4,14.5],[665,122.9,52.6,-5.2],[796,86,54,24],[920,43,62,-45]],
+  [[14,98.6,64.9,22.46],[141.5,137.5,40.8,.38],[269.5,95.6,46.3,42],[392,137.6,66.8,-1.54],
+   [519,95,50,-33],[649,141,48,21],[780,97,52,33],[910,60,50,-41]]
+];
+function castAt(n:number,f:number){
+  const list=casts[n-43];
+  let j=0;
+  while(j+2<list.length&&list[j+1][0]<=f)j++;
+  const [start,x,y]=list[j],[,tx,ty]=list[j+1];
+  const age=f-start,s=ease((age-31)/29);
+  return {x:x+s*(tx-x),y:y+s*(ty-y),age};
+}
+export function wake(n:number,f:number){
+  const t=castAt(n,f).age;
+  return 158*ease((t-5)/19)*ease((49-t)/15);
+}
+
+// Transverse travel of a row, measured in the rotating frame of the
+// anchor. Knots are four ticks apart after the initial linear motion.
+const spread=[
+  [14,17,20.5,23,27,31.5,38,46,55.5,65.5,79,92.5,108,125,143,163],
+  [9.2,11,13,15,17,19.4,22.8,25.3,27.7,31.5,35.7,40.2,45.7,50,55.5,61],
+  [13.6,16,19.5,22.2,24.5,29,33.8,37.1,39.5,46.7,53.5,58.7,65,71,76.5,82.5],
+  [13.6,16,19.5,22.2,24.5,29,34,42,52.5,63,75,89,104,122,142,163],
+  [19.7,22,27.5,33,37,43,50.5,60,69.5,81.5,94,108,124,142,162,184],
+  [16,19,22,26,30,35.5,43,50.5,60.5,71.5,84,99,115,133,153,175],
+  [23,27.5,33,39.5,44.5,51,58.5,67.5,79.5,92,106,122,140,160,182,206],
+  [27.5,34.5,42,50,56.5,65,74.5,85,98,112,128,146,166,188,212,238]
+].map(row=>{
+  const first=row[0],end=row.at(-1)!;
+  return [0,.2*first,.4*first,.6*first,.8*first,...row,2*end-row.at(-2)!];
+});
+const fronts=[[0],[1,2,3],[1,2,3,4],[1,2,5,6,7]];
+const along=[-6,-6,-6,-6,-6,-6,-5.7,-5.3,-4.5,-3.7,-2.5,-.9,1.65,6.5,11.9,18.9,27.86,38.93];
+const leadKnots=[...along,52.38,66.38];
 function anchor(n:number,f:number,ink:Ink){
-  const aim=[[0,-61,21,-49,31], [8,-14,23,25],[18,-55,12,29,-48,17],[15,-1,25,-21]][n-43];
-  for(let j=0;j*120<=f;j++){
-    const t=f-j*120,key=50001+3000*j;
-    if(t>326)continue;
-    const p=post(n,j),q=post(n,j+1);
-    const a=Math.PI/2+rad*aim[j%aim.length],u=Math.cos(a),v=Math.sin(a);
-    const d=Math.min((u<0?14-p.x:178-p.x)/u,(211-p.y)/v);
-    const impact={x:p.x+u*d,y:p.y+v*d};
-    const out=ease((t-9)/37),back=ease((t-57)/38);
-    const x=p.x+(impact.x-p.x)*out+(q.x-impact.x)*back;
-    const y=p.y+(impact.y-p.y)*out+(q.y-impact.y)*back;
-    const th=a+(Math.atan2(impact.y-q.y,impact.x-q.x)-a)*ease((t-43)/19);
-    dot(ink,204,key,x,y,Math.cos(th),Math.sin(th),clip(t/7)*clip((102-t)/10));
-    for(let h=0;h<2;h++){
-      const c=h?q:p,ax=impact.x-c.x,ay=impact.y-c.y;
-      const len=Math.hypot(ax,ay),count=Math.floor(len/(n===43?15:9));
-      const lanes=h?(n===43?0:2):(n===43?2:n===44?4:6);
-      for(let k= -11;k<count;k++)for(let m=0;m<lanes;m++){
-        const off=(k+.4)/count;
-        const age=t-(h?60+22*(1-off):Math.max(0,13+30*off));
-        if(age<0)continue;
-        const a0=Math.atan2(ay,ax),sign=(m%2?1:-1)*(h?1:-1);
-        const direction=a0+sign*1.41;
-        const hold=Math.max(0,age-9);
-        const base=hold<12?hold*hold/24:hold-6;
-        const accelerate=Math.max(0,age-(n===43?34:39));
-        const drift=n===43?.62*age+.042*accelerate**2:
-          [.71,.96,1.19][Math.floor(m/2)]*base+.013*accelerate**2;
-        const sx=Math.cos(direction),sy=Math.sin(direction);
-        dot(ink,m>=2?0:1,key+1+h*280+6*(k+11)+m,c.x+ax*off+sx*drift,c.y+ay*off+sy*drift,sx,sy,clip(age/6));
+  const list=casts[n-43],rows=fronts[n-43];
+  for(let j=0;j+1<list.length;j++){
+    const [start,px,py,bearing]=list[j],[,qx,qy]=list[j+1];
+    const t=f-start,key=50001+1000*j;
+    if(t< -12||t>=246)continue;
+    const a=Math.PI/2+rad*bearing,u=Math.cos(a),v=Math.sin(a);
+    const d=Math.min((u<0?15-px:177-px)/u,(205-py)/v);
+    const ix=px+u*d,iy=py+v*d;
+    const hit=24+(d-52)/7;
+    // The anchor accelerates with the row being laid down. Round off
+    // the last few units of travel before it rests at the field edge.
+    const lead=t<24?spline(leadKnots,(t+12)/2):52.38+(t-24)*7;
+    const left=d-lead-17;
+    const out=clip(1-.5*(left+Math.hypot(left,20))/d);
+    const back=ease((t-hit-20)/42);
+    const x=px+(ix-px)*out+(qx-ix)*back;
+    const y=py+(iy-py)*out+(qy-iy)*back;
+    const th=a+(Math.atan2(iy-qy,ix-qx)-a)*ease((t-hit-12)/16);
+    dot(ink,204,key,x,y,Math.cos(th),Math.sin(th),clip((t+9)/8)*clip((hit+67-t)/10));
+    for(let i=0;i<30;i++){
+      const birth=2*i-12,age=t-birth;
+      const r=birth>=24?52.38+(birth-24)*7:along[i];
+      if(r>d-6||age<=0||age>=182)continue;
+      const bend=(birth-16)*.048;
+      for(const sign of [-1,1]){
+        const angle=a+sign*(Math.PI*.5-bend);
+        const dx=Math.cos(angle),dy=Math.sin(angle);
+        for(const [l,row] of rows.entries()){
+          const knots=spread[row];
+          const s=age<80?spline(knots,age/4):knots[20]+(age-80)*(knots[20]-knots[19])/4;
+          const k=key+1+i*10+(sign<0?5:0)+l;
+          dot(ink,0,k,px+r*u+s*dx,py+r*v+s*dy,dx,dy,clip(age/6)*clip((182-age)/10));
+        }
       }
     }
     const splash=n<45?19:52;
-    for(let k=0;k<splash;k++){
-      const z=key+600+k;
-      const age=t-43-17*random(z);
+    for(let i=0;i<splash;i++){
+      const z=key+600+i,age=t-hit-6*random(z);
       if(age<0)continue;
-      const va=random(3*z)*tau,speed=.6+random(z+4)*1.2;
-      const s=19*ease(age/22)+Math.max(0,age-60)**2*.005;
-      dot(ink,k%2&&n>44?0:1,z,impact.x+Math.cos(va)*speed*s,impact.y+Math.sin(va)*speed*s+.017*Math.max(0,age-55)**2,
-        Math.cos(va)*speed,Math.sin(va)*speed+.034*Math.max(0,age-55),clip(age/6));
+      const direction=random(3*z)*tau,speed=.55+random(z+4)*1.3;
+      const sx=Math.cos(direction)*speed,sy=Math.sin(direction)*speed;
+      const s=20*ease(age/23)+Math.max(0,age-116)**2*.004;
+      dot(ink,i%2&&n>44?0:1,z,ix+sx*s,iy+sy*s+.012*Math.max(0,age-112)**2,
+        sx,sy+.024*Math.max(0,age-112),clip(age/6)*clip((184-age)/16)*clip((244-t)/16));
     }
   }
 }
@@ -192,8 +235,8 @@ function ghost(n:number,f:number,ink:Ink){
 }
 export function murasa(n:number,f:number,ink:Ink,data:Uint16Array){
   if(n>=55)return ghost(n,f,ink);
-  braids(data,f,periods[n-43],ink);
-  if(n<=46)anchor(n,f,ink);
-  else if(n<51)vortex(n,f,ink);
+  if(n<=46)return anchor(n,f,ink);
+  braids(data,f,periods[n-47],ink);
+  if(n<51)vortex(n,f,ink);
   else harbour(n,f,ink);
 }

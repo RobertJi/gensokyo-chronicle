@@ -1,3 +1,4 @@
+import {wake} from './murasa.ts';
 import {extraMark} from './saucer.ts';
 import {perfumeWing,curvedBlade} from './aureole.ts';
 import {gleam,laser} from './light.ts';
@@ -116,8 +117,12 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
   }
   if(id===204){
     const f=t*30;
-    const age=f%(no<=46?120:[145,155,154,132][no-51]);
-    const length=no<=46?160*Math.sin(Math.PI*Math.min(1,age/75)):99*Math.sin(Math.PI*Math.min(1,age/63));
+    const length=no<=46?wake(no,f):99*Math.sin(Math.PI*Math.min(1,(f%[145,155,154,132][no-51])/63));
+    if(no<=46){
+      ctx.save();ctx.translate(x,y);ctx.scale(1.23,1.23);
+      anchor(ctx,0,0,u,v,alpha,length/1.23);
+      ctx.restore();return;
+    }
     return anchor(ctx,x,y,u,v,alpha,length);
   }
   if(no>=43&&no<=54&&(id===0||id===1)){
@@ -131,7 +136,8 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
       g.addColorStop(.46,id?'#64ecff':'#7db3ff');g.addColorStop(1,id?'#2ad6fc00':'#545fff00');
       pen.fillStyle=g;pen.fillRect(0,0,40,40);drops[id]=tile;
     }
-    ctx.drawImage(drops[id],x-14,y-14,28,28);ctx.globalAlpha=prev;return;
+    const r=no<=46?(id?7.4:11.5):14;
+    ctx.drawImage(drops[id],x-r,y-r,r*2,r*2);ctx.globalAlpha=prev;return;
   }
   if(no>=47&&no<=50&&id===11)return water(ctx,x,y,alpha);
   if(id===202||id===203)return punch(ctx,x,y,u,v,alpha,id===203);
