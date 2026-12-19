@@ -231,17 +231,13 @@ def curves(n,tracks,end):
     # Join before fitting so crossing another trail never creates a new
     # start. Extend each end along its tangent. Interior starts and fades
     # receive at least eight ticks to compensate for overlaps.
-    if 82<=n<=96 or n in (102,103,106,107,108,112):return []
+    if 11<=n<=14 or 43<=n<=46 or 82<=n<=96 or n in (102,103,106,107,108,112):return []
     result=[]
     for a in tracks:
         start,x,y,kind=a[0]
         stop=a[-1][0]
         if len(a)<15 or len(a)<.54*(stop-start):continue
         if 15<=n<=18 and kind==6:continue
-        if 11<=n<=14 and kind==6:
-            # Inner spirals already have a continuous launch model. Keep
-            # only outer fragments from the video to avoid double exposure.
-            if len(a)<20 or np.hypot(x-96,y-64)<99:continue
         if 23<=n<=26 and (kind==45 or abs(a[-1][2]-y)<5):continue
         p=smooth(a,165)
         first=(p[6]-p[0])/6;last=(p[-1]-p[-7])/6
@@ -249,10 +245,6 @@ def curves(n,tracks,end):
         if np.linalg.norm(np.diff(p,axis=0),axis=1).max()>4.52:continue
         if np.max(abs(np.diff(p,n=2,axis=0)))>.34:continue
         if np.hypot(*first)<.21 and np.hypot(*last)<.25:continue
-        if 11<=n<=14:
-            if np.hypot(*last)<.68 or np.hypot(*last)>1.75:continue
-            if np.dot(last,p[-1]-[96,64])<0:continue
-            kind=11 if np.linalg.norm(p[-1]-[96,64])<125 else 13
         if 27<=n<=42:
             vel=np.linalg.norm(last)
             if 31<=n<=34:
@@ -260,11 +252,9 @@ def curves(n,tracks,end):
             elif n<=38:
                 if not .87<vel<1.16 or len(a)<20:continue
             elif kind!=5 or not 1.4<vel<2.8:continue
-        if 43<=n<=54:
+        if 47<=n<=54:
             vel=np.linalg.norm(last)
-            if n<=46:
-                if vel<.36 or vel>1.99:continue
-            elif n<=50:
+            if n<=50:
                 if last[1]<-.1 or vel>3.65 or len(a)<18:continue
             elif vel<.35 or vel>3:continue
         if 55<=n<=57:continue
@@ -298,8 +288,7 @@ def curves(n,tracks,end):
             bounds=[((bound+8 if speed>0 else -8)-x)/speed for x,speed,bound in zip(q,v,(192,224)) if abs(speed)>.05]
             return max(9,min(lim,int(min(bounds,default=0))+6))
         head=extension(p[0],-first,16)
-        tail=extension(p[-1],last,24 if n>=15 else 40)
-        if np.linalg.norm(p[-1]-[96,64])>100 and 11<=n<=14:tail=extension(p[-1],last,67)
+        tail=extension(p[-1],last,24)
         if stop>=end-10:tail=extension(p[-1],last,54)
         samples=np.arange(-head,len(p)+tail,6)
         xy=[]
@@ -321,7 +310,7 @@ def calibrate(folder,n):
         fit=ballistic(n,tracks)
         print(n,len(fit)//5,flush=True)
     else:
-        fit=[] if 43<=n<=46 else curves(n,tracks,len(imgs))
+        fit=curves(n,tracks,len(imgs))
         if 86<=n<=89:fit=galaxy(imgs)
         if 90<=n<=93:fit=winder(n,imgs)
         if n==102:fit=typhoon(imgs)

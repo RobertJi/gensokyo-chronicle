@@ -24,6 +24,35 @@ function crystal(ctx:Pen,x:number,y:number,t:number,a:number){
   ctx.lineTo(3,0);ctx.lineTo(11,14);ctx.lineTo(-2,3);ctx.closePath();
   ctx.fillStyle='#fffcffca';ctx.fill();ctx.restore();
 }
+const trainTiles=new Map<number,HTMLCanvasElement>();
+function trainMark(ctx:Pen,id:number,x:number,y:number,angle:number,alpha:number){
+  let tile=trainTiles.get(id);
+  if(!tile){
+    tile=document.createElement('canvas');tile.width=tile.height=80;
+    const p=tile.getContext('2d')!;
+    p.translate(40,40);p.scale(2.5,2.5);
+    if(id===45){
+      const g=p.createRadialGradient(1,0,1,0,0,14);
+      g.addColorStop(0,'#ff685dba');g.addColorStop(.6,'#f71d424d');g.addColorStop(1,'#bc082300');
+      p.fillStyle=g;p.fillRect(-14,-14,28,28);
+      p.lineJoin='round';p.lineWidth=1.3;
+      p.fillStyle='#e4213a';p.strokeStyle='#ff8681';
+      const wing=new Path2D('M-6 -5.5Q3 -5.5 6.5 0Q3 5.5 -6 5.5L-2.4 0Z');
+      p.stroke(wing);p.fill(wing);
+      p.fillStyle='#fff5ce';p.fill(new Path2D('M-1 -2.3Q2 -2.4 5 0Q2 2.4 -1 2.3L.5 0Z'));
+    }else{
+      const color=id===50?'#686aff':'#64dfff';
+      p.shadowColor=color;p.shadowBlur=7;
+      p.fillStyle=color;p.fillRect(-8,-6.3,16,12.6);p.shadowBlur=0;
+      p.strokeStyle='#e5faff';p.lineWidth=1.25;p.strokeRect(-6.5,-5,13,10);
+      p.fillStyle=id===50?'#4845a4':'#3e84ad';p.fillRect(-4.5,-3.4,9,6.8);
+      p.fillStyle='#bbf7ff';p.fillRect(-1,-1,2,2);
+    }
+    trainTiles.set(id,tile);
+  }
+  ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(angle);
+  ctx.drawImage(tile,-16,-16,32,32);ctx.restore();
+}
 function parasol(ctx:Pen,x:number,y:number,t:number,a:number){
   ctx.save();ctx.translate(x,y);ctx.rotate(t*.92);ctx.scale(.9,.9);ctx.globalAlpha*=a;
   const g=ctx.createRadialGradient(-4,-6,1,0,0,29);
@@ -162,6 +191,7 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=alpha;
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,27,0,tau);ctx.fill();ctx.restore();
   }
+  if(no>=23&&no<=26&&(id===45||id===51||id===50))return trainMark(ctx,id,x,y,angle,alpha);
   if(no>=11&&no<=42&&id===6)return pink(ctx,x,y,alpha);
   bullet(ctx,id,x,y,angle,alpha,false,0);
 }

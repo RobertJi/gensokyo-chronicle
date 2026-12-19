@@ -31,16 +31,16 @@ No.9 片段在首次展开后受到 Bomb 遮挡，收拢和后续红色大玉由
 
 ## 二面 · 多多良小伞
 
-[二面攻略](https://wikiwiki.jp/thk/%E6%98%9F/2)用于核对旋臂数、回击弹、雨圈与列车的难度变化。首版叠加了内圈追踪点，复看后剔除重复点。No.15–18 在每轮分别估计伞心，将粉色弹投到发射时间和角度平面，合并多个时刻的观测再计算连续飞行。No.20 的雨圈跟随小伞侧移。列车与红色楔弹分别计时，两侧先后向下走，再从场底折返，下一轮左右换位。Hard 和 Lunatic 另带向对侧发出的蓝札。
+[二面攻略](https://wikiwiki.jp/thk/%E6%98%9F/2)用于核对旋臂数、回击弹、雨圈与列车的难度变化。No.11–14 初版叠加了内圈追踪点。第二次复核又发现变成米弹时漏掉约一半弹列。现按每轮实际中心、角度和转向单独拟合。光点和米弹共享一条径向速度曲线，过渡时只改变形状与颜色。No.15–18 在每轮分别估计伞心，将粉色弹投到发射时间和角度平面，合并多个时刻的观测再计算连续飞行。No.20 的雨圈跟随小伞侧移。列车与红色楔弹分别计时，两侧先后向下走，再从场底折返，下一轮左右换位。按实机红色楔弹的角度和半径差，将每轮改为两组 16 路、每路 8 发。回程札弹向上加速，校正原先滞留在上方的问题。Hard 和 Lunatic 另带向对侧发出的蓝札。
 
-No.13 与 No.21 在首轮后半段受 Bomb 影响，后续攻击只能参考已看到的动作和其他难度推算。No.11–14 的变色轨迹、伞的击破和回击时机、No.24–26 的随机札弹仍有偏差，尤以 No.24 的错时差距很小，不能据此验证每列的时序。
+No.13 与 No.21 在首轮后半段受 Bomb 影响，后续攻击只能参考已看到的动作和其他难度推算。No.11–14 的变色轨迹、伞的击破和回击时机、No.24–26 的随机札弹仍有偏差，No.24、26 的总覆盖率比前一版低，错时对照也随错误滞留和过密的楔弹一起下降。调整后同帧与错时的差距分别为 5.9 和 11.1 个百分点，仍无法据此验证每列的时序。
 
 | 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
-| 11 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=271) | 271.567 | 385 | 10.4% | 4.9% |
-| 12 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=429) | 429.733 | 417 | 20.2% | 8.6% |
-| 13 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=263) | 263.751 | 126 | 31.6% | 15.8% |
-| 14 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=242) | 242.100 | 274 | 30.5% | 25.0% |
+| 11 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=271) | 271.567 | 385 | 60.6% | 4.4% |
+| 12 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=429) | 429.733 | 417 | 49.6% | 7.5% |
+| 13 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=263) | 263.751 | 126 | 35.3% | 17.3% |
+| 14 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=242) | 242.100 | 274 | 88.1% | 17.3% |
 | 15 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=343) | 343.300 | 465 | 46.2% | 14.6% |
 | 16 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=527) | 527.133 | 244 | 43.3% | 15.6% |
 | 17 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=336) | 336.630 | 407 | 47.0% | 11.0% |
@@ -49,10 +49,10 @@ No.13 与 No.21 在首轮后半段受 Bomb 影响，后续攻击只能参考已�
 | 20 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=550) | 550.500 | 780 | 54.5% | 7.4% |
 | 21 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=365) | 365.802 | 82 | 78.6% | 17.4% |
 | 22 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=324) | 324.567 | 297 | 56.0% | 18.0% |
-| 23 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=411) | 411.833 | 242 | 45.0% | 22.2% |
-| 24 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=590) | 590.366 | 780 | 34.0% | 32.7% |
-| 25 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=377) | 377.364 | 151 | 35.7% | 23.6% |
-| 26 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=339) | 339.500 | 421 | 49.3% | 40.1% |
+| 23 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=411) | 411.833 | 242 | 50.6% | 22.8% |
+| 24 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=590) | 590.366 | 780 | 29.1% | 23.2% |
+| 25 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=377) | 377.364 | 151 | 44.2% | 24.0% |
+| 26 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=339) | 339.500 | 421 | 43.9% | 32.8% |
 
 ## 三面 · 云居一轮与云山
 
