@@ -1,3 +1,4 @@
+import {punch,spike} from './cloud.ts';
 import {beam,bullet} from '../th08/art.ts';
 import {tau} from './field.ts';
 type Pen=CanvasRenderingContext2D;
@@ -46,13 +47,21 @@ function pink(ctx:Pen,x:number,y:number,a:number){
   ctx.globalAlpha=prev*a;ctx.drawImage(pollen,x-11,y-11,22,22);ctx.globalAlpha=prev;
 }
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number){
+  if(id===202||id===203)return punch(ctx,x,y,u,v,alpha,id===203);
   if(id===201){parasol(ctx,x,y,t,alpha);return}
   if(id===200){crystal(ctx,x,y,.8*t+Math.atan2(v,u)*.29,alpha);return}
   if(id>=140){
+    if(no>=39&&no<=42)return spike(ctx,x,y,u*2,v*2,alpha);
     beam(ctx,id,x,y,u*2,v*2,alpha);
     return;
   }
   const angle=Math.atan2(v,u);
+  if(no>=39&&no<=42&&id===116){
+    const g=ctx.createRadialGradient(x,y,13,x,y,44);
+    g.addColorStop(0,'#ffffff');g.addColorStop(.37,'#fff7fc');g.addColorStop(1,'#ff62b100');
+    ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle=g;ctx.fillRect(x-44,y-44,88,88);ctx.restore();
+    return;
+  }
   if(id>=110&&id<120){
     const color=['#816fff','#71f6ff','#78ffb9','#fff469','#ffd47f','#ff7b80'][id%10]??'#cbbfff';
     const g=ctx.createRadialGradient(x,y,0,x,y,27);

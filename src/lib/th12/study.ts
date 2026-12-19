@@ -1,3 +1,4 @@
+import {spirits} from './cloud.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
@@ -41,7 +42,8 @@ function circle(ctx:Pen,x:number,y:number,t:number){
   ctx.restore();
 }
 
-const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1,11:1.57,12:1.8,13:1.62,14:1.95,15:1.94,16:1.54,17:1.47,18:1.8,19:4.76,20:3.48,21:2,22:3.35,23:3.12,24:2.94,25:3,26:2.7};
+const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1,11:1.57,12:1.8,13:1.62,14:1.95,15:1.94,16:1.54,17:1.47,18:1.8,19:4.76,20:3.48,21:2,22:3.35,23:3.12,24:2.94,25:3,26:2.7,
+  27:1.52,28:1.42,29:1.96,30:2.35,31:2.38,32:2.59,33:2.52,34:2.63,35:3.14,36:3.13,37:2.06,38:3.58,39:3.6,40:3.15,41:4,42:4.34};
 export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
   const start=Number(id.slice(5)),first=cards[start-1];
   const card=cards.find(c=>c.no>=start&&c.ja===first.ja&&c.stage===first.stage&&c.lv.includes(rank));
@@ -82,6 +84,7 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
     const fade=clamp(1-after*2.3);
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
+      if(no>=31&&no<=42)spirits(ctx,no,t*30);
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
         m.visit(t,(id,x,y,u,v,a)=>{

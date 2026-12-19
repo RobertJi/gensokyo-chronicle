@@ -47,15 +47,22 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
     const now=visit(i/120),next=new Map();
     peak=Math.max(peak,now.size);
     for(const [k,[id,x,y,u,v,a]] of now){
-      if(id>=140&&id<200)continue;
       const origin=last.get(k);
+      if(id>=140&&id<200){
+        if(no>=39&&no<=42&&origin){
+          const dx=x-origin[1],dy=y-origin[2];
+          assert.ok(Math.hypot(dx,dy)<.626&&Math.hypot(dx+u-origin[3],dy+v-origin[4])<.626);
+          assert.ok(Math.abs(a-origin[5])<.05);steps++;
+        }
+        continue;
+      }
       if(!origin){
         if(i&&x>4&&x<188&&y>4&&y<220)assert.ok(a<=.11,no+' pop '+k+' at '+i);
         continue;
       }
       assert.equal(origin[0],id);
       const dx=x-origin[1],dy=y-origin[2];
-      assert.ok(Math.hypot(dx,dy)<(id===200?3:2),no+' jump '+k+' at '+i);
+      assert.ok(Math.hypot(dx,dy)<(id===202||id===203?2.7:id===200?3:2),no+' jump '+k+' at '+i);
       assert.ok(Math.abs(a-origin[5])<.091,no+' blink '+k+' at '+i);
       if(speeds.has(k)){
         const [vx,vy]=speeds.get(k);
@@ -68,7 +75,7 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
     }
     last=now;speeds=next;
   }
-  assert.ok(steps>25000&&accel<.09,no+' acceleration '+accel);
+  assert.ok(steps>25000&&accel<.09,no+' steps '+steps+' acceleration '+accel);
   assert.deepEqual(visit(3.5),visit(3.5));
   moves+=steps;
   console.log(no,frames,peak,steps,accel.toFixed(4),min.toFixed(2));

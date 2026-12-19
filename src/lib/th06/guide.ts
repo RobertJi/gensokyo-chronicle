@@ -113,6 +113,11 @@ export function badge(id: string, rank: Rank) {
     if(n===21)return ["","","六向散射","密集散射"][names.indexOf(rank)];
     if(n===23)return ["直线散射","加速下落"][names.indexOf(rank)];
     if(n===25)return ["","","水平札弹","密集交错"][names.indexOf(rank)];
+    if(n===27)return ["双拳起手","加密小玉"][names.indexOf(rank)];
+    if(n===31)return ["二连拳","三连拳"][names.indexOf(rank)];
+    if(n===35)return ["六向光点","十向光点"][names.indexOf(rank)];
+    if(n===37)return ["交替横扫","","单层弹环","双层弹环"][names.indexOf(rank)];
+    if(n===39)return ["侧拳留隙","双拳靠拢"][names.indexOf(rank)];
     if(n===1)return rank==='Hard'?'宽夹角':'窄夹角';
     if(n===3||n===5)return ['青色疏列','青色扇扫','金色扇扫','交叉密射'][names.indexOf(rank)];
     if(n===7)return rank==='Easy'?'散列':'连续弧线';

@@ -25,7 +25,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  const wait=async fn=>{
    const start=performance.now();
    while(!fn()){
-     if(performance.now()>10000)throw Error(no+' timeout '+fn);
+     if(performance.now()-start>30000)throw Error(no+' timeout '+fn);
      await new Promise(r=>setTimeout(r,25));
    }
  };

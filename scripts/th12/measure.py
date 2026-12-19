@@ -37,9 +37,14 @@ def kind(n,t,p):
   if b-r>10:return 51 if g-r>1 else 50
   if r-b>27 and g-b> -5 and m>139:return 45
   return -1
- if n<=42:
+ if 39<=n<=42:
+  # Above this line the two white faces dominate intensity maxima.
+  if y<158:return -1
+  if r>131 and b>105 and w>135 and g>97:return 146
+  if n>=41 and r-b>21 and r-g>19 and d>47:return 5
+  return -1
+ if n<=38:
   if min(r,b)-g>9 and b>112 and 42<d and r>123 and m>154:return 6
-  if n>=39 and r-b>21 and r-g>19 and d>47:return 5
   return -1
  return 0
 
