@@ -1,0 +1,73 @@
+"""Spatial checks on locally sampled 192 x 224 fields in BGR order.
+Frames are private calibration inputs and are never published. Camera
+flashes, overlays and player fire can obscure or mimic bullet centres.
+"""
+from pathlib import Path
+import json
+import sys
+import cv2 as cv
+import numpy as np
+from scipy.spatial import cKDTree
+
+def peaks(n,im):
+ b,g,r=np.moveaxis(im.astype('f'),2,0)
+ w=im.astype('f').min(2)
+ z=(.55*w+.45*im.astype('f').max(2))
+ m=cv.GaussianBlur(z,(3,3),.62)
+ diff=m-cv.blur(z,(9,9))
+ mask=(m>114)&(m==cv.dilate(m,np.ones((5,5),'f')))&(diff>28)
+ mask[:12]=False
+ y,x=np.nonzero(mask)
+ col=np.stack([cv.blur(a,(5,5))[y,x] for a in (b,g,r)],1)
+ return np.column_stack([x+.5,y+.5,col,m[y,x],w[y,x],z[y,x],diff[y,x]])
+def kind(n,t,p):
+ x,y,b,g,r,m,w,_,d=p
+ if n<=2:return 17 if b-r>-8 and b>g+4 else -1
+ if n<=6:return (11 if n<5 else 13) if (min(b,g)-r>4 if n<5 else min(r,g)-b>6) else -1
+ if n<=10:return 10 if b-r>17 else -1
+ return 0
+
+def read(folder,n):
+ meta=json.loads((folder/(str(n)+'.json')).read_text())
+ a=np.load(folder/('field%d.npy'%n),mmap_mode='r')
+ t=np.load(folder/('ts%d.npy'%n))
+ start=int(np.argmin(abs(t-meta['times'][0])))
+ images=a[start:start+len(meta['times'])]
+ assert np.allclose(t[start:start+len(images)],meta['times'],atol=.00001)
+ return images
+
+def align(folder,n):
+ images=read(folder,n)
+ model=json.loads((folder/('model%d.json'%n)).read_text())
+ assert len(images)==len(model)
+ real=[]
+ for i,im in enumerate(images):
+  real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
+    (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
+ score=np.zeros(3)
+ sizes=[];counts=[]
+ for i,points in enumerate(model):
+  targets=[]
+  for id,x,y,u,v,a in points:
+   if a<.32:continue
+   if 140<=id<200:
+    m=int(np.hypot(u,v)/2)
+    targets.extend((x+u*j/m,y+v*j/m)for j in range(m))
+   elif 0<x<192 and 12<y<218:
+    targets.append((x,y))
+  sizes.append(len(real[i]))
+  counts.append(len(targets))
+  if not targets:continue
+  tree=cKDTree(targets)
+  for j,delta in enumerate([0,-21,21]):
+   p=real[(i+delta)%len(model)]
+   if len(p):score[j]+=np.sum(tree.query(p,distance_upper_bound=3.0)[0]<3)
+ hits,early,late=score/max(1,sum(sizes))
+ return dict(frames=len(model),points=sum(sizes),coverage=round(float(hits),4),shift=round(float(max(early,late)),4))
+
+if __name__=='__main__':
+ folder=Path(sys.argv[1])
+ for n in map(int,sys.argv[2:]):
+  data=align(folder,n)
+  print(n,*data.values(),flush=True)
+  (folder/('score%d.json'%n)).write_text(json.dumps(data))

@@ -1,0 +1,15 @@
+import type { Ink } from './field.ts';
+import { nazrin,nazrinAt } from './nazrin.ts';
+
+export function field(no:number,data:Uint16Array){
+  function emitter(time:number){
+    const f=time*30;
+    return nazrinAt(no,f);
+  }
+  function visit(time:number,ink:Ink){
+    const f=time*30;
+    if(no<=10)return nazrin(no,f,ink,data);
+    throw Error('Missing pattern '+no);
+  }
+  return {no,emitter,visit,sight:()=>null};
+}

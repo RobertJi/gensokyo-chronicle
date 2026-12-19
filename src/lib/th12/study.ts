@@ -1,0 +1,97 @@
+import {type Rank,timeline,clamp} from '../th06/chart.ts';
+import {crane,gauge,feathers,finish} from '../icicleFall';
+import {url} from '../url';
+import {mark} from './art.ts';
+import {shipFigure} from './figures.ts';
+import {field} from './engine.ts';
+import index from './index.json';
+import cards from '../../data/cards/th12.json';
+import {tau} from './field.ts';
+
+type Pen=CanvasRenderingContext2D;
+const cache=new Map<number,Promise<Uint16Array>>();
+function download(no:number,hash:string){
+  const current=cache.get(no);
+  if(current)return current;
+  const data=fetch(url('/danmaku/th12/'+no+'.bin?v='+hash)).then(async res=>{
+    if(!res.ok)throw Error('载入失败 '+no);
+    const values=new Uint16Array(await res.arrayBuffer());
+    if(values[0]!==no)throw Error('符卡编号与难度不符');
+    return values;
+  }).catch(e=>{cache.delete(no);throw e});
+  if(cache.size>=8)cache.delete(cache.keys().next().value!);
+  cache.set(no,data);
+  return data;
+}
+function circle(ctx:Pen,x:number,y:number,t:number){
+  ctx.save();ctx.translate(x,y);ctx.rotate(.31*t);
+  const g=ctx.createRadialGradient(0,0,0,0,0,161);
+  g.addColorStop(0,'#ea633558');g.addColorStop(.65,'#df2c1c18');g.addColorStop(1,'#81162600');
+  ctx.fillStyle=g;ctx.fillRect(-163,-163,326,326);
+  ctx.strokeStyle='#ffa47060';ctx.lineWidth=1.2;
+  for(const r of [96,102,140]){
+    ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke();
+  }
+  for(let j=0;j<2;j++){
+    ctx.rotate(tau/6);ctx.beginPath();
+    for(let i=0;i<3;i++)ctx.lineTo(96*Math.cos(tau*i/3),96*Math.sin(tau*i/3));
+    ctx.closePath();ctx.stroke();
+  }
+  ctx.restore();
+}
+
+const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1};
+export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
+  const start=Number(id.slice(5)),first=cards[start-1];
+  const card=cards.find(c=>c.no>=start&&c.ja===first.ja&&c.stage===first.stage&&c.lv.includes(rank));
+  if(!card)throw Error('未知难度 '+id+' '+rank);
+  const no=card.no;
+  const [video,part,origin,hash]=(index as unknown as Record<number,[string,number,number,string]>)[no];
+  const raw=await download(no,hash);
+  const [,hz,count,n]=raw;
+  const path=Array.from({length:count},(_,i)=>[i/hz,raw[4+2*i]*.5625,raw[5+2*i]*.5625]);
+  const offset=4+2*count;
+  const stamps=raw.subarray(offset,offset+n);
+  const m=field(no,raw.subarray(offset+n));
+  const c=timeline(id,rank,path);
+  c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
+  c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
+  const shots=poster?[]:Array.from({length:175},(_,k)=>{
+    const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
+    return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
+  });
+  function draw(ctx:Pen,time:number,replay:boolean){
+    const t=Math.min(c.clear,time),after=time-c.clear,boss=c.boss(t);
+    ctx.setTransform(ctx.canvas.width/384,0,0,ctx.canvas.height/448,0,0);
+    ctx.clearRect(0,0,384,448);
+    ctx.fillStyle='#0a081bd2';ctx.fillRect(0,0,384,448);
+    circle(ctx,boss.x/1.125,boss.y/1.125,t);
+    ctx.save();ctx.scale(1/1.125,1/1.125);
+    const hp=replay&&shots.length?feathers(ctx,t,shots):1;
+    ctx.restore();
+    const fade=clamp(1-after*2.3);
+    if(fade){
+      ctx.save();ctx.globalAlpha=fade;
+      if(!replay&&!poster){
+        ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
+        m.visit(t,(id,x,y,u,v,a)=>{
+          if(id>=140)return;
+          ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
+        });ctx.stroke();
+      }
+      m.visit(t,(id,x,y,u,v,a)=>mark(ctx,no,id,2*x,2*y,u,v,a,t));
+      ctx.restore();
+    }
+    ctx.scale(1/1.125,1/1.125);
+    if(after<.25){
+      ctx.save();ctx.globalAlpha=clamp(1-4*after);
+      ctx.translate(boss.x,boss.y);shipFigure(ctx,owner,t,poster);ctx.restore();
+    }
+    if(replay){
+      crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);
+      if(after<0)gauge(ctx,t,hp,c.clear);
+    }
+    if(after>=0)finish(ctx,after,rank,c.clear,boss);
+  }
+  return {draw,chart:c,cover:covers[no]??5.6};
+}

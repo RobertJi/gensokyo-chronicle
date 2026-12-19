@@ -1,0 +1,76 @@
+// Compare the exact coefficients and original time stamps served to a
+// visitor. Use 120 Hz for movement and for interpolated crane positions.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {strict as assert} from 'node:assert';
+import {createHash} from 'node:crypto';
+import {layout,check} from './paths.mjs';
+const index=JSON.parse(readFileSync('src/lib/th12/index.json'));
+const dir=process.argv[2],ids=process.argv.slice(3);
+let moves=0,count=0;
+for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
+  const b=readFileSync('public/danmaku/th12/'+no+'.bin');
+  const arr=new Uint16Array(b.buffer,b.byteOffset,b.length/2);
+  const [id,hz,n,frames]=arr;
+  assert.equal(id,no);
+  const [video,part,start,hash]=index[no];
+  assert.equal(createHash('sha256').update(b).digest('hex').slice(0,12),hash);
+  const path=Array.from({length:n},(_,i)=>[arr[4+2*i]/4,arr[5+2*i]/4]);
+  const offset=4+n*2;
+  const ms=arr.subarray(offset,offset+frames);
+  assert.equal(ms[0],0);
+  const c=layout(no,arr.subarray(offset+frames));
+  const {min}=check(c,hz,path);
+  const visit=t=>{
+    const points=new Map();
+    c.visit(t,(id,x,y,u,v,a,k)=>{
+      assert.ok(Number.isFinite(x+y+u+v+a)&&a>0&&a<=1&&k>0&&!points.has(k),no+' invalid ID '+k+' at '+t);
+      points.set(k,[id,x,y,u,v,a]);
+    });
+    return points;
+  };
+  const recorded=[];
+  for(let i=0;i<frames;i++){
+    assert.ok(i===0||ms[i]>ms[i-1]);
+    recorded.push([...visit(ms[i]/1000).values()].map(a=>a.map(x=>Math.round(x*1000)/1000)));
+  }
+  count+=frames;
+  if(dir&&dir!=='-'){
+    const meta=JSON.parse(readFileSync(join(dir,no+'.json')));
+    assert.equal(meta.video,video);assert.equal(meta.part,part);
+    assert.equal(meta.times.length,frames);
+    for(let i=0;i<frames;i++)assert.ok(Math.abs(1000*(meta.times[i]-start)-ms[i])<=.501);
+    writeFileSync(join(dir,'model'+no+'.json'),JSON.stringify(recorded));
+  }
+  let last=new Map(),speeds=new Map(),accel=0,peak=0,steps=0;
+  for(let i=0;i<=3300;i++){
+    const now=visit(i/120),next=new Map();
+    peak=Math.max(peak,now.size);
+    for(const [k,[id,x,y,u,v,a]] of now){
+      if(id>=140&&id<200)continue;
+      const origin=last.get(k);
+      if(!origin){
+        if(i&&x>4&&x<188&&y>4&&y<220)assert.ok(a<=.11,no+' pop '+k+' at '+i);
+        continue;
+      }
+      assert.equal(origin[0],id);
+      const dx=x-origin[1],dy=y-origin[2];
+      assert.ok(Math.hypot(dx,dy)<(id===200?3:2),no+' jump '+k+' at '+i);
+      assert.ok(Math.abs(a-origin[5])<.091,no+' blink '+k+' at '+i);
+      if(speeds.has(k)){
+        const [vx,vy]=speeds.get(k);
+        accel=Math.max(accel,Math.hypot(vx-dx,vy-dy));
+      }
+      next.set(k,[dx,dy]);steps++;
+    }
+    for(const [k,[id,x,y,u,v,a]] of last){
+      if(!now.has(k)&&x>4&&x<188&&y>4&&y<220)assert.ok(a<=.11,no+' vanished '+k+' at '+i);
+    }
+    last=now;speeds=next;
+  }
+  assert.ok(steps>25000&&accel<.09,no+' acceleration '+accel);
+  assert.deepEqual(visit(3.5),visit(3.5));
+  moves+=steps;
+  console.log(no,frames,peak,steps,accel.toFixed(4),min.toFixed(2));
+}
+console.log('Frames',count,'steps',moves);

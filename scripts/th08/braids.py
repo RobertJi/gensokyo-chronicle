@@ -41,12 +41,12 @@ def classify(n,t,p):
         return 5 if c>0 else 0
     return -1
 
-def trace(n,observations):
+def trace(n,observations,identify=classify):
     live,done=[],[]
     for i,frame in enumerate(observations):
         cells=defaultdict(list)
         for p in sorted(frame.tolist(),key=lambda p:-p[8]):
-            kind=classify(n,i,p)
+            kind=identify(n,i,p)
             if kind<0:continue
             x,y=p[:2]
             if y<12 or y>219:continue

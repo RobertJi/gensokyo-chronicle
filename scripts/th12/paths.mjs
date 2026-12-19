@@ -1,0 +1,50 @@
+import {field} from '../../src/lib/th12/engine.ts';
+import {solve} from '../th08/plan.mjs';
+import {reach} from '../../src/lib/th08/motion.ts';
+import {verify} from '../th08/clearance.mjs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {strict as assert} from 'node:assert';
+
+export function layout(no,data){
+  const m=field(no,data);
+  function obstacles(t,fn){
+    m.visit(t,(id,x,y,u,v,a)=>{
+      if(a<.35)return;
+      if(id===200)return fn(x,y,8.3,0,0);
+      if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
+      fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
+    });
+  }
+  return {...m,obstacles};
+}
+
+export function check(c,hz,path){
+  const result=verify(c,{hz,path});
+  assert.equal(result.hits,0,'Route '+c.no+' at '+result.at+'s ('+result.hits+' hits)');
+  return result;
+}
+
+export function build(root,ids){
+  const out='public/danmaku/th12',indexPath='src/lib/th12/index.json';
+  mkdirSync(out,{recursive:true});
+  const index=existsSync(indexPath)?JSON.parse(readFileSync(indexPath)):{};
+  for(const id of ids){
+    const no=Number(id);
+    const {times,video,part,fit=[]}=JSON.parse(readFileSync(join(root,no+'.json')));
+    const start=times[0],ms=times.map(s=>Math.round((s-start)*1000));
+    assert(ms.length>60 && ms.at(-1)<65536 && ms.every((x,i)=>!i||x>ms[i-1]));
+    const m=layout(no,Uint16Array.from(fit));
+    const {path,hz,min,hits,at}=solve(m);
+    console.log(no,hz,min.toFixed(2),at.toFixed(2),hits);
+    check(m,hz,path);
+    const values=[no,hz,path.length,ms.length,...path.flat().map(x=>4*x),...ms,...fit];
+    assert(values.every(x=>Number.isInteger(x)&&x>=0&&x<65536));
+    const bytes=Buffer.from(Uint16Array.from(values).buffer);
+    const digest=createHash('sha256').update(bytes).digest('hex').slice(0,12);
+    writeFileSync(join(out,no+'.bin'),bytes);
+    index[no]=[video,part,start,digest];
+  }
+  writeFileSync(indexPath,JSON.stringify(index,null,2)+'\n');
+}

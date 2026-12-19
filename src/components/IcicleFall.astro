@@ -88,7 +88,11 @@ const lake = findImage('th06/scenes/misty-lake');
     const id = section === 'opening' ? (isHail(level) ? '5' : '4') : (section === 'freeze' ? '6' : '7');
     return reference(id, level);
   }
-  const night = () => import('../lib/th08/study');
+  const loadStudy = (entry: Entry, rank: Rank, poster = false) =>
+    entry.id.startsWith('th12-')
+      ? import('../lib/th12/study').then(m => m.shipStudy(entry.id, rank, entry.owner, poster))
+      : import('../lib/th08/study').then(m => m.nightStudy(entry.id, rank, entry.owner, poster));
+  const lazyStudy = (id: string) => /^th(08|12)-/.test(id);
   const scopes = {
     trajectory: ['实机轨迹拟合', '逐帧定位可见弹心，再按轨迹计算位置。重叠、遮蔽区及光束为近似。'],
     activation: ['发动效果示意', '按实机发动时段和亮度变化绘制。'],
@@ -135,8 +139,8 @@ const lake = findImage('th06/scenes/misty-lake');
         const button = item.target as HTMLButtonElement;
         const { entry } = cards.get('#' + button.dataset.preview!.toLowerCase())!;
         const canvas = button.querySelector('canvas')!;
-        if (entry.id.startsWith('th08-')) {
-          night().then(m => m.nightStudy(entry.id, entry.initial, entry.owner, true))
+        if (lazyStudy(entry.id)) {
+          loadStudy(entry, entry.initial, true)
             .then(scene => scene.draw(canvas.getContext('2d')!,scene.cover,false))
             .catch(() => { button.title='缩略图加载失败，点击重试'; });
         } else cover(canvas, entry.id, entry.initial, entry.owner);
@@ -255,7 +259,7 @@ const lake = findImage('th06/scenes/misty-lake');
         const ms = Math.round((clip.start + seconds) * 1000);
         const [scope, explanation] = scopes[clip.study ?? 'layer'];
         const tag = clip.period && clip.study !== 'sample' ? scope + ' · ' + clip.period.toFixed(2) + ' 秒' : scope;
-        const excerpt = chart?.id.startsWith('th08-') ? chart.survival : chart?.id === 'th07-127' || chart?.id === 'th07-139';
+        const excerpt = chart && lazyStudy(chart.id) ? chart.survival : chart?.id === 'th07-127' || chart?.id === 'th07-139';
         const ending = chart?.bomb ? '发动结束' : excerpt ? '节选结束' : '演示收取';
         detail = seconds >= (chart?.clear ?? replayClear) ? ending : !within ? (chart?.bomb ? '效果示意' : '延伸模拟') : playing ? tag :
           '原片约 ' + stamp(ms / 1000) + '.' + String(ms % 1000).padStart(3, '0');
@@ -315,10 +319,10 @@ const lake = findImage('th06/scenes/misty-lake');
     async function showStudy(entry: Entry, rank: Rank) {
       const token = ++revision;
       let scene: ReturnType<typeof study>;
-      if (entry.id.startsWith('th08-')) {
+      if (lazyStudy(entry.id)) {
         entry.button.setAttribute('aria-busy','true');
         try {
-          scene = await (await night()).nightStudy(entry.id, rank, entry.owner);
+          scene = await loadStudy(entry, rank);
         } catch (error) {
           if (token === revision) {
             entry.button.querySelector('.caption')!.textContent='载入失败，点击重试';

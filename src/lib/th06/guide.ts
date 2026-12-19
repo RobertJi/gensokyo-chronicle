@@ -10,6 +10,11 @@ import { phaseAt } from './measuredExtra.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th12-') && c.clip) {
+    const stage=shipStage(Number(c.id.slice(5)));
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E6%98%9F/'+stage],
+      ['实机 '+(c.rank==='Extra'?'EX':c.rank[0])+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th08-') && c.clip) {
     const {stage,position}=c.bomb ? {stage:'Player',position:''} : nightSource(record(c.id,c.rank)[0],c.rank);
     const label=c.bomb?'发动':c.rank==='LastWord'?'LW':c.rank==='Extra'?'EX':c.rank[0]+' · '+position;
@@ -94,7 +99,17 @@ const badges: Record<number, string[]> = {
   50: ['','','弹团较疏','扫射加快'],
   51: ['','','次轮廿四路','次轮廿七路'],
 };
+function shipStage(n:number){
+  return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
+}
 export function badge(id: string, rank: Rank) {
+  if(id.startsWith('th12-')){
+    const n=Number(id.slice(5));
+    if(n===1)return rank==='Hard'?'宽夹角':'窄夹角';
+    if(n===3||n===5)return ['青色疏列','青色扇扫','金色扇扫','交叉密射'][names.indexOf(rank)];
+    if(n===7)return rank==='Easy'?'散列':'连续弧线';
+    return '';
+  }
   if(id.startsWith('th08-'))return nightLabel(id,rank);
   if (id === 'th07-89') return ['疏列鳞弹', '增密鳞弹', '交错鳞弹', '密集鳞弹'][names.indexOf(rank)];
   if (id === 'th07-93') return ['彷徨的魂', '宿罪', '无路之路', '自尽'][names.indexOf(rank)];
@@ -136,7 +151,7 @@ export function badge(id: string, rank: Rank) {
 
 export function explain(c: Script, t: number, replay: boolean, note: string) {
   const n = c.no;
-  if (c.id.startsWith('th08-')) {
+  if (c.id.startsWith('th08-') || c.id.startsWith('th12-')) {
     if (c.bomb) return note;
     if (t >= c.clear) return c.survival?'耐久节选结束。完整流程请看同档实机。':'符卡收取。纸鹤路线和收取时刻由本站模拟。';
     if (!replay) return '短尾线标出弹体运动的方向。'+note;

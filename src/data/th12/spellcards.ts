@@ -316,4 +316,17 @@ const notes: Record<string, CardNote> = {
   },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+const observation: Record<string,string> = {
+  1: '两束探知棒向上交叉，再向下扫到纸鹤两侧。紫色米弹从画面上沿落下，Lunatic 的两束光靠得更近。',
+  3: '先看斜下方的两束光。光线碰到场边后散出青色米弹，横向散开的米弹会慢慢转向下方。',
+  5: '金色探测光从两边扫过。上一束光在场边留下的米弹还在下落，下一束光已经射出。',
+  7: '三枚水晶一边公转一边收拢。蓝色小弹沿水晶的轨迹展开，红色大玉从中心穿过。',
+  9: '五枚水晶向两侧展开，几乎碰到场边。实机片段止于首次展开，后续收拢和发射时机为推算。',
+  10: '五枚水晶交替向内外移动。观察蓝色弹列围成的空隙，后段红色大玉的发射间隔会缩短。',
+};
+
+export const spellcards = buildCards(raw, ranges, notes).map(card => {
+  const guide=observation[card.id];
+  if(!guide)return card;
+  return {...card, preview: `th12-${card.id}` as const, pattern:card.pattern??guide, previewNote:guide};
+});
