@@ -118,6 +118,11 @@ export function badge(id: string, rank: Rank) {
     if(n===35)return ["六向光点","十向光点"][names.indexOf(rank)];
     if(n===37)return ["交替横扫","","单层弹环","双层弹环"][names.indexOf(rank)];
     if(n===39)return ["侧拳留隙","双拳靠拢"][names.indexOf(rank)];
+    if(n===43)return ["单列水弹","双列水弹"][names.indexOf(rank)];
+    if(n===47)return ["分簇下落","密集水滴"][names.indexOf(rank)];
+    if(n===49)return ["多层水滴","加密水滴"][names.indexOf(rank)];
+    if(n===51)return ["八枚船锚","十枚船锚"][names.indexOf(rank)];
+    if(n===56)return ["","","追尾弹环","快速换位"][names.indexOf(rank)];
     if(n===1)return rank==='Hard'?'宽夹角':'窄夹角';
     if(n===3||n===5)return ['青色疏列','青色扇扫','金色扇扫','交叉密射'][names.indexOf(rank)];
     if(n===7)return rank==='Easy'?'散列':'连续弧线';

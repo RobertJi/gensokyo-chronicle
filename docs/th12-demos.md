@@ -78,3 +78,27 @@ No.39–42 首版的随机光线压在白色云雾上时很难分辨。改为渐
 | 40 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=880) | 880.265 | 168 | 61.4% | 26.1% |
 | 41 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=601) | 601.851 | 308 | 48.1% | 27.7% |
 | 42 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=564) | 564.267 | 405 | 48.1% | 27.9% |
+
+## 四面 · 村纱水蜜
+
+按[四面攻略](https://wikiwiki.jp/thk/%E6%98%9F/4)区分抛锚、回收、撞边和弹列分离。实机观察后调整了锚尖停靠位置和收锚节奏，水滴亮点的识别也考虑了接近白色的弹芯。No.43–46 的边缘滞留和回程水弹只能近似还原，尤其 No.43 的逐点覆盖较低。No.47–50 的水滴先成簇停留再加速，瞄准方向为演示预设。No.51–54 各有 8、10、10、12 枚船锚。No.52、53 在后续展开时受到特效影响，观测以首轮为主，细碎的水花未逐颗对应。
+
+No.55–57 采用 40 方向的多层同心环。从米弹中心拟合每次换位的时间、位置、角度及半径随时间的变化。首圈半径约为 14.1 + 0.00545 t²（t 为换位后的分析帧数）。演示里用连续移位表示实机的隐现。No.56 中途受 Bomb 遮挡，临近时刻的落点和后续追踪按既有路线推算。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 43 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=930) | 930.733 | 563 | 7.5% | 4.1% |
+| 44 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1124) | 1124.231 | 511 | 23.2% | 12.0% |
+| 45 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=806) | 806.857 | 775 | 22.4% | 14.9% |
+| 46 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=742) | 742.600 | 428 | 26.3% | 16.8% |
+| 47 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=965) | 965.467 | 721 | 83.9% | 21.3% |
+| 48 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1164) | 1164.765 | 424 | 80.8% | 22.3% |
+| 49 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=853) | 853.906 | 290 | 84.2% | 24.6% |
+| 50 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=770) | 770.600 | 350 | 88.4% | 18.1% |
+| 51 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1007) | 1007.367 | 627 | 37.0% | 7.1% |
+| 52 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1202) | 1202.998 | 292 | 37.2% | 10.8% |
+| 53 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=879) | 879.770 | 201 | 39.7% | 22.8% |
+| 54 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=799) | 799.733 | 509 | 42.6% | 24.8% |
+| 55 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1219) | 1219.931 | 778 | 73.2% | 20.0% |
+| 56 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=897) | 897.881 | 720 | 68.1% | 33.7% |
+| 57 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=822) | 822.833 | 717 | 60.1% | 43.5% |

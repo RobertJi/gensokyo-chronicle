@@ -12,6 +12,7 @@ export function layout(no,data){
   function obstacles(t,fn){
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===204)return fn(x,y,16.7,0,0);
       if(id===202||id===203)return fn(x,y,32,0,0);
       if(id===201)return fn(x,y,6.9,0,0);
       if(id===200)return fn(x,y,8.3,0,0);

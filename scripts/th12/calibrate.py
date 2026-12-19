@@ -129,6 +129,14 @@ def curves(n,tracks,end):
             elif n<=38:
                 if not .87<vel<1.16 or len(a)<20:continue
             elif kind!=5 or not 1.4<vel<2.8:continue
+        if 43<=n<=54:
+            vel=np.linalg.norm(last)
+            if n<=46:
+                if vel<.36 or vel>1.99:continue
+            elif n<=50:
+                if last[1]<-.1 or vel>3.65 or len(a)<18:continue
+            elif vel<.35 or vel>3:continue
+        if 55<=n<=57:continue
         if n in (19,20) and (last[1]<.36 or abs(last[0])>1.16):continue
         if n in (25,26) and abs(last[1])<.14:kind=50
         if np.max(abs(p[:,0]-96))<5 and last[1]<-1.9:continue

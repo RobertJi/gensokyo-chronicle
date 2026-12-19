@@ -43,7 +43,8 @@ function circle(ctx:Pen,x:number,y:number,t:number){
 }
 
 const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1,11:1.57,12:1.8,13:1.62,14:1.95,15:1.94,16:1.54,17:1.47,18:1.8,19:4.76,20:3.48,21:2,22:3.35,23:3.12,24:2.94,25:3,26:2.7,
-  27:1.52,28:1.42,29:1.96,30:2.35,31:2.38,32:2.59,33:2.52,34:2.63,35:3.14,36:3.13,37:2.06,38:3.58,39:3.6,40:3.15,41:4,42:4.34};
+  27:1.52,28:1.42,29:1.96,30:2.35,31:2.38,32:2.59,33:2.52,34:2.63,35:3.14,36:3.13,37:2.06,38:3.58,39:3.6,40:3.15,41:4,42:4.34,
+  43:2.23,44:2.39,45:2.62,46:2.45,47:2.63,48:2.96,49:2.56,50:2.43,51:2.85,52:2.95,53:2.61,54:2.38,55:5.56,56:5.51,57:4.62};
 export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
   const start=Number(id.slice(5)),first=cards[start-1];
   const card=cards.find(c=>c.no>=start&&c.ja===first.ja&&c.stage===first.stage&&c.lv.includes(rank));
@@ -68,7 +69,7 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
     ctx.setTransform(ctx.canvas.width/384,0,0,ctx.canvas.height/448,0,0);
     ctx.clearRect(0,0,384,448);
     ctx.fillStyle='#0a081bd2';ctx.fillRect(0,0,384,448);
-    circle(ctx,boss.x/1.125,boss.y/1.125,t);
+    if(no<55||no>57)circle(ctx,boss.x/1.125,boss.y/1.125,t);
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=replay&&shots.length?feathers(ctx,t,shots):1;
     ctx.restore();
