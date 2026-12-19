@@ -5,8 +5,8 @@ const tiles=new Map<number,HTMLCanvasElement>();
 // Body sizes are in 384×448 field pixels. Transparent halos are separate.
 const sizes=[12,16,7.5,20,15,15,20,15,22,17,16,24,24,60];
 const oriented=new Set([1,4,5,7,8,9,10,12]);
-function body(id:number,lunar:boolean){
-  const key=lunar?id+1000:id;
+function body(id:number,lunar:boolean,seal:boolean){
+  const key=seal?id+2000:lunar?id+1000:id;
   let image=tiles.get(key);
   if(image)return image;
   const type=Math.floor(id/10),h=colors[id%10];
@@ -28,7 +28,12 @@ function body(id:number,lunar:boolean){
     circle(r,g);
   };
   const white='#fffefa',dark='#180f31';
-  if(type===1 || type===10){
+  if(seal){
+    p.fillStyle=h+'7a';p.fillRect(-10,-10,20,20);
+    p.strokeStyle=white;p.lineWidth=2;p.strokeRect(-8,-8,16,16);
+    p.strokeStyle=h;p.lineWidth=1.65;p.strokeRect(-6.4,-6.4,12.8,12.8);
+    p.fillStyle='#111339ab';p.fillRect(-4.6,-4.6,9.2,9.2);
+  }else if(type===1 || type===10){
     if(type===10)halo(14,white,h+'6b');
     const d='M10 0Q0 -8.6 -10 0Q0 8.6 10 0Z';
     path(d,h,dark,2.1);
@@ -90,12 +95,14 @@ function body(id:number,lunar:boolean){
   tiles.set(key,image);
   return image;
 }
-export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=1,lunar=false){
-  const type=Math.floor(id/10),r=sizes[type];
+export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=1,lunar=false,part=0){
+  const type=Math.floor(id/10);
+  const seal=(part===56||part===57)&&type===5;
+  const r=seal?(part===56?11:14):part===60&&type===11?15:part===55&&type===11?12:sizes[type];
   if(!r || x< -r || y< -r || x>384+r || y>448+r)return;
-  const bitmap=body(id,lunar&&(type===9||id===118));
+  const bitmap=body(id,lunar&&(type===9||id===118),seal);
   ctx.save();ctx.translate(x,y);
-  if(oriented.has(type)||lunar&&id===118)ctx.rotate(angle);
+  if(!seal&&oriented.has(type)||lunar&&id===118)ctx.rotate(angle);
   ctx.globalAlpha*=opacity;
   ctx.drawImage(bitmap,-r,-r,r*2,r*2);
   ctx.restore();

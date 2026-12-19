@@ -1,5 +1,6 @@
 // All distances here use the 192×224 analysis grid. Rendering scales to
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
+import { extraField,extraPosition } from './extra.ts';
 import { butterflyStorm } from './butterflyStorm.ts';
 import { bugField, wrigglePosition } from './wriggle.ts';
 import { keineField, keinePosition } from './keine.ts';
@@ -296,6 +297,10 @@ export function unpack(bytes:Uint16Array){
   if(no<=191){
     const watches=(t:number,ink:Ink)=>watchField(no,t,coefficients,ink);
     return {no,part,start,period,ms,sight,visit:watches,emitter:()=>({x:96,y:no<188?112:72}),tracked:watches};
+  }
+  if(no<=205 && version===10){
+    const extra=(t:number,ink:Ink)=>extraField(no,t*30,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:extra,tracked:extra,emitter:(t:number)=>extraPosition(no,t*30,emitter)};
   }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};

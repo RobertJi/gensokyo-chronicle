@@ -255,7 +255,7 @@ for(let no=1;no<=222;no++) {
   }
   result[no]={observed,rendered,matched,rms:+Math.sqrt(squared/matched).toFixed(3)};
   if(no<=13)result[no].area=compareArea(m);
-  if(no>=14 && no<=191)result[no].visible=compareVisible(m,source);
+  if(no>=14 && no<=205)result[no].visible=compareVisible(m,source);
   if(no>=48 && no<=54 || no===86 || no===87 || [26,34,36,39,41,42,44].includes(m.part))result[no].ridges=compareRidges(m);
   if(m.part===25 || m.part===27)result[no].beams=compareBeams(m);
   if(no===206)result[no].controls=compareStorm(m);

@@ -180,6 +180,19 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
       const [min,delta]=part===41?[.7,.50]:part===42?[.90,.16]:[.83,.38];
       assert.ok(r.count>=300 && r.hits/r.count>=min && (r.hits-Math.max(r.early,r.late))/r.count>=delta,key);
     }
+  }else if(no<=205){
+    // P57 square outlines and P58 nearly stationary beams cover the
+    // same pixels for many frames. Keep separate tests for their density.
+    const [recall,precision,error,coverage,gain]=[
+      [.68,.62,1.9,.72,.42],[.61,.63,1.8,.68,.46],[.46,.37,2.5,.61,.32],
+      [.53,.70,1.5,.55,.45],[.39,.50,1.7,.45,.14],[.50,.70,1.8,.57,.51],
+      [.20,.14,2.8,.33,.03],[.36,.28,2.4,.50,.01],[.48,.64,1.6,.52,.30],
+      [.57,.38,1.9,.63,.42],[.49,.45,1.8,.52,.36],[.60,.54,1.6,.62,.48],
+      [.45,.64,1.8,.49,.30],[.30,.27,2.5,.40,.15]
+    ][no-192];
+    const {count,hits,early,late}=measured.visible;
+    assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision && measured.rms<error,key);
+    assert.ok(count>12000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
   }else if(no===206){
     // Analytic arcs persist behind overlapping sprites. The count of visible
     // peaks is not an upper bound on bullets. Verify the inverse mapping
@@ -208,6 +221,13 @@ const low=report.filter(r=>{
   if(r.no>=22 && r.no<=32)return false;
   // Triangles, dense overlaps and bright ridges all skew counts of
   // individual points. Also require the aligned vs shifted tests above.
+  if(r.no>=192 && r.no<=205){
+    const [full,bottom]=[
+      [.73,.60],[.79,.76],[.42,.49],[.90,.90],[.86,.84],[.90,.91],[.89,.87],
+      [.82,.81],[.84,.83],[.88,.83],[.59,.56],[.75,.78],[.79,.78],[.63,.66]
+    ][r.no-192];
+    return !(r.full>=full && r.lower>=bottom);
+  }
   if(r.no>=120 && r.no<=191){
     if(r.part===36)return false; // Independent bright-spiral check above.
     const [full,bottom]=[

@@ -53,7 +53,7 @@ function checkContinuity(c){
     c.visit(i/120,(id,x,y,u,v,alpha,key,bloom,seed)=>{
       assert.ok(key>0 && key<32768 && !next.has(key),'Duplicate particle '+key+' on '+c.no);
       assert.ok(alpha>=0 && alpha<=1 && Number.isFinite(x+y+u+v));
-      if(c.no>=14 && c.no<=191 && i && !previous.has(key) && x>5 && x<187 && y>5 && y<219){
+      if(c.no>=14 && c.no<=205 && i && !previous.has(key) && x>5 && x<187 && y>5 && y<219){
         assert.ok(alpha<=.11,'Appeared fully formed on '+c.no+' at '+i+' for '+key);
       }
       next.set(key,{id,x,y,u,v,alpha,bloom,seed});
@@ -65,7 +65,7 @@ function checkContinuity(c){
           assert.ok(p.alpha<.04||p.x<0||p.x>192||p.y<0||p.y>224,'Beam lost on '+c.no);
         }else{
           assert.ok(p.id===q.id && Math.abs(q.alpha-p.alpha)<=.051);
-          const sweeping=c.part===36||c.part===39||c.part>=41&&c.part<=44;
+          const sweeping=c.part===58||c.part===63||c.part===36||c.part===39||c.part>=41&&c.part<=44;
           assert.ok(Math.hypot(q.x-p.x,q.y-p.y)<(sweeping?1.25:.65),'Beam origin jump '+c.no+' at '+i);
           assert.ok(Math.hypot(q.x+q.u-p.x-p.u,q.y+q.v-p.y-p.v)<(c.part===27||sweeping?1.6:.65),'Beam tip jump '+c.no+' at '+i);
         }
@@ -79,7 +79,8 @@ function checkContinuity(c){
       if(gate && !q && p.alpha<=.084)continue;
       // Stationary Life Game generations expire in place. Lamp and
       // warning effects must still fade continuously before removal.
-      const dissipating=c.no<=2 && p.id===0 || c.part===35 && p.id===0 ||
+      const dissipating=[192,193,194,196,200].includes(c.no) || c.no===198 && (p.id===50||p.id===55) || c.no===202 && (p.id===15||p.id===5||p.id===135) ||
+        c.no===204 || c.no===205 || c.no>=192&&c.no<=205&&p.id>=110&&p.id<120 || c.no<=2 && p.id===0 || c.part===35 && p.id===0 ||
         c.part>=33 && c.part<=45 && p.id>=110 && p.id<120;
       if(dissipating && !q && p.alpha<=.051)continue;
       assert.ok(q,'In-field loss on '+c.no+' at '+i+' for '+key);
@@ -134,7 +135,7 @@ function inspect(c,capacity) {
 }
 const totals=[metrics(),metrics(),metrics()];
 const report=[];
-let stageSteps=0,secondSteps=0,thirdSteps=0,fourthSteps=0,fifthSteps=0,sixASteps=0,sixBSteps=0;
+let stageSteps=0,secondSteps=0,thirdSteps=0,fourthSteps=0,fifthSteps=0,sixASteps=0,sixBSteps=0,extraSteps=0;
 for(let no=1;no<=222;no++){
   const file=readFileSync('public/danmaku/th08/'+no+'.bin');
   const b=new Uint16Array(file.buffer,file.byteOffset,file.length/2);
@@ -147,9 +148,10 @@ for(let no=1;no<=222;no++){
   if(no>=101 && no<=119)fifthSteps+=checkContinuity(c);
   if(no>=120 && no<=147)sixASteps+=checkContinuity(c);
   if(no>=148 && no<=191)sixBSteps+=checkContinuity(c);
+  if(no>=192 && no<=205)extraSteps+=checkContinuity(c);
   // Procedural keys are independent of the encoded byte offsets.
-  const stats=inspect(c,no<=191||no===206?32768:b.length);
-  if(no>=14 && no<=191)for(const m of stats)assert.equal(m.abrupt,0,'Speed spike on '+no);
+  const stats=inspect(c,no<=206?32768:b.length);
+  if(no>=14 && no<=205)for(const m of stats)assert.equal(m.abrupt,0,'Speed spike on '+no);
   report.push(stats);
   for(let i=0;i<stats.length;i++)for(const k of Object.keys(stats[i]))totals[i][k]+=stats[i][k];
 }
@@ -159,6 +161,7 @@ if(!process.argv.includes('--json'))console.log('Stage 3 continued in-field step
 if(!process.argv.includes('--json'))console.log('Stage 4 continued in-field steps (120 Hz)',fourthSteps);
 if(!process.argv.includes('--json'))console.log('Stage 5 continued in-field steps (120 Hz)',fifthSteps);
 if(!process.argv.includes('--json'))console.log('Stage 6A/6B continued in-field steps (120 Hz)',sixASteps,sixBSteps);
+if(!process.argv.includes('--json'))console.log('Extra continued in-field steps (120 Hz)',extraSteps);
 if(process.argv.includes('--json')) console.log(JSON.stringify(report));
 else for(const [i,m] of totals.entries()){
   console.log(['小玉','大玉','其他弹型'][i],m.trips,'steps',

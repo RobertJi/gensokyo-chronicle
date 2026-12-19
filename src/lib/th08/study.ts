@@ -118,6 +118,13 @@ function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
     }
     ctx.restore();
   }
+  if(i===51 || i===53){
+    const f=(30*s)%(i===51?219:255);
+    light(ctx,bx,by,i===51?51:64,'#ff5630',clamp((f-49)/14)*clamp(((i===51?212:242)-f)/16));
+  }
+  if(i===54)light(ctx,bx,by,68,'#a0eeff',.84);
+  if(i===57)light(ctx,bx,by,36,'#ffa762',clamp(s-1));
+  if(i===63)light(ctx,bx,by,141,'#ffabc9',clamp(2-Math.abs(s%21-16.2)*2));
   if(i===50){
     const palette=['#957fff','#57edff','#77ef68','#f3d665','#ff5262','#e585ff'];
     const f=Math.max(0,(s*30-65)/100+1);
@@ -194,7 +201,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     const lunar=m.no>=101&&m.no<=119?hypnosis(m.no,t):null;
     if(lunar)redEyes(ctx,lunar);
     if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
-    highlights(ctx,m,m.no>=55&&m.no<=191?t:s,boss.x/1.125,boss.y/1.125);
+    highlights(ctx,m,m.no>=55&&m.no<=205?t:s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
     else if(m.no<=32)mystiaLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#d6ccff',a));
     else if(m.no<=54)keineLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#dcdcff',a));
@@ -211,7 +218,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         ctx.beginPath();ctx.strokeStyle='#baeaff78';ctx.lineWidth=.85;
         m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
           if(id>=140)return;
-          const length=lunar?6*alpha*(1-lunar.veil):m.no>=14 && m.no<=191?6*alpha*(bloom??1):6;
+          const length=lunar?6*alpha*(1-lunar.veil):m.no>=14 && m.no<=205?6*alpha*(bloom??1):6;
           ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-length*u,y*2-length*v);
         });
         ctx.stroke();
@@ -236,7 +243,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
           }
           // Keep the original core while a seed opens or a bead turns blue.
           if(bloom!==undefined && bloom<1)bullet(ctx,seed??(id===0 ? 1 : 28),x*2,y*2,0,alpha*(seed===undefined?1:1-bloom*bloom));
-          bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha*(bloom??1),!!lunar);
+          bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha*(bloom??1),!!lunar,part);
         }
       });
       ctx.restore();
