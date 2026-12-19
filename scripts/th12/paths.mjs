@@ -1,3 +1,4 @@
+import {lobe} from '../../src/lib/th12/treasure.ts';
 import {field} from '../../src/lib/th12/engine.ts';
 import {solve} from '../th08/plan.mjs';
 import {reach} from '../../src/lib/th08/motion.ts';
@@ -16,6 +17,20 @@ export function layout(no,data){
       if(id===202||id===203)return fn(x,y,32,0,0);
       if(id===201)return fn(x,y,6.9,0,0);
       if(id===200)return fn(x,y,8.3,0,0);
+      if(id===170||id===175){
+        const len=Math.hypot(u,v);
+        if(len<.001)return;
+        const a=u/len,b=v/len;
+        for(const sign of [-1,1]){
+          let px=x,py=y;
+          for(let j=1;j<=32;j++){
+            const d=j*len/32,off=sign*lobe(248-len+d);
+            const sx=x+a*d-b*off,sy=y+b*d+a*off;
+            fn(px,py,2.52,sx-px,sy-py);px=sx;py=sy;
+          }
+        }
+        return;
+      }
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
     });

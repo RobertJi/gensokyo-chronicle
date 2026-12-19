@@ -137,6 +137,13 @@ def curves(n,tracks,end):
                 if last[1]<-.1 or vel>3.65 or len(a)<18:continue
             elif vel<.35 or vel>3:continue
         if 55<=n<=57:continue
+        if 58<=n<=77:
+            speed=np.linalg.norm(last)
+            if n<=65 and not .71<speed<2.09:continue
+            if 66<=n<=69:
+                if kind!=43 or not .36<abs(last[1])<.63 or abs(last[0])>.19:continue
+            if 70<=n<=73 and (speed<1.8 or speed>3.1):continue
+            if n>=74 and not .66<speed<1.25:continue
         if n in (19,20) and (last[1]<.36 or abs(last[0])>1.16):continue
         if n in (25,26) and abs(last[1])<.14:kind=50
         if np.max(abs(p[:,0]-96))<5 and last[1]<-1.9:continue

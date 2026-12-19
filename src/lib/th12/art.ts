@@ -1,3 +1,4 @@
+import {gleam,laser} from './light.ts';
 import {punch,spike} from './cloud.ts';
 import {beam,bullet} from '../th08/art.ts';
 import {tau} from './field.ts';
@@ -90,6 +91,15 @@ function water(ctx:Pen,x:number,y:number,a:number){
 }
 const drops:HTMLCanvasElement[]=[];
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number){
+  if(no>=58&&no<=77){
+    if(id>=140)return laser(ctx,no,id,x,y,u*2,v*2,alpha);
+    if(id===43){
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=alpha;
+      ctx.fillStyle='#ffea50';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-5.4);ctx.lineTo(-2,0);ctx.lineTo(-5,5.4);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fffabc';ctx.fillRect(-1,-1.5,5,3);ctx.restore();return;
+    }
+    if(id<10||id>=110&&id<120)return gleam(ctx,no,id,x,y,alpha);
+  }
   if(id===204){
     const f=t*30;
     const age=f%(no<=46?120:[145,155,154,132][no-51]);

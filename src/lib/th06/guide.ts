@@ -123,6 +123,14 @@ export function badge(id: string, rank: Rank) {
     if(n===49)return ["多层水滴","加密水滴"][names.indexOf(rank)];
     if(n===51)return ["八枚船锚","十枚船锚"][names.indexOf(rank)];
     if(n===56)return ["","","追尾弹环","快速换位"][names.indexOf(rank)];
+    if(n===58)return ["六束光","八束光","十二束光","加速光弹"][names.indexOf(rank)];
+    if(n===62)return ["六束弧光","八束弧光"][names.indexOf(rank)];
+    if(n===64)return ["","","十束弧光","十二束弧光"][names.indexOf(rank)];
+    if(n===66)return ["两排楔弹","追加中玉"][names.indexOf(rank)];
+    if(n===68)return ["","","竖向光柱","密集黄楔弹"][names.indexOf(rank)];
+    if(n===70)return ["单轴旋转","双轴旋转"][names.indexOf(rank)];
+    if(n===72)return ["","","两侧椭圆弹","追加散射"][names.indexOf(rank)];
+    if(n===74)return ["五行光束","八行光束","九行光束"][names.indexOf(rank)];
     if(n===1)return rank==='Hard'?'宽夹角':'窄夹角';
     if(n===3||n===5)return ['青色疏列','青色扇扫','金色扇扫','交叉密射'][names.indexOf(rank)];
     if(n===7)return rank==='Easy'?'散列':'连续弧线';

@@ -1,0 +1,192 @@
+import {braids} from '../th08/braids.ts';
+import {type Ink,beam,clip,dot,ease,rad,random,ray,spline,tau} from './field.ts';
+const beats=[290,290,306,306,290,290,306,306];
+const periods=[580,290,306,918,580,290,306,612,540,270,405,810,780,240,780,540,716,210,420,630];
+
+export function treasureAt(n:number,f:number){
+  if(n<62)return {x:96,y:56};
+  if(n<66){
+    const x=[96,36,96,156,96];
+    const t=f/(beats[n-58]/2),j=Math.floor(t)%4;
+    const a=ease((t%1-.68)/.25);
+    return {x:x[j]+(x[j+1]-x[j])*a,y:80};
+  }
+  if(n<70){
+    const t=f/135,seq=[96,124,96,67,96],j=Math.floor(t)%4;
+    return {x:seq[j]+(seq[j+1]-seq[j])*ease((t%1-.72)/.25),y:80};
+  }
+  return {x:96,y:112};
+}
+
+// Distance between the central ray and either side of a split lobe.
+// Both the offline route solver and the Canvas ribbon sample this function.
+export function lobe(z:number){
+  const pulse=Math.sin(z*Math.PI/63);
+  return 8.6*pulse*pulse*pulse*pulse;
+}
+
+function jewel(n:number,f:number,ink:Ink){
+  const interval=beats[n-58]/2,rank=(n-58)%4,higher=n>=62;
+  const count=(higher?[6,8,10,12]:[6,8,12,12])[rank];
+  for(let i=0;i*interval<=f;i++){
+    const age=f-i*interval;
+    if(age>428)continue;
+    const p=treasureAt(n,i*interval),key=50001+1450*i;
+    const col=i%2?5:0;
+    const charge=[38,45,41,30,37,42,54,52][n-58];
+    // The bright front passes down the spoke, leaving free grains behind.
+    const retreat=age-charge-27;
+    const tail=clip(retreat/17)*248;
+    const alpha=clip(age/15)*(.15+.85*ease((age-charge+6)/13))*clip((20-retreat)/6);
+    dot(ink,110+col,key,p.x,p.y,0,0,clip(age/11)*clip((charge+45-age)/17));
+    for(let j=0;j<count;j++){
+      const k=key+j*110+1,a=(j+(i%2?0:count===8||count===12?.5:0))*tau/count;
+      const u=Math.cos(a),v=Math.sin(a);
+      if(alpha>0&&tail<248){
+        beam(ink,(higher?170:150)+col,k,p.x+tail*u,p.y+tail*v,a,248-tail,alpha);
+      }
+      const spacing=n===61?5.5:8.5;
+      for(let m=0;m*spacing<237;m++){
+        const d=(m+.35)*spacing,t=retreat-d/14.6;
+        if(t<0)break;
+        const h=k+1+m;
+        const heading=higher&&m%2?Math.atan2(181-p.y-v*d,96-p.x-u*d)+.44*(random(h)-.5):random(h)*tau;
+        const speed=n===61?1.89:1.35;
+        const side=higher?lobe(d)*(m%2?1:-1):0;
+        const vx=Math.cos(heading),vy=Math.sin(heading);
+        const drift=speed*(t<19?t*t/38:t-9.5);
+        dot(ink,col,h,p.x+d*u-side*v+drift*vx,p.y+d*v+side*u+drift*vy,vx,vy,clip(t/5));
+      }
+    }
+    if(n>=64){
+      const t=age-charge-33;
+      if(t<0)continue;
+      for(let j=0;j<32;j++){
+        const a=(j+.25)*tau/32;
+        ray(ink,120+col,key+1350+j,p.x,p.y,a,3.36,t);
+      }
+    }
+  }
+}
+function justice(n:number,f:number,ink:Ink){
+  const r=n-66;
+  for(let i=0;i*135<=f+17;i++){
+    const t=f-135*i,key=50001+i*1500;
+    if(t>370)continue;
+    const p=treasureAt(n,i*135);
+    for(let j=0;j<6;j++){
+      const x=6+36*j;
+      const dt=t-5*(2.5-Math.abs(j-2.5))-[0,9,8,7][r];
+      const a=clip((dt+6)/9)*(.16+.84*ease((dt-21)/11))*clip((84-dt)/11);
+      beam(ink,150,key+j,x,0,Math.PI/2,224,a);
+      dot(ink,110,key+10+j,x,6,0,0,a);
+    }
+    // The paired rows close in from above and below the midpoint.
+    const count=[13,16,19,23][r];
+    for(let j=0;j<4;j++)for(let k=0;k<count;k++){
+      const z=key+32+j*count+k,h=t-10-29*j;
+      if(h<0)continue;
+      const x=96+(random(2*z)-.5)*191;
+      const v=k%2?.5:-.5;
+      dot(ink,43,z,x,112+v*(h+random(z)*6),0,v,clip(h/6));
+    }
+    if(n===66)continue;
+    for(let j=0;j<(n===69?3:2);j++){
+      const dt=t-j*59;
+      if(dt<0)break;
+      for(let k=0;k<9;k++){
+        const a=Math.PI*.5+.21*Math.sin(i*2+j)+(k-4)*.2618;
+        ray(ink,68,key+220+10*j+k,p.x,p.y,a,1.65,dt);
+      }
+    }
+  }
+}
+// Fitted perpendicular displacements. Each sample spans sixteen source
+// ticks. Projecting on the normal avoids a discontinuity at 180 degrees.
+const shiftH=[
+  [0,-15,-36,-56,-66,-54,-34,-9,22,42,48,26,-12,-61,-91,-78,-51,-11,28,51,60,34,-15,-61,-60,-35,-7,24,49,58,41,-1,-54,-80,-74,-42,-3,38,54,31,-8,-49],
+  [0,-2,0,10,17,19,21,6,-20,-43,-56,-66,-60,-40,-14,21,35,24,-19,-49,-66,-79,-78,-47,-5,35,54,39,2,-31,-61,-81,-76,-51,-17,24,34,12,-35,-66,-73,-51]
+];
+const shifts=[
+  [[0,5,15,33,55,58,42,17,-6,-33,-48,-47,-22,19,62,69,63,47,22,-1,-13,-10,10,30,18,-9,-35,-51,-61,-52,-23,14,53,77,69,47,14,-13,-42,-62,-52,-12]],
+  shiftH.map((a,i)=>a.map(x=>(i?1:-1)*x*.78)),
+  shiftH,
+  [[0,-5,-27,-56,-73,-69,-63,-40,-8,28,41,20,-28,-79,-87,-64,-31,8,41,55,38,...shiftH[0].slice(21)],
+   [0,-2,4,6,20,24,27,9,-26,-52,-72,-77,-67,-36,0,27,20,-24,-56,-73,-73,...shiftH[1].slice(21)]]
+];
+const scatterAngles=[
+  [-7.6,11.1,9.7,-10.9,.2,-2.5,4.2,8.2,.5,-11.1,4.3,3.9,6.8,4.8,-12.4,1.2,4,1.6,-9.5,7.8,-4.2,4.9],
+  [-7.9],[],[9.3,-5.8,6.6,7.1,-12.2,9,-7.7,-6.8,-10.9,-12.9,11.1,2.6,8.8]
+];
+const spiralTimes=[
+  [126.4,156.9,186.7,218.3,250.2,281.1,313,344.8,376.8,408.8,439.7,470.4,499.3,530.4,561.7,592.5,624,655.2,686.6],
+  [127.3,157,187.2,216.9,246.7,276.6,306.5,335.6,366.2,396.3,425.9,455.8,485]
+];
+function vajra(n:number,f:number,ink:Ink){
+  const r=n-70;
+  for(let j=0;j<(n===70?1:2);j++){
+    const age=f-j*62;
+    if(age<0)break;
+    const correction=n===72?spline([0,0,1,6,15,21,22,24,29,33,34],f/80):0;
+    const a=rad*([86,75,73,75][r]+(n<72?1.5:-1.5)*f+90*j+correction);
+    const d=spline([0,0,...shifts[r][j]],Math.max(0,(f-148)/16));
+    const u=Math.cos(a),v=Math.sin(a);
+    const x=96-d*v,y=112+d*u;
+    const strength=clip(age/19);
+    beam(ink,152,50001+j,x-208*u,y-208*v,a,416,strength);
+    dot(ink,112,50003+j,x,y,0,0,strength);
+  }
+  const start=[78.8,147,125,127][r];
+  if(n!==72)for(let w=0;w*30+start<f;w++){
+    const t=f-start-30*w;
+    if(t>64)continue;
+    const phi=rad*(scatterAngles[r][w]??random(w)*30);
+    for(let j=0;j<12;j++)ray(ink,95,51000+20*w+j,96,112,j*tau/12+phi,2.8,t);
+  }
+  if(n>=72){
+    const times=spiralTimes[n-72];
+    for(let i=0;i<245;i++){
+      const section=Math.min(times.length-1,Math.floor(i/10));
+      const base=times[section],next=times[section+1]??base+30;
+      const t=f-base-(next-base)*(i/10-section);
+      if(t<0)break;
+      if(t>64)continue;
+      const phase=(n===72?516.92:522.53)+i*13.907;
+      for(let j=0;j<2;j++)ray(ink,95,52000+2*i+j,96,112,phase*rad+j*Math.PI,2.8,t);
+    }
+  }
+}
+function purification(n:number,f:number,ink:Ink){
+  const r=n-74,count=[5,8,9,12][r],interval=n===74?179:210;
+  const gap=[50,30,25,18][r],start=[16,13,16,16][r];
+  for(let i=0;i*interval<=f+24;i++){
+    const t=f-i*interval,key=50001+i*1650;
+    if(t>493)continue;
+    const flip=i%2===1;
+    for(let j=0;j<count;j++){
+      const y=start+j*gap+(flip?gap*.43:0),k=key+j*120;
+      const dt=t-j*[4.5,4.5,5,4.9][r]-[-10,2,6,9][r];
+      if(dt< -12)break;
+      const a=clip((dt+12)/7)*(.16+.84*ease((dt-17)/12))*clip((60-dt)/10);
+      const col=flip?2:3;
+      beam(ink,150+col,k,flip?0:192,y,flip?0:Math.PI,192,a);
+      dot(ink,110+col,k+1,flip?11:181,y,0,0,a);
+      for(let l=0;l<35;l++){
+        const x=5.8*l-2;
+        const age=dt-51-(flip?x:192-x)/31;
+        if(age<0)continue;
+        const phase=l*.39+.42*j+i*1.5;
+        const vx=.89*Math.cos(phase),vy=.89*Math.sin(phase);
+        const d=age<60?age**2/120:age-30;
+        dot(ink,flip?5:0,k+2+l,x+vx*d,y+vy*d,vx,vy,clip(age/6));
+      }
+    }
+  }
+}
+export function treasure(n:number,f:number,ink:Ink,data:Uint16Array){
+  if(n<=65)jewel(n,f,ink);
+  else if(n<=69)justice(n,f,ink);
+  else if(n<=73)vajra(n,f,ink);
+  else purification(n,f,ink);
+  braids(data,f,periods[n-58],ink);
+}

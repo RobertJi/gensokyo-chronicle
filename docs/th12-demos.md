@@ -102,3 +102,34 @@ No.55–57 采用 40 方向的多层同心环。从米弹中心拟合每次换�
 | 55 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1219) | 1219.931 | 778 | 73.2% | 20.0% |
 | 56 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=897) | 897.881 | 720 | 68.1% | 33.7% |
 | 57 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=822) | 822.833 | 717 | 60.1% | 43.5% |
+
+## 五面 · 娜兹玲与寅丸星
+
+结合[五面攻略](https://wikiwiki.jp/thk/%E6%98%9F/5)区分直线宝塔、分叉宝塔、竖直光柱、旋转绿光和横向光柱。No.62–65 的弧形分支使用同一个横向偏移函数绘制和验路，表中亮点距离只按主轴计算。No.66–69 确认六列纵向光柱，场地边缘的光柱比中间先消退。No.74–77 先从上到下展开，再形成波浪状蓝、红弹列，复核后调整到五、八、九、十二行，光弹离开光柱以后逐渐加速。
+
+No.70–73 表中按红弹候选亮点计算，魔法阵也可能进入候选。绿光另用 `green.py` 在每帧量取，以下是绿色像素中距离光轴不超过 10 个分析像素的比例。Easy 58.1%、Normal 61.5%、Hard 58.6%、Lunatic 61.0%，对应错时基准 21.3%、19.8%、25.9%、25.6%。Hard 与 Lunatic 的两路椭圆弹每次旋转约 13.9 度。Hard 后半段原片时间间隔有变化，按测出的时刻插值。
+
+No.59、60、63、64、71、75 的可见片段较短，后续变色、移位和散射沿用前段规律推演。No.71 无法单凭原片确认完整的双轴追踪。No.72 红弹、No.76 光柱变弹的个体位置仍有偏差。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 58 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1125) | 1125.467 | 588 | 42.8% | 12.1% |
+| 59 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1391) | 1391.098 | 233 | 39.3% | 12.1% |
+| 60 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1038) | 1038.127 | 262 | 37.4% | 15.9% |
+| 61 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=960) | 960.467 | 776 | 44.0% | 17.4% |
+| 62 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1204) | 1204.033 | 662 | 32.3% | 12.0% |
+| 63 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1526) | 1526.164 | 241 | 24.6% | 12.8% |
+| 64 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1126) | 1126.044 | 224 | 27.1% | 12.6% |
+| 65 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1055) | 1055.433 | 658 | 38.3% | 20.6% |
+| 66 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1249) | 1249.567 | 535 | 81.8% | 15.1% |
+| 67 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1547) | 1547.964 | 301 | 74.3% | 13.6% |
+| 68 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1150) | 1150.672 | 342 | 78.5% | 17.6% |
+| 69 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1096) | 1096.333 | 775 | 83.5% | 25.5% |
+| 70 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1288) | 1288.767 | 737 | 12.7% | 4.4% |
+| 71 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1570) | 1570.864 | 188 | 9.7% | 6.1% |
+| 72 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1181) | 1181.113 | 779 | 11.0% | 6.0% |
+| 73 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1170) | 1170.767 | 513 | 29.0% | 7.2% |
+| 74 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=1319) | 1319.533 | 759 | 41.6% | 19.0% |
+| 75 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=1588) | 1588.064 | 207 | 37.6% | 22.0% |
+| 76 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=1222) | 1222.616 | 368 | 34.1% | 31.5% |
+| 77 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=1194) | 1194.333 | 668 | 53.2% | 34.5% |
