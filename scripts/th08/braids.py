@@ -18,6 +18,16 @@ def frames(raw):
 def classify(n,t,p):
     x,y,b,g,r,peak,w,base,d=p
     c=r-b
+    if n==215:
+        if w>119 and peak>180 and d>23:return 55 if c>34 else 57
+    if n==219:
+        if c>8 and d>19 and w>80 and peak>142:return 15
+    if n==220:
+        if c>17 and w>111 and d>22 and peak>163:return 15
+    if n==221:
+        if w>112 and d>23 and peak>152 and abs(c)>9:return 65 if c>0 else 60
+    if n==222:
+        if w>90 and d>25 and peak>143 and c<17:return 57 if c>-18 else 50
     if n==192:
         if c>39 and w>95 and d>32 and (60<t<246 or t>275):return 105
     if n==194:
@@ -149,6 +159,12 @@ def controls(n,tracks):
             else:q=path[s]
             xy.extend(np.rint(128*(128+q)).astype(int).tolist())
         data.append([t-head+90,kind,len(samples),*xy])
+    # Favor sustained flights over ambiguous short arcs where effects merge.
+    data.sort(key=lambda a:-a[2])
+    size=0
+    for i,rec in enumerate(data):
+        size+=len(rec)
+        if size>63500:return sorted(data[:i])
     return sorted(data)
 
 def fit(directory,no):

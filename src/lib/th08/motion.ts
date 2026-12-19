@@ -1,3 +1,4 @@
+import { wordField,wordPosition } from './words.ts';
 // All distances here use the 192×224 analysis grid. Rendering scales to
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
 import { extraField,extraPosition } from './extra.ts';
@@ -185,6 +186,7 @@ export function unpack(bytes:Uint16Array){
     return {x,y:y||63};
   }
   function sight(t:number) {
+    if(no===207)return {x:96,y:160,r:30+46*(1-clamp(t/2))**2};
     if(!aperture.length)return;
     const night=no>=22 && no<=32;
     const ft=sampleTime(night?Math.min(t,ms[n-1]/1000):t%period);
@@ -301,6 +303,10 @@ export function unpack(bytes:Uint16Array){
   if(no<=205 && version===10){
     const extra=(t:number,ink:Ink)=>extraField(no,t*30,coefficients,ink);
     return {no,part,start,period,ms,sight,visit:extra,tracked:extra,emitter:(t:number)=>extraPosition(no,t*30,emitter)};
+  }
+  if(no>=207 && version===10){
+    const last=(t:number,ink:Ink)=>wordField(no,t*30,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:last,tracked:last,emitter:(t:number)=>wordPosition(no,t*30,emitter)};
   }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};

@@ -139,12 +139,22 @@ function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
   }
   if(i===67)light(ctx,192,114,117,'#aed8ff',clamp(1.4-Math.abs(s%5.87-4.3)*.83));
   if(i===72)for(const side of [-1,1])light(ctx,192+side*66,104,44,'#ff465f');
+  if(i===79){
+    const age=(s*30)%91;
+    light(ctx,bx,by,54+age,'#ff4a3c',clamp(age/7)*clamp((40-age)/15));
+  }
   if(i===77){
-    const phase=s%4.46, x=phase<2.24?20:358;
+    const f=s*30,t=f%137,x=46;
+    const flash=clamp((t-61)/12)*clamp((137-t)/6);
+    light(ctx,x,173,116+(t-61)*1.14,'#fc71bd',flash);
+    for(let j=0;j<7;j++){
+      const h=j*2.4+t*.041;
+      light(ctx,x+93*Math.cos(h),173+93*Math.sin(h),73,'#ff9bee',flash*.87);
+    }
     ctx.save();
-    ctx.globalAlpha*=.62;
-    ctx.lineWidth=7;ctx.shadowBlur=23;ctx.shadowColor='#fd4a7d';ctx.strokeStyle='#fff0ee';
-    ctx.beginPath();ctx.arc(x,135,8+150*(phase%2.24),0,tau);ctx.stroke();ctx.restore();
+    ctx.globalAlpha*=.83*flash;
+    ctx.lineWidth=17;ctx.shadowBlur=23;ctx.shadowColor='#fd4a7d';ctx.strokeStyle='#fff0ee';
+    ctx.beginPath();ctx.arc(x,173,86+138*clamp((t-61)/47),0,tau);ctx.stroke();ctx.restore();
   }
   if(i===35){
     const local=(s*30-106)%130;
@@ -201,7 +211,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     const lunar=m.no>=101&&m.no<=119?hypnosis(m.no,t):null;
     if(lunar)redEyes(ctx,lunar);
     if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
-    highlights(ctx,m,m.no>=55&&m.no<=205?t:s,boss.x/1.125,boss.y/1.125);
+    highlights(ctx,m,m.no>=55&&m.no<=222?t:s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
     else if(m.no<=32)mystiaLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#d6ccff',a));
     else if(m.no<=54)keineLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#dcdcff',a));
@@ -218,7 +228,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         ctx.beginPath();ctx.strokeStyle='#baeaff78';ctx.lineWidth=.85;
         m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
           if(id>=140)return;
-          const length=lunar?6*alpha*(1-lunar.veil):m.no>=14 && m.no<=205?6*alpha*(bloom??1):6;
+          const length=lunar?6*alpha*(1-lunar.veil):m.no>=14 && m.no<=222?6*alpha*(bloom??1):6;
           ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-length*u,y*2-length*v);
         });
         ctx.stroke();

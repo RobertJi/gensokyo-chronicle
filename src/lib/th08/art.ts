@@ -98,12 +98,15 @@ function body(id:number,lunar:boolean,seal:boolean){
 export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=1,lunar=false,part=0){
   const type=Math.floor(id/10);
   const seal=(part===56||part===57)&&type===5;
-  const r=seal?(part===56?11:14):part===60&&type===11?15:part===55&&type===11?12:sizes[type];
+  const r=part===68&&type===6?21:part===67&&type===6?16:part===80&&type===6?14.5:
+    part===77&&type===1?22:part===71&&type===6?14:
+    part===75&&type===7?20:part===75&&type===6?32:part===74&&type===5?17:part===76&&type===9?15:
+    part===73&&type===13?39:part===69&&type===11?33:seal?(part===56?11:14):part===60&&type===11?15:part===55&&type===11?12:sizes[type];
   if(!r || x< -r || y< -r || x>384+r || y>448+r)return;
   const bitmap=body(id,lunar&&(type===9||id===118),seal);
   ctx.save();ctx.translate(x,y);
   if(!seal&&oriented.has(type)||lunar&&id===118)ctx.rotate(angle);
-  ctx.globalAlpha*=opacity;
+  ctx.globalAlpha*=opacity*(part===75?(type===6?.38:.72):part===80&&type===6?.82:1);
   ctx.drawImage(bitmap,-r,-r,r*2,r*2);
   ctx.restore();
 }
@@ -112,7 +115,7 @@ export function beam(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
   const type=Math.floor(id/10),color=id===168?'#f8819f':colors[id%10];
   const len=Math.hypot(u,v);
   if(!len || alpha<=0)return;
-  const width=type===16?106*alpha:type===15?10:part===15||part===26?1.6+3.8*alpha:
+  const width=part===69?2+5.4*alpha:part===72?13:part===80?8:type===16?106*alpha:type===15?10:part===15||part===26?1.6+3.8*alpha:
     part===44?1+4.55*alpha:part===41?1+8*alpha:part===36||part===42?1.3+3.2*alpha:5.4;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));
   ctx.globalAlpha*=alpha;

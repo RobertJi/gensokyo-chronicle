@@ -235,7 +235,7 @@ def measure(i):
                 previous,points=storm.observe(image,previous,len(controls),controls[-1][0] if controls else 0)
                 controls.append(points)
             for j,m in enumerate(fields(image,n)):
-                if i in (25,27):
+                if i in (25,27,75):
                     # Four-cell blocks distinguish a saturated beam from
                     # thin highlights. Store a mask only in the local fit.
                     coverage[j].append(four.saturated(m))
@@ -255,7 +255,7 @@ def measure(i):
     assert len(times)>duration*29, (i,len(times))
     if i==65:storm.save(controls)
     for no,frames in enumerate(records,first):
-        if i in (25,27):Path(str(no)+'.mask').write_bytes(b''.join(coverage[no-first]))
+        if i in (25,27,75):Path(str(no)+'.mask').write_bytes(b''.join(coverage[no-first]))
         if i in (19,21):four.collect(no,np.stack(seals[no-first]))
         if i<=4:
             Path(str(no)+'.area').write_text(json.dumps(coverage[no-first]))

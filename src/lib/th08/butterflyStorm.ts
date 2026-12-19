@@ -4,6 +4,8 @@ import type { Ink } from './motion.ts';
 // repeatedly cross the inner rings, so a bright spot is not a bullet ID.
 const rad = Math.PI / 180;
 const turn = 0.4 * rad;
+// Integral of a short speed ramp, exactly linear beyond the bend.
+const rampAge=(t:number,w:number)=>t<=-w?0:t>=w?t:(t+w)**2/(4*w);
 const clamp = (v:number) => Math.min(1, Math.max(0,v));
 
 // The capture has two sections with repeated frames. Integrate the local
@@ -62,7 +64,7 @@ export function stormAt(now:number,ink:Ink) {
     const r=4.5*Math.sin(Math.abs(a))/Math.sin(turn/2)+.29;
     const phase=ringPhase[wave%ringPhase.length]*rad;
     copies(24,1+k*24,dir>0 ? 35 : 30,phase+a,r,.28,
-      4.5*Math.cos(a),4.5*Math.sin(a),clamp(age/5));
+      4.5*Math.cos(a),4.5*Math.sin(a),clamp(age/6.25));
   }
   // A white dot travels radially, rounds the corner, waits at its node,
   // then opens into a coloured butterfly. Alternate arcs reverse the order
@@ -77,22 +79,23 @@ export function stormAt(now:number,ink:Ink) {
       const r=186.28-.507*j, angle=(phase+dir*bearings[j])*rad;
       const bend=dir*21.88*rad;
       const elapsed=age-162;
-      if(elapsed<0){
+      if(elapsed< -4.2){
         const end=r*Math.cos(bend), start=33-.11*j;
         const speed=(end-start)/64;
         const flight=age-(wave ? .8 : 0)-.18*(j%3-1);
         const decel=clamp((flight-47)/34);
         const x=flight<47 ? start+flight*speed : end-17*speed*(1-decel)**2;
         const u=speed*(1-decel);
-        const f=clamp((age-79)/60);
+        const f=clamp(rampAge(age-79,3.1)/60);
         const y=r*Math.sin(bend)*(1-(1-f)**2);
-        const v=age<79 ? 0 : r*Math.sin(bend)*(1-f)/30;
-        copies(6,key,28,angle,x,y,u,v,clamp((age+1)/4));
+        const v=clamp((age-75.9)/6.2)*r*Math.sin(bend)*(1-f)/30;
+        copies(6,key,28,angle,x,y,u,v,clamp(age/6.25));
       }else{
         const hue=j%3, a=(dir*68+(hue-1)*60)*rad;
         const u=speeds[hue]*Math.cos(a), v=speeds[hue]*Math.sin(a);
-        copies(6,key,armColors[hue],angle+bend,r+elapsed*u,elapsed*v,
-          u,v,1,clamp(elapsed/5));
+        const t=rampAge(elapsed,4.2),speed=clamp((elapsed+4.2)/8.4);
+        copies(6,key,elapsed<0?28:armColors[hue],angle+bend,r+t*u,t*v,
+          speed*u,speed*v,1,elapsed<0?1:clamp(elapsed/6.25));
       }
     }
   }

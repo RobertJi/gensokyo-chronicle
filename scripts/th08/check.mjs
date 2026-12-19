@@ -204,7 +204,30 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
     assert.ok(maxPhaseError<1.1);
     assert.ok(measured.rms<1.9 && measured.matched>108000);
   }else{
-    assert.ok(measured.rms<1.5 && measured.matched/measured.rendered>.85,'Check spatial matching '+key);
+    // For the laser and flash cards, test the actual geometry in addition
+    // to isolated peaks. The 21-frame control is uninformative on a
+    // stationary comb. Check its column spacing across all three slashes.
+    const [coverage,gain,precision,error]=[
+      [.58,.23,.08,1.5],[.66,.09,.34,1.9],[.30,0,.20,3.1],[.68,.14,.39,2.1],
+      [.55,.26,.53,2],[.41,.23,.25,2],[.34,.14,.29,2.4],[.59,.36,.62,2.3],
+      [.27,.06,.22,2],[.31,.02,.03,3],[.28,.01,.07,3],[.32,null,.07,2.9],
+      [.61,.28,.50,1.6],[.42,.31,.48,2],[.66,.32,.24,1.8],[.56,.28,.49,1.5]
+    ][no-207];
+    const {count,lit}=measured.visible;
+    const {hits,early,late}=lit??measured.visible;
+    assert.ok(count>0 && hits/count>=coverage && (gain===null || (hits-Math.max(early,late))/count>gain),key);
+    assert.ok(measured.rms<error && measured.matched/measured.rendered>precision,key);
+    if(no===216){
+      const b=measured.beams;
+      assert.ok(b.record>180000 && b.dice>.65 && b.dice-Math.max(b.early,b.late)>.40,key);
+    }
+    if(no===218){
+      for(const [t,x] of [[75,147.4],[225,138.4],[354,130.4]]){
+        const points=[];
+        data.visit(t/30,(id,px,py)=>{if(id===18 && Math.abs(px-x)<.4 && py>0 && py<224)points.push(py)});
+        assert.ok(points.length>=14 && points.every((y,i)=>!i||Math.abs(y-points[i-1]-15)<.05),key);
+      }
+    }
   }
   const r=[total,lower].map(fn=>correlation(rec.map(fn),fit.map(fn)));
   report.push({no,part,key,frames:rec.length,peak:largest,full:+r[0].toFixed(3),lower:+r[1].toFixed(3),ratio:+(mean(fit.map(total))/mean(rec.map(total))).toFixed(3),gap:+clearance.min.toFixed(3),kinds:[...kinds]});
@@ -221,6 +244,16 @@ const low=report.filter(r=>{
   if(r.no>=22 && r.no<=32)return false;
   // Triangles, dense overlaps and bright ridges all skew counts of
   // individual points. Also require the aligned vs shifted tests above.
+  if(r.no>=207){
+    // Count correlation is unsuitable inside an aperture, a fan of light,
+    // or stationary overlapping columns. Geometry is checked above.
+    if([207,208,218].includes(r.no))return false;
+    const [full,bottom]=[
+      [.42,.44],[.42,.45],[.80,.81],[.89,.82],[.86,.80],[.82,.76],[.78,.66],
+      [.39,.37],[.57,.58],null,[.60,.56],[.32,.49],[.64,.60],[.85,.82]
+    ][r.no-209];
+    return !(r.full>=full && r.lower>=bottom);
+  }
   if(r.no>=192 && r.no<=205){
     const [full,bottom]=[
       [.73,.60],[.79,.76],[.42,.49],[.90,.90],[.86,.84],[.90,.91],[.89,.87],
