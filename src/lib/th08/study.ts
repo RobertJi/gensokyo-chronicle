@@ -7,6 +7,7 @@ import { beam, bullet, crest, colors } from './art.ts';
 import { nightFigure } from './figures.ts';
 import { playerStudy } from './player.ts';
 import { wriggleLights } from './wriggle.ts';
+import { keineLights } from './keine.ts';
 import { mystiaLights } from './mystia.ts';
 
 type Pen=CanvasRenderingContext2D;
@@ -83,9 +84,6 @@ function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
     }
     ctx.restore();
   }
-  if(i===14 || i===15){
-    for(const side of [-1,1])light(ctx,192+side*(72+28*Math.cos(1.71*s)),120+32*Math.sin(1.71*s),38,i===14?'#ff8791':'#aaabff');
-  }
   if([22,25,27,50,54,55,71,79,80].includes(i)){
     const cycle=Math.floor((s-(i===25 ? .91 : .82)+8.35)%8.35/1.19);
     const flame=i===25 || i===27?['#7478fb','#fd4234','#4de253','#fff353','#fe7241','#4d46fd','#a186ff','#a186ff'][cycle]:
@@ -154,6 +152,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     highlights(ctx,m,s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
     else if(m.no<=32)mystiaLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#d6ccff',a));
+    else if(m.no<=54)keineLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#dcdcff',a));
     ctx.restore();
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=shots.length && replay?feathers(ctx,t,shots):1;
@@ -164,13 +163,13 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         ctx.beginPath();ctx.strokeStyle='#baeaff78';ctx.lineWidth=.85;
         m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
           if(id>=140)return;
-          const length=m.no>=14 && m.no<=32?6*alpha*(bloom??1):6;
+          const length=m.no>=14 && m.no<=54?6*alpha*(bloom??1):6;
           ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-length*u,y*2-length*v);
         });
         ctx.stroke();
       }
       m.visit(t,(id,x,y,u,v,alpha,_key,bloom,seed)=>{
-        if(id>=140)beam(ctx,id,x*2,y*2,u*2,v*2,alpha);
+        if(id>=140)beam(ctx,id,x*2,y*2,u*2,v*2,alpha,m.part);
         else {
           if(id===118){
             // A wisp loses its tail when it stops at a node.

@@ -2,6 +2,7 @@
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
 import { butterflyStorm } from './butterflyStorm.ts';
 import { bugField, wrigglePosition } from './wriggle.ts';
+import { keineField, keinePosition } from './keine.ts';
 import { mystiaField, mystiaPosition } from './mystia.ts';
 export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number,bloom?:number,seed?:number)=>void;
 export const reach=[1.62,1.25,1.17,1.62,1.35,1.52,2.7,1.48,2.35,1.42,1.35,1.8,1.42,5.35,1.22,1.55];
@@ -72,19 +73,6 @@ function layers(part:number,no:number,t:number,ink:Ink,emitter:(t:number)=>{x:nu
       const theta=k%2?1.78:1.32;
       const x=[95,35,113,82,123,34][k]??96;
       beam(169,x,-74,theta,Math.min(370,68+age*363),alpha);
-    }
-  }
-  if(part===14 || part===15){
-    const s=(t-1.9)%3.68;
-    if(t>1.9){
-      const count=part===14?5+(no-48)*2:8+(no-52)*2;
-      for(const side of [-1,1]){
-        const x=96+side*(36+14*Math.cos(1.71*t)), y=60+16*Math.sin(t*1.71);
-        for(let j=0;j<count;j++){
-          const a=side*(j*Math.PI/count+Math.PI*.24+.52*s);
-          beam(no<50 || part===15?140:145,x,y,a,188,rate(.2,.85,s)*rate(3.58,2.79,s));
-        }
-      }
     }
   }
   if(part===24 && t>2.5){
@@ -317,6 +305,10 @@ export function unpack(bytes:Uint16Array){
   if(no<=32){
     const stageTwo=(t:number,ink:Ink)=>mystiaField(no,t,ink);
     return {no,part,start,period,ms,sight,visit:stageTwo,emitter:(t:number)=>mystiaPosition(no,t),tracked:stageTwo};
+  }
+  if(no<=54){
+    const stageThree=(t:number,ink:Ink)=>keineField(no,t,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:stageThree,emitter:(t:number)=>keinePosition(no,t),tracked:stageThree};
   }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};

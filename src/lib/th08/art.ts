@@ -90,11 +90,11 @@ export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=
   ctx.restore();
 }
 
-export function beam(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha:number) {
+export function beam(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha:number,part=0) {
   const type=Math.floor(id/10),color=id===168?'#f8819f':colors[id%10];
   const len=Math.hypot(u,v);
   if(!len || alpha<=0)return;
-  const width=type===16?106*alpha:type===15?10:5.4;
+  const width=type===16?106*alpha:type===15?10:part===15?1.6+3.8*alpha:5.4;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));
   ctx.globalAlpha*=alpha;
   if(type===16) {
@@ -120,7 +120,17 @@ export function beam(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
     ramp.addColorStop(k,col);if(k!==.5)ramp.addColorStop(1-k,col);
   }
   ctx.fillStyle=ramp;
-  ctx.fillRect(0,-width,len,2*width);
+  if(part===14){
+    const taper=Math.min(len/2,13);
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(taper*.42,-width,taper,-width);
+    ctx.lineTo(len-taper,-width);
+    ctx.quadraticCurveTo(len-taper*.42,-width,len,0);
+    ctx.quadraticCurveTo(len-taper*.42,width,len-taper,width);
+    ctx.lineTo(taper,width);
+    ctx.quadraticCurveTo(taper*.42,width,0,0);
+    ctx.fill();
+  }else ctx.fillRect(0,-width,len,2*width);
   ctx.restore();
 }
 

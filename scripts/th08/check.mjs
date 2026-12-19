@@ -96,6 +96,26 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
     assert.ok(measured.matched/measured.observed>=paired && measured.matched/measured.rendered>=precision && measured.rms<error,key);
     assert.ok(count>6000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
     if(cores)assert.ok(seen>1800 && found/seen>=cores,key);
+  }else if(no<=54){
+    // The recording has many local peaks on the same beam. Keep the
+    // point-to-point test and separately require agreement for its axis.
+    const {count,hits,early,late,lit}=measured.visible;
+    const [recall,precision,error,coverage,gain]=[
+      no<35?[.4,.82,1.7,.44,.31]:[.67,.76,1.9,.73,.50],
+      [.51,.60,1.6,.57,.42],
+      no<42?[.60,.72,1.6,.65,.41]:[.75,.52,2.1,.82,.46],
+      [.50,.58,1.5,.54,.40],
+      no===48?[.10,.62,1.6,.11,.08]:[.25,.41,1.9,.30,.07],
+      [.31,.62,1.65,.35,.045]
+    ][part-10];
+    assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision && measured.rms<error,key);
+    assert.ok(count>34000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
+    if(part>=14){
+      const r=measured.ridges;
+      assert.ok(r.count>1100 && r.hits/r.count>=(part===14 ? .69 : .85),key);
+      assert.ok((r.hits-Math.max(r.early,r.late))/r.count>=(part===14 ? .13 : .53),key);
+      assert.ok(lit.hits/count>=.74 && (lit.hits-Math.max(lit.early,lit.late))/count>=.24,key);
+    }
   }else if(no===206){
     // Analytic arcs persist behind overlapping sprites. The count of visible
     // peaks is not an upper bound on bullets. Verify the inverse mapping
@@ -122,6 +142,19 @@ const low=report.filter(r=>{
   // field can grow as the visible area shrinks. Use the colour components
   // and the time-shifted controls above instead of correlating unlike areas.
   if(r.no>=22 && r.no<=32)return false;
+  // Triangles, dense overlaps and bright ridges all skew counts of
+  // individual points. Also require the aligned vs shifted tests above.
+  if(r.no>=33 && r.no<=54){
+    const [full,bottom]=[
+      r.no===33?[.47,.53]:[.74,.77],
+      [.76,.71],
+      r.no===42?[.62,.61]:[.85,.82],
+      r.no===44?[.62,.55]:[.86,.87],
+      r.no===48?[.55,.51]:[.73,.67],
+      [.85,.78]
+    ][r.part-10];
+    return !(r.full>=full && r.lower>=bottom);
+  }
   if(r.no>=18 && r.no<=21)return !(r.full>=.83 && r.lower>=.89);
   if(r.no>=14 && r.no<=17)return r.no===14?!(r.full>=.63 && r.lower>=.55):!(r.full>=.76 && r.lower>=.74);
   // In the two nested waves on Lunatic, merged peaks undercount the

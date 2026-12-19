@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { curve, reconnect } from './curves.mjs';
 import { sample } from './observations.mjs';
+import { calibrate } from './keine.mjs';
 import { bugField, sparks } from '../../src/lib/th08/wriggle.ts';
 const root=process.argv[2];
 const read=file=>JSON.parse(readFileSync(join(root,file),'utf8'));
@@ -144,8 +145,9 @@ for(const key of process.argv.slice(3)){
   // Half-resolution field. Store positions in quarter cells. Separate clips
   // keep other characters and other difficulties out of the initial bundle.
   const ms=times.map(t=>Math.round((t-times[0])/1000));
-  const start=times[0], geom=geometry(geo,part,false,times);
-  if(![58,67,72].includes(part))geom.push(...geometry(geo,part,true,times));
+  const stageThree=no>=33 && no<=54;
+  const start=times[0], geom=stageThree?[]:geometry(geo,part,false,times);
+  if(!stageThree && ![58,67,72].includes(part))geom.push(...geometry(geo,part,true,times));
   const aperture=[];
   for(let i=0;i<n;i+=4){
     const near=geo.slice(Math.max(0,i-3),i+4).map(p=>p[2]).filter(p=>p.length);
@@ -154,7 +156,11 @@ for(const key of process.argv.slice(3)){
   }
   const anchors=read(key+'.emitter').flatMap(([frame,x,y])=>[frame,x,Math.max(0,y)]);
   const data=[9,no,part,n,start&65535,start>>>16,...ms,aperture.length,...aperture,anchors.length,...anchors];
-  if(no<=2 || (no>=7 && no<=10)){
+  if(stageThree){
+    const launches=calibrate(sample(readFileSync(join(root,no+'.raw'))));
+    data[0]=10;
+    data.push(launches.length,...launches);
+  }else if(no<=2 || (no>=7 && no<=10)){
     const coefficients=no<=2?drift(no):fitSpray(sample(readFileSync(join(root,no+'.raw'))).frames,no)
       .flatMap(([f,x,y,u,v])=>[f,Math.round(256*x),Math.round(256*y),32768+Math.round(4096*u),32768+Math.round(4096*v)]);
     data[0]=10;

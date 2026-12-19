@@ -86,9 +86,10 @@ function compareStorm(m) {
 function compareVisible(m,source){
   const stamp=new Uint8Array(192*224);
   const frames=source.frames.map(({pixels})=>pixels.filter(p=>p.y>=17 && p.y<210));
-  const cores=m.no>=22?JSON.parse(readFileSync(join(root,m.no+'.exposed'))):null;
+  const cores=m.no>=22 && m.no<=32?JSON.parse(readFileSync(join(root,m.no+'.exposed'))):null;
   if(cores)assert.equal(cores.length,frames.length);
   let seen=0,found=0;
+  const lit=m.part===14 || m.part===15?{hits:0,early:0,late:0}:null;
   let count=0,hits=0,early=0,late=0;
   function covered(points){
     let n=0;
@@ -100,7 +101,7 @@ function compareVisible(m,source){
     const visible=cores?.[i];
     const paired=visible && new Uint8Array(visible.length);
     m.visit(m.ms[i]/1000,(id,x,y,u,v,alpha)=>{
-      if(alpha<=0)return;
+      if(alpha<=0||id>=140)return;
       if(visible && (id===1||id===61||id===2)){
         for(let j=0;j<visible.length;j++){
           const [a,b]=visible[j];
@@ -121,8 +122,64 @@ function compareVisible(m,source){
     hits+=covered(frames[i]);
     early+=covered(frames[(i+frames.length-21)%frames.length]);
     late+=covered(frames[(i+21)%frames.length]);
+    if(lit){
+      // Include the centre lines in a separate pass. These are the
+      // same 6 field pixels of tolerance as for a point above.
+      m.visit(m.ms[i]/1000,(id,x,y,u,v,alpha)=>{
+        if(id<140||alpha<.4)return;
+        const len=Math.hypot(u,v);
+        for(let d=0;d<=len;d++){
+          const cx=x+d*u/len,cy=y+d*v/len;
+          if(cx< -3||cy< -3||cx>=195||cy>=227)continue;
+          for(let b=Math.max(0,Math.floor(cy)-3);b<=Math.min(223,cy+3);b++){
+            for(let a=Math.max(0,Math.floor(cx)-3);a<=Math.min(191,cx+3);a++){
+              if((a+.5-cx)**2+(b+.5-cy)**2<=9)stamp[b*192+a]=1;
+            }
+          }
+        }
+      });
+      lit.hits+=covered(frames[i]);
+      lit.early+=covered(frames[(i+frames.length-21)%frames.length]);
+      lit.late+=covered(frames[(i+21)%frames.length]);
+    }
   }
-  return {count,hits,early,late,...(cores && {seen,found})};
+  return {count,hits,early,late,...(cores && {seen,found}),...(lit && {lit})};
+}
+
+// The midpoint of a detected ridge must lie on a finite, lit segment.
+// Measure both displaced controls. Hough ridges sometimes join adjacent
+// short shots into a single line and have no reliable head/tail ordering.
+function compareRidges(m){
+  const frames=JSON.parse(readFileSync(join(root,m.no+'.geo'))).map(row=>row[0]);
+  assert.equal(frames.length,m.ms.length);
+  let count=0,hits=0,early=0,late=0;
+  const tolerance=Math.sin(4*Math.PI/180);
+  function check(lines,beams){
+    let matches=0;
+    for(const [x,y,a,d] of lines){
+      const c=Math.cos(a),s=Math.sin(a);
+      const cx=x+d*c/2,cy=y+d*s/2;
+      if(beams.some(([u,v,dx,dy,len])=>{
+        if(Math.abs(c*dy-s*dx)>tolerance)return false;
+        const along=(cx-u)*dx+(cy-v)*dy;
+        return along>=-5 && along<=len+5 && Math.abs((cx-u)*dy-(cy-v)*dx)<=3;
+      }))matches++;
+    }
+    return matches;
+  }
+  for(let i=0;i<frames.length;i++){
+    const beams=[];
+    m.visit(m.ms[i]/1000,(id,x,y,u,v,a)=>{
+      if(id<140||a<.4)return;
+      const len=Math.hypot(u,v);
+      beams.push([x,y,u/len,v/len,len]);
+    });
+    count+=frames[i].length;
+    hits+=check(frames[i],beams);
+    early+=check(frames[(i+frames.length-21)%frames.length],beams);
+    late+=check(frames[(i+21)%frames.length],beams);
+  }
+  return {count,hits,early,late};
 }
 
 for(let no=1;no<=222;no++) {
@@ -156,7 +213,8 @@ for(let no=1;no<=222;no++) {
   }
   result[no]={observed,rendered,matched,rms:+Math.sqrt(squared/matched).toFixed(3)};
   if(no<=13)result[no].area=compareArea(m);
-  if(no>=14 && no<=32)result[no].visible=compareVisible(m,source);
+  if(no>=14 && no<=54)result[no].visible=compareVisible(m,source);
+  if(no>=48 && no<=54)result[no].ridges=compareRidges(m);
   if(no===206)result[no].controls=compareStorm(m);
 }
 writeFileSync('scripts/th08/alignment.json',JSON.stringify(result,null,1)+'\n');
