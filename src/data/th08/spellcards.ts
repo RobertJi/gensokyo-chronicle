@@ -1,4 +1,6 @@
-import type { CardNote, ExtraCard, OwnerRange } from '../types';
+import { record } from '../../lib/th08/catalog';
+import { patterns, playerPatterns } from '../../lib/th08/notes';
+import type { CardNote, ExtraCard, OwnerRange, SpellCard } from '../types';
 import raw from '../cards/th08.json';
 import { buildCards } from '../../lib/cards';
 
@@ -550,8 +552,8 @@ const bomb = (
 ): ExtraCard => ({ no, owner, ja, zh, origin, stage, group: '自机', place: 'before', motif, meaning });
 
 const extras: ExtraCard[] = [
-  bomb('P1', 'reimu', '霊符「夢想封印」', '灵符「梦想封印」', '符卡', 'burst', '博丽巫女的招牌封印术，光玉自动追着敌人飞。'),
-  bomb('P2', 'reimu', '神霊「夢想封印　瞬」', '神灵「梦想封印 瞬」', 'Last Spell', 'star', '梦想封印的强化版。中弹的一瞬间按下 Bomb 键才会放出来。'),
+  bomb('P1', 'reimu', '霊符「夢想妙珠」', '灵符「梦想妙珠」', '符卡', 'burst', '博丽巫女的招牌封印术，光玉自动追着敌人飞。'),
+  bomb('P2', 'reimu', '神霊「夢想封印　瞬」', '神灵「梦想封印 瞬」', 'Last Spell', 'star', '灵梦的 Last Spell。光玉同时聚向敌机所在的位置。'),
   bomb('P3', 'yukari', '境符「四重結界」', '境符「四重结界」', '符卡', 'cage', '比灵梦的二重结界再多两层。'),
   bomb('P4', 'yukari', '境界「永夜四重結界」', '境界「永夜四重结界」', 'Last Spell', 'cage', '冠上了「永夜」的四重结界。'),
   bomb('P5', 'marisa', '恋符「マスタースパーク」', '恋符「极限火花」', '符卡', 'beam', '魔理沙的招牌光炮。', 'Master Spark'),
@@ -568,4 +570,25 @@ const extras: ExtraCard[] = [
   bomb('P16', 'yuyuko', '死蝶「華胥の永眠」', '死蝶「华胥的永眠」', 'Last Spell', 'fan', '华胥出自《列子》：黄帝白天睡觉，梦游华胥国，那里的人无忧无虑。「华胥之梦」后来就指美梦。在美梦里长眠不醒。'),
 ];
 
-export const spellcards = buildCards(raw, ranges, notes, extras);
+// 永夜返的副题包含五个独立波次。每组只应出现一次 E/N/H/L。
+const watches = ['月相','子时','丑时','寅时','天明'];
+export const spellcards: SpellCard[] = buildCards(raw, ranges, notes, extras)
+  .flatMap(card => card.id !== '172' ? [card] : watches.map((watch,i) => {
+    const no=172+4*i;
+    return {...card,id:String(no),label:'No. '+no+'–'+(no+3),zh:'「永夜返」· '+watch,
+      meaning:i===0?card.meaning:[
+        '', '子时四刻。光圈接连推开，辉夜把停住的时间还给夜空。',
+        '丑时的四个时刻。日语里「丑三つ時」指深夜的丑时三刻。',
+        '寅时四刻。天亮之前，米弹环中出现了红色大玉。',
+        '最后四个副题从朝雾写到天明。最高难度用「世明け」与「夜明け」谐音。'
+      ][i]};
+  }))
+  .map(card => {
+    const preview = `th08-${card.id}` as const;
+    const player = card.id.startsWith('P');
+    const part = player ? 0 : record(preview,raw[Number(card.id)-1].lv[0])[1];
+    const guide = player ? playerPatterns[Number(card.id.slice(1))-1] : patterns[part-1];
+    if (!guide) throw new Error('缺少弹幕观察说明 ' + preview);
+    const pattern = part >= 46 && part <= 50 ? guide : card.pattern ?? guide;
+    return { ...card, preview, pattern, previewNote: pattern === guide ? undefined : guide };
+  });

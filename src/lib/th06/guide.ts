@@ -1,3 +1,4 @@
+import { nightLabel, nightSource, record } from '../th08/catalog.ts';
 import { names, type Rank, type Script } from './chart.ts';
 import { stopped, rhythm, freezeStart } from './scarlet.ts';
 import { barrierPhase } from '../th07/boundaries.ts';
@@ -9,6 +10,11 @@ import { phaseAt } from './measuredExtra.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th08-') && c.clip) {
+    const {stage,position}=c.bomb ? {stage:'Player',position:''} : nightSource(record(c.id,c.rank)[0],c.rank);
+    const label=c.bomb?'发动':c.rank==='LastWord'?'LW':c.rank==='Extra'?'EX':c.rank[0]+' · '+position;
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E6%B0%B8/'+stage],['实机 '+label+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th07-')) {
     const no = Number(c.id.slice(5));
     const extra = c.rank === 'Phantasm' ? 'PH' : c.rank === 'Extra' ? 'EX' : '';
@@ -33,13 +39,13 @@ export function sources(c: Script) {
   return [['攻略 ↗', wiki + stage]];
 }
 
-const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom' };
+const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom', LW: 'LastWord' };
 export function registration(button: HTMLButtonElement, owner: string) {
   const preview = button.dataset.preview!;
   const id = preview.replace(/^th06-/, '');
   const ranks: Rank[] = button.dataset.ranks ? button.dataset.ranks.split(',').map(v => v === 'PH' && id.startsWith('th07-') ? 'Phantasm' : short[v]) : ['Bomb'];
   const initial = ranks.includes('Normal') ? 'Normal' : ranks[0];
-  const note = button.closest('article')!.querySelector('.cbody .soft')!.textContent!.replace(/^\s*弹幕\s*/, '');
+  const note = button.dataset.previewNote ?? button.closest('article')!.querySelector('.cbody .soft')!.textContent!.replace(/^\s*弹幕\s*/, '');
   const hash = (rank: Rank) => '#' + preview.toLowerCase() + (rank === initial ? '' : '-' + rank.toLowerCase());
   return { button, owner, id, ranks, initial, note, hash };
 }
@@ -89,6 +95,7 @@ const badges: Record<number, string[]> = {
   51: ['','','次轮廿四路','次轮廿七路'],
 };
 export function badge(id: string, rank: Rank) {
+  if(id.startsWith('th08-'))return nightLabel(id,rank);
   if (id === 'th07-89') return ['疏列鳞弹', '增密鳞弹', '交错鳞弹', '密集鳞弹'][names.indexOf(rank)];
   if (id === 'th07-93') return ['彷徨的魂', '宿罪', '无路之路', '自尽'][names.indexOf(rank)];
   if (id === 'th07-97') return ['眩惑', '死蝶', '毒蛾', '魔境'][names.indexOf(rank)];
@@ -129,6 +136,12 @@ export function badge(id: string, rank: Rank) {
 
 export function explain(c: Script, t: number, replay: boolean, note: string) {
   const n = c.no;
+  if (c.id.startsWith('th08-')) {
+    if (c.bomb) return note;
+    if (t >= c.clear) return c.survival?'耐久节选结束。完整流程请看同档实机。':'符卡收取。纸鹤路线和收取时刻由本站模拟。';
+    if (!replay) return '短尾线标出弹体运动的方向。'+note;
+    return note;
+  }
   if (c.bomb) {
     if (t < 1.55) return '三个光环标出目标位置。发动自机符卡时，周围的弹幕会消散。';
     return note.split('。')[0] + '。';

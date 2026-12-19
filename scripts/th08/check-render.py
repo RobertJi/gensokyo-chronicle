@@ -1,0 +1,103 @@
+"""Smoke-test the built site or Astro dev server using Playwright and Chrome."""
+import json
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parents[2]
+index=json.loads((root/'src/lib/th08/index.json').read_text())
+players=json.loads((root/'src/lib/th08/activation.json').read_text())
+url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4321')+'/th08/spellcards/?demos=1'
+# Drive the actual UI. Wait for the requested difficulty to finish loading,
+# including when adjacent difficulties share an article or a source part.
+check=r"""async ([id,rank,part,no,offset])=>{
+  const d=document.querySelector('#ice-player');
+  const button=document.querySelector('[data-preview="th08-'+id+'"]');
+  const find=s=>d.querySelector(s);
+  const wait=async test=>{
+    const end=performance.now()+6000;
+    while(!test()){
+      if(performance.now()>end)throw Error(id+' '+rank+' timed out at '+test);
+      await new Promise(f=>setTimeout(f,10));
+    }
+  };
+  if(!button)throw Error('missing '+id);
+  const rankOf=e=>e.firstChild.textContent.replace(/\s/g,'');
+  const active=()=>rankOf(find('.levels button[aria-pressed=true]:not([hidden])'));
+  button.click();
+  await wait(()=>d.open);
+  if(active()!==rank){
+    Array.from(d.querySelectorAll('.levels button:not([hidden])')).find(e=>rankOf(e)===rank).click();
+    await wait(()=>active()===rank);
+  }
+  const seek=find('input[type=range]');
+  const move=f=>{seek.value=f;seek.dispatchEvent(new Event('input',{bubbles:true}));};
+  move(0);
+  const ref=new URL(d.querySelectorAll('.references a')[1].href);
+  const label=find('.references span');
+  const before=label.textContent;
+  find('.step').click();
+  if(before===label.textContent||Number(seek.value)!==2)throw Error('step '+id+' '+label.textContent);
+  if(part){
+    if(seek.max!=='1800'||Number(ref.searchParams.get('p'))!==part)throw Error('clip '+id);
+    if(!ref.pathname.includes(part<=50?'BV1QGbz6BEVz':'BV1Bp4y1X7o2'))throw Error('source '+id);
+    if(!performance.getEntriesByType('resource').some(r=>r.name.includes('/th08/'+no+'.bin?')))
+      throw Error('file '+no);
+  }else if(!ref.pathname.includes('BV1bA411N7YE')||+ref.searchParams.get('t')!==offset){
+    throw Error('activation '+id);
+  }
+  const canvas=find('canvas');
+  const bright=()=>{
+    const {width:w,height:h}=canvas;
+    const a=canvas.getContext('2d').getImageData(0,0,w,h).data;
+    let n=0;
+    for(let i=0;i<a.length;i+=68)if(Math.max(a[i],a[i+1],a[i+2])>143)n++;
+    return n;
+  };
+  move(part?279:68);
+  find('.modes button:nth-child(2)').click();
+  const visible=bright();
+  find('.modes button:first-child').click();
+  if(part){
+    move(1575);
+    if(!label.textContent.includes('延伸'))throw Error('extension '+id+' '+label.textContent);
+    move(1710);
+  }
+  if(!find('#ice-note').textContent.trim())throw Error('description '+id);
+  find('.close').click();
+  // Wait for the close event before requesting the next async scene.
+  await new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));
+  return visible;
+}"""
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(channel='chrome',headless=True)
+    page=browser.new_page(viewport={'width':1200,'height':810},reduced_motion='reduce')
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('response',lambda r:errors.append(str(r.status)+' '+r.url) if r.status>=400 and r.url.startswith(url.split('/th08/')[0]) else None)
+    page.add_init_script('performance.setResourceTimingBufferSize(5000)')
+    page.goto(url,wait_until='domcontentloaded')
+    page.set_default_timeout(6000)
+    assert page.locator('[data-preview]').count()==134
+    counts={}
+    for key,(no,part,digest) in index.items():
+        group,rank=key.split('-')
+        counts[key]=page.evaluate(check,[group,rank,part,no,0])
+    for j,clip in enumerate(players,1):
+        counts['P'+str(j)]=page.evaluate(check,['P'+str(j),'Bomb',0,0,clip[0][0]//1000])
+    print(len(counts),'ranks and activations, dim observations',[(k,v) for k,v in counts.items() if v<5],flush=True)
+    page.set_viewport_size({'width':390,'height':844})
+    for key,rank in [('3-lunatic','Lunatic'),('p1','Bomb'),('184-hard','Hard'),('199','Extra'),('222','LastWord')]:
+        page.goto(url+'#th08-'+key,wait_until='domcontentloaded')
+        page.locator('dialog[open]').wait_for()
+        active=page.locator('dialog[open] .levels button[aria-pressed=true]:visible')
+        assert active.inner_text().replace(' ','').startswith(rank),key
+        box=page.locator('dialog[open] canvas').bounding_box()
+        assert abs(box['width']/box['height']-6/7)<.01,(key,box)
+        page.locator('dialog[open] .close').click()
+        page.wait_for_timeout(75)
+    browser.close()
+    assert not errors,errors[:6]
+    assert len(counts)==238 and all(counts.values()),counts
+    print('Mobile deep links, field aspect, stepping, sources and extension labels OK')

@@ -88,7 +88,10 @@ const lake = findImage('th06/scenes/misty-lake');
     const id = section === 'opening' ? (isHail(level) ? '5' : '4') : (section === 'freeze' ? '6' : '7');
     return reference(id, level);
   }
+  const night = () => import('../lib/th08/study');
   const scopes = {
+    trajectory: ['实机轨迹拟合', '逐帧定位可见弹心，再按轨迹计算位置。重叠、遮蔽区及光束为近似。'],
+    activation: ['发动效果示意', '按实机发动时段和亮度变化绘制。'],
     sample: ['实机取样 · 模拟', '逐帧取样，完整周期待核。'],
     stop: ['时停对照', '核对时停、复动和下一次时停。'],
     burst: ['出弹对照', '核对发射波峰，单颗弹的方向仍为模拟。'],
@@ -131,7 +134,12 @@ const lake = findImage('th06/scenes/misty-lake');
         posters.unobserve(item.target);
         const button = item.target as HTMLButtonElement;
         const { entry } = cards.get('#' + button.dataset.preview!.toLowerCase())!;
-        cover(button.querySelector('canvas')!, entry.id, entry.initial, entry.owner);
+        const canvas = button.querySelector('canvas')!;
+        if (entry.id.startsWith('th08-')) {
+          night().then(m => m.nightStudy(entry.id, entry.initial, entry.owner, true))
+            .then(scene => scene.draw(canvas.getContext('2d')!,scene.cover,false))
+            .catch(() => { button.title='缩略图加载失败，点击重试'; });
+        } else cover(canvas, entry.id, entry.initial, entry.owner);
       }
     }, { rootMargin: '260px' });
     for (const button of document.querySelectorAll<HTMLButtonElement>('button[aria-controls="ice-player"]')) {
@@ -247,7 +255,9 @@ const lake = findImage('th06/scenes/misty-lake');
         const ms = Math.round((clip.start + seconds) * 1000);
         const [scope, explanation] = scopes[clip.study ?? 'layer'];
         const tag = clip.period && clip.study !== 'sample' ? scope + ' · ' + clip.period.toFixed(2) + ' 秒' : scope;
-        detail = seconds >= (chart?.clear ?? replayClear) ? ((chart?.id === 'th07-127' || chart?.id === 'th07-139') ? '节选结束' : '演示收取') : !within ? '延伸模拟' : playing ? tag :
+        const excerpt = chart?.id.startsWith('th08-') ? chart.survival : chart?.id === 'th07-127' || chart?.id === 'th07-139';
+        const ending = chart?.bomb ? '发动结束' : excerpt ? '节选结束' : '演示收取';
+        detail = seconds >= (chart?.clear ?? replayClear) ? ending : !within ? (chart?.bomb ? '效果示意' : '延伸模拟') : playing ? tag :
           '原片约 ' + stamp(ms / 1000) + '.' + String(ms % 1000).padStart(3, '0');
         const coverage = '对照片段 ' + clip.seconds.toFixed(2) + ' 秒。' + explanation;
         if (referenceLabel.title !== coverage) referenceLabel.title = coverage;
@@ -301,10 +311,30 @@ const lake = findImage('th06/scenes/misty-lake');
       canvas.ariaLabel = replay && !bomb ? '纸鹤躲开' + boss + '的弹幕，收取' + name : boss + '的' + name + '轨迹示意';
     }
 
-    function showStudy(entry: Entry, rank: Rank) {
+    let revision = 0;
+    async function showStudy(entry: Entry, rank: Rank) {
+      const token = ++revision;
+      let scene: ReturnType<typeof study>;
+      if (entry.id.startsWith('th08-')) {
+        entry.button.setAttribute('aria-busy','true');
+        try {
+          scene = await (await night()).nightStudy(entry.id, rank, entry.owner);
+        } catch (error) {
+          if (token === revision) {
+            entry.button.querySelector('.caption')!.textContent='载入失败，点击重试';
+            if (dialog.open) referenceLabel.textContent='加载失败，请重试';
+            console.error(error);
+          }
+          return;
+        } finally {
+          entry.button.removeAttribute('aria-busy');
+        }
+        if (token !== revision) return;
+        entry.button.querySelector('.caption')!.textContent='弹幕演示';
+        entry.button.removeAttribute('title');
+      } else scene = study(entry.id, rank, entry.owner);
       if (entry !== active?.entry || !dialog.open) seconds = 0;
       previous = 0;
-      const scene = study(entry.id, rank, entry.owner);
       active = { entry, scene };
       const c = scene.chart;
       duration = c.duration;
@@ -316,9 +346,9 @@ const lake = findImage('th06/scenes/misty-lake');
       buttons.forEach((button, i) => {
         const value = entry.ranks[i];
         button.hidden = !value;
-        if (!value) return;
+        if (!value) { button.setAttribute('aria-pressed', 'false'); return; }
         button.disabled = single;
-        button.firstChild!.textContent = (value === 'Phantom' ? 'Extra Phantom' : value) + ' ';
+        button.firstChild!.textContent = (value === 'Phantom' ? 'Extra Phantom' : value === 'LastWord' ? 'Last Word' : value) + ' ';
         const label = single ? (c.bomb ? '自机符卡' : c.survival ? '耐久符卡' : '本符卡仅此难度') : badge(c.id, value);
         button.querySelector('span')!.textContent = label;
         button.setAttribute('aria-pressed', String(value === rank));
@@ -399,7 +429,12 @@ const lake = findImage('th06/scenes/misty-lake');
         if (active) {
           const { entry } = active;
           const rank = entry.ranks[i];
-          if (!rank || rank === active.scene.chart.rank) return;
+          if (!rank) return;
+          if (rank === active.scene.chart.rank) {
+            revision++;
+            if (cards.has(location.hash)) history.replaceState(null, '', entry.hash(rank));
+            return;
+          }
           showStudy(entry, rank);
           if (cards.has(location.hash)) history.replaceState(null, '', entry.hash(rank));
           return;
@@ -447,6 +482,7 @@ const lake = findImage('th06/scenes/misty-lake');
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
+      revision++;
       sync();
       if (hashes.has(location.hash) || cards.has(location.hash)) {
         const trigger = active?.entry.button ?? entryFor(level)!.button;
@@ -457,6 +493,7 @@ const lake = findImage('th06/scenes/misty-lake');
     document.addEventListener('visibilitychange', sync);
     new ResizeObserver(resize).observe(canvas);
     function followLink() {
+      revision++;
       const target = hashes.get(location.hash);
       const other = cards.get(location.hash);
       if (target) open(target.section, target.level);

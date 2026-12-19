@@ -23,7 +23,7 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     <button type="button" class="watch" hidden aria-haspopup="dialog" aria-controls="ice-player"
       aria-label={'观看' + owner.name + '的' + s.zh + '弹幕演示'}
       data-preview={s.preview} data-owner={owner.name} data-title={s.zh} data-origin={s.origin}
-      data-ranks={s.diffs.join(',')} data-scene={scene ? url(scene) : undefined}>
+      data-preview-note={s.previewNote} data-ranks={s.diffs.join(',')} data-scene={scene ? url(scene) : undefined}>
       <span class="stamp" aria-hidden="true" style={{ '--scene': scene ? 'url("' + url(scene) + '")' : 'none' }}>
         <canvas width="432" height="504"></canvas>
         <span class="play">
@@ -148,6 +148,9 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   .play svg {
     width: 61%;
   }
+  .watch[aria-busy="true"] { cursor: progress; }
+  .watch[aria-busy="true"] .caption { opacity: .65; }
+  .watch[data-preview^="th08-"] .stamp { background-color: #100920; }
   .watch:is([data-preview="th06-59"], [data-preview="th06-EX2"]) .play {
     top: 76%;
   }

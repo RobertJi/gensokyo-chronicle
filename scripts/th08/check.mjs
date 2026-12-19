@@ -1,0 +1,89 @@
+import { verify } from './clearance.mjs';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { nextFrame } from '../../src/lib/th06/reference.ts';
+import { unpack } from '../../src/lib/th08/motion.ts';
+const read=f=>JSON.parse(readFileSync(f,'utf8'));
+const rows=read('src/data/cards/th08.json'), index=read('src/lib/th08/index.json');
+const alignment=read('scripts/th08/alignment.json');
+const samples=read('scripts/th08/samples.json');
+const windows=read('scripts/th08/windows.json');
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function correlation(a,b) {
+  const u=mean(a),v=mean(b);
+  const prod=mean(a.map((x,i)=>(x-u)*(b[i]-v)));
+  return prod/Math.sqrt(mean(a.map(x=>(x-u)**2))*mean(b.map(x=>(x-v)**2)));
+}
+const total=x=>x[0]+x[1]+x[2]+x[3], lower=x=>total(x)-x[0];
+const report=[];
+const seen=new Set();
+let frames=0, max=0;
+for(const [key,[no,part,digest]] of Object.entries(index)){
+  const [group,rank]=key.split('-'),row=rows[no-1];
+  assert.equal(no,report.length+1);
+  assert.equal(row.lv[0],rank);
+  const [start,len,first,last]=windows[part-1];
+  assert.ok(no>=first&&no<=last);
+  const raw=readFileSync('public/danmaku/th08/'+no+'.bin');
+  assert.equal(createHash('sha256').update(raw).digest('hex').slice(0,10),digest);
+  const bytes=new Uint16Array(raw.buffer,raw.byteOffset,raw.length/2);
+  const hz=bytes[0],length=bytes[1];
+  const data=unpack(bytes.subarray(2+length*2));
+  const encoded=bytes.subarray(2+length*2);
+  const shapeHash=createHash('sha256').update(encoded.subarray(3)).digest('hex');
+  assert.ok(!seen.has(shapeHash),'Reused field '+key);
+  seen.add(shapeHash);
+  const clip={stamps:data.ms,seconds:data.period};
+  assert.equal(data.part,part);assert.equal(no,data.no);
+  assert.ok(data.start>=start-.001 && data.start<start+.035);
+  assert.ok(Math.abs(data.period-len)<.05);
+  assert.ok((length-1)/hz>=27.5);
+  const path=Array.from({length},(_,k)=>[bytes[2+2*k]/4,bytes[3+2*k]/4]);
+  assert.ok(path.every(([x,y])=>x>0 && x<192 && y>0 && y<224));
+  const clearance=verify(data,{path,hz});
+  assert.equal(clearance.hits,0,'Route intersects field '+no+' at '+clearance.at);
+  const rec=[],fit=[],kinds=new Set();
+  let largest=0;
+  assert.equal(samples[no].length,data.ms.length);
+  for(const [j,[pts,...row]] of samples[no].entries()) {
+    const t=data.ms[j]/1000;
+    const mark=data.emitter(t);
+    assert.ok(mark.x>0 && mark.x<192 && mark.y>0 && mark.y<224,'Marker '+key);
+    assert.equal(nextFrame(clip,t),j+1<data.ms.length?data.ms[j+1]/1000:data.period);
+    const error=Math.abs(pts/1000-(data.start+t)*1000);
+    max=Math.max(error,max);
+    assert.ok(error<.501 && (!j||t*1000>data.ms[j-1]));
+    const hist=[0,0,0,0];
+    data.visit(t,(id,x,y,u,v,alpha)=>{
+      if(alpha<=0 || x<0 || x>=192 || y<0 || y>=224)return;
+      if(!Number.isFinite(x+y+u+v+alpha))throw Error('Non-finite '+no);
+      kinds.add(Math.floor(id/10));
+    });
+    data.tracked(t,(id,x,y,u,v,alpha)=>{
+      if(id<130 && alpha>0 && x>=0 && x<192 && y>=0 && y<224)hist[Math.floor(y/56)]++;
+    });
+    largest=Math.max(largest,total(hist));
+    fit.push(hist);rec.push(row);frames++;
+  }
+  assert.ok(largest>0 && kinds.size>0,key);
+  const measured=alignment[no];
+  assert.equal(measured.observed,rec.map(total).reduce((a,b)=>a+b));
+  assert.equal(measured.rendered,fit.map(total).reduce((a,b)=>a+b));
+  assert.ok(measured.rms<1.5 && measured.matched/measured.rendered>.85,'Check spatial matching '+key);
+  const r=[total,lower].map(fn=>correlation(rec.map(fn),fit.map(fn)));
+  report.push({no,part,key,frames:rec.length,peak:largest,full:+r[0].toFixed(3),lower:+r[1].toFixed(3),ratio:+(mean(fit.map(total))/mean(rec.map(total))).toFixed(3),gap:+clearance.min.toFixed(3),kinds:[...kinds]});
+}
+assert.equal(report.length,222);
+assert.equal(new Set(report.map(r=>r.key.split('-')[0])).size,118);
+const player=read('src/lib/th08/activation.json');
+assert.equal(player.length,16);
+for(const clip of player)assert.ok(clip.length>60 && clip.every(([t,v],i)=>v>=0&&v<=255&&(!i||t>clip[i-1][0])));
+const low=report.filter(r=>!(r.full>=.78 && r.lower>=.76));
+if(process.argv.includes('--json'))console.log(JSON.stringify(report));
+else {
+  console.log(report.length,'routes, 120 Hz through 27.5s');
+  console.log(frames,'frames, max PTS error',max.toFixed(3),'ms',player.flat().length,'activation frames');
+  console.log('Min. correlation',Math.min(...report.map(r=>r.full)),Math.min(...report.map(r=>r.lower)));
+}
+assert.deepEqual(low.map(r=>r.no),[],'Review density outliers');

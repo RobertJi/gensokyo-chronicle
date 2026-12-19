@@ -14,7 +14,7 @@ import { puppetry } from '../th07/puppetry.ts';
 import { mayohiga } from '../th07/mayohiga.ts';
 import { snowfield } from '../th07/snowfield.ts';
 
-export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb', 'Phantasm'] as const;
+export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb', 'Phantasm', 'LastWord'] as const;
 export type Rank = typeof names[number];
 export type XY = { x: number, y: number };
 export type Path = number[][]; // 秒、横坐标、纵坐标
@@ -46,7 +46,7 @@ export type Script = ReturnType<typeof timeline>;
 
 // 这是可来回定位的几何示意。时间和速度使用演示坐标，不依赖帧率或播放模式。
 // 不改动弹道来迁就纸鹤。瞄准弹只读它们各自发射瞬间的位置。
-function timeline(id: string, rank: Rank, path: Path) {
+export function timeline(id: string, rank: Rank, path: Path) {
   const no = Number(id) || 0; // 自机和新典追加符卡只通过字符串 id 区分
   const d = names.indexOf(rank);
   const bomb = rank === 'Bomb';

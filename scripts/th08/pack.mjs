@@ -1,0 +1,79 @@
+// Join the measured laser segments and annulus centres separately from the
+// white cores. A short interruption at a crossing is common in the 4-up source.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+const root=process.argv[2];
+const read=file=>JSON.parse(readFileSync(join(root,file),'utf8'));
+const sq=x=>x*x;
+function geometry(geo,part,line) {
+  let active=[];
+  const out=[];
+  for(let frame=0;frame<=geo.length;frame++) {
+    const points=(geo[frame]?.[line?0:1]??[]).map(([x,y,a,d])=>{
+      if(!line)return [x,y];
+      const u=x+d*Math.cos(a),v=y+d*Math.sin(a);
+      return [x,y,u,v];
+    });
+    const next=[];
+    for(const track of active){
+      const [,x,y,u,v]=track.at(-1);
+      let low=line?2*22**2:7**2,which=-1,flip=false;
+      for(let j=0;j<points.length;j++){
+        const q=points[j];if(!q)continue;
+        const [xx,yy,uu,vv]=q;
+        const cost=sq(x-xx)+sq(y-yy)+(line?sq(u-uu)+sq(v-vv):0);
+        const reverse=line?sq(x-uu)+sq(y-vv)+sq(u-xx)+sq(v-yy):Infinity;
+        if(Math.min(cost,reverse)<low){which=j;flip=cost>reverse;low=Math.min(cost,reverse);}
+      }
+      if(which!==-1) {
+        const [xx,yy,uu,vv]=points[which];
+        track.push([frame,...(flip?[uu,vv,xx,yy]:points[which])]);
+        points[which]=null;
+        next.push(track);
+      }else if(frame<geo.length && frame-track.at(-1)[0]<3)next.push(track);
+      else if(track.length>=(line?3:4)){
+        if(!line && part===38 && Math.hypot(track[0][1]-x,track[0][2]-y)<6)continue;
+        const hue=part===26||part===43||part===72||part===14?5:part===41?track[0][1]%7:0;
+        const kind=line?140+hue:130+([10,38,52,73].includes(part)?7:5);
+        const fit=[kind];
+        for(let i=0;i<track.length;i++){
+          if(i%2 && i!==track.length-1)continue;
+          const p=track[i];fit.push(p[0]);
+          for(let j=1;j<p.length;j++){
+            const smooth=i && i+1<track.length ? p[j]*.5+track[i-1][j]*.25+track[i+1][j]*.25:p[j];
+            fit.push(Math.max(0,Math.round(4*smooth)));
+          }
+        }
+        out.push(fit);
+      }
+    }
+    for(const p of points)if(p)next.push([[frame,...p]]);
+    active=next;
+  }
+  return out;
+}
+const outDir=join(root,'compiled');
+mkdirSync(outDir,{recursive:true});
+for(const key of process.argv.slice(3)){
+  const {part,no,times,hist,result}=read('fits/'+key+'.json');
+  const geo=read(key+'.geo');
+  const n=times.length;
+  if(geo.length!==n)throw Error('remeasure '+key);
+  // Half-resolution field. Store positions in quarter cells. Separate clips
+  // keep other characters and other difficulties out of the initial bundle.
+  const ms=times.map(t=>Math.round((t-times[0])/1000));
+  const start=times[0], geom=geometry(geo,part,false);
+  if(![58,67,72].includes(part))geom.push(...geometry(geo,part,true));
+  const aperture=[];
+  for(let i=0;i<n;i+=4){
+    const near=geo.slice(Math.max(0,i-3),i+4).map(p=>p[2]).filter(p=>p.length);
+    if(!near.length)continue;
+    aperture.push(i,...[0,1,2].map(k=>Math.round(near.reduce((s,p)=>s+p[k],0)/near.length)));
+  }
+  const anchors=read(key+'.emitter').flatMap(([frame,x,y])=>[frame,x,Math.max(0,y)]);
+  const data=[9,no,part,n,start&65535,start>>>16,...ms,aperture.length,...aperture,anchors.length,...anchors];
+  for(const path of result.concat(geom))data.push(path.length,...path);
+  if(data.some(x=>x<0||x>65535||!Number.isInteger(x)))throw Error('invalid measurements '+key);
+  writeFileSync(join(outDir,key+'.bin'),new Uint16Array(data));
+  writeFileSync(join(outDir,key+'.csv'),hist.map((h,j)=>[times[j],...h].join(',')).join('\n'));
+}
