@@ -102,6 +102,32 @@ with sync_playwright() as pw:
                 row.extend([real,small(cv.imdecode(np.frombuffer(base64.b64decode(data),np.uint8),1))])
             rows.append(np.hstack(row))
     if rows:cv.imwrite(str(args.frames/'review.png'),np.vstack(rows))
+    if not args.frames:
+        page.set_viewport_size({'width':390,'height':844})
+        links=0
+        for n in (1,11,14,24,43,101,108,112,113):
+            if n not in targets:continue
+            card=cards[n-1]
+            ranks=[c for c in cards if c['ja']==card['ja'] and c['stage']==card['stage']]
+            initial=next((c for c in ranks if 'Normal' in c['lv']),ranks[0])
+            rank=card['lv'][0]
+            suffix='' if initial==card else '-'+rank.lower()
+            page.goto(url+'#th12-'+str(ranks[0]['no'])+suffix,wait_until='domcontentloaded')
+            dialog=page.locator('#ice-player[open]')
+            try:
+                dialog.wait_for(timeout=10000)
+            except Exception as e:
+                raise RuntimeError((n,page.url,errors[:3])) from e
+            active=dialog.locator('.levels button[aria-pressed=true]:visible')
+            assert active.inner_text().replace(' ','').startswith(rank),n
+            box=dialog.locator('canvas').bounding_box()
+            assert abs(box['width']/box['height']-6/7)<.01 and box['width']<=390,n
+            dialog.evaluate("""d=>new Promise(resolve=>{
+                d.addEventListener('close',()=>resolve(true),{once:true});
+                d.querySelector('.close').click();
+            })""")
+            links+=1
+        print('Verified',links,'mobile links, ranks and aspect ratios')
     assert not errors,errors[:3]
     print('Verified',len(targets),'ranks, source links, binary digests, both modes, stepping, figures and field aspect')
     browser.close()

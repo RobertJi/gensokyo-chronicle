@@ -111,14 +111,14 @@ export function badge(id: string, rank: Rank) {
     if(n===17)return ["","","三路回击","五路回击"][names.indexOf(rank)];
     if(n===19)return ["疏雨","密雨"][names.indexOf(rank)];
     if(n===21)return ["","","六向散射","密集散射"][names.indexOf(rank)];
-    if(n===23)return ["直线散射","加速下落"][names.indexOf(rank)];
+    if(n===23)return ["稀疏札弹","密集札弹"][names.indexOf(rank)];
     if(n===25)return ["","","水平札弹","密集交错"][names.indexOf(rank)];
     if(n===27)return ["双拳起手","加密小玉"][names.indexOf(rank)];
     if(n===31)return ["二连拳","三连拳"][names.indexOf(rank)];
     if(n===35)return ["六向光点","十向光点"][names.indexOf(rank)];
     if(n===37)return ["交替横扫","","单层弹环","双层弹环"][names.indexOf(rank)];
     if(n===39)return ["侧拳留隙","双拳靠拢"][names.indexOf(rank)];
-    if(n===43)return ["单列水弹","双列水弹"][names.indexOf(rank)];
+    if(n===43)return ["单层弧线","多层弧线"][names.indexOf(rank)];
     if(n===47)return ["分簇下落","密集水滴"][names.indexOf(rank)];
     if(n===49)return ["多层水滴","加密水滴"][names.indexOf(rank)];
     if(n===51)return ["八枚船锚","十枚船锚"][names.indexOf(rank)];
