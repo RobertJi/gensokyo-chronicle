@@ -44,7 +44,7 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
   assert.ok(path.every(([x,y])=>x>0 && x<192 && y>0 && y<224));
   const clearance=verify(data,{path,hz});
   assert.equal(clearance.hits,0,'Route intersects field '+no+' at '+clearance.at);
-  const rec=[],fit=[],kinds=new Set();
+  const rec=[],fit=[],bright=[],kinds=new Set();
   let largest=0;
   assert.equal(samples[no].length,data.ms.length);
   for(const [j,[pts,...row]] of samples[no].entries()) {
@@ -55,7 +55,7 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
     const error=Math.abs(pts/1000-(data.start+t)*1000);
     max=Math.max(error,max);
     assert.ok(error<.501 && (!j||t*1000>data.ms[j-1]));
-    const hist=[0,0,0,0];
+    const hist=[0,0,0,0],litHist=[0,0,0,0];
     const veil=no>=101&&no<=119?hypnosis(no,t).veil:0;
     data.visit(t,(id,x,y,u,v,alpha)=>{
       if(alpha<=0 || x<0 || x>=192 || y<0 || y>=224)return;
@@ -63,10 +63,13 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
       kinds.add(Math.floor(id/10));
     });
     data.tracked(t,(id,x,y,u,v,alpha)=>{
-      if(id<130 && alpha>0 && exposure(no,id,veil)>=.35 && x>=0 && x<192 && y>=0 && y<224)hist[Math.floor(y/56)]++;
+      if(id<130 && alpha>0 && exposure(no,id,veil)>=.35 && x>=0 && x<192 && y>=0 && y<224){
+        hist[Math.floor(y/56)]++;
+        if(id<100)litHist[Math.floor(y/56)]++;
+      }
     });
     largest=Math.max(largest,total(hist));
-    fit.push(hist);rec.push(row);frames++;
+    fit.push(hist);bright.push(litHist);rec.push(row);frames++;
   }
   assert.ok(largest>0 && kinds.size>0,key);
   const measured=alignment[no];
@@ -152,6 +155,31 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
     const {count,hits,early,late}=measured.visible;
     assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision && measured.rms<error,key);
     assert.ok(count>49000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
+  }else if(no<=191){
+    // One-to-one positions, illuminated peaks, and the 21-frame controls
+    // measure different failure modes. Lasers are not isolated peaks.
+    const [recall,precision,error,coverage,gain]=[
+      [.51,.63,1.6,.56,.27],[.22,.62,1.3,.33,.14],[.18,.30,2,.24,.03],
+      [.46,.25,2,.56,.07],[.56,.24,2.1,.66,.26],[.27,.50,1.8,.30,.21],
+      [.34,.40,1.5,.45,.12],[.35,.56,1.8,.39,.27],[.23,.35,2,.37,.23],
+      [.07,.33,2.4,.39,.08],[.12,.10,2.5,.18,.08],[.04,.07,3,.62,.14],
+      [.47,.66,1.6,.52,.24],[.82,.74,1.2,.84,.09],[.69,.56,1.8,.77,.26],
+      [.52,.55,2.5,.57,.38],[.49,.37,2.3,.57,.27],[.33,.30,2.2,.43,.23]
+    ][part-33];
+    const {count,lit}=measured.visible;
+    const {hits,early,late}=lit??measured.visible;
+    assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision && measured.rms<error,key);
+    assert.ok(count>35000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
+    if(part===36){
+      // The source peaks see the white spiral but miss the dark hollow
+      // rounds. Keep both in the report, check the bright spiral separately.
+      for(const fn of [total,lower])assert.ok(correlation(rec.map(fn),bright.map(fn))>.84,key);
+    }
+    if([41,42,44].includes(part)){
+      const r=measured.ridges;
+      const [min,delta]=part===41?[.7,.50]:part===42?[.90,.16]:[.83,.38];
+      assert.ok(r.count>=300 && r.hits/r.count>=min && (r.hits-Math.max(r.early,r.late))/r.count>=delta,key);
+    }
   }else if(no===206){
     // Analytic arcs persist behind overlapping sprites. The count of visible
     // peaks is not an upper bound on bullets. Verify the inverse mapping
@@ -180,6 +208,15 @@ const low=report.filter(r=>{
   if(r.no>=22 && r.no<=32)return false;
   // Triangles, dense overlaps and bright ridges all skew counts of
   // individual points. Also require the aligned vs shifted tests above.
+  if(r.no>=120 && r.no<=191){
+    if(r.part===36)return false; // Independent bright-spiral check above.
+    const [full,bottom]=[
+      [.93,.92],[.50,.48],[.80,.71],null,[.42,.28],[.77,.73],
+      [.80,.84],[.92,.90],[.61,.62],[.35,.34],[.65,.47],[.54,.36],
+      [.75,.62],[.92,.90],[.80,.81],[.28,.31],[.53,.36],[.31,.40]
+    ][r.part-33];
+    return !(r.full>=full && r.lower>=bottom);
+  }
   if(r.no>=101 && r.no<=119){
     // P30 has overlapping circles from fixed lamps and bright red eyes.
     const [full,bottom]=[[.85,.84],[.85,.85],[.50,.58],[.89,.89],[.85,.85]][r.part-28];

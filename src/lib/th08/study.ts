@@ -118,9 +118,16 @@ function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
     }
     ctx.restore();
   }
-  if([50,54,55,71,79,80].includes(i)){
-    const flame=i===50?s<5?'#8071f6':s<11?'#2df870':'#ff334c':i>=55?'#ff394a':color;
-    const radius=i===50||i===80?69:52;
+  if(i===50){
+    const palette=['#957fff','#57edff','#77ef68','#f3d665','#ff5262','#e585ff'];
+    const f=Math.max(0,(s*30-65)/100+1);
+    const stage=Math.floor(f),mix=clamp((f-stage)*5);
+    light(ctx,bx,by,50,palette[Math.max(0,stage-1)%6],1-mix);
+    light(ctx,bx,by,50,palette[stage%6],mix);
+  }
+  if([54,55,71,79,80].includes(i)){
+    const flame=i>=55?'#ff394a':color;
+    const radius=i===80?69:52;
     light(ctx,bx,by,radius+6*Math.sin(s*8.1),flame,i===55 ? .85 : .97);
   }
   if(i===67)light(ctx,192,114,117,'#aed8ff',clamp(1.4-Math.abs(s%5.87-4.3)*.83));
@@ -131,6 +138,10 @@ function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
     ctx.globalAlpha*=.62;
     ctx.lineWidth=7;ctx.shadowBlur=23;ctx.shadowColor='#fd4a7d';ctx.strokeStyle='#fff0ee';
     ctx.beginPath();ctx.arc(x,135,8+150*(phase%2.24),0,tau);ctx.stroke();ctx.restore();
+  }
+  if(i===35){
+    const local=(s*30-106)%130;
+    if(local>0 && local<40)light(ctx,bx,by,52,m.no===128?'#b8ff78':'#ff706d',Math.sin(Math.PI*local/40));
   }
   if(i===38 && s>4.63){
     const f=clamp((s-4.63)*1.9);
@@ -183,7 +194,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     const lunar=m.no>=101&&m.no<=119?hypnosis(m.no,t):null;
     if(lunar)redEyes(ctx,lunar);
     if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
-    highlights(ctx,m,m.no>=55&&m.no<=100?t:s,boss.x/1.125,boss.y/1.125);
+    highlights(ctx,m,m.no>=55&&m.no<=191?t:s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
     else if(m.no<=32)mystiaLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#d6ccff',a));
     else if(m.no<=54)keineLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#dcdcff',a));
@@ -200,7 +211,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         ctx.beginPath();ctx.strokeStyle='#baeaff78';ctx.lineWidth=.85;
         m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
           if(id>=140)return;
-          const length=lunar?6*alpha*(1-lunar.veil):m.no>=14 && m.no<=100?6*alpha*(bloom??1):6;
+          const length=lunar?6*alpha*(1-lunar.veil):m.no>=14 && m.no<=191?6*alpha*(bloom??1):6;
           ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-length*u,y*2-length*v);
         });
         ctx.stroke();
@@ -210,6 +221,14 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         if(alpha<=0)return;
         if(id>=140)beam(ctx,id,x*2,y*2,u*2,v*2,alpha,m.part);
         else {
+          if(part===43 && id===115){
+            const leading=_key%2===1;
+            light(ctx,x*2,y*2,leading?37:24,'#ff6248',alpha*(leading?.94:.35));
+            if(leading)light(ctx,x*2,y*2,21,'#ffefe0',alpha*.73);
+          }
+          if(part===43 && id===65)light(ctx,x*2,y*2,16,'#ff5444',alpha*.59);
+          if(part===42 && id===110)light(ctx,x*2,y*2,32,'#7295ff',alpha*.65);
+          if(part===41 && id>=110 && id<120)light(ctx,x*2,y*2,39,'#a3ccff',alpha*.96);
           if(id===118&&!lunar){
             // A wisp loses its tail when it stops at a node.
             for(let j=3;j>0;j--)bullet(ctx,id,x*2-j*u*1.38,y*2-j*v*1.38,0,

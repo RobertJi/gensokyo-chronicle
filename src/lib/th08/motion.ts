@@ -3,6 +3,9 @@
 import { butterflyStorm } from './butterflyStorm.ts';
 import { bugField, wrigglePosition } from './wriggle.ts';
 import { keineField, keinePosition } from './keine.ts';
+import { eirinField,eirinPosition } from './eirin.ts';
+import { kaguyaField,kaguyaPosition } from './kaguya.ts';
+import { watchField } from './nightWatches.ts';
 import { reisenField, reisenPosition } from './reisen.ts';
 import { marisaField, marisaPosition } from './marisa.ts';
 import { reimuField, reimuPosition } from './reimu.ts';
@@ -56,22 +59,6 @@ function layers(part:number,no:number,t:number,ink:Ink,emitter:(t:number)=>{x:nu
       const theta=k%2?1.78:1.32;
       const x=[95,35,113,82,123,34][k]??96;
       beam(169,x,-74,theta,Math.min(370,68+age*363),alpha);
-    }
-  }
-  if(part===36){
-    const s=t-1.2, fade=rate(7.2,5.8,s);
-    for(let k=0;k<=s*2;k++){
-      const r=(s-k/2)*28;
-      ring(100+(k%2?0:5),13+2*(no-132),96,144,r,k*.31,fade);
-    }
-  }
-  if(part===37){
-    const s=t%7.95;
-    const branches=[6,11,13,15][no-136];
-    const x=96+Math.floor(t/7.95)*30;
-    for(let k=0;k<10;k++){
-      const red=k>4, r=Math.min(92,(s-.53)*93)-k*5.25;
-      ring(red?100:105,branches*4,x,60,r,k*.075+(red?-.4:.4)*Math.min(1.6,s),rate(3.03,2.35,s));
     }
   }
   if(part===58){
@@ -297,6 +284,18 @@ export function unpack(bytes:Uint16Array){
   if(no<=119){
     const lunar=(t:number,ink:Ink)=>reisenField(no,t,coefficients,ink);
     return {no,part,start,period,ms,sight,visit:lunar,emitter:(t:number)=>reisenPosition(no,t),tracked:lunar};
+  }
+  if(no<=151){
+    const eirin=(t:number,ink:Ink)=>eirinField(no,t,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:eirin,emitter:(t:number)=>eirinPosition(no,t),tracked:eirin};
+  }
+  if(no<=171){
+    const kaguya=(t:number,ink:Ink)=>kaguyaField(no,t,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:kaguya,emitter:(t:number)=>kaguyaPosition(no,t),tracked:kaguya};
+  }
+  if(no<=191){
+    const watches=(t:number,ink:Ink)=>watchField(no,t,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:watches,emitter:()=>({x:96,y:no<188?112:72}),tracked:watches};
   }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};

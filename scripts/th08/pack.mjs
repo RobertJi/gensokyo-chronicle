@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { curve, reconnect } from './curves.mjs';
 import { sample } from './observations.mjs';
+import { calibrateSix } from './six.mjs';
 import { calibrateReisen } from './reisen.mjs';
 import { calibrateFour } from './four.mjs';
 import { calibrate } from './keine.mjs';
@@ -147,7 +148,7 @@ for(const key of process.argv.slice(3)){
   // Half-resolution field. Store positions in quarter cells. Separate clips
   // keep other characters and other difficulties out of the initial bundle.
   const ms=times.map(t=>Math.round((t-times[0])/1000));
-  const analytic=no>=33 && no<=119;
+  const analytic=no>=33 && no<=191;
   const start=times[0], geom=analytic?[]:geometry(geo,part,false,times);
   if(!analytic && ![58,67,72].includes(part))geom.push(...geometry(geo,part,true,times));
   const aperture=[];
@@ -160,7 +161,8 @@ for(const key of process.argv.slice(3)){
   const data=[9,no,part,n,start&65535,start>>>16,...ms,aperture.length,...aperture,anchors.length,...anchors];
   if(analytic){
     const source=sample(readFileSync(join(root,no+'.raw')));
-    const launches=no<=54?calibrate(source):no<=100?calibrateFour(source,read):calibrateReisen(source);
+    const launches=no<=54?calibrate(source):no<=100?calibrateFour(source,read):
+      no<=119?calibrateReisen(source):calibrateSix(source,read);
     data[0]=10;
     data.push(launches.length,...launches);
   }else if(no<=2 || (no>=7 && no<=10)){

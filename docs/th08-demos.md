@@ -12,9 +12,9 @@
 
 ## 范围与误差
 
-敌方取样共 98,962 个分档画面。同屏录像中同一时刻的不同难度分开计数。片段持续 10.7–22.9 秒，按时间戳逐帧测量。前五面 No.1–119 和 No.206 使用下文的发射模型。其余编号的弹心按颜色、局部明暗和速度关联。短暂失踪后只有前后速度、落点和弹型相符才续接。先在实机时间轴上抑制测量抖动，再用三次 Hermite 曲线插值。相邻曲段共用接点速度，转向处限制切线，匀速段不在每个采样点减速。开头和延伸段共用这套轨迹，延伸时复用取样序列，交接时上一轮的残弹沿末速度淡出。原片时长、片段时长、演示时长和实际出弹周期是四个不同的量。尚未逐档证明片段恰好覆盖一个完整循环。多阶段耐久只代表所选片段，后续换阵请看原片。
+敌方取样共 98,962 个分档画面。同屏录像中同一时刻的不同难度分开计数。片段持续 10.7–22.9 秒，按时间戳逐帧测量。前六面 No.1–191 和 No.206 使用下文的发射模型。其余编号的弹心按颜色、局部明暗和速度关联。短暂失踪后只有前后速度、落点和弹型相符才续接。先在实机时间轴上抑制测量抖动，再用三次 Hermite 曲线插值。相邻曲段共用接点速度，转向处限制切线，匀速段不在每个采样点减速。开头和延伸段共用这套轨迹，延伸时复用取样序列，交接时上一轮的残弹沿末速度淡出。原片时长、片段时长、演示时长和实际出弹周期是四个不同的量。尚未逐档证明片段恰好覆盖一个完整循环。多阶段耐久只代表所选片段，后续换阵请看原片。
 
-- 敌机精灵按站内立绘绘制。慧音在 Extra 道中和 No.214 使用白泽形态。横坐标取自底部敌机指示，纵坐标由倒计时圆环估计。二至五面按可见的发射中心和换位时刻估计敌机位置。No.203 按凤凰两翼中点补入移动轨迹。永夜返前四个时段按同心环中心定位。纸鹤、射击和收取时间由演示生成。程序在本模型内按每秒 120 次检查 222 条路线。碰撞半径、淡入阈值以及激光起效时间均为演示参数。
+- 敌机精灵按站内立绘绘制。慧音在 Extra 道中和 No.214 使用白泽形态。横坐标取自底部敌机指示，纵坐标由倒计时圆环估计。二至六面按可见的发射中心和换位时刻估计敌机位置。No.203 按凤凰两翼中点补入移动轨迹。永夜返前四个时段按同心环中心定位。纸鹤、射击和收取时间由演示生成。程序在本模型内按每秒 120 次检查 222 条路线。碰撞半径、淡入阈值以及激光起效时间均为演示参数。
 - 「密度」是原片候选点与拟合点逐帧计数的皮尔逊相关系数，分别统计全场和下方四分之三。表中「配对」是候选点中能在 4 场地像素内与计算点一对一配上的比例。「误差」是这些配对点的均方根距离，单位为场地像素。
 - 这些指标用于检查取样、轨迹压缩和回放造成的偏差。测量和拟合使用同一批片段，候选点包含背景高光，也会漏掉遮挡、重叠和低对比度的弹。统计只覆盖有逐帧弹心观测的轨迹，另行拟合的光柱、环、暗弹补层和特效不计入配对结果。相关性和位置误差均不能证明弹数、外形、颜色或机制完全相同。
 - 「天文密葬法」分开测量停驻的白色光团与暗心米弹。「徐福时空」用空心方札的内外亮差识别方框，另按相邻亮环半径拟合扩张速度。「正直者之死」的三次扫线与「极限火花」系列的换位、角度和宽度按片段补绘。可参阅[六面 A 资料](https://wikiwiki.jp/thk/%E6%B0%B8/6A)与[Extra 资料](https://wikiwiki.jp/thk/%E6%B0%B8/EX)。
@@ -26,11 +26,11 @@
 
 | 弹型 | 原位移变化 | 新位移变化 | 变化超过 0.5 像素的占比 |
 | --- | ---: | ---: | ---: |
-| 小玉 | 0.1910 px | 0.0587 px | 3.599% → 0.174% |
-| 大玉 | 0.2300 px | 0.0578 px | 4.888% → 0.114% |
-| 其余弹体 | 0.1983 px | 0.0573 px | 3.738% → 0.130% |
+| 小玉 | 0.1910 px | 0.0472 px | 3.599% → 0.111% |
+| 大玉 | 0.2300 px | 0.0255 px | 4.888% → 0.023% |
+| 其余弹体 | 0.1983 px | 0.0636 px | 3.738% → 0.057% |
 
-全部配对点的均方根距离由约 0.97 增至 1.42 像素。相邻两帧之间按真实时间求值，尾弹跨过循环接缝时沿末端切线继续移动。纸鹤路径用更新后的坐标重算。
+全部配对点的均方根距离由约 0.97 增至 1.63 像素。相邻两帧之间按真实时间求值，尾弹跨过循环接缝时沿末端切线继续移动。纸鹤路径用更新后的坐标重算。
 
 ### No.1–13 一面
 
@@ -85,6 +85,16 @@ P28–32 共 8,103 个分档画面。按原片每秒 30 帧计，五组红眼的
 - 「幻视调律」「狂视调律」从左右移动的光点向上、下成对出弹，红眼时整列反向横移约 60 场地像素。「月兔远隔催眠术」从两侧发射快慢弹对，红眼时分别向上、下错开约 60 场地像素。
 - 「生神停止」分别从四角或八个边缘位置展开圆环。Hard 和 Lunatic 后段从 12 个位置追加瞄准弹。瞄准位置按原片弹列的交点估计。常亮的发光点仅作提示，纸鹤不躲避这些光点。
 - 19 档的 4 像素一对一配对率合计为 47.7%。原片计入红眼高光、残影等候选点，模型侧排除红眼期间可见度低于 35% 的虚影。逐档比较 6 像素内的亮点覆盖率，同帧结果比提前或延后 21 帧中较好的一项高 26.8–50.7 个百分点。密集交叠处的弹数、隐去期间的速度、蓝色小玉散开的时刻和后续波次仍是估计值。
+
+### No.120–191 六面 A / B · 永琳与辉夜
+
+P33–50 共 33,880 个分档画面。6A 包括 No.120–147 共 28 档。6B 包括永琳道中、辉夜与「永夜返」共 44 档。弹体的位置由发射时刻、速度、圆心和角度等参数决定。两种视图共用同一条时间轴，上一波尾弹可以跨过下一波的起点。每秒检查 120 次至 27.5 秒，分别覆盖 21,425,577 和 52,484,016 次场内连续移动。
+
+- 「神代的记忆」把分叉连线与大玉分开。「生命游戏」按三次约 30 帧的变化和约 40 帧的空档处理小玉，跨代仍在同一位置的弹体只亮起一次。「思兼装置」的白色螺旋与暗心弹分别计算，原片亮点很少覆盖暗心弹。表格保留两者合计的密度相关性，仅比较螺旋与原片亮点时，四档全场与下半场的相关系数都超过 0.89。
+- 「阿波罗 13」按 16 个扇区估计两组弹的出射相位。「天文密葬法」保留飞入节点后停驻的光团。「蓬莱之药」两组固定光线交替亮起。
+- 「龙颈之玉」「佛的御石之钵」「燕的子安贝」额外比较实机亮线中点和方向。容差为 6 场地像素与 4 度，四档中最低匹配率依次为 76.4%、95.2%、88.2%。「燕的子安贝」逐轮测量阵眼和两组各 26 道光束的角度。「火鼠的皮衣」沿弧线依次点亮，同圈火弹一同扩张。
+- 「永夜返」前四段围绕场地中心展开，分别处理分圈、反旋、交错和穿过中心后的展开。天明段按穿过彩光时可辨认的短轨估计角速度与径向速度。
+- 72 档的 4 像素一对一配对率合计为 52.6%。亮线和大片火光也会产生亮点，难以一一对应到弹心。另以 6 像素容差比较同帧与前后错开 21 帧的亮点覆盖率，P34、36、39、41、42、44 计入光线。同帧比两组错位中较好的一组高 4.4–55.9 个百分点。密集光束间的弹数、火环内圈和遮挡后的方向仍为估计，延伸段不代表原片后续全部换阵。
 
 ### No.206「不合季节的蝴蝶风暴」
 
@@ -253,93 +263,93 @@ P28–32 共 8,103 个分档画面。按原片每秒 30 帧计，五组红眼的
 
 | 编号 | 符卡 | 难度与实机 | 原片起点 | 对照秒数 | 帧数 | 密度（全场／中下场） | 配对 | 误差 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 120 | 天丸「壶中的天地」 | [Easy · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.995 / 0.994 | 89.1% | 1.19 |
-| 121 | 天丸「壶中的天地」 | [Normal · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.992 / 0.993 | 77.8% | 1.18 |
-| 122 | 天丸「壶中的天地」 | [Hard · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.994 / 0.993 | 89.1% | 1.18 |
-| 123 | 天丸「壶中的天地」 | [Lunatic · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.995 / 0.994 | 89.4% | 1.18 |
-| 124 | 觉神「神代的记忆」 | [Easy · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.986 / 0.987 | 83.2% | 1.14 |
-| 125 | 觉神「神代的记忆」 | [Normal · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.967 / 0.980 | 84.3% | 1.14 |
-| 126 | 神符「天人的族谱」 | [Hard · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.982 / 0.983 | 85.5% | 1.19 |
-| 127 | 神符「天人的族谱」 | [Lunatic · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.978 / 0.978 | 86.6% | 1.16 |
-| 128 | 苏活「生命游戏 -Life Game-」 | [Easy · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.991 / 0.992 | 93.3% | 0.91 |
-| 129 | 苏活「生命游戏 -Life Game-」 | [Normal · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.986 / 0.991 | 92.7% | 0.97 |
-| 130 | 苏生「Rising Game」 | [Hard · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.987 / 0.988 | 91.7% | 1.04 |
-| 131 | 苏生「Rising Game」 | [Lunatic · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.992 / 0.992 | 93.1% | 1.07 |
-| 132 | 操神「思兼装置」 | [Easy · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.993 / 0.990 | 76.4% | 1.20 |
-| 133 | 操神「思兼装置」 | [Normal · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.995 / 0.995 | 68.8% | 1.12 |
-| 134 | 神脑「思兼脑」 | [Hard · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.990 / 0.985 | 80.0% | 1.20 |
-| 135 | 神脑「思兼脑」 | [Lunatic · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.993 / 0.992 | 84.6% | 1.14 |
-| 136 | 天咒「阿波罗 13」 | [Easy · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.963 / 0.948 | 76.1% | 1.22 |
-| 137 | 天咒「阿波罗 13」 | [Normal · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.957 / 0.939 | 70.2% | 1.23 |
-| 138 | 天咒「阿波罗 13」 | [Hard · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.939 / 0.908 | 74.0% | 1.23 |
-| 139 | 天咒「阿波罗 13」 | [Lunatic · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.938 / 0.923 | 73.2% | 1.24 |
-| 140 | 秘术「天文密葬法」 | [Easy · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.934 / 0.915 | 64.5% | 1.22 |
-| 141 | 秘术「天文密葬法」 | [Normal · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.950 / 0.938 | 67.9% | 1.22 |
-| 142 | 秘术「天文密葬法」 | [Hard · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.938 / 0.925 | 72.3% | 1.24 |
-| 143 | 秘术「天文密葬法」 | [Lunatic · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.924 / 0.916 | 69.5% | 1.20 |
-| 144 | 禁药「蓬莱之药」 | [Easy · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.994 / 0.995 | 82.2% | 1.19 |
-| 145 | 禁药「蓬莱之药」 | [Normal · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.991 / 0.993 | 75.5% | 1.19 |
-| 146 | 禁药「蓬莱之药」 | [Hard · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.993 / 0.994 | 84.5% | 1.18 |
-| 147 | 禁药「蓬莱之药」 | [Lunatic · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.988 / 0.989 | 83.1% | 1.18 |
+| 120 | 天丸「壶中的天地」 | [Easy · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.976 / 0.968 | 71.4% | 1.38 |
+| 121 | 天丸「壶中的天地」 | [Normal · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.973 / 0.964 | 55.7% | 1.39 |
+| 122 | 天丸「壶中的天地」 | [Hard · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.978 / 0.969 | 69.5% | 1.35 |
+| 123 | 天丸「壶中的天地」 | [Lunatic · P33](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=33&t=4) | 4.300 | 14.00 | 420 | 0.971 / 0.960 | 68.3% | 1.36 |
+| 124 | 觉神「神代的记忆」 | [Easy · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.618 / 0.545 | 25.6% | 0.99 |
+| 125 | 觉神「神代的记忆」 | [Normal · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.558 / 0.543 | 36.1% | 0.98 |
+| 126 | 神符「天人的族谱」 | [Hard · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.751 / 0.712 | 35.4% | 1.09 |
+| 127 | 神符「天人的族谱」 | [Lunatic · P34](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=34&t=4) | 4.567 | 13.80 | 414 | 0.738 / 0.711 | 41.4% | 1.07 |
+| 128 | 苏活「生命游戏 -Life Game-」 | [Easy · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.862 / 0.846 | 40.3% | 1.47 |
+| 129 | 苏活「生命游戏 -Life Game-」 | [Normal · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.886 / 0.867 | 30.5% | 1.70 |
+| 130 | 苏生「Rising Game」 | [Hard · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.914 / 0.890 | 30.9% | 1.80 |
+| 131 | 苏生「Rising Game」 | [Lunatic · P35](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=35&t=4) | 4.867 | 16.30 | 489 | 0.872 / 0.765 | 20.4% | 1.82 |
+| 132 | 操神「思兼装置」 | [Easy · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.303 / -0.049 | 60.0% | 1.19 |
+| 133 | 操神「思兼装置」 | [Normal · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.645 / 0.278 | 55.9% | 1.63 |
+| 134 | 神脑「思兼脑」 | [Hard · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.768 / 0.514 | 50.2% | 1.57 |
+| 135 | 神脑「思兼脑」 | [Lunatic · P36](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=36&t=5) | 5.367 | 17.60 | 528 | 0.859 / 0.641 | 59.4% | 1.81 |
+| 136 | 天咒「阿波罗 13」 | [Easy · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.470 / 0.340 | 61.8% | 1.62 |
+| 137 | 天咒「阿波罗 13」 | [Normal · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.511 / 0.365 | 61.4% | 1.79 |
+| 138 | 天咒「阿波罗 13」 | [Hard · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.499 / 0.339 | 65.5% | 1.81 |
+| 139 | 天咒「阿波罗 13」 | [Lunatic · P37](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=37&t=4) | 4.967 | 13.50 | 405 | 0.478 / 0.333 | 65.5% | 1.87 |
+| 140 | 秘术「天文密葬法」 | [Easy · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.824 / 0.778 | 30.2% | 1.56 |
+| 141 | 秘术「天文密葬法」 | [Normal · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.888 / 0.867 | 39.0% | 1.63 |
+| 142 | 秘术「天文密葬法」 | [Hard · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.855 / 0.830 | 45.5% | 1.53 |
+| 143 | 秘术「天文密葬法」 | [Lunatic · P38](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=38&t=6) | 6.600 | 20.20 | 606 | 0.821 / 0.798 | 36.8% | 1.51 |
+| 144 | 禁药「蓬莱之药」 | [Easy · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.846 / 0.888 | 40.7% | 1.18 |
+| 145 | 禁药「蓬莱之药」 | [Normal · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.902 / 0.924 | 37.3% | 1.25 |
+| 146 | 禁药「蓬莱之药」 | [Hard · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.931 / 0.942 | 48.4% | 1.08 |
+| 147 | 禁药「蓬莱之药」 | [Lunatic · P39](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=39&t=5) | 5.300 | 21.50 | 645 | 0.931 / 0.934 | 43.4% | 1.15 |
 
 ## 六面 B 道中 · 永琳
 
 | 编号 | 符卡 | 难度与实机 | 原片起点 | 对照秒数 | 帧数 | 密度（全场／中下场） | 配对 | 误差 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 148 | 药符「壶中的大银河」 | [Easy · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.993 / 0.991 | 84.6% | 1.15 |
-| 149 | 药符「壶中的大银河」 | [Normal · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.989 / 0.991 | 67.0% | 1.14 |
-| 150 | 药符「壶中的大银河」 | [Hard · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.994 / 0.992 | 84.9% | 1.23 |
-| 151 | 药符「壶中的大银河」 | [Lunatic · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.994 / 0.992 | 85.3% | 1.16 |
+| 148 | 药符「壶中的大银河」 | [Easy · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.975 / 0.966 | 56.8% | 1.36 |
+| 149 | 药符「壶中的大银河」 | [Normal · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.974 / 0.961 | 38.5% | 1.38 |
+| 150 | 药符「壶中的大银河」 | [Hard · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.968 / 0.953 | 50.8% | 1.56 |
+| 151 | 药符「壶中的大银河」 | [Lunatic · P40](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=40&t=4) | 4.233 | 14.15 | 424 | 0.961 / 0.942 | 50.8% | 1.37 |
 
 ## 六面 B · 辉夜
 
 | 编号 | 符卡 | 难度与实机 | 原片起点 | 对照秒数 | 帧数 | 密度（全场／中下场） | 配对 | 误差 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 152 | 难题「龙颈之玉 -五色的弹丸-」 | [Easy · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.964 / 0.973 | 73.3% | 1.17 |
-| 153 | 难题「龙颈之玉 -五色的弹丸-」 | [Normal · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.966 / 0.983 | 69.1% | 1.07 |
-| 154 | 神宝「Brilliant Dragon Bullet」 | [Hard · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.957 / 0.980 | 79.1% | 1.11 |
-| 155 | 神宝「Brilliant Dragon Bullet」 | [Lunatic · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.976 / 0.987 | 78.9% | 1.12 |
-| 156 | 难题「佛的御石之钵 -不碎的意志-」 | [Easy · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.975 / 0.975 | 78.8% | 0.98 |
-| 157 | 难题「佛的御石之钵 -不碎的意志-」 | [Normal · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.955 / 0.957 | 73.3% | 1.01 |
-| 158 | 神宝「Buddhist Diamond」 | [Hard · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.956 / 0.949 | 81.1% | 1.03 |
-| 159 | 神宝「Buddhist Diamond」 | [Lunatic · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.967 / 0.962 | 82.4% | 1.03 |
-| 160 | 难题「火鼠的皮衣 -不焦躁的内心-」 | [Easy · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.976 / 0.968 | 80.3% | 1.14 |
-| 161 | 难题「火鼠的皮衣 -不焦躁的内心-」 | [Normal · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.972 / 0.962 | 76.6% | 1.12 |
-| 162 | 神宝「Salamander Shield」 | [Hard · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.968 / 0.962 | 76.7% | 1.16 |
-| 163 | 神宝「Salamander Shield」 | [Lunatic · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.975 / 0.971 | 75.9% | 1.20 |
-| 164 | 难题「燕的子安贝 -永命线-」 | [Easy · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.997 / 0.996 | 80.3% | 0.92 |
-| 165 | 难题「燕的子安贝 -永命线-」 | [Normal · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.994 / 0.995 | 82.6% | 1.02 |
-| 166 | 神宝「Life Spring Infinity」 | [Hard · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.993 / 0.993 | 82.2% | 0.96 |
-| 167 | 神宝「Life Spring Infinity」 | [Lunatic · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.994 / 0.994 | 82.9% | 0.95 |
-| 168 | 难题「蓬莱的弹枝 -虹色的弹幕-」 | [Easy · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.966 / 0.955 | 77.8% | 1.17 |
-| 169 | 难题「蓬莱的弹枝 -虹色的弹幕-」 | [Normal · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.967 / 0.980 | 72.8% | 1.13 |
-| 170 | 神宝「蓬莱的玉枝 -梦色之乡-」 | [Hard · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.993 / 0.989 | 88.0% | 1.18 |
-| 171 | 神宝「蓬莱的玉枝 -梦色之乡-」 | [Lunatic · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.994 / 0.990 | 87.4% | 1.18 |
+| 152 | 难题「龙颈之玉 -五色的弹丸-」 | [Easy · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.822 / 0.828 | 26.6% | 1.76 |
+| 153 | 难题「龙颈之玉 -五色的弹丸-」 | [Normal · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.901 / 0.900 | 30.6% | 1.69 |
+| 154 | 神宝「Brilliant Dragon Bullet」 | [Hard · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.784 / 0.792 | 35.8% | 1.61 |
+| 155 | 神宝「Brilliant Dragon Bullet」 | [Lunatic · P41](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=41&t=4) | 4.633 | 13.70 | 411 | 0.674 / 0.679 | 35.6% | 1.67 |
+| 156 | 难题「佛的御石之钵 -不碎的意志-」 | [Easy · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.402 / 0.395 | 8.1% | 2.13 |
+| 157 | 难题「佛的御石之钵 -不碎的意志-」 | [Normal · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.517 / 0.444 | 8.2% | 2.05 |
+| 158 | 神宝「Buddhist Diamond」 | [Hard · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.555 / 0.444 | 11.2% | 1.93 |
+| 159 | 神宝「Buddhist Diamond」 | [Lunatic · P42](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=42&t=4) | 4.400 | 14.10 | 423 | 0.578 / 0.472 | 10.0% | 1.98 |
+| 160 | 难题「火鼠的皮衣 -不焦躁的内心-」 | [Easy · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.833 / 0.641 | 16.8% | 1.75 |
+| 161 | 难题「火鼠的皮衣 -不焦躁的内心-」 | [Normal · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.757 / 0.609 | 14.7% | 2.01 |
+| 162 | 神宝「Salamander Shield」 | [Hard · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.748 / 0.619 | 14.9% | 1.97 |
+| 163 | 神宝「Salamander Shield」 | [Lunatic · P43](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=43&t=4) | 4.500 | 14.00 | 420 | 0.690 / 0.551 | 12.4% | 2.12 |
+| 164 | 难题「燕的子安贝 -永命线-」 | [Easy · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.591 / 0.412 | 4.6% | 2.79 |
+| 165 | 难题「燕的子安贝 -永命线-」 | [Normal · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.703 / 0.562 | 6.0% | 2.81 |
+| 166 | 神宝「Life Spring Infinity」 | [Hard · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.640 / 0.492 | 6.9% | 2.77 |
+| 167 | 神宝「Life Spring Infinity」 | [Lunatic · P44](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=44&t=5) | 5.467 | 15.60 | 468 | 0.699 / 0.563 | 7.0% | 2.78 |
+| 168 | 难题「蓬莱的弹枝 -虹色的弹幕-」 | [Easy · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.892 / 0.844 | 51.8% | 1.26 |
+| 169 | 难题「蓬莱的弹枝 -虹色的弹幕-」 | [Normal · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.810 / 0.741 | 53.1% | 1.33 |
+| 170 | 神宝「蓬莱的玉枝 -梦色之乡-」 | [Hard · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.816 / 0.674 | 73.1% | 1.37 |
+| 171 | 神宝「蓬莱的玉枝 -梦色之乡-」 | [Lunatic · P45](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=45&t=5) | 5.567 | 17.70 | 531 | 0.825 / 0.697 | 71.8% | 1.39 |
 
 ## 永夜返 · 五个时段
 
 | 编号 | 符卡 | 难度与实机 | 原片起点 | 对照秒数 | 帧数 | 密度（全场／中下场） | 配对 | 误差 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 172 | 「永夜返」· 月相 初月 | [Easy · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.998 / 0.998 | 93.1% | 1.26 |
-| 173 | 「永夜返」· 月相 三日月 | [Normal · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.998 / 0.998 | 91.4% | 1.24 |
-| 174 | 「永夜返」· 月相 上つ弓張 | [Hard · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.998 / 0.998 | 93.2% | 1.25 |
-| 175 | 「永夜返」· 月相 待宵 | [Lunatic · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.998 / 0.998 | 93.3% | 1.22 |
-| 176 | 「永夜返」· 子时 子の刻 | [Easy · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.995 / 0.994 | 95.4% | 0.99 |
-| 177 | 「永夜返」· 子时 子の二つ | [Normal · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.998 / 0.997 | 94.6% | 0.99 |
-| 178 | 「永夜返」· 子时 子の三つ | [Hard · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.996 / 0.996 | 95.8% | 0.99 |
-| 179 | 「永夜返」· 子时 子の四つ | [Lunatic · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.995 / 0.995 | 95.3% | 0.98 |
-| 180 | 「永夜返」· 丑时 丑の刻 | [Easy · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.930 / 0.913 | 81.0% | 1.20 |
-| 181 | 「永夜返」· 丑时 丑の二つ | [Normal · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.898 / 0.900 | 76.9% | 1.11 |
-| 182 | 「永夜返」· 丑时 丑三つ時 | [Hard · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.922 / 0.903 | 89.0% | 1.12 |
-| 183 | 「永夜返」· 丑时 丑の四つ | [Lunatic · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.912 / 0.899 | 90.0% | 1.12 |
-| 184 | 「永夜返」· 寅时 寅の刻 | [Easy · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.988 / 0.984 | 91.0% | 1.03 |
-| 185 | 「永夜返」· 寅时 寅の二つ | [Normal · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.987 / 0.983 | 85.9% | 1.06 |
-| 186 | 「永夜返」· 寅时 寅の三つ | [Hard · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.990 / 0.987 | 88.2% | 1.09 |
-| 187 | 「永夜返」· 寅时 寅の四つ | [Lunatic · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.993 / 0.990 | 89.9% | 1.03 |
-| 188 | 「永夜返」· 天明 朝靄 | [Easy · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.863 / 0.852 | 81.3% | 1.15 |
-| 189 | 「永夜返」· 天明 夜明け | [Normal · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.820 / 0.864 | 78.1% | 1.16 |
-| 190 | 「永夜返」· 天明 明けの明星 | [Hard · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.869 / 0.864 | 82.2% | 1.17 |
-| 191 | 「永夜返」· 天明 世明け | [Lunatic · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.851 / 0.857 | 81.7% | 1.18 |
+| 172 | 「永夜返」· 月相 初月 | [Easy · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.965 / 0.955 | 93.1% | 0.97 |
+| 173 | 「永夜返」· 月相 三日月 | [Normal · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.965 / 0.959 | 87.3% | 1.01 |
+| 174 | 「永夜返」· 月相 上つ弓張 | [Hard · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.971 / 0.961 | 92.3% | 0.97 |
+| 175 | 「永夜返」· 月相 待宵 | [Lunatic · P46](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=46&t=4) | 4.533 | 14.10 | 423 | 0.970 / 0.960 | 92.0% | 1.01 |
+| 176 | 「永夜返」· 子时 子の刻 | [Easy · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.874 / 0.884 | 89.3% | 1.33 |
+| 177 | 「永夜返」· 子时 子の二つ | [Normal · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.852 / 0.861 | 86.8% | 1.38 |
+| 178 | 「永夜返」· 子时 子の三つ | [Hard · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.901 / 0.870 | 87.0% | 1.54 |
+| 179 | 「永夜返」· 子时 子の四つ | [Lunatic · P47](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=47&t=4) | 4.700 | 14.00 | 420 | 0.907 / 0.887 | 74.6% | 1.48 |
+| 180 | 「永夜返」· 丑时 丑の刻 | [Easy · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.326 / 0.364 | 56.6% | 2.08 |
+| 181 | 「永夜返」· 丑时 丑の二つ | [Normal · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.547 / 0.554 | 58.5% | 1.68 |
+| 182 | 「永夜返」· 丑时 丑三つ時 | [Hard · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.537 / 0.546 | 75.4% | 2.34 |
+| 183 | 「永夜返」· 丑时 丑の四つ | [Lunatic · P48](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=48&t=4) | 4.500 | 14.50 | 435 | 0.614 / 0.622 | 79.6% | 1.61 |
+| 184 | 「永夜返」· 寅时 寅の刻 | [Easy · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.581 / 0.404 | 61.2% | 1.78 |
+| 185 | 「永夜返」· 寅时 寅の二つ | [Normal · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.615 / 0.486 | 54.9% | 1.96 |
+| 186 | 「永夜返」· 寅时 寅の三つ | [Hard · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.602 / 0.428 | 59.1% | 1.95 |
+| 187 | 「永夜返」· 寅时 寅の四つ | [Lunatic · P49](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=49&t=4) | 4.500 | 14.60 | 438 | 0.589 / 0.419 | 58.8% | 2.05 |
+| 188 | 「永夜返」· 天明 朝靄 | [Easy · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.499 / 0.466 | 41.9% | 1.92 |
+| 189 | 「永夜返」· 天明 夜明け | [Normal · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.355 / 0.557 | 36.8% | 1.96 |
+| 190 | 「永夜返」· 天明 明けの明星 | [Hard · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.439 / 0.454 | 40.8% | 1.90 |
+| 191 | 「永夜返」· 天明 世明け | [Lunatic · P50](https://www.bilibili.com/video/BV1QGbz6BEVz/?p=50&t=5) | 5.133 | 19.00 | 570 | 0.504 / 0.535 | 39.6% | 1.92 |
 
 ## Extra 道中 · 慧音
 
