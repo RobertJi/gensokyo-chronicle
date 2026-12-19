@@ -12,6 +12,7 @@ export function layout(no,data){
   function obstacles(t,fn){
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===201)return fn(x,y,6.9,0,0);
       if(id===200)return fn(x,y,8.3,0,0);
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
@@ -29,7 +30,7 @@ export function check(c,hz,path){
 export function build(root,ids){
   const out='public/danmaku/th12',indexPath='src/lib/th12/index.json';
   mkdirSync(out,{recursive:true});
-  const index=existsSync(indexPath)?JSON.parse(readFileSync(indexPath)):{};
+  const index={};
   for(const id of ids){
     const no=Number(id);
     const {times,video,part,fit=[]}=JSON.parse(readFileSync(join(root,no+'.json')));
@@ -46,5 +47,6 @@ export function build(root,ids){
     writeFileSync(join(out,no+'.bin'),bytes);
     index[no]=[video,part,start,digest];
   }
-  writeFileSync(indexPath,JSON.stringify(index,null,2)+'\n');
+  const previous=existsSync(indexPath)?JSON.parse(readFileSync(indexPath)):{};
+  writeFileSync(indexPath,JSON.stringify({...previous,...index},null,2)+'\n');
 }

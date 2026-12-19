@@ -105,6 +105,14 @@ function shipStage(n:number){
 export function badge(id: string, rank: Rank) {
   if(id.startsWith('th12-')){
     const n=Number(id.slice(5));
+    if(n===11)return ["两路旋臂","三路旋臂"][names.indexOf(rank)];
+    if(n===13)return ["","","六路旋臂","八路旋臂"][names.indexOf(rank)];
+    if(n===15)return ["旋转纸伞","单路回击"][names.indexOf(rank)];
+    if(n===17)return ["","","三路回击","五路回击"][names.indexOf(rank)];
+    if(n===19)return ["疏雨","密雨"][names.indexOf(rank)];
+    if(n===21)return ["","","六向散射","密集散射"][names.indexOf(rank)];
+    if(n===23)return ["直线散射","加速下落"][names.indexOf(rank)];
+    if(n===25)return ["","","水平札弹","密集交错"][names.indexOf(rank)];
     if(n===1)return rank==='Hard'?'宽夹角':'窄夹角';
     if(n===3||n===5)return ['青色疏列','青色扇扫','金色扇扫','交叉密射'][names.indexOf(rank)];
     if(n===7)return rank==='Easy'?'散列':'连续弧线';

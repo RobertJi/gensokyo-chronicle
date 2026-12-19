@@ -28,3 +28,28 @@ No.9 片段在首次展开后受到 Bomb 遮挡，收拢和后续红色大玉由
 | 8 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=335) | 335.200 | 524 | 71.9% | 5.7% |
 | 9 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=178) | 178.474 | 99 | 35.5% | 3.6% |
 | 10 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=145) | 145.267 | 669 | 66.6% | 20.1% |
+
+## 二面 · 多多良小伞
+
+[二面攻略](https://wikiwiki.jp/thk/%E6%98%9F/2)用于核对旋臂数、回击弹、雨圈与列车的难度变化。首版叠加了内圈追踪点，复看后剔除重复点。No.15–18 在每轮分别估计伞心，将粉色弹投到发射时间和角度平面，合并多个时刻的观测再计算连续飞行。No.20 的雨圈跟随小伞侧移。列车与红色楔弹分别计时，两侧先后向下走，再从场底折返，下一轮左右换位。Hard 和 Lunatic 另带向对侧发出的蓝札。
+
+No.13 与 No.21 在首轮后半段受 Bomb 影响，后续攻击只能参考已看到的动作和其他难度推算。No.11–14 的变色轨迹、伞的击破和回击时机、No.24–26 的随机札弹仍有偏差，尤以 No.24 的错时差距很小，不能据此验证每列的时序。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 11 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=271) | 271.567 | 385 | 10.4% | 4.9% |
+| 12 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=429) | 429.733 | 417 | 20.2% | 8.6% |
+| 13 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=263) | 263.751 | 126 | 31.6% | 15.8% |
+| 14 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=242) | 242.100 | 274 | 30.5% | 25.0% |
+| 15 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=343) | 343.300 | 465 | 46.2% | 14.6% |
+| 16 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=527) | 527.133 | 244 | 43.3% | 15.6% |
+| 17 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=336) | 336.630 | 407 | 47.0% | 11.0% |
+| 18 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=303) | 303.633 | 158 | 68.0% | 18.5% |
+| 19 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=382) | 382.267 | 744 | 70.4% | 5.6% |
+| 20 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=550) | 550.500 | 780 | 54.5% | 7.4% |
+| 21 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=365) | 365.802 | 82 | 78.6% | 17.4% |
+| 22 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=324) | 324.567 | 297 | 56.0% | 18.0% |
+| 23 | Easy | [BV1ePHNzrE4L · P1](https://www.bilibili.com/video/BV1ePHNzrE4L/?p=1&t=411) | 411.833 | 242 | 45.0% | 22.2% |
+| 24 | Normal | [BV16x411i7z6 · P1](https://www.bilibili.com/video/BV16x411i7z6/?p=1&t=590) | 590.366 | 780 | 34.0% | 32.7% |
+| 25 | Hard | [BV1qo4y1U7Nd · P7](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=7&t=377) | 377.364 | 151 | 35.7% | 23.6% |
+| 26 | Lunatic | [BV16M7CzmELo · P1](https://www.bilibili.com/video/BV16M7CzmELo/?p=1&t=339) | 339.500 | 421 | 49.3% | 40.1% |

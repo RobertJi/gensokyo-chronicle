@@ -60,14 +60,17 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  }
  find('.modes button:first-child').click();move(1620);
  if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
- move(1710);find('.close').click();
- await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ move(1710);
+ const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
+ find('.close').click();await closed;
  return visible;
 }"""
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
     page=browser.new_page(viewport={'width':1230,'height':804},reduced_motion='reduce')
     errors=[]
+    received={}
+    page.on('response',lambda r:received.update({r.url:r}) if '/danmaku/th12/' in r.url else None)
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('response',lambda r:errors.append(str(r.status)+' '+r.url) if r.status>=400 and r.url.startswith(args.site) else None)
     page.goto(url,wait_until='domcontentloaded',timeout=36000)
@@ -77,8 +80,6 @@ with sync_playwright() as pw:
         group=next(c['no'] for c in cards if c['ja']==card['ja'] and c['stage']==card['stage'])
         meta=index[str(n)]
         source=args.site+'/danmaku/th12/'+str(n)+'.bin?v='+meta[3]
-        content=page.request.get(source).body()
-        assert hashlib.sha256(content).hexdigest()[:12]==meta[3],n
         times=[223]
         if args.frames:
             import numpy as np
@@ -86,10 +87,11 @@ with sync_playwright() as pw:
             a=np.load(args.frames/('field%d.npy'%n),mmap_mode='r')
             ts=np.load(args.frames/('ts%d.npy'%n))
             start=np.argmin(abs(ts-meta[2]))
-            length=int.from_bytes(content[6:8],'little')
+            length=int.from_bytes((repo/('public/danmaku/th12/%d.bin'%n)).read_bytes()[6:8],'little')
             which=[start+round(float(v)*(length-1)) for v in args.sample.split(',')]
             times=[round((ts[i]-ts[start])*60) for i in which]
         images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times))
+        assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n
         if args.frames:
             def small(im):
                 return cv.resize(im,(args.width,round(args.width*7/6)),interpolation=cv.INTER_AREA)

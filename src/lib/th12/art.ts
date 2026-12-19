@@ -19,7 +19,34 @@ function crystal(ctx:Pen,x:number,y:number,t:number,a:number){
   ctx.lineTo(3,0);ctx.lineTo(11,14);ctx.lineTo(-2,3);ctx.closePath();
   ctx.fillStyle='#fffcffca';ctx.fill();ctx.restore();
 }
+function parasol(ctx:Pen,x:number,y:number,t:number,a:number){
+  ctx.save();ctx.translate(x,y);ctx.rotate(t*.92);ctx.scale(.9,.9);ctx.globalAlpha*=a;
+  const g=ctx.createRadialGradient(-4,-6,1,0,0,29);
+  g.addColorStop(0,'#fff9d2');g.addColorStop(.29,'#ecaba3');g.addColorStop(.6,'#623744');g.addColorStop(1,'#16142c');
+  ctx.beginPath();ctx.arc(0,0,26,0,tau);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='#fdd5ad';ctx.lineWidth=1.4;ctx.stroke();
+  for(let j=0;j<12;j++){
+    ctx.rotate(tau/12);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(26,0);ctx.lineTo(23,7);ctx.closePath();
+    ctx.fillStyle='#26091a5e';ctx.fill();ctx.strokeStyle='#ffd19a92';ctx.lineWidth=.9;ctx.stroke();
+  }
+  ctx.beginPath();ctx.arc(0,0,4,0,tau);ctx.fillStyle='#ffc565';ctx.fill();ctx.restore();
+}
+let pollen:HTMLCanvasElement|undefined;
+function pink(ctx:Pen,x:number,y:number,a:number){
+  if(!pollen){
+    pollen=document.createElement('canvas');pollen.width=pollen.height=48;
+    const brush=pollen.getContext('2d')!;
+    const g=brush.createRadialGradient(24,24,2,24,24,24);
+    g.addColorStop(0,'#fff');g.addColorStop(.24,'#ffedff');g.addColorStop(.39,'#fe99ff');
+    g.addColorStop(.51,'#fc64d796');g.addColorStop(1,'#ee43ee00');
+    brush.fillStyle=g;brush.fillRect(0,0,48,48);
+  }
+  const prev=ctx.globalAlpha;
+  ctx.globalAlpha=prev*a;ctx.drawImage(pollen,x-11,y-11,22,22);ctx.globalAlpha=prev;
+}
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number){
+  if(id===201){parasol(ctx,x,y,t,alpha);return}
   if(id===200){crystal(ctx,x,y,.8*t+Math.atan2(v,u)*.29,alpha);return}
   if(id>=140){
     beam(ctx,id,x,y,u*2,v*2,alpha);
@@ -33,5 +60,6 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=alpha;
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,27,0,tau);ctx.fill();ctx.restore();
   }
+  if(no>=11&&no<=42&&id===6)return pink(ctx,x,y,alpha);
   bullet(ctx,id,x,y,angle,alpha,false,0);
 }

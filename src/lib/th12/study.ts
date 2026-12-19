@@ -6,6 +6,7 @@ import {shipFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
 import cards from '../../data/cards/th12.json';
+import {rainRadius} from './kogasa.ts';
 import {tau} from './field.ts';
 
 type Pen=CanvasRenderingContext2D;
@@ -40,7 +41,7 @@ function circle(ctx:Pen,x:number,y:number,t:number){
   ctx.restore();
 }
 
-const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1};
+const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1,11:1.57,12:1.8,13:1.62,14:1.95,15:1.94,16:1.54,17:1.47,18:1.8,19:4.76,20:3.48,21:2,22:3.35,23:3.12,24:2.94,25:3,26:2.7};
 export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
   const start=Number(id.slice(5)),first=cards[start-1];
   const card=cards.find(c=>c.no>=start&&c.ja===first.ja&&c.stage===first.stage&&c.lv.includes(rank));
@@ -69,6 +70,15 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=replay&&shots.length?feathers(ctx,t,shots):1;
     ctx.restore();
+    if(no>=19&&no<=22){
+      const r=2*rainRadius(no,t*30);
+      if(r>1){
+        const x=boss.x/1.125,y=boss.y/1.125;
+        const g=ctx.createRadialGradient(x,y,.35*r,x,y,r);
+        g.addColorStop(0,'#9827aa03');g.addColorStop(.7,'#ba66f23b');g.addColorStop(.97,'#b47effa9');g.addColorStop(1,'#ffbaf8');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+      }
+    }
     const fade=clamp(1-after*2.3);
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
