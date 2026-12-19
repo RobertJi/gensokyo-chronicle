@@ -44,7 +44,10 @@ function link(data) {
 
 function fit(root,no){
   const data=sample(readFileSync(join(root,no+'.raw'))), {part,n,times,hist}=data;
-  const paths=link(data), tracks=[];
+  // P65 is driven by the measured launch families in butterflyStorm.ts.
+  // Retain the original timestamps and independent counts, not the short
+  // bright-spot tracks which split at every overlap.
+  const paths=no===206 ? [] : link(data), tracks=[];
   for(const a of paths){
     const first=a[0],last=a.at(-1),len=a.length;
     let b=0,g=0,r=0,v=0,w=0,bg=0,contrast=0,travel=0,far=0;

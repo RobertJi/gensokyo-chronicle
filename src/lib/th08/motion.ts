@@ -1,6 +1,7 @@
 // All distances here use the 192×224 analysis grid. Rendering scales to
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
-export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number)=>void;
+import { butterflyStorm } from './butterflyStorm.ts';
+export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number,bloom?:number)=>void;
 export const reach=[1.62,1.25,1.17,1.62,1.35,1.52,2.7,1.48,2.35,1.42,1.35,1.8,1.42,5.35,1.22,1.55];
 // Beam half-width on the measurement grid. The nozzle opens progressively.
 export function halfWidth(id:number,distance:number,alpha:number) {
@@ -213,6 +214,7 @@ export function unpack(bytes:Uint16Array){
   }
   function emitter(t:number) {
     const local=t%period;
+    if(no===206)return {x:96,y:64};
     if(no===14 || no===203)return positionAt(no===14 ? owl : phoenix,local);
     // The concentric rings in the first four watches can hide the countdown ring.
     if(part>=46 && part<=49)return {x:96,y:96};
@@ -291,6 +293,7 @@ export function unpack(bytes:Uint16Array){
   // The stable track index also lets the offline check follow the very
   // same bullet at adjacent display times, including in a dense crossing.
   function tracked(t:number,ink:Ink){field(t,ink);}
+  if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};
 }
 export type Motion=ReturnType<typeof unpack>;

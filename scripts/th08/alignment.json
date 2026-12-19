@@ -1231,9 +1231,22 @@
  },
  "206": {
   "observed": 142038,
-  "rendered": 130016,
-  "matched": 121242,
-  "rms": 1.004
+  "rendered": 157986,
+  "matched": 108621,
+  "rms": 1.845,
+  "controls": {
+   "source": {
+    "count": 53840,
+    "matched": 52504,
+    "rms": 0.728
+   },
+   "display": {
+    "count": 53840,
+    "matched": 52081,
+    "rms": 1.623
+   },
+   "maxPhaseError": 1.012
+  }
  },
  "207": {
   "observed": 20362,

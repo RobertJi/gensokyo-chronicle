@@ -164,7 +164,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         });
         ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,alpha)=>{
+      m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
         if(id>=140)beam(ctx,id,x*2,y*2,u*2,v*2,alpha);
         else {
           if(id===118){
@@ -172,7 +172,9 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
             for(let j=3;j>0;j--)bullet(ctx,id,x*2-j*u*1.38,y*2-j*v*1.38,0,
               alpha*clamp(Math.hypot(u,v)*.46)*(1-j*.25));
           }
-          bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha);
+          // The white centre stays visible while its wings open.
+          if(bloom!==undefined && bloom<1)bullet(ctx,28,x*2,y*2,0,alpha);
+          bullet(ctx,id,x*2,y*2,part===57 && id>=50 && id<60?0:Math.atan2(v,u),alpha*(bloom??1));
         }
       });
       ctx.restore();

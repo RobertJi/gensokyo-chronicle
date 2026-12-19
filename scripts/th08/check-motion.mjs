@@ -29,6 +29,32 @@ function checkKnots() {
 }
 checkKnots();
 
+// A low acceleration score says nothing about an ID that disappears in
+// the middle of the screen. Include both the sample and the extension.
+function checkStorm(c){
+  let previous=new Map(),steps=0;
+  for(let i=0;i<=27.5*120;i++){
+    const next=new Map();
+    c.visit(i/120,(id,x,y,u,v,alpha,key,bloom)=>{
+      assert.ok(key>0 && !next.has(key),'Duplicate storm particle');
+      next.set(key,{id,x,y,alpha,bloom});
+    });
+    for(const [key,p] of previous){
+      if(p.x<5 || p.x>187 || p.y<5 || p.y>219)continue;
+      const q=next.get(key);
+      assert.ok(q,'In-field loss at '+i+' for '+key);
+      assert.ok(Math.hypot(q.x-p.x,q.y-p.y)*2<2.7,'Position jump at '+i);
+      assert.ok(q.alpha>=p.alpha,'Fading in the field at '+i);
+      if(p.id===28)continue; // A white node may open into a butterfly.
+      assert.equal(q.id,p.id,'Changed wing colour');
+      assert.ok(q.bloom>=p.bloom,'Wings disappeared at '+i);
+      steps++;
+    }
+    previous=next;
+  }
+  assert.ok(steps>750000,'Incomplete butterfly coverage');
+}
+
 function metrics() { return {frames:0,trips:0,energy:0,abrupt:0,distance:0,steps:0}; }
 function inspect(c,capacity) {
   const stats=[metrics(),metrics(),metrics()];
@@ -64,7 +90,9 @@ for(let no=1;no<=222;no++){
   const file=readFileSync('public/danmaku/th08/'+no+'.bin');
   const b=new Uint16Array(file.buffer,file.byteOffset,file.length/2);
   const c=unpack(b.subarray(2+2*b[1]));
-  const stats=inspect(c,b.length);
+  if(no===206)checkStorm(c);
+  // Procedural keys are independent of the encoded byte offsets.
+  const stats=inspect(c,no===206?16384:b.length);
   report.push(stats);
   for(let i=0;i<stats.length;i++)for(const k of Object.keys(stats[i]))totals[i][k]+=stats[i][k];
 }

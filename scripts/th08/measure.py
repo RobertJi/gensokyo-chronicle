@@ -10,6 +10,7 @@ import os
 import av
 import cv2 as cv
 import numpy as np
+import storm
 
 base = Path(__file__).resolve().parent
 timing = json.loads((base/'windows.json').read_text())
@@ -204,6 +205,7 @@ def measure(i):
     history=[[] for _ in range(n)]
     records=[[] for _ in range(n)]
     geometry=[[] for _ in range(n)]
+    controls,previous=[],None
     with av.open(str(i)+'.mp4') as container:
         s=container.streams.video[0]
         s.thread_count=2
@@ -211,7 +213,11 @@ def measure(i):
             if frame.time<start-.0001:continue
             if frame.time>=start+duration-.0001:break
             times.append(round(frame.time*1000000))
-            for j,m in enumerate(fields(frame.to_ndarray(format='bgr24'),n)):
+            image=frame.to_ndarray(format='bgr24')
+            if i==65:
+                previous,points=storm.observe(image,previous,len(controls),controls[-1][0] if controls else 0)
+                controls.append(points)
+            for j,m in enumerate(fields(image,n)):
                 if i==38:
                     prev=history[j][0] if history[j] else None
                     records[j].append(entombment(m,prev,frame.time-start))
@@ -220,6 +226,7 @@ def measure(i):
                     records[j].append(peaks(m,i))
                 geometry[j].append(extras(m,i))
     assert len(times)>duration*29, (i,len(times))
+    if i==65:storm.save(controls)
     for no,frames in enumerate(records,first):
         Path(str(no)+'.geo').write_text(json.dumps(geometry[no-first],separators=(',',':')))
         with open(str(no)+'.raw','wb') as f:
