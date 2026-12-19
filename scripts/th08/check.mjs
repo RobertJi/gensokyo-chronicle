@@ -70,7 +70,18 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
   const measured=alignment[no];
   assert.equal(measured.observed,rec.map(total).reduce((a,b)=>a+b));
   assert.equal(measured.rendered,fit.map(total).reduce((a,b)=>a+b));
-  if(no===206){
+  if(no<=13){
+    // A single peak can cover several intact arms, especially in P4.
+    // Check both directions of the one-to-one match and the independent
+    // bright-area signal. Keep P1 (large orbs) and P2 (paired fans)
+    // separate from the chains of tiny cores in P3 and P4.
+    const [recall,precision,error]=[
+      [.54,.64,2.2],[.60,.49,2.1],[.69,.61,2],[.90,.46,2]
+    ][part-1];
+    assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision);
+    assert.ok(measured.rms<error && measured.area[0]>=.80 && measured.area[1]>=.78,key);
+    if(no===9)assert.ok(measured.matched/measured.observed>.87 && measured.rms<1.85);
+  }else if(no===206){
     // Analytic arcs persist behind overlapping sprites. The count of visible
     // peaks is not an upper bound on bullets. Verify the inverse mapping
     // against independent, high-contrast centres in the full-size field.
@@ -91,7 +102,15 @@ assert.equal(new Set(report.map(r=>r.key.split('-')[0])).size,118);
 const player=read('src/lib/th08/activation.json');
 assert.equal(player.length,16);
 for(const clip of player)assert.ok(clip.length>60 && clip.every(([t,v],i)=>v>=0&&v<=255&&(!i||t>clip[i-1][0])));
-const low=report.filter(r=>!(r.full>=.78 && r.lower>=.76));
+const low=report.filter(r=>{
+  // In the two nested waves on Lunatic, merged peaks undercount the
+  // second wave. Require area correlation and spatial agreement as well.
+  if(r.no===13){
+    const {area,matched,observed}=alignment[r.no];
+    return !(r.full>=.72 && r.lower>=.73 && Math.min(...area)>.81 && matched/observed>.94);
+  }
+  return !(r.full>=.78 && r.lower>=.76);
+});
 if(process.argv.includes('--json'))console.log(JSON.stringify(report));
 else {
   console.log(report.length,'routes, 120 Hz through 27.5s');

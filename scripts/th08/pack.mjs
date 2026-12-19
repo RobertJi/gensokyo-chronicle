@@ -3,8 +3,88 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { curve, reconnect } from './curves.mjs';
+import { sample } from './observations.mjs';
+import { bugField, sparks } from '../../src/lib/th08/wriggle.ts';
 const root=process.argv[2];
 const read=file=>JSON.parse(readFileSync(join(root,file),'utf8'));
+// Candidate cyan rays need support on multiple frames, including through
+// an overlap. Store only origin, velocity, and time of release.
+function fitSpray(frames,no){
+  const dots=frames.map(({pixels})=>pixels.filter(p=>p.b-p.r>8 && p.g-p.r>5 && p.b>115 && p.g>115));
+  const options=[];
+  for(let i=264;i<307;i++)for(const span of [13,27,43]){
+    for(const a of dots[i])for(const b of dots[i+span]){
+      const u=(b.x-a.x)/span,v=(b.y-a.y)/span;
+      const speed=Math.hypot(u,v);
+      if(speed<.42||speed>2.1)continue;
+      let start,score=Infinity;
+      for(const [k,[sx,sy]] of sparks[no-7].entries()){
+        const age=((a.x-sx)*u+(a.y-sy)*v)/(speed*speed);
+        const birth=262+4*k;
+        const t=Math.round(Math.max(birth-3,Math.min(birth+14,i-age,i)));
+        const cost=(a.x+u*(t-i)-sx)**2+(a.y+v*(t-i)-sy)**2+.24*(t-birth)**2;
+        if(cost<score){score=cost;start=t;}
+      }
+      if(score>225)continue;
+      const hits=[];
+      for(let f=start;f<dots.length;f++){
+        const x=a.x+u*(f-i),y=a.y+v*(f-i);
+        let best=2.1**2,near;
+        for(const p of dots[f]){
+          if(Math.abs(p.x-x)>2.1)continue;
+          const d=(p.x-x)**2+(p.y-y)**2;
+          if(d<best){best=d;near=p;}
+        }
+        if(near)hits.push(near);
+      }
+      if(hits.length>=8)options.push({start,hits,score:hits.length-.02*score});
+    }
+  }
+  const taken=new Set(),result=[];
+  for(const {start,hits} of options.sort((a,b)=>b.score-a.score)){
+    const points=hits.filter(p=>!taken.has(p));
+    if(points.length<8 || points.length<hits.length*.7)continue;
+    const mean=fn=>points.reduce((sum,p)=>sum+fn(p),0)/points.length;
+    const t=mean(p=>p.i),variance=mean(p=>(p.i-t)**2);
+    const u=mean(p=>p.x*(p.i-t))/variance,v=mean(p=>p.y*(p.i-t))/variance;
+    const x=mean(p=>p.x)+u*(start-t),y=mean(p=>p.y)+v*(start-t);
+    if(result.some(([f,a,b,dx,dy])=>Math.hypot(x-a+dx*(f-start),y-b+dy*(f-start),25*(u-dx),25*(v-dy))<5))continue;
+    for(const p of points)taken.add(p);
+    result.push([start,x,y,u,v]);
+  }
+  return result;
+}
+
+// Fit one lateral acceleration per P1 bead. Evaluate whole trajectories
+// against blue cores, never snap individual positions to a nearby peak.
+function drift(no) {
+  const {frames}=sample(readFileSync(join(root,no+'.raw')));
+  const count=3*13*36, fit=new Uint16Array(count), best=new Float32Array(count).fill(4);
+  const trial=new Uint16Array(count), scores=new Float32Array(count);
+  for(let code=1;code<=81;code+=2){
+    trial.fill(code);
+    scores.fill(0);
+    for(let i=70;i<frames.length;i++){
+      const {buckets}=frames[i];
+      bugField(no,i/30,(id,x,y,u,v,h,key)=>{
+        if(id!==0||h<.5||x<0||x>=192||y<0||y>=224)return;
+        let dist=4;
+        for(let b=Math.max(0,(y-2)>>3);b<=Math.min(27,(y+2)>>3);b++){
+          for(let a=Math.max(0,(x-2)>>3);a<=Math.min(23,(x+2)>>3);a++){
+            for(const p of buckets[b*24+a]){
+              if(p.b>p.g+12 && p.g<190)dist=Math.min(dist,(p.x-x)**2+(p.y-y)**2);
+            }
+          }
+        }
+        scores[key]+=1-dist/4;
+      },trial);
+    }
+    for(let i=0;i<count;i++)if(scores[i]>best[i]){
+      best[i]=scores[i];fit[i]=code;
+    }
+  }
+  return fit;
+}
 const sq=x=>x*x;
 function geometry(geo,part,line,times) {
   let active=[];
@@ -74,6 +154,12 @@ for(const key of process.argv.slice(3)){
   }
   const anchors=read(key+'.emitter').flatMap(([frame,x,y])=>[frame,x,Math.max(0,y)]);
   const data=[9,no,part,n,start&65535,start>>>16,...ms,aperture.length,...aperture,anchors.length,...anchors];
+  if(no<=2 || (no>=7 && no<=10)){
+    const coefficients=no<=2?drift(no):fitSpray(sample(readFileSync(join(root,no+'.raw'))).frames,no)
+      .flatMap(([f,x,y,u,v])=>[f,Math.round(256*x),Math.round(256*y),32768+Math.round(4096*u),32768+Math.round(4096*v)]);
+    data[0]=10;
+    data.push(coefficients.length,...coefficients);
+  }
   for(const path of result.concat(geom))data.push(path.length,...path);
   if(data.some(x=>x<0||x>65535||!Number.isInteger(x)))throw Error('invalid measurements '+key);
   writeFileSync(join(outDir,key+'.bin'),new Uint16Array(data));

@@ -205,6 +205,7 @@ def measure(i):
     history=[[] for _ in range(n)]
     records=[[] for _ in range(n)]
     geometry=[[] for _ in range(n)]
+    coverage=[[] for _ in range(n)]
     controls,previous=[],None
     with av.open(str(i)+'.mp4') as container:
         s=container.streams.video[0]
@@ -218,6 +219,9 @@ def measure(i):
                 previous,points=storm.observe(image,previous,len(controls),controls[-1][0] if controls else 0)
                 controls.append(points)
             for j,m in enumerate(fields(image,n)):
+                if i<=4:
+                    # Bright area (including merged cores), away from the HUD.
+                    coverage[j].append([int((m[y:213,:,1]>160).sum()) for y in (15,56)])
                 if i==38:
                     prev=history[j][0] if history[j] else None
                     records[j].append(entombment(m,prev,frame.time-start))
@@ -228,6 +232,8 @@ def measure(i):
     assert len(times)>duration*29, (i,len(times))
     if i==65:storm.save(controls)
     for no,frames in enumerate(records,first):
+        if i<=4:
+            Path(str(no)+'.area').write_text(json.dumps(coverage[no-first]))
         Path(str(no)+'.geo').write_text(json.dumps(geometry[no-first],separators=(',',':')))
         with open(str(no)+'.raw','wb') as f:
             np.array([i,no,len(times),*times,*map(len,frames)],'<i4').tofile(f)

@@ -1,6 +1,7 @@
 // All distances here use the 192×224 analysis grid. Rendering scales to
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
 import { butterflyStorm } from './butterflyStorm.ts';
+import { bugField, wrigglePosition } from './wriggle.ts';
 export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number,bloom?:number)=>void;
 export const reach=[1.62,1.25,1.17,1.62,1.35,1.52,2.7,1.48,2.35,1.42,1.35,1.8,1.42,5.35,1.22,1.55];
 // Beam half-width on the measurement grid. The nozzle opens progressively.
@@ -168,7 +169,7 @@ function positionAt(path:number[][], time:number) {
 
 export function unpack(bytes:Uint16Array){
   const [version,no,part,n,low,high]=bytes;
-  if(version!==9 || !part || n<2)throw new Error('无效的弹道数据');
+  if((version!==9 && version!==10) || !part || n<2)throw new Error('无效的弹道数据');
   const start=(high*65536+low)/1e6;
   const ms=bytes.slice(6,6+n), period=(ms[n-1]+33.333)/1000;
   let offset=6+n;
@@ -176,6 +177,9 @@ export function unpack(bytes:Uint16Array){
   offset+=count;
   const size=bytes[offset++], centers=bytes.subarray(offset,offset+size);
   offset+=size;
+  const extra=version===10?bytes[offset++]:0;
+  const coefficients=bytes.subarray(offset,offset+extra);
+  offset+=extra;
   // Share one velocity at each knot. Limit each component at extrema, so
   // interpolation cannot overshoot a reversal or move a stationary bullet.
   // In contrast to easing each chord, a straight shot never slows at a knot.
@@ -293,6 +297,10 @@ export function unpack(bytes:Uint16Array){
   // The stable track index also lets the offline check follow the very
   // same bullet at adjacent display times, including in a dense crossing.
   function tracked(t:number,ink:Ink){field(t,ink);}
+  if(no<=13){
+    const stageOne=(t:number,ink:Ink)=>bugField(no,t,ink,coefficients);
+    return {no,part,start,period,ms,sight,visit:stageOne,emitter:(t:number)=>wrigglePosition(no,t),tracked:stageOne};
+  }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};
 }

@@ -1,81 +1,133 @@
 {
  "1": {
   "observed": 77352,
-  "rendered": 72707,
-  "matched": 69857,
-  "rms": 1.057
+  "rendered": 65585,
+  "matched": 48195,
+  "rms": 2.032,
+  "area": [
+   0.965,
+   0.975
+  ]
  },
  "2": {
   "observed": 103776,
-  "rendered": 98575,
-  "matched": 93729,
-  "rms": 1.119
+  "rendered": 87480,
+  "matched": 57615,
+  "rms": 2.165,
+  "area": [
+   0.916,
+   0.951
+  ]
  },
  "3": {
   "observed": 29010,
-  "rendered": 27130,
-  "matched": 25945,
-  "rms": 1.113
+  "rendered": 36885,
+  "matched": 18767,
+  "rms": 1.617,
+  "area": [
+   0.859,
+   0.895
+  ]
  },
  "4": {
   "observed": 44924,
-  "rendered": 41173,
-  "matched": 39230,
-  "rms": 1.142
+  "rendered": 48043,
+  "matched": 27786,
+  "rms": 1.859,
+  "area": [
+   0.951,
+   0.96
+  ]
  },
  "5": {
   "observed": 65500,
-  "rendered": 63508,
-  "matched": 60009,
-  "rms": 1.181
+  "rendered": 81034,
+  "matched": 44594,
+  "rms": 1.868,
+  "area": [
+   0.969,
+   0.976
+  ]
  },
  "6": {
   "observed": 102076,
-  "rendered": 99743,
-  "matched": 93159,
-  "rms": 1.231
+  "rendered": 158543,
+  "matched": 81496,
+  "rms": 2.037,
+  "area": [
+   0.988,
+   0.99
+  ]
  },
  "7": {
   "observed": 20936,
-  "rendered": 20253,
-  "matched": 19466,
-  "rms": 1.009
+  "rendered": 25284,
+  "matched": 17168,
+  "rms": 1.927,
+  "area": [
+   0.952,
+   0.939
+  ]
  },
  "8": {
   "observed": 50544,
-  "rendered": 43611,
-  "matched": 42211,
-  "rms": 0.937
+  "rendered": 49074,
+  "matched": 35398,
+  "rms": 1.559,
+  "area": [
+   0.919,
+   0.893
+  ]
  },
  "9": {
   "observed": 47047,
-  "rendered": 46388,
-  "matched": 44873,
-  "rms": 0.992
+  "rendered": 59528,
+  "matched": 41475,
+  "rms": 1.79,
+  "area": [
+   0.976,
+   0.946
+  ]
  },
  "10": {
   "observed": 75723,
-  "rendered": 75520,
-  "matched": 72042,
-  "rms": 1.024
+  "rendered": 108314,
+  "matched": 68315,
+  "rms": 1.704,
+  "area": [
+   0.961,
+   0.962
+  ]
  },
  "11": {
   "observed": 41343,
-  "rendered": 41522,
-  "matched": 39608,
-  "rms": 1.031
+  "rendered": 55564,
+  "matched": 37981,
+  "rms": 1.7,
+  "area": [
+   0.813,
+   0.798
+  ]
  },
  "12": {
   "observed": 48384,
-  "rendered": 48494,
-  "matched": 46313,
-  "rms": 1.044
+  "rendered": 69236,
+  "matched": 44491,
+  "rms": 1.954,
+  "area": [
+   0.942,
+   0.955
+  ]
  },
  "13": {
   "observed": 69800,
-  "rendered": 70335,
-  "matched": 65841,
-  "rms": 1.119
+  "rendered": 138930,
+  "matched": 66452,
+  "rms": 1.865,
+  "area": [
+   0.848,
+   0.827
+  ]
  },
  "14": {
   "observed": 33174,

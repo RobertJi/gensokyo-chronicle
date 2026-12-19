@@ -9,7 +9,7 @@ import { unpack } from '../../src/lib/th08/motion.ts';
 function checkKnots() {
   const ms=[0,33,67,100,133,167,200];
   const path=[60,0,80,80,2,92,87,3,96,90,4,101,87,6,113,80];
-  const c=unpack(Uint16Array.from([9,1,1,ms.length,0,0,...ms,0,0,path.length,...path]));
+  const c=unpack(Uint16Array.from([9,14,5,ms.length,0,0,...ms,0,0,path.length,...path]));
   const read=t=>{
     const points=[];
     c.visit(t,(_,x,y,u,v,a)=>points.push([x,y,u,v,a]));
@@ -31,28 +31,39 @@ checkKnots();
 
 // A low acceleration score says nothing about an ID that disappears in
 // the middle of the screen. Include both the sample and the extension.
-function checkStorm(c){
+function checkContinuity(c){
+  const storm=c.no===206;
   let previous=new Map(),steps=0;
   for(let i=0;i<=27.5*120;i++){
     const next=new Map();
     c.visit(i/120,(id,x,y,u,v,alpha,key,bloom)=>{
-      assert.ok(key>0 && !next.has(key),'Duplicate storm particle');
+      assert.ok(key>0 && key<32768 && !next.has(key),'Duplicate particle '+key+' on '+c.no);
+      assert.ok(alpha>=0 && alpha<=1 && Number.isFinite(x+y+u+v));
       next.set(key,{id,x,y,alpha,bloom});
     });
     for(const [key,p] of previous){
       if(p.x<5 || p.x>187 || p.y<5 || p.y>219)continue;
       const q=next.get(key);
-      assert.ok(q,'In-field loss at '+i+' for '+key);
-      assert.ok(Math.hypot(q.x-p.x,q.y-p.y)*2<2.7,'Position jump at '+i);
-      assert.ok(q.alpha>=p.alpha,'Fading in the field at '+i);
-      if(p.id===28)continue; // A white node may open into a butterfly.
-      assert.equal(q.id,p.id,'Changed wing colour');
-      assert.ok(q.bloom>=p.bloom,'Wings disappeared at '+i);
+      // Only P1 beads dissipate inside the field. They remain on the
+      // same trajectory for a five-frame fade after the blue phase.
+      const dissipating=c.no<=2 && p.id===0;
+      if(dissipating && !q && p.alpha<=.051)continue;
+      assert.ok(q,'In-field loss on '+c.no+' at '+i+' for '+key);
+      assert.ok(Math.hypot(q.x-p.x,q.y-p.y)*2<(storm?2.7:4),'Position jump at '+i);
+      assert.ok(q.alpha>=p.alpha-(dissipating ? .051 : 0),'Fading in the field at '+i);
+      if(p.id!==q.id){
+        assert.ok(p.id===28 || (c.no<=2 && p.id===1 && q.id===0));
+        assert.ok(q.bloom<=.11,'Abrupt opening');
+      }else if(p.bloom!==undefined){
+        assert.ok(q.bloom>=p.bloom,'Lost sprite at '+i);
+      }
+      if(storm && p.id===28)continue;
       steps++;
     }
     previous=next;
   }
-  assert.ok(steps>750000,'Incomplete butterfly coverage');
+  assert.ok(steps>(storm?750000:80000),'Incomplete coverage for '+c.no);
+  return steps;
 }
 
 function metrics() { return {frames:0,trips:0,energy:0,abrupt:0,distance:0,steps:0}; }
@@ -86,16 +97,19 @@ function inspect(c,capacity) {
 }
 const totals=[metrics(),metrics(),metrics()];
 const report=[];
+let stageSteps=0;
 for(let no=1;no<=222;no++){
   const file=readFileSync('public/danmaku/th08/'+no+'.bin');
   const b=new Uint16Array(file.buffer,file.byteOffset,file.length/2);
   const c=unpack(b.subarray(2+2*b[1]));
-  if(no===206)checkStorm(c);
+  if(no===206)checkContinuity(c);
+  if(no<=13)stageSteps+=checkContinuity(c);
   // Procedural keys are independent of the encoded byte offsets.
-  const stats=inspect(c,no===206?16384:b.length);
+  const stats=inspect(c,no<=13||no===206?32768:b.length);
   report.push(stats);
   for(let i=0;i<stats.length;i++)for(const k of Object.keys(stats[i]))totals[i][k]+=stats[i][k];
 }
+if(!process.argv.includes('--json'))console.log('Stage 1 continued in-field steps (120 Hz)',stageSteps);
 if(process.argv.includes('--json')) console.log(JSON.stringify(report));
 else for(const [i,m] of totals.entries()){
   console.log(['小玉','大玉','其他弹型'][i],m.trips,'steps',

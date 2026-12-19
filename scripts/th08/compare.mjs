@@ -10,6 +10,41 @@ import { stormAt,stormClock } from '../../src/lib/th08/butterflyStorm.ts';
 const root=process.argv[2];
 const result={};
 
+// A close pair may appear as one local maximum. Compare the area of the
+// union of the cores to an independent brightness count from measure.py.
+function compareArea(m){
+  const ref=JSON.parse(readFileSync(join(root,m.no+'.area')));
+  assert.equal(ref.length,m.ms.length);
+  const mask=new Uint8Array(192*224);
+  const model=ref.map((_,i)=>{
+    mask.fill(0);
+    let full=0,lower=0;
+    m.visit(m.ms[i]/1000,(id,x,y,u,v,alpha)=>{
+      if(alpha<=0||x<0||x>=192||y<0||y>=224)return;
+      const r=id===60?4:id===28?1:2;
+      for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){
+        if(a*a+b*b>r*r)continue;
+        const px=Math.floor(x)+a,py=Math.floor(y)+b;
+        if(px<0||px>=192||py<15||py>=213||mask[py*192+px])continue;
+        mask[py*192+px]=1;
+        full++;
+        if(py>=56)lower++;
+      }
+    });
+    return [full,lower];
+  });
+  return [0,1].map(k=>{
+    const mean=rows=>rows.reduce((s,r)=>s+r[k],0)/rows.length;
+    const x=mean(ref),y=mean(model);
+    let xx=0,xy=0,yy=0;
+    for(let i=0;i<ref.length;i++){
+      const a=ref[i][k]-x,b=model[i][k]-y;
+      xx+=a*a;xy+=a*b;yy+=b*b;
+    }
+    return +(xy/Math.sqrt(xx*yy)).toFixed(3);
+  });
+}
+
 // Compare the intact pattern with clearly visible cores in the original
 // single-panel capture. Measure the phase fit and the displayed (de-duplicated)
 // clock separately. Keep the ordinary all-peak statistics as well.
@@ -54,8 +89,8 @@ for(let no=1;no<=222;no++) {
   let observed=0,rendered=0,matched=0,squared=0;
   for(const [j,{pixels,buckets}] of source.frames.entries()){
     observed+=pixels.length;
-    m.tracked(m.ms[j]/1000,(id,x,y)=>{
-      if(id>=130||x<0||y<0||x>=192||y>=224)return;
+    m.tracked(m.ms[j]/1000,(id,x,y,u,v,alpha)=>{
+      if(id>=130||alpha<=0||x<0||y<0||x>=192||y>=224)return;
       rendered++;
       let nearest,dist=4;
       for(let b=Math.max(0,(y-2)>>3);b<=Math.min(27,(y+2)>>3);b++){
@@ -74,6 +109,7 @@ for(let no=1;no<=222;no++) {
     });
   }
   result[no]={observed,rendered,matched,rms:+Math.sqrt(squared/matched).toFixed(3)};
+  if(no<=13)result[no].area=compareArea(m);
   if(no===206)result[no].controls=compareStorm(m);
 }
 writeFileSync('scripts/th08/alignment.json',JSON.stringify(result,null,1)+'\n');
