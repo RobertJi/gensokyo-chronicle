@@ -94,7 +94,7 @@ export function beam(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
   const type=Math.floor(id/10),color=id===168?'#f8819f':colors[id%10];
   const len=Math.hypot(u,v);
   if(!len || alpha<=0)return;
-  const width=type===16?106*alpha:type===15?10:part===15?1.6+3.8*alpha:5.4;
+  const width=type===16?106*alpha:type===15?10:part===15||part===26?1.6+3.8*alpha:5.4;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));
   ctx.globalAlpha*=alpha;
   if(type===16) {

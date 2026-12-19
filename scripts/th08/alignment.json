@@ -722,279 +722,715 @@
  },
  "55": {
   "observed": 128562,
-  "rendered": 109104,
-  "matched": 95633,
-  "rms": 1.263
+  "rendered": 136071,
+  "matched": 25451,
+  "rms": 2.746,
+  "visible": {
+   "count": 125773,
+   "hits": 37435,
+   "early": 11058,
+   "late": 10355
+  }
  },
  "56": {
   "observed": 157602,
-  "rendered": 120663,
-  "matched": 106681,
-  "rms": 1.234
+  "rendered": 143322,
+  "matched": 26721,
+  "rms": 2.742,
+  "visible": {
+   "count": 155061,
+   "hits": 40258,
+   "early": 15943,
+   "late": 15273
+  }
  },
  "57": {
   "observed": 141832,
-  "rendered": 123272,
-  "matched": 107585,
-  "rms": 1.295
+  "rendered": 150255,
+  "matched": 22697,
+  "rms": 2.871,
+  "visible": {
+   "count": 139035,
+   "hits": 40741,
+   "early": 13995,
+   "late": 13600
+  }
  },
  "58": {
   "observed": 145792,
-  "rendered": 127961,
-  "matched": 112033,
-  "rms": 1.285
+  "rendered": 157563,
+  "matched": 22534,
+  "rms": 2.861,
+  "visible": {
+   "count": 143090,
+   "hits": 40472,
+   "early": 16580,
+   "late": 16120
+  }
  },
  "59": {
   "observed": 78484,
-  "rendered": 70375,
-  "matched": 64348,
-  "rms": 1.239
+  "rendered": 25549,
+  "matched": 13585,
+  "rms": 2.295,
+  "visible": {
+   "count": 76186,
+   "hits": 24376,
+   "early": 4342,
+   "late": 5529
+  }
  },
  "60": {
   "observed": 130225,
-  "rendered": 114782,
-  "matched": 104677,
-  "rms": 1.205
+  "rendered": 38722,
+  "matched": 16973,
+  "rms": 2.651,
+  "visible": {
+   "count": 127749,
+   "hits": 37162,
+   "early": 8801,
+   "late": 10384
+  }
  },
  "61": {
   "observed": 131075,
-  "rendered": 120479,
-  "matched": 109932,
-  "rms": 1.213
+  "rendered": 46463,
+  "matched": 18781,
+  "rms": 2.346,
+  "visible": {
+   "count": 128139,
+   "hits": 34438,
+   "early": 8562,
+   "late": 10860
+  }
  },
  "62": {
   "observed": 141096,
-  "rendered": 129613,
-  "matched": 118388,
-  "rms": 1.206
+  "rendered": 54865,
+  "matched": 22539,
+  "rms": 2.218,
+  "visible": {
+   "count": 137199,
+   "hits": 39233,
+   "early": 11226,
+   "late": 12799
+  }
  },
  "63": {
   "observed": 133385,
-  "rendered": 120192,
-  "matched": 109941,
-  "rms": 1.322
+  "rendered": 77622,
+  "matched": 30768,
+  "rms": 2.458,
+  "visible": {
+   "count": 130720,
+   "hits": 48498,
+   "early": 18269,
+   "late": 17862
+  }
  },
  "64": {
   "observed": 163621,
-  "rendered": 143950,
-  "matched": 133620,
-  "rms": 1.2
+  "rendered": 121083,
+  "matched": 55427,
+  "rms": 2.189,
+  "visible": {
+   "count": 160868,
+   "hits": 77886,
+   "early": 41585,
+   "late": 41472
+  }
  },
  "65": {
   "observed": 155821,
-  "rendered": 128413,
-  "matched": 118448,
-  "rms": 1.15
+  "rendered": 136319,
+  "matched": 52661,
+  "rms": 2.295,
+  "visible": {
+   "count": 152463,
+   "hits": 77544,
+   "early": 45588,
+   "late": 61330
+  }
  },
  "66": {
   "observed": 175136,
-  "rendered": 145689,
-  "matched": 133811,
-  "rms": 1.142
+  "rendered": 181938,
+  "matched": 54180,
+  "rms": 2.466,
+  "visible": {
+   "count": 171707,
+   "hits": 87536,
+   "early": 57374,
+   "late": 72639
+  }
  },
  "67": {
   "observed": 45892,
-  "rendered": 39528,
-  "matched": 36983,
-  "rms": 1.155
+  "rendered": 25807,
+  "matched": 9413,
+  "rms": 2.352,
+  "visible": {
+   "count": 44395,
+   "hits": 15572,
+   "early": 8908,
+   "late": 7781
+  }
  },
  "68": {
   "observed": 132069,
-  "rendered": 112617,
-  "matched": 102498,
-  "rms": 1.212
+  "rendered": 71433,
+  "matched": 22937,
+  "rms": 2.469,
+  "visible": {
+   "count": 128987,
+   "hits": 39397,
+   "early": 23774,
+   "late": 20640
+  }
  },
  "69": {
   "observed": 99987,
-  "rendered": 92972,
-  "matched": 84353,
-  "rms": 1.224
+  "rendered": 53677,
+  "matched": 17380,
+  "rms": 2.507,
+  "visible": {
+   "count": 97013,
+   "hits": 30782,
+   "early": 14879,
+   "late": 12980
+  }
  },
  "70": {
   "observed": 100143,
-  "rendered": 92049,
-  "matched": 83718,
-  "rms": 1.207
+  "rendered": 61236,
+  "matched": 18554,
+  "rms": 2.487,
+  "visible": {
+   "count": 96963,
+   "hits": 32739,
+   "early": 16069,
+   "late": 14236
+  }
  },
  "71": {
   "observed": 64121,
-  "rendered": 55109,
-  "matched": 49589,
-  "rms": 1.213
+  "rendered": 91378,
+  "matched": 38258,
+  "rms": 1.989,
+  "visible": {
+   "count": 63383,
+   "hits": 40232,
+   "early": 14361,
+   "late": 12903
+  }
  },
  "72": {
   "observed": 113781,
-  "rendered": 77799,
-  "matched": 70152,
-  "rms": 1.15
+  "rendered": 113530,
+  "matched": 41854,
+  "rms": 2.528,
+  "visible": {
+   "count": 112990,
+   "hits": 55024,
+   "early": 24116,
+   "late": 23473
+  }
  },
  "73": {
   "observed": 86905,
-  "rendered": 80002,
-  "matched": 71778,
-  "rms": 1.2
+  "rendered": 108956,
+  "matched": 29229,
+  "rms": 2.775,
+  "visible": {
+   "count": 85500,
+   "hits": 45288,
+   "early": 16023,
+   "late": 15303
+  }
  },
  "74": {
   "observed": 98882,
-  "rendered": 91787,
-  "matched": 82669,
-  "rms": 1.182
+  "rendered": 135344,
+  "matched": 41390,
+  "rms": 2.567,
+  "visible": {
+   "count": 97578,
+   "hits": 60545,
+   "early": 27375,
+   "late": 24390
+  }
  },
  "75": {
   "observed": 161806,
-  "rendered": 129927,
-  "matched": 120968,
-  "rms": 1.053
+  "rendered": 74194,
+  "matched": 14937,
+  "rms": 2.994,
+  "visible": {
+   "count": 158519,
+   "hits": 58808,
+   "early": 42676,
+   "late": 44748
+  }
  },
  "76": {
   "observed": 178495,
-  "rendered": 145028,
-  "matched": 136090,
-  "rms": 1.013
+  "rendered": 84687,
+  "matched": 17890,
+  "rms": 3.012,
+  "visible": {
+   "count": 173987,
+   "hits": 70074,
+   "early": 51868,
+   "late": 54803
+  }
  },
  "77": {
   "observed": 168452,
-  "rendered": 135143,
-  "matched": 126377,
-  "rms": 0.981
+  "rendered": 105476,
+  "matched": 15842,
+  "rms": 2.963,
+  "visible": {
+   "count": 164290,
+   "hits": 61987,
+   "early": 51424,
+   "late": 49905
+  }
  },
  "78": {
   "observed": 28324,
-  "rendered": 24544,
-  "matched": 23027,
-  "rms": 1.153
+  "rendered": 10023,
+  "matched": 5594,
+  "rms": 1.973,
+  "visible": {
+   "count": 27559,
+   "hits": 6470,
+   "early": 499,
+   "late": 578
+  }
  },
  "79": {
   "observed": 61150,
-  "rendered": 45407,
-  "matched": 43236,
-  "rms": 1.135
+  "rendered": 24498,
+  "matched": 15416,
+  "rms": 1.958,
+  "visible": {
+   "count": 60172,
+   "hits": 18141,
+   "early": 2375,
+   "late": 2596
+  }
  },
  "80": {
   "observed": 56728,
-  "rendered": 51319,
-  "matched": 49214,
-  "rms": 1.196
+  "rendered": 50018,
+  "matched": 31837,
+  "rms": 1.977,
+  "visible": {
+   "count": 55165,
+   "hits": 37122,
+   "early": 10815,
+   "late": 16814
+  }
  },
  "81": {
   "observed": 60820,
-  "rendered": 55404,
-  "matched": 53064,
-  "rms": 1.183
+  "rendered": 57534,
+  "matched": 36560,
+  "rms": 2.019,
+  "visible": {
+   "count": 59143,
+   "hits": 42531,
+   "early": 2410,
+   "late": 2589
+  }
  },
  "82": {
   "observed": 79903,
-  "rendered": 71275,
-  "matched": 69233,
-  "rms": 0.79
+  "rendered": 58320,
+  "matched": 32956,
+  "rms": 2.552,
+  "visible": {
+   "count": 77624,
+   "hits": 41623,
+   "early": 26309,
+   "late": 24601
+  }
  },
  "83": {
   "observed": 151338,
-  "rendered": 122230,
-  "matched": 118431,
-  "rms": 0.848
+  "rendered": 101697,
+  "matched": 58239,
+  "rms": 2.385,
+  "visible": {
+   "count": 147761,
+   "hits": 69053,
+   "early": 48113,
+   "late": 45830
+  }
  },
  "84": {
   "observed": 141100,
-  "rendered": 131723,
-  "matched": 127642,
-  "rms": 0.848
+  "rendered": 130474,
+  "matched": 67912,
+  "rms": 2.543,
+  "visible": {
+   "count": 136839,
+   "hits": 86244,
+   "early": 60590,
+   "late": 57979
+  }
  },
  "85": {
   "observed": 160201,
-  "rendered": 150527,
-  "matched": 145767,
-  "rms": 0.856
+  "rendered": 150494,
+  "matched": 85204,
+  "rms": 2.546,
+  "visible": {
+   "count": 156311,
+   "hits": 105641,
+   "early": 73032,
+   "late": 71639
+  }
  },
  "86": {
   "observed": 64017,
-  "rendered": 53550,
-  "matched": 48759,
-  "rms": 1.236
+  "rendered": 17094,
+  "matched": 5875,
+  "rms": 2.172,
+  "visible": {
+   "count": 63000,
+   "hits": 7294,
+   "early": 1995,
+   "late": 2496,
+   "lit": {
+    "hits": 33155,
+    "early": 5468,
+    "late": 4558
+   }
+  },
+  "ridges": {
+   "count": 1540,
+   "hits": 1317,
+   "early": 41,
+   "late": 0
+  }
  },
  "87": {
   "observed": 100337,
-  "rendered": 69992,
-  "matched": 64803,
-  "rms": 1.117
+  "rendered": 33601,
+  "matched": 10079,
+  "rms": 2.149,
+  "visible": {
+   "count": 98902,
+   "hits": 12742,
+   "early": 3132,
+   "late": 3909,
+   "lit": {
+    "hits": 37623,
+    "early": 9645,
+    "late": 8520
+   }
+  },
+  "ridges": {
+   "count": 1437,
+   "hits": 1215,
+   "early": 28,
+   "late": 0
+  }
  },
  "88": {
   "observed": 43501,
-  "rendered": 35952,
-  "matched": 33765,
-  "rms": 1.065
+  "rendered": 40396,
+  "matched": 5138,
+  "rms": 2.306,
+  "visible": {
+   "count": 42897,
+   "hits": 7497,
+   "early": 3444,
+   "late": 3155,
+   "lit": {
+    "hits": 8183,
+    "early": 3544,
+    "late": 3229
+   }
+  }
  },
  "89": {
   "observed": 46258,
-  "rendered": 38356,
-  "matched": 35857,
-  "rms": 1.087
+  "rendered": 50195,
+  "matched": 7572,
+  "rms": 2.336,
+  "visible": {
+   "count": 45544,
+   "hits": 10482,
+   "early": 3957,
+   "late": 4359,
+   "lit": {
+    "hits": 11194,
+    "early": 4060,
+    "late": 4426
+   }
+  }
  },
  "90": {
   "observed": 46736,
-  "rendered": 35491,
-  "matched": 33584,
-  "rms": 0.985
+  "rendered": 14111,
+  "matched": 3302,
+  "rms": 2.589,
+  "visible": {
+   "count": 44500,
+   "hits": 5467,
+   "early": 1725,
+   "late": 1015,
+   "lit": {
+    "hits": 11808,
+    "early": 8097,
+    "late": 7438
+   }
+  },
+  "beams": {
+   "record": 151313,
+   "lit": 155599,
+   "dice": 0.824,
+   "early": 0.705,
+   "late": 0.696
+  }
  },
  "91": {
   "observed": 107958,
-  "rendered": 83348,
-  "matched": 78106,
-  "rms": 1.025
+  "rendered": 37209,
+  "matched": 9849,
+  "rms": 2.603,
+  "visible": {
+   "count": 103552,
+   "hits": 15954,
+   "early": 5626,
+   "late": 5365,
+   "lit": {
+    "hits": 25109,
+    "early": 14743,
+    "late": 15627
+   }
+  },
+  "beams": {
+   "record": 174512,
+   "lit": 183811,
+   "dice": 0.738,
+   "early": 0.639,
+   "late": 0.622
+  }
  },
  "92": {
   "observed": 90968,
-  "rendered": 76595,
-  "matched": 71947,
-  "rms": 1.025
+  "rendered": 45165,
+  "matched": 10103,
+  "rms": 2.577,
+  "visible": {
+   "count": 87498,
+   "hits": 16634,
+   "early": 7008,
+   "late": 6439,
+   "lit": {
+    "hits": 28315,
+    "early": 18057,
+    "late": 19935
+   }
+  },
+  "beams": {
+   "record": 234145,
+   "lit": 252318,
+   "dice": 0.768,
+   "early": 0.666,
+   "late": 0.657
+  }
  },
  "93": {
   "observed": 101298,
-  "rendered": 86454,
-  "matched": 80855,
-  "rms": 1.05
+  "rendered": 52753,
+  "matched": 15495,
+  "rms": 2.47,
+  "visible": {
+   "count": 97627,
+   "hits": 23457,
+   "early": 8552,
+   "late": 8179,
+   "lit": {
+    "hits": 36126,
+    "early": 20739,
+    "late": 22561
+   }
+  },
+  "beams": {
+   "record": 232747,
+   "lit": 256582,
+   "dice": 0.744,
+   "early": 0.648,
+   "late": 0.637
+  }
  },
  "94": {
   "observed": 67076,
-  "rendered": 59267,
-  "matched": 56724,
-  "rms": 0.976
+  "rendered": 71034,
+  "matched": 22053,
+  "rms": 2.405,
+  "visible": {
+   "count": 65775,
+   "hits": 28941,
+   "early": 8542,
+   "late": 8715,
+   "lit": {
+    "hits": 41148,
+    "early": 14184,
+    "late": 11516
+   }
+  },
+  "ridges": {
+   "count": 673,
+   "hits": 575,
+   "early": 179,
+   "late": 104
+  }
  },
  "95": {
   "observed": 110466,
-  "rendered": 82020,
-  "matched": 79045,
-  "rms": 0.906
+  "rendered": 77413,
+  "matched": 26789,
+  "rms": 2.435,
+  "visible": {
+   "count": 108874,
+   "hits": 36324,
+   "early": 11910,
+   "late": 11593,
+   "lit": {
+    "hits": 48981,
+    "early": 18161,
+    "late": 15569
+   }
+  },
+  "ridges": {
+   "count": 710,
+   "hits": 619,
+   "early": 145,
+   "late": 112
+  }
  },
  "96": {
   "observed": 92405,
-  "rendered": 83526,
-  "matched": 79152,
-  "rms": 1.044
+  "rendered": 69623,
+  "matched": 30757,
+  "rms": 2.525,
+  "visible": {
+   "count": 90935,
+   "hits": 41702,
+   "early": 24595,
+   "late": 25086,
+   "lit": {
+    "hits": 63570,
+    "early": 35807,
+    "late": 32417
+   }
+  },
+  "ridges": {
+   "count": 1570,
+   "hits": 1036,
+   "early": 346,
+   "late": 246
+  }
  },
  "97": {
   "observed": 105569,
-  "rendered": 93953,
-  "matched": 88529,
-  "rms": 1.074
+  "rendered": 73094,
+  "matched": 36434,
+  "rms": 2.467,
+  "visible": {
+   "count": 103969,
+   "hits": 46155,
+   "early": 29659,
+   "late": 31574,
+   "lit": {
+    "hits": 74031,
+    "early": 43698,
+    "late": 41677
+   }
+  },
+  "ridges": {
+   "count": 2284,
+   "hits": 1306,
+   "early": 489,
+   "late": 309
+  }
  },
  "98": {
   "observed": 91918,
-  "rendered": 83185,
-  "matched": 77011,
-  "rms": 1.11
+  "rendered": 72355,
+  "matched": 11192,
+  "rms": 2.801,
+  "visible": {
+   "count": 87275,
+   "hits": 20491,
+   "early": 17258,
+   "late": 17724,
+   "lit": {
+    "hits": 38281,
+    "early": 34693,
+    "late": 35434
+   }
+  },
+  "beams": {
+   "record": 213331,
+   "lit": 274262,
+   "dice": 0.748,
+   "early": 0.547,
+   "late": 0.601
+  }
  },
  "99": {
   "observed": 102578,
-  "rendered": 93997,
-  "matched": 86460,
-  "rms": 1.12
+  "rendered": 76892,
+  "matched": 12250,
+  "rms": 2.809,
+  "visible": {
+   "count": 97466,
+   "hits": 22271,
+   "early": 18670,
+   "late": 18489,
+   "lit": {
+    "hits": 46769,
+    "early": 42201,
+    "late": 42201
+   }
+  },
+  "beams": {
+   "record": 222564,
+   "lit": 302148,
+   "dice": 0.729,
+   "early": 0.55,
+   "late": 0.559
+  }
  },
  "100": {
   "observed": 101662,
-  "rendered": 92688,
-  "matched": 85238,
-  "rms": 1.116
+  "rendered": 79570,
+  "matched": 12623,
+  "rms": 2.81,
+  "visible": {
+   "count": 95838,
+   "hits": 22544,
+   "early": 19513,
+   "late": 18824,
+   "lit": {
+    "hits": 42226,
+    "early": 37707,
+    "late": 36271
+   }
+  },
+  "beams": {
+   "record": 159327,
+   "lit": 225689,
+   "dice": 0.66,
+   "early": 0.51,
+   "late": 0.464
+  }
  },
  "101": {
   "observed": 88827,

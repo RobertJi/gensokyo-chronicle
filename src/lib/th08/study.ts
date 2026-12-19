@@ -7,6 +7,8 @@ import { beam, bullet, crest, colors } from './art.ts';
 import { nightFigure } from './figures.ts';
 import { playerStudy } from './player.ts';
 import { wriggleLights } from './wriggle.ts';
+import { reimuLights } from './reimu.ts';
+import { marisaLights } from './marisa.ts';
 import { keineLights } from './keine.ts';
 import { mystiaLights } from './mystia.ts';
 
@@ -72,23 +74,21 @@ function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
     ctx.save();
     ctx.shadowColor=ctx.strokeStyle=i===16?'#f9cce9':'#403def';
     ctx.shadowBlur=7;ctx.lineWidth=2.2;
-    for(const range of (i===16?[78,142]:[137,181])){
+    for(const range of (i===16?[68,m.no<57?140:172]:[136])){
       const r=Math.min(range,Math.max(0,(s-(i===16 ? .32 : .48))*122));
       if(!r)continue;
       ctx.beginPath();
       for(let edge=0;edge<4;edge++)for(let k=0;k<=72;k++){
         const a=edge*tau/4, x=k*r/36-r, y=-r+1.7*Math.sin(2.1*k+8*s+edge);
-        ctx.lineTo(192+x*Math.cos(a)-y*Math.sin(a),192+x*Math.sin(a)+y*Math.cos(a));
+        ctx.lineTo(192+x*Math.cos(a)-y*Math.sin(a),(i===16?208:224)+x*Math.sin(a)+y*Math.cos(a));
       }
       ctx.globalAlpha*=i===20 ? .67 : .84;ctx.closePath();ctx.stroke();
     }
     ctx.restore();
   }
-  if([22,25,27,50,54,55,71,79,80].includes(i)){
-    const cycle=Math.floor((s-(i===25 ? .91 : .82)+8.35)%8.35/1.19);
-    const flame=i===25 || i===27?['#7478fb','#fd4234','#4de253','#fff353','#fe7241','#4d46fd','#a186ff','#a186ff'][cycle]:
-      i===50?s<5?'#8071f6':s<11?'#2df870':'#ff334c':i>=55?'#ff394a':color;
-    const radius=i===25||i===27?83:i===50||i===80?69:52;
+  if([50,54,55,71,79,80].includes(i)){
+    const flame=i===50?s<5?'#8071f6':s<11?'#2df870':'#ff334c':i>=55?'#ff394a':color;
+    const radius=i===50||i===80?69:52;
     light(ctx,bx,by,radius+6*Math.sin(s*8.1),flame,i===55 ? .85 : .97);
   }
   if(i===67)light(ctx,192,114,117,'#aed8ff',clamp(1.4-Math.abs(s%5.87-4.3)*.83));
@@ -149,10 +149,12 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     const fade=clamp(1-after*2.3);
     ctx.save();ctx.globalAlpha=fade;
     if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
-    highlights(ctx,m,s,boss.x/1.125,boss.y/1.125);
+    highlights(ctx,m,m.no>=55&&m.no<=100?t:s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
     else if(m.no<=32)mystiaLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#d6ccff',a));
     else if(m.no<=54)keineLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#dcdcff',a));
+    else if(m.no<=77)reimuLights(m.no,t,(x,y,r,a,c)=>light(ctx,2*x,2*y,2*r,c??'#ffe2ee',a));
+    else if(m.no<=100)marisaLights(m.no,t,(x,y,r,a,c)=>light(ctx,2*x,2*y,2*r,c??'#ffefca',a));
     ctx.restore();
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=shots.length && replay?feathers(ctx,t,shots):1;
@@ -163,7 +165,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         ctx.beginPath();ctx.strokeStyle='#baeaff78';ctx.lineWidth=.85;
         m.visit(t,(id,x,y,u,v,alpha,_key,bloom)=>{
           if(id>=140)return;
-          const length=m.no>=14 && m.no<=54?6*alpha*(bloom??1):6;
+          const length=m.no>=14 && m.no<=100?6*alpha*(bloom??1):6;
           ctx.moveTo(x*2,y*2);ctx.lineTo(x*2-length*u,y*2-length*v);
         });
         ctx.stroke();

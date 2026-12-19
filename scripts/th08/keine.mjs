@@ -27,9 +27,9 @@ function nearest(frame,x,y,limit,live=false){
   return p;
 }
 
-function flights({frames,part,n}){
+export function flights({frames,part,n}){
   const shots=[];
-  const limit=part===11?2.3:3.2;
+  const limit=part===11?2.3:part===13?3.2:4.2;
   for(const [span,stride] of [[32,11],[17,6],[10,4]]){
     const candidates=[];
     for(let t=0;t+span<n;t+=stride){

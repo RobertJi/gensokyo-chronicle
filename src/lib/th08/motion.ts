@@ -3,12 +3,16 @@
 import { butterflyStorm } from './butterflyStorm.ts';
 import { bugField, wrigglePosition } from './wriggle.ts';
 import { keineField, keinePosition } from './keine.ts';
+import { marisaField, marisaPosition } from './marisa.ts';
+import { reimuField, reimuPosition } from './reimu.ts';
 import { mystiaField, mystiaPosition } from './mystia.ts';
 export type Ink=(id:number,x:number,y:number,dx:number,dy:number,alpha:number,track?:number,bloom?:number,seed?:number)=>void;
 export const reach=[1.62,1.25,1.17,1.62,1.35,1.52,2.7,1.48,2.35,1.42,1.35,1.8,1.42,5.35,1.22,1.55];
-// Beam half-width on the measurement grid. The nozzle opens progressively.
+// The wide beams share the same profile. Each preset uses the measured
+// half-width of a saturated sweep on the 192 × 224 grid.
+const beamRadii=[28,28,28,81,68,62,36,44,50,73];
 export function halfWidth(id:number,distance:number,alpha:number) {
-  const radius=id===169?73:id===168?50:28;
+  const radius=beamRadii[id-160]??28;
   const f=clamp(distance/93);
   return radius*alpha*Math.sqrt(f*(2-f));
 }
@@ -43,28 +47,6 @@ function layers(part:number,no:number,t:number,ink:Ink,emitter:(t:number)=>{x:nu
       }
     }
   }
-  if(part===25){
-    const burst=Math.floor((t+.4)/8.35), age=t-1.17-burst*8.35;
-    const alpha=rate(-.17,.86,age)*rate(4.95,4.24,age);
-    // Aim stays locked during the shot. The next one starts after the move.
-    const angle=burst%2?[.105,.47,.585,.706][no-90]:Math.PI/2;
-    const source=emitter(1.17+burst*8.35);
-    for(const delta of no>=92?[-.193,.193]:[0]){
-      if(age>-.78 && age<.6)for(const side of [-1,1]){
-        beam(148,source.x,source.y,angle+delta+side*.18,260,rate(-.78,-.24,age)*rate(.6,.11,age)*.52);
-      }
-      if(alpha)beam(168,source.x,source.y,angle+delta,295,alpha);
-    }
-  }
-  if(part===27){
-    // Final Spark pivots from the left. The three ranks turn at different times.
-    const second=t>=15, age=t-(second?16.43:[9.82,9.2,9.09][no-98]);
-    const alpha=rate(0,.93,age)*rate(4.26,3.45,age);
-    const u=rate(.44,3.74,age);
-    const theta=second?-.37+.97*u:Math.PI/2+.43-[.74,.98,.69][no-98]*u;
-    const source=emitter(second?17.25:10.2);
-    if(alpha)beam(169,source.x,source.y,theta,305,alpha);
-  }
   if(part===75){
     // Blazing Star travels across the top, alternating sides on each dash.
     const k=Math.floor(t/3.15), age=t-.94-3.15*k;
@@ -73,12 +55,6 @@ function layers(part:number,no:number,t:number,ink:Ink,emitter:(t:number)=>{x:nu
       const theta=k%2?1.78:1.32;
       const x=[95,35,113,82,123,34][k]??96;
       beam(169,x,-74,theta,Math.min(370,68+age*363),alpha);
-    }
-  }
-  if(part===24 && t>2.5){
-    for(let j=0;j<6;j++){
-      const a=tau*j/6-.32*(t-2.5),r=110+26*Math.cos(j+t);
-      beam(140+j,96+r*Math.cos(a),66+r*Math.sin(a),a+.73,126,rate(2.5,4,t));
     }
   }
   if(part===36){
@@ -216,7 +192,6 @@ export function unpack(bytes:Uint16Array){
     const value=(k:number)=>centers[i+k]*(1-f)+(centers[i+k+3]??0)*f;
     const x=size?value(1):96;
     let y=size?value(2):0;
-    if(part===27 && ft>258)y=ft<437?29:37;
     if(part===75)y=21;
     return {x,y:y||63};
   }
@@ -309,6 +284,14 @@ export function unpack(bytes:Uint16Array){
   if(no<=54){
     const stageThree=(t:number,ink:Ink)=>keineField(no,t,coefficients,ink);
     return {no,part,start,period,ms,sight,visit:stageThree,emitter:(t:number)=>keinePosition(no,t),tracked:stageThree};
+  }
+  if(no<=77){
+    const shrine=(t:number,ink:Ink)=>reimuField(no,t,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:shrine,emitter:(t:number)=>reimuPosition(no,t),tracked:shrine};
+  }
+  if(no<=100){
+    const stars=(t:number,ink:Ink)=>marisaField(no,t,coefficients,ink);
+    return {no,part,start,period,ms,sight,visit:stars,emitter:(t:number)=>marisaPosition(no,t),tracked:stars};
   }
   if(no===206)return {no,part,start,period,ms,sight,visit:butterflyStorm,emitter,tracked:butterflyStorm};
   return {no,part,start,period,ms,sight,visit,emitter,tracked};

@@ -116,6 +116,30 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
       assert.ok((r.hits-Math.max(r.early,r.late))/r.count>=(part===14 ? .13 : .53),key);
       assert.ok(lit.hits/count>=.74 && (lit.hits-Math.max(lit.early,lit.late))/count>=.24,key);
     }
+  }else if(no<=100){
+    // A gate, a parked seal, and a saturated beam generate very
+    // different numbers of peaks. Compare the 4 px one-to-one fit
+    // and the improvement over both time-shifted controls separately.
+    const [recall,precision,error,coverage,gain]=[
+      [.14,.13,3,.24,.14], [.12,.38,2.8,.25,.17], [.22,.28,2.6,.35,.075],
+      [.16,.28,2.7,.29,.11], [.32,.25,2.9,.47,.25], [.08,.14,3.1,.35,.055],
+      [.18,.54,2.2,.22,.19], [.36,.50,2.7,.44,.12], [.08,.11,2.5,.10,.065],
+      [.06,.20,2.8,.11,.07], [.23,.29,2.7,.32,.12], [.10,.13,3,.20,.02]
+    ][part-16];
+    const {count,hits,early,late}=measured.visible;
+    assert.ok(measured.matched/measured.observed>=recall && measured.matched/measured.rendered>=precision && measured.rms<error,key);
+    assert.ok(count>25000 && hits/count>=coverage && (hits-Math.max(early,late))/count>=gain,key);
+    if(no===86 || no===87 || part===26){
+      // In P24 H/L the emitters are almost entirely outside the field.
+      const r=measured.ridges;
+      assert.ok(r.count>600 && r.hits/r.count>=(part===24 ? .82 : .55),key);
+      assert.ok((r.hits-Math.max(r.early,r.late))/r.count>(part===24 ? .79 : .33),key);
+    }
+    if(part===25 || part===27){
+      const b=measured.beams;
+      assert.ok(b.record>150000 && b.dice>=(part===25 ? .72 : .64),key);
+      assert.ok(b.dice-Math.max(b.early,b.late)>(part===25 ? .08 : .13),key);
+    }
   }else if(no===206){
     // Analytic arcs persist behind overlapping sprites. The count of visible
     // peaks is not an upper bound on bullets. Verify the inverse mapping
@@ -144,6 +168,15 @@ const low=report.filter(r=>{
   if(r.no>=22 && r.no<=32)return false;
   // Triangles, dense overlaps and bright ridges all skew counts of
   // individual points. Also require the aligned vs shifted tests above.
+  if(r.no>=55 && r.no<=100){
+    // Broad light and background highlights dominate the raw count
+    // in P24–27. Beam overlap and phase are checked independently.
+    const [full,bottom]=[
+      [.84,.86],[.29,.37],[.50,.55],[.81,.83],[.85,.87],[.79,.71],
+      [.44,.42],[.82,.81],[.30,.31],[.37,.20],[.54,.47],[.34,.18]
+    ][r.part-16];
+    return !(r.full>=full && r.lower>=bottom);
+  }
   if(r.no>=33 && r.no<=54){
     const [full,bottom]=[
       r.no===33?[.47,.53]:[.74,.77],

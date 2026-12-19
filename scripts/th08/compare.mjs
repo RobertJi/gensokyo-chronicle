@@ -5,7 +5,7 @@ import { readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { sample } from './observations.mjs';
-import { unpack } from '../../src/lib/th08/motion.ts';
+import { unpack,halfWidth } from '../../src/lib/th08/motion.ts';
 import { stormAt,stormClock } from '../../src/lib/th08/butterflyStorm.ts';
 const root=process.argv[2];
 const result={};
@@ -89,7 +89,7 @@ function compareVisible(m,source){
   const cores=m.no>=22 && m.no<=32?JSON.parse(readFileSync(join(root,m.no+'.exposed'))):null;
   if(cores)assert.equal(cores.length,frames.length);
   let seen=0,found=0;
-  const lit=m.part===14 || m.part===15?{hits:0,early:0,late:0}:null;
+  const lit=[14,15,24,25,26,27].includes(m.part)?{hits:0,early:0,late:0}:null;
   let count=0,hits=0,early=0,late=0;
   function covered(points){
     let n=0;
@@ -128,6 +128,15 @@ function compareVisible(m,source){
       m.visit(m.ms[i]/1000,(id,x,y,u,v,alpha)=>{
         if(id<140||alpha<.4)return;
         const len=Math.hypot(u,v);
+        if(id>=160){
+          // A saturated fan has area, not a ridge. Test each cell
+          // against the same opening profile as the renderer.
+          for(let b=17;b<210;b++)for(let a=0;a<192;a++){
+            const dx=a+.5-x,dy=b+.5-y,d=(u*dx+v*dy)/len;
+            if(d>=0 && d<=len && Math.abs(v*dx-u*dy)<=len*halfWidth(id,d,alpha))stamp[b*192+a]=1;
+          }
+          return;
+        }
         for(let d=0;d<=len;d++){
           const cx=x+d*u/len,cy=y+d*v/len;
           if(cx< -3||cy< -3||cx>=195||cy>=227)continue;
@@ -182,6 +191,36 @@ function compareRidges(m){
   return {count,hits,early,late};
 }
 
+// Dice overlap of the projected beam bodies with white areas in
+// the original panels. The two controls shift only the recording.
+function compareBeams(m){
+  const frames=m.ms.length,size=48*56;
+  const mask=readFileSync(join(root,m.no+'.mask'));
+  assert.equal(mask.length,frames*size);
+  const record=mask.reduce((sum,v)=>sum+v,0);
+  const model=new Uint8Array(size);
+  let lit=0,hits=0,early=0,late=0;
+  for(let i=0;i<frames;i++){
+    model.fill(0);
+    m.visit(m.ms[i]/1000,(id,x,y,u,v,alpha)=>{
+      if(id<160 || alpha<.4)return;
+      const len=Math.hypot(u,v);
+      for(let j=0;j<size;j++){
+        const dx=4*(j%48)+2-x,dy=4*Math.floor(j/48)+2-y,d=(u*dx+v*dy)/len;
+        if(d>=0 && d<=len && Math.abs(v*dx-u*dy)<=len*halfWidth(id,d,alpha))model[j]=1;
+      }
+    });
+    for(let j=0;j<size;j++)if(model[j]){
+      lit++;
+      hits+=mask[i*size+j];
+      early+=mask[(i+frames-21)%frames*size+j];
+      late+=mask[(i+21)%frames*size+j];
+    }
+  }
+  const dice=q=>+(2*q/(record+lit)).toFixed(3);
+  return {record,lit,dice:dice(hits),early:dice(early),late:dice(late)};
+}
+
 for(let no=1;no<=222;no++) {
   const source=sample(readFileSync(join(root,no+'.raw')));
   const data=readFileSync('public/danmaku/th08/'+no+'.bin');
@@ -213,8 +252,9 @@ for(let no=1;no<=222;no++) {
   }
   result[no]={observed,rendered,matched,rms:+Math.sqrt(squared/matched).toFixed(3)};
   if(no<=13)result[no].area=compareArea(m);
-  if(no>=14 && no<=54)result[no].visible=compareVisible(m,source);
-  if(no>=48 && no<=54)result[no].ridges=compareRidges(m);
+  if(no>=14 && no<=100)result[no].visible=compareVisible(m,source);
+  if(no>=48 && no<=54 || no===86 || no===87 || m.part===26)result[no].ridges=compareRidges(m);
+  if(m.part===25 || m.part===27)result[no].beams=compareBeams(m);
   if(no===206)result[no].controls=compareStorm(m);
 }
 writeFileSync('scripts/th08/alignment.json',JSON.stringify(result,null,1)+'\n');

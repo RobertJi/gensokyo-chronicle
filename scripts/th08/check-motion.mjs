@@ -9,7 +9,7 @@ import { unpack } from '../../src/lib/th08/motion.ts';
 function checkKnots() {
   const ms=[0,33,67,100,133,167,200];
   const path=[60,0,80,80,2,92,87,3,96,90,4,101,87,6,113,80];
-  const c=unpack(Uint16Array.from([9,55,16,ms.length,0,0,...ms,0,0,path.length,...path]));
+  const c=unpack(Uint16Array.from([9,101,28,ms.length,0,0,...ms,0,0,path.length,...path]));
   const read=t=>{
     const points=[];
     c.visit(t,(_,x,y,u,v,a)=>points.push([x,y,u,v,a]));
@@ -44,7 +44,7 @@ function checkContinuity(c){
     c.visit(i/120,(id,x,y,u,v,alpha,key,bloom,seed)=>{
       assert.ok(key>0 && key<32768 && !next.has(key),'Duplicate particle '+key+' on '+c.no);
       assert.ok(alpha>=0 && alpha<=1 && Number.isFinite(x+y+u+v));
-      if(c.no>=14 && c.no<=54 && i && !previous.has(key) && x>5 && x<187 && y>5 && y<219){
+      if(c.no>=14 && c.no<=100 && i && !previous.has(key) && x>5 && x<187 && y>5 && y<219){
         assert.ok(alpha<=.11,'Appeared fully formed on '+c.no+' at '+i+' for '+key);
       }
       next.set(key,{id,x,y,u,v,alpha,bloom,seed});
@@ -57,25 +57,29 @@ function checkContinuity(c){
         }else{
           assert.ok(p.id===q.id && Math.abs(q.alpha-p.alpha)<=.051);
           assert.ok(Math.hypot(q.x-p.x,q.y-p.y)<.65);
-          assert.ok(Math.hypot(q.x+q.u-p.x-p.u,q.y+q.v-p.y-p.v)<.65);
+          assert.ok(Math.hypot(q.x+q.u-p.x-p.u,q.y+q.v-p.y-p.v)<(c.part===27?1.6:.65));
         }
         continue;
       }
       if(p.x<5 || p.x>187 || p.y<5 || p.y>219)continue;
       const q=next.get(key);
-      // Only P1 beads dissipate inside the field. They remain on the
-      // same trajectory for a five-frame fade after the blue phase.
+      // At a square gate wait for both ends of the crossing to dim.
+      const gate=c.part===16 && Math.max(Math.abs(p.x-96),Math.abs(p.y-104))>=28 ||
+        c.part===20 && Math.max(Math.abs(p.x-96),Math.abs(p.y-112))>=61;
+      if(gate && !q && p.alpha<=.084)continue;
       const dissipating=c.no<=2 && p.id===0;
       if(dissipating && !q && p.alpha<=.051)continue;
       assert.ok(q,'In-field loss on '+c.no+' at '+i+' for '+key);
       assert.ok(Math.hypot(q.x-p.x,q.y-p.y)*2<(storm?2.7:4),'Position jump at '+i);
-      assert.ok(q.alpha>=p.alpha-(dissipating ? .051 : 0),'Fading in the field at '+i);
+      assert.ok(q.alpha>=p.alpha-(gate ? .084 : dissipating ? .051 : 0),'Fading in the field at '+i);
       if(p.id!==q.id){
         const opening=c.no>=18 && c.no<=29 && q.seed===p.id && q.id>=40 && q.id<50;
-        assert.ok(opening || p.id===28 || (c.no<=2 && p.id===1 && q.id===0));
+        const rest=c.part===19 && p.id===58 && q.id===55 && p.bloom<.04 && q.seed===8;
+        assert.ok(rest || opening || p.id===28 || (c.no<=2 && p.id===1 && q.id===0));
         assert.ok(q.bloom<=.11,'Abrupt opening');
       }else if(p.bloom!==undefined){
-        assert.ok(q.bloom>=p.bloom,'Lost sprite at '+i);
+        if(c.part===19 && p.seed===8)assert.ok(Math.abs(q.bloom-p.bloom)<=.032 && q.seed===8,'Lost white core at '+i);
+        else assert.ok(q.bloom>=p.bloom,'Lost sprite at '+i);
       }
       if(storm && p.id===28)continue;
       steps++;
@@ -117,7 +121,7 @@ function inspect(c,capacity) {
 }
 const totals=[metrics(),metrics(),metrics()];
 const report=[];
-let stageSteps=0,secondSteps=0,thirdSteps=0;
+let stageSteps=0,secondSteps=0,thirdSteps=0,fourthSteps=0;
 for(let no=1;no<=222;no++){
   const file=readFileSync('public/danmaku/th08/'+no+'.bin');
   const b=new Uint16Array(file.buffer,file.byteOffset,file.length/2);
@@ -126,15 +130,17 @@ for(let no=1;no<=222;no++){
   if(no<=13)stageSteps+=checkContinuity(c);
   if(no>=14 && no<=32)secondSteps+=checkContinuity(c);
   if(no>=33 && no<=54)thirdSteps+=checkContinuity(c);
+  if(no>=55 && no<=100)fourthSteps+=checkContinuity(c);
   // Procedural keys are independent of the encoded byte offsets.
-  const stats=inspect(c,no<=54||no===206?32768:b.length);
-  if(no>=14 && no<=54)for(const m of stats)assert.equal(m.abrupt,0,'Speed spike on '+no);
+  const stats=inspect(c,no<=100||no===206?32768:b.length);
+  if(no>=14 && no<=100)for(const m of stats)assert.equal(m.abrupt,0,'Speed spike on '+no);
   report.push(stats);
   for(let i=0;i<stats.length;i++)for(const k of Object.keys(stats[i]))totals[i][k]+=stats[i][k];
 }
 if(!process.argv.includes('--json'))console.log('Stage 1 continued in-field steps (120 Hz)',stageSteps);
 if(!process.argv.includes('--json'))console.log('Stage 2 continued in-field steps (120 Hz)',secondSteps);
 if(!process.argv.includes('--json'))console.log('Stage 3 continued in-field steps (120 Hz)',thirdSteps);
+if(!process.argv.includes('--json'))console.log('Stage 4 continued in-field steps (120 Hz)',fourthSteps);
 if(process.argv.includes('--json')) console.log(JSON.stringify(report));
 else for(const [i,m] of totals.entries()){
   console.log(['小玉','大玉','其他弹型'][i],m.trips,'steps',
