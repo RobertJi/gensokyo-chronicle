@@ -209,10 +209,10 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=a;
     ctx.drawImage(tile,-30,-30,60,60);ctx.restore();return;
   }
-  if(id===203||id===204||id===205||id===239){
+  if(id===203||id===204||id===205||id===239||id===254){
     const tile=stamp(id,p=>{
       const g=p.createRadialGradient(0,0,0,0,0,9);
-      const color=id===239?'#89d4d7':id!==205?'#f8df44':'#ff435b';
+      const color=id===254?'#657adb':id===239?'#89d4d7':id!==205?'#f8df44':'#ff435b';
       g.addColorStop(.3,color+'9a');g.addColorStop(1,color+'00');
       p.fillStyle=g;p.fillRect(-9,-9,18,18);
       const wing=new Path2D('M6 0 L-3.9 -4.1 L-2.2 0 L-3.9 4.1Z');
@@ -222,10 +222,10 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=a;
     const trail=stamp(id+400,p=>{
       const g=p.createLinearGradient(-22,0,0,0);
-      g.addColorStop(0,'#ffffdf00');g.addColorStop(1,id===239?'#93eaff83':id!==205?'#fffbcaa3':'#ff9284b7');
+      g.addColorStop(0,'#ffffdf00');g.addColorStop(1,id===254?'#9385ff8c':id===239?'#93eaff83':id!==205?'#fffbcaa3':'#ff9284b7');
       p.fillStyle=g;p.fillRect(-22,-1.2,22,2.4);
     });
-    ctx.save();ctx.scale(id===204?.65:Math.hypot(u,v)+.1,id===204?.72:1);ctx.drawImage(trail,-30,-30,60,60);ctx.restore();
+    ctx.save();ctx.scale(id===254?Math.min(2.25,.64*Math.hypot(u,v)):id===204?.65:Math.hypot(u,v)+.1,id===204?.72:1);ctx.drawImage(trail,-30,-30,60,60);ctx.restore();
     ctx.drawImage(tile,-30,-30,60,60);ctx.restore();return;
   }
   if(id===200){
@@ -306,6 +306,7 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
       p.fillStyle=g;p.fillRect(-21,-21,42,42);
     });
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u)+.125*Math.sin(t*9+key));
+    if(no===107)ctx.scale(.87,.87);
     ctx.globalAlpha*=a;ctx.drawImage(tile,-30,-30,60,60);ctx.restore();return;
   }
   if(id===223&&a<1&&t>3){
@@ -438,6 +439,15 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
       ctx.fillStyle=g;ctx.fill();
     }
     ctx.restore();return;
+  }
+  if(id===255){
+    const tile=stamp(id+u,p=>{
+      const g=p.createRadialGradient(0,0,0,0,0,15);
+      g.addColorStop(0,'white');g.addColorStop(.71,'#fffafc');
+      g.addColorStop(.82,u?'#5f8afe':'#be4450');g.addColorStop(.91,'#230823');g.addColorStop(1,'#1b022400');
+      p.fillStyle=g;p.fillRect(-16,-16,32,32);
+    });
+    ctx.save();ctx.globalAlpha*=a;ctx.drawImage(tile,x-30,y-30,60,60);ctx.restore();return;
   }
   if(id===202){
     const tile=stamp(202,p=>{

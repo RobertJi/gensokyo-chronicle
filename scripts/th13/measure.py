@@ -295,6 +295,17 @@ def align(folder,n):
    from souls import souls
    real.append(souls(im)[:,:2])
    continue
+  if n==107:
+   from flames import fire
+   real.append(fire(im)[:,:2])
+   continue
+  if n==108:
+   from skyfish import air
+   real.append(air(im))
+   continue
+  if n==109:
+   real.append(disk(im))
+   continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
  score=np.zeros(3)

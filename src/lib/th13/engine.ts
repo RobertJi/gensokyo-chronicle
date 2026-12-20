@@ -1,3 +1,4 @@
+import {nue,nueAt} from './nue.ts';
 import {miko,mikoAt} from './miko.ts';
 import {futo,futoAt} from './futo.ts';
 import {tojiko,tojikoAt} from './tojiko.ts';
@@ -19,6 +20,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=62||no===124)return tojikoAt(no,f,data);
     if(no<=78||no===125)return futoAt(no,f,data);
     if(no<=106||no===126)return mikoAt(no,f,data);
+    if(no<=109)return nueAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -31,6 +33,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=62||no===124)return tojiko(no,f,ink,data);
     if(no<=78||no===125)return futo(no,f,ink,data);
     if(no<=106||no===126)return miko(no,f,ink,data);
+    if(no<=109)return nue(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

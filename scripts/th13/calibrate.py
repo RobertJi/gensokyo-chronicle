@@ -112,6 +112,9 @@ cuts={
  104:('BV1us411P7sY.57',129,486,239),
  105:('BV1ds411s7YH.2',57,614,217),
  106:('BV1dM4y1u7HG',81,586,230),
+ 107:('BV1dM4y1u7HG',102,438,147),
+ 108:('BV1dM4y1u7HG',115,456,224),
+ 109:('BV1dM4y1u7HG',136,427,142),
  120:('BV1tS411w7NY',154,478,341),
  121:('BV1tS411w7NY',106,436,266),
  122:('BV1tS411w7NY',137,304,101),
@@ -181,6 +184,15 @@ def calibrate(folder,n):
  if 103<=n<=106:
   import souls
   fit=souls.calibrate(n,field,np.load(folder/f'field{n}.npy',mmap_mode='r'))
+ if n==107:
+  import wisp
+  fit=wisp.calibrate(n,field)
+ if n==108:
+  import skyfish
+  fit=skyfish.calibrate(n,field)
+ if n==109:
+  import jewels
+  fit=jewels.calibrate(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)
