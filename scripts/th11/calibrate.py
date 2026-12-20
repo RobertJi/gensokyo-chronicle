@@ -212,6 +212,9 @@ def calibrate(folder,n):
  elif n<=165:
   import shrine
   fit=shrine.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
+ elif n<=169:
+  import mind
+  fit=mind.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
  if n>=163:video='BV18b4y1Z7HZ';part=1
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))

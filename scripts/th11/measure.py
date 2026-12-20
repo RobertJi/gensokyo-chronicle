@@ -94,6 +94,20 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if n in (168,169):
+   p=disk(im)
+   real.append(p[(p[:,1]>14)&(p[:,1]<218)])
+   continue
+  if n in (166,167):
+   p=disk(im)
+   if n==166:
+    points=peaks(n,im)
+    x,y,b,g,r,v,w,_,d=points.T
+    small=points[(d>68)&(w>180)&(r-b>14)&(r>170),:2]
+    y,x=np.where((im[:,:,0]>205)&(im[:,:,1]>181)&(im[:,:,2]>149))
+    p=np.vstack([p,small,np.c_[x[::18]+.5,y[::18]+.5]])
+   real.append(p[(p[:,1]>16)&(p[:,1]<219)])
+   continue
   if 159<=n<=162:
    from sun import gravityP
    p=gravityP(im)
