@@ -37,6 +37,10 @@ def kind(n,t,p):
   if min(g,b)-r>4 and g>118:return 12
   return -1
  if n<=10:return (17 if b>r else 15) if r-g>8 and r>138 else -1
+ if n<=14:return 62 if g>r+2 and g>b+2 and m>171 else -1
+ if n<=18:return 16 if m>146 and r-g>5 and d>41 else -1
+ if n<=22:return 28 if w>128 and d>63 and m>149 else -1
+ if n<=26:return 119 if m>165 and w>145 and b>170 and b-r>8 and b-g>3 else -1
  return -1
 
 def read(folder,n):
@@ -54,8 +58,9 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
-  if n<=2:
-   centers=disk(im)
+  if n<=2 or 11<=n<=14:
+   from bridge import trail
+   centers=disk(im) if n<=2 else trail(im)
    real.append(centers[(centers[:,1]>12)&(centers[:,1]<218)])
    continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and

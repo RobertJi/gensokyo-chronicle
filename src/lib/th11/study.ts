@@ -1,7 +1,7 @@
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {mark} from './art.ts';
+import {mark,bridgeLight} from './art.ts';
 import {earthFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -51,7 +51,8 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
   const path=Array.from({length:count},(_,i)=>[i/hz,raw[4+2*i]*.5625,raw[5+2*i]*.5625]);
   const offset=4+2*count;
   const stamps=raw.subarray(offset,offset+n);
-  const m=field(no,raw.subarray(offset+n));
+  const data=raw.subarray(offset+n);
+  const m=field(no,data);
   const c=timeline(id,rank,path);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
@@ -72,6 +73,7 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
     const fade=clamp(1-after*2.3);
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
+      if(no>=11&&no<=26)bridgeLight(ctx,no,t*30,data,boss.x/2.25,boss.y/2.25);
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
         m.visit(t,(id,x,y,u,v,a)=>{
@@ -85,6 +87,10 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
     ctx.scale(1/1.125,1/1.125);
     if(!c.survival&&after<.25){
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
+      if(no>=19&&no<=22){
+        ctx.save();ctx.translate(432-boss.x,boss.y);
+        ctx.globalAlpha*=.86;earthFigure(ctx,owner,t+.36,poster);ctx.restore();
+      }
       ctx.translate(boss.x,boss.y);earthFigure(ctx,owner,t,poster);ctx.restore();
     }
     if(replay){

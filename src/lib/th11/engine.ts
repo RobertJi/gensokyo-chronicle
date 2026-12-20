@@ -1,3 +1,4 @@
+import {bridge,bridgeAt} from './bridge.ts';
 import type {Ink} from '../th12/field.ts';
 import {cave,caveAt} from './cave.ts';
 
@@ -5,12 +6,18 @@ export function field(no:number,data:Uint16Array){
   function emitter(time:number){
     const f=time*30;
     if(no<=10)return caveAt(no,f);
+    if(no<=26)return bridgeAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
     const f=time*30;
     if(no<=10)return cave(no,f,ink,data);
+    if(no<=26)return bridge(no,f,ink,data);
     throw Error('No pattern '+no);
   }
-  return {no,emitter,visit,sight:()=>null};
+  function sight(time:number){
+    if(no>=19&&no<=22)return {x:emitter(time).x,y:187+8*Math.sin(1.1*time)};
+    return null;
+  }
+  return {no,emitter,visit,sight};
 }
