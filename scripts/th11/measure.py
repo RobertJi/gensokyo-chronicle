@@ -68,6 +68,11 @@ def kind(n,t,p):
  if n<=134:return 18 if min(r,b)>111 and m>151 and w>112 and y>17 else -1
  if n<=138:return 1 if m>172 and w>150 and d>42 and y>16 else -1
  if n<=142:return 5 if m>160 and w>131 and d>30 and y>16 else -1
+ if n<=146:return 0 if b>168 and w>144 and b>r+6 else -1
+ if n<=150:return 0 if b>192 and w>177 and d>32 and y>17 else -1
+ if n<=154:return 3 if w>174 and d>29 else -1
+ if n<=158:return 5 if w>164 and r>180 and d>28 else -1
+ if n<=162:return 5 if r>160 and r>g+17 and w>114 else -1
  return -1
 
 def read(folder,n):
@@ -85,6 +90,16 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if 147<=n<=150:
+   from sun import specks
+   p=specks(n,im)
+   real.append(p[(p[:,1]>17)&(p[:,1]<218)])
+   continue
+  if 143<=n<=146:
+   from sun import beads
+   p=beads(n,im)
+   real.append(p[(p[:,1]>17)&(p[:,1]<218)])
+   continue
   if 135<=n<=138:
    from flame import ball
    dots=np.array([p[:2]for p in peaks(n,im)if kind(n,i,p)>=0 and max(p[2],p[4])>min(p[2],p[4])+20]).reshape(-1,2)

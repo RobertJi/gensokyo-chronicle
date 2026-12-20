@@ -261,3 +261,20 @@
 | 140 | Normal | [BV1HYp16oErZ · P36](https://www.bilibili.com/video/BV1HYp16oErZ/?p=36&t=4) | 4.800 | 680 | 56.6% | 18.8% |
 | 141 | Hard | [BV1HYp16oErZ · P36](https://www.bilibili.com/video/BV1HYp16oErZ/?p=36&t=4) | 4.800 | 680 | 67.0% | 24.5% |
 | 142 | Lunatic | [BV1HYp16oErZ · P36](https://www.bilibili.com/video/BV1HYp16oErZ/?p=36&t=4) | 4.800 | 680 | 69.0% | 30.2% |
+
+### 六面 · 核热与耀斑
+
+- 143–146 用外缘沿径向的响应估计恒星的出射角、初速与第二波。小玉从连续可见的直线段反推发射时间，密集涡心有漏检。
+- 147–150 将不同尺寸的圆弧按落速叠加定位，在每条下落轨迹附近搜索蓝弹放射角和起点。四档按 12、16、17、19 路计算，强光内的弹数与相位含推断。复看后修正屏幕下方的收缩曲线，蓝弹缩小并改用滤色。
+- 这两组的覆盖主要衡量小玉，不衡量整片过曝区。恒星的视觉范围与路线避让半径分别计算。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 143 | Easy | [BV1HYp16oErZ · P37](https://www.bilibili.com/video/BV1HYp16oErZ/?p=37&t=5) | 5.867 | 735 | 82.0% | 17.2% |
+| 144 | Normal | [BV1HYp16oErZ · P37](https://www.bilibili.com/video/BV1HYp16oErZ/?p=37&t=5) | 5.867 | 735 | 74.8% | 20.4% |
+| 145 | Hard | [BV1HYp16oErZ · P37](https://www.bilibili.com/video/BV1HYp16oErZ/?p=37&t=5) | 5.867 | 735 | 68.4% | 21.6% |
+| 146 | Lunatic | [BV1HYp16oErZ · P37](https://www.bilibili.com/video/BV1HYp16oErZ/?p=37&t=5) | 5.867 | 735 | 65.3% | 21.1% |
+| 147 | Easy | [BV1HYp16oErZ · P38](https://www.bilibili.com/video/BV1HYp16oErZ/?p=38&t=4) | 4.467 | 704 | 60.9% | 5.9% |
+| 148 | Normal | [BV1HYp16oErZ · P38](https://www.bilibili.com/video/BV1HYp16oErZ/?p=38&t=4) | 4.467 | 704 | 53.5% | 7.1% |
+| 149 | Hard | [BV1HYp16oErZ · P38](https://www.bilibili.com/video/BV1HYp16oErZ/?p=38&t=4) | 4.467 | 704 | 69.1% | 6.5% |
+| 150 | Lunatic | [BV1HYp16oErZ · P38](https://www.bilibili.com/video/BV1HYp16oErZ/?p=38&t=4) | 4.467 | 704 | 66.7% | 8.0% |
