@@ -20,6 +20,16 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
   const ms=arr.subarray(offset,offset+frames);
   assert.equal(ms[0],0);
   const c=layout(no,arr.subarray(offset+frames));
+  if(no===170){
+    const bound=arr.subarray(offset+frames);
+    for(let i=0;i<bound.length/2;i++){
+      const u=Math.min(n-1,(4*i+1)*hz/30),k=Math.floor(u);
+      for(let j=0;j<2;j++){
+        const q=path[k][j]+(path[Math.min(n-1,k+1)][j]-path[k][j])*(u-k);
+        assert.equal(bound[i*2+j],Math.round(q*128),'Radius sample '+i);
+      }
+    }
+  }
   const {min}=check(c,hz,path);
   const visit=t=>{
     const points=new Map();

@@ -58,7 +58,7 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
   const c=timeline(id,rank,path);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
-  c.survival=no===174;
+  c.survival=no===170||no===174;
   const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
     const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
@@ -132,7 +132,7 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);
-    if(!c.survival&&after<.25){
+    if(no!==174&&after<.25){
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
       if(no>=19&&no<=22){
         ctx.save();ctx.translate(432-boss.x,boss.y);

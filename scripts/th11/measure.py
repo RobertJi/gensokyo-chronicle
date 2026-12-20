@@ -77,6 +77,8 @@ def kind(n,t,p):
   if w>164 and g>95 and d>69 and m>189:
    if n==164 and r-b<10:return -1
    return 1
+ if n==170:return 1 if w>142 and d>81 and m>184 and m<250 and g<166 else -1
+ if n in (171,173):return 0 if d>43 and m>199 and w>169 and b>124 and g>126 and y>14 else -1
  return -1
 
 def read(folder,n):
@@ -94,7 +96,7 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
-  if n in (168,169):
+  if n in (168,169,172):
    p=disk(im)
    real.append(p[(p[:,1]>14)&(p[:,1]<218)])
    continue
