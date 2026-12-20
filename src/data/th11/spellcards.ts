@@ -368,4 +368,16 @@ const notes: Record<string, CardNote> = {
   },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+const observation: Record<number,string> = {
+  1:'看桶底的长弹。它随桶的位置一轮轮向下发射时，青色圆弹仍聚在上方，随后才散落下来。',
+  3:'红色蛛丝从中心向外铺开。盯着一条丝看，丝上的弹粒会一起改向，下一张绿网的偏转方向正好相反。',
+  5:'先看外圈散开的弹粒，再看内圈新结的蛛网。两色蛛丝交替换向，网眼也跟着错开。',
+  7:'一圈圈弹粒先在山女身边挤成密环，外层先松开，后面的弹列沿着相邻的空隙向外扩散。',
+  9:'左右两个小涡和中央的大涡一起蓄弹。外圈解开后，留意从侧面斜穿过中央弹列的两股弹流。',
+};
+
+export const spellcards = buildCards(raw, ranges, notes).map(card => {
+  const guide=observation[card.id];
+  if(!guide)return card;
+  return {...card,preview:`th11-${card.id}` as const,pattern:card.pattern??guide,previewNote:guide};
+});
