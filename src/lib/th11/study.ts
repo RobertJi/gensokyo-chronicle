@@ -75,6 +75,20 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
       if(no>=11&&no<=70)bridgeLight(ctx,no,t*30,data,boss.x/2.25,boss.y/2.25);
+      if(no>=103&&no<=106){
+        const f=t*30;
+        const pulse=(x:number,y:number,born:number,period:number,color:string)=>{
+          if(f<born-9)return;
+          const v=Math.max(0,1-Math.abs((f-born+9)%period-9)/9);
+          if(!v)return;
+          const g=ctx.createRadialGradient(x,y,0,x,y,32);
+          g.addColorStop(0,'white');g.addColorStop(.38,color+'de');g.addColorStop(1,color+'00');
+          ctx.save();ctx.globalAlpha*=v;ctx.fillStyle=g;ctx.fillRect(x-32,y-32,64,64);ctx.restore();
+        };
+        pulse(320,112,26,[60,25,20,15][no-103],'#a1cdff');
+        pulse(256,80,7,[60,25,20,15][no-103],'#bdffab');
+        pulse(64,112,no===103?41:16,85,'#fff7ba');
+      }
       if(no>=83&&no<=90)dollLight(ctx,no,t*30,data);
       if(no>=71&&no<=74){
         const phase=(t*30)%(no===74?110:120);

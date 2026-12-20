@@ -1,3 +1,4 @@
+import {elements,elementsAt} from './elements.ts';
 import {dolls,dollsAt} from './dolls.ts';
 import {gale,galeAt} from './gale.ts';
 import {oni,oniAt} from './oni.ts';
@@ -17,6 +18,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=70)return oniAt(no,f,data);
     if(no<=82)return galeAt(no,f);
     if(no<=94)return dollsAt(no,f,data);
+    if(no<=106)return elementsAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -28,6 +30,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=70)return oni(no,f,ink,data);
     if(no<=82)return gale(no,f,ink,data);
     if(no<=94)return dolls(no,f,ink,data);
+    if(no<=106)return elements(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

@@ -177,3 +177,24 @@
 | 92 | Normal | [BV1HYp16oErZ · P24](https://www.bilibili.com/video/BV1HYp16oErZ/?p=24&t=5) | 5.200 | 640 | 47.2% | 10.0% |
 | 93 | Hard | [BV1HYp16oErZ · P24](https://www.bilibili.com/video/BV1HYp16oErZ/?p=24&t=5) | 5.200 | 640 | 52.2% | 12.5% |
 | 94 | Lunatic | [BV1HYp16oErZ · P24](https://www.bilibili.com/video/BV1HYp16oErZ/?p=24&t=5) | 5.200 | 640 | 52.4% | 13.2% |
+
+### 四面 · 帕秋莉路线
+
+- 水银用每圈角向峰值估计相位、圆心和层间速度。复看第二轮起的偏移，修正换位间隔为 185 帧。每轮加一路，后续复用前四轮的圆心。
+- 水精公主分别量取固定方向小玉、移动发射的中玉、逐渐内收的光线，修正后半段时钟漂移。光线由移动短段组成，角度和长度在中玉遮蔽时按邻段推算。
+- 贤者之石的火弹发射点在觉下方，复测改成十向六连。水弹有独立的十一向周期。金属刀弹转向近似，绿弹与土弹用连续曲线拟合。绿弹单独追踪后合并重合轨迹。此组在强光和交叠下漏点较多，不能视为逐弹一致。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 95 | Easy | [BV1HYp16oErZ · P25](https://www.bilibili.com/video/BV1HYp16oErZ/?p=25&t=4) | 4.133 | 720 | 82.0% | 13.8% |
+| 96 | Normal | [BV1HYp16oErZ · P25](https://www.bilibili.com/video/BV1HYp16oErZ/?p=25&t=4) | 4.133 | 720 | 90.3% | 27.8% |
+| 97 | Hard | [BV1HYp16oErZ · P25](https://www.bilibili.com/video/BV1HYp16oErZ/?p=25&t=4) | 4.133 | 720 | 98.2% | 24.8% |
+| 98 | Lunatic | [BV1HYp16oErZ · P25](https://www.bilibili.com/video/BV1HYp16oErZ/?p=25&t=4) | 4.133 | 720 | 97.2% | 35.6% |
+| 99 | Easy | [BV1HYp16oErZ · P26](https://www.bilibili.com/video/BV1HYp16oErZ/?p=26&t=4) | 4.333 | 720 | 85.1% | 27.9% |
+| 100 | Normal | [BV1HYp16oErZ · P26](https://www.bilibili.com/video/BV1HYp16oErZ/?p=26&t=4) | 4.333 | 720 | 89.1% | 37.6% |
+| 101 | Hard | [BV1HYp16oErZ · P26](https://www.bilibili.com/video/BV1HYp16oErZ/?p=26&t=4) | 4.333 | 720 | 80.0% | 36.0% |
+| 102 | Lunatic | [BV1HYp16oErZ · P26](https://www.bilibili.com/video/BV1HYp16oErZ/?p=26&t=4) | 4.333 | 720 | 78.1% | 34.8% |
+| 103 | Easy | [BV1HYp16oErZ · P27](https://www.bilibili.com/video/BV1HYp16oErZ/?p=27&t=5) | 5.333 | 480 | 38.5% | 5.2% |
+| 104 | Normal | [BV1HYp16oErZ · P27](https://www.bilibili.com/video/BV1HYp16oErZ/?p=27&t=5) | 5.333 | 480 | 35.2% | 6.7% |
+| 105 | Hard | [BV1HYp16oErZ · P27](https://www.bilibili.com/video/BV1HYp16oErZ/?p=27&t=5) | 5.333 | 480 | 45.5% | 18.8% |
+| 106 | Lunatic | [BV1HYp16oErZ · P27](https://www.bilibili.com/video/BV1HYp16oErZ/?p=27&t=5) | 5.333 | 480 | 44.4% | 9.2% |
