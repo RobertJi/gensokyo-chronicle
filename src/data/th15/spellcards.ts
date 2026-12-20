@@ -164,4 +164,15 @@ const notes: Record<string, CardNote> = {
     meaning: '没有名字的弹幕，只此一次。赫卡提亚和纯狐两人合用的最后一张。' },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+const observation:Record<number,string>={
+  1:'粉色杏仁弹先挤成几道亮线，随着前后排的距离拉大，弹列会向一侧弯过去。Lunatic 内圈多了一层慢弹，下一轮起手时还没走完。',
+  3:'白色中弹减速，在半圆上分成沿切线飞出的红鳞弹。先看清两股红弹的交点，再把蓝色弹簇引到侧面。Normal 和 Hard 还会接上密集的交叉弹列。',
+  6:'白弹沿弧线铺开，分成两路贴着圆周飞走。清兰移动时，新一排交叉线会偏向另一侧。看准蓝色锥形弹簇的尖端，给横移留出空隙。',
+  7:'一簇簇枪弹先后穿过同一片区域。弹簇尖端指向出弹时的目标，后排越张越宽。高难度还要留意后面压下来的慢弹列，Lunatic 会绕成螺旋。',
+};
+
+export const spellcards = buildCards(raw, ranges, notes).map(card => {
+  const guide=observation[card.id];
+  if(!guide)return card;
+  return {...card,preview:`th15-${card.id}` as const,pattern:card.pattern??guide,previewNote:guide};
+});

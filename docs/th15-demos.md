@@ -1,0 +1,31 @@
+# 《绀珠传》弹幕演示对照表
+
+演示时长为 30 秒，收取从第 27.5 秒开始。通关与观察共用一个连续时间函数。纸鹤的路线、收取时刻和碰撞范围为本站演示参数。敌机根据站内立绘用 Canvas 绘制。各档参考时间由解码时间戳取得，页面标出可对照区间和延伸模拟。不同难度独立选段。实机过早击破、遮挡或使用 Bomb 时，只能验证看得清的部分，不据此断言已覆盖完整周期。
+
+场地为 384 × 448，离线测量使用一半宽高。表中覆盖按每帧候选亮点计算。若距模拟中心或光线不超过 6 个场地像素，记一次覆盖。错时对照取前后各 21 帧时的较高值。该指标可重复命中同一个模拟点，受实机自机弹、光效、同色重叠和密度影响，并非逐颗配对率。轨迹拟合和覆盖测试使用相同的观测片段，不能解释为对另一局的预测精度。
+
+## 复核
+
+- `node scripts/th15/check.mjs` 用发布文件检查路线、弹体编号、运动、出入场和透明度。测试包含延伸段。可在目录参数后指定编号，未提供原始观测时目录参数填 `-`。
+- `python scripts/th15/check-render.py --site https://gensokyo.robertji.com` 检查各档弹道文件摘要、实机链接、两种模式、敌机、步进及延伸标识。需要 Chrome 和 Playwright。
+- 本地复核目录按编号保留 `fieldN.npy`、`tsN.npy` 和 `N.json`。分别为 192 × 224 的场地 BGR 数组、解码时间戳（秒）和选段参数（video、part、times、fit）。不向网站上传录像。选段表给出首帧时间和帧数，遇到视频重新编码须重新核验。使用 Python 的 NumPy、SciPy、OpenCV，先运行 `calibrate.py`，再用 Node 24 运行 `build.mjs`、`check.mjs`，最后以 `measure.py` 计算覆盖。命令参数均为目录和编号列表。浏览器复看用 `check-render.py --frames 目录 --sample .2,.4,.6,.8 编号`。
+
+## 1 面 · 清兰
+
+- [第一面攻略](https://wikiwiki.jp/thk/%E7%B4%BA/1) 和四难度分屏原片。P3 为上 Hard、下 Lunatic，其余为左上 Easy、右上 Normal、左下 Hard、右下 Lunatic。以下各面沿用这个顺序。页面按难度链接相应视频。
+- 1–2 由出弹峰值间距、角分布和各层半径拟合。复看后分开设定两档的发射间隔，削弱初段叠光，补了 Lunatic 的内层。尾部偏转是平滑近似。
+- 3–6 测白弹停下的半径和飞出红弹的切线方向。首版交叉点偏移，重估偏角、白弹显现和消退半径、后半段的密集弹间隔。Easy 的亮点较少，光环和自机特效干扰尤其明显。白弹叠在一起时只能看清外缘，分叉时序和第二轮起角仍有误差。
+- 7–10 分开测锥形枪弹的逐排张角、十六向短列和两组五向旋臂。重看第二轮后修正弹簇开角、方向和蓝弹大小。朝向使用录像的近似角度，未与纸鹤路线重新联动。后续移动和瞄准变化是推演。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 1 | Hard | [BV1v88A65Eg6 · P3](https://www.bilibili.com/video/BV1v88A65Eg6/?p=3&t=4) | 4.833 | 172 | 66.0% | 28.6% |
+| 2 | Lunatic | [BV1v88A65Eg6 · P3](https://www.bilibili.com/video/BV1v88A65Eg6/?p=3&t=4) | 4.833 | 172 | 65.7% | 34.0% |
+| 3 | Easy | [BV1v88A65Eg6 · P5](https://www.bilibili.com/video/BV1v88A65Eg6/?p=5&t=5) | 5.567 | 223 | 35.6% | 2.4% |
+| 4 | Normal | [BV1v88A65Eg6 · P5](https://www.bilibili.com/video/BV1v88A65Eg6/?p=5&t=5) | 5.567 | 191 | 70.2% | 22.4% |
+| 5 | Hard | [BV1v88A65Eg6 · P5](https://www.bilibili.com/video/BV1v88A65Eg6/?p=5&t=5) | 5.567 | 167 | 69.8% | 26.6% |
+| 6 | Lunatic | [BV1v88A65Eg6 · P5](https://www.bilibili.com/video/BV1v88A65Eg6/?p=5&t=5) | 5.567 | 216 | 63.2% | 40.3% |
+| 7 | Easy | [BV1v88A65Eg6 · P7](https://www.bilibili.com/video/BV1v88A65Eg6/?p=7&t=6) | 6.033 | 212 | 56.9% | 11.2% |
+| 8 | Normal | [BV1v88A65Eg6 · P7](https://www.bilibili.com/video/BV1v88A65Eg6/?p=7&t=6) | 6.033 | 180 | 62.5% | 22.8% |
+| 9 | Hard | [BV1v88A65Eg6 · P7](https://www.bilibili.com/video/BV1v88A65Eg6/?p=7&t=6) | 6.033 | 194 | 72.0% | 24.5% |
+| 10 | Lunatic | [BV1v88A65Eg6 · P7](https://www.bilibili.com/video/BV1v88A65Eg6/?p=7&t=6) | 6.033 | 194 | 86.1% | 55.3% |

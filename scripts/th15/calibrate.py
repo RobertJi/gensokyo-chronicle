@@ -1,0 +1,36 @@
+"""Select timed observation intervals and attach fitted parameters."""
+import json
+import sys
+from pathlib import Path
+import numpy as np
+
+pages=[3,5,7,10,12,14,16,18,20,22,23,26,28,30,31,33,35,37,38,39,41,43,45,47,48,49,50]
+cuts={}
+
+cuts.update({1:(145,172,64),2:(145,172,67)})
+
+for n,start,count,cover in [
+ (3,167,223,132),(4,167,191,122),(5,167,167,118),(6,167,216,149),
+ (7,181,212,189),(8,181,180,133),(9,181,194,131),(10,181,194,118)
+]:
+ cuts[n]=(start,count,cover)
+
+def calibrate(folder,n):
+ start,count,cover=cuts[n]
+ full=np.load(folder/f'ts{n}.npy')
+ ts=full[start:start+count]
+ assert len(ts)==count and np.all(np.diff(ts)>0)
+ video='BV1v88A65Eg6'
+ part=pages[(n+1)//4] if n<=106 else 1
+ field=np.load(folder/f'field{n}.npy',mmap_mode='r')
+ fit=[]
+ if 7<=n<=9:
+  from seiran import wheel_angles
+  fit=wheel_angles(n,field)
+ obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
+ (folder/f'{n}.json').write_text(json.dumps(obj))
+ print(n,round(ts[0],3),part,count,len(fit),flush=True)
+
+if __name__=='__main__':
+ folder=Path(sys.argv[1])
+ for no in sys.argv[2:]:calibrate(folder,int(no))

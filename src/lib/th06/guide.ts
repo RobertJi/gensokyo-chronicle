@@ -10,6 +10,13 @@ import { phaseAt } from './measuredExtra.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th15-') && c.clip) {
+    const id=Number(c.id.slice(5));
+    const stage=id<11?1:id<23?2:id<43?3:id<59?4:id<79?5:id<107?6:'EX';
+    const pos=id===1?(c.rank==='Hard'?'上':'下'):['左上','右上','左下','右下'][names.indexOf(c.rank)];
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E7%B4%BA/'+stage],
+      ['实机 '+(c.rank==='Extra'?'EX':c.rank[0]+' · '+pos)+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th11-') && c.clip) {
     const id=Number(c.id.slice(5));
     const stage=id<11?1:id<27?2:id<43?3:id<119?4:id<139?5:id<163?6:'EX';
@@ -110,6 +117,13 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
+  if(id.startsWith('th15-')){
+    const n=Number(id.slice(5)),level=names.indexOf(rank);
+    if(n===1)return rank==='Hard'?'弯曲放射':'追加慢弹';
+    if(n===3||n===6)return ['半圆展开','追加交叉列','移动交叉列','十六向交叉'][level];
+    if(n===7)return ['稀疏弹簇','十六向短列','双重弹簇','两组旋臂'][level];
+    return '';
+  }
   if(id.startsWith('th11-')){
     const n=Number(id.slice(5)),level=names.indexOf(rank);
     if(n===1)return rank==='Hard'?'单束长弹':'三束长弹';
@@ -203,7 +217,7 @@ export function badge(id: string, rank: Rank) {
 
 export function explain(c: Script, t: number, replay: boolean, note: string) {
   const n = c.no;
-  if (c.id.startsWith('th08-') || c.id.startsWith('th11-') || c.id.startsWith('th12-')) {
+  if (c.id.startsWith('th08-') || c.id.startsWith('th11-') || c.id.startsWith('th12-') || c.id.startsWith('th15-')) {
     if (c.bomb) return note;
     if (t >= c.clear) return c.survival?'耐久节选结束。完整流程请看同档实机。':'符卡收取。纸鹤路线和收取时刻由本站模拟。';
     if (!replay) return '短尾线标出弹体运动的方向。'+note;

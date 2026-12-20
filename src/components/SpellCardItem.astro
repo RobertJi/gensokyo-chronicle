@@ -150,8 +150,10 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   }
   .watch[aria-busy="true"] { cursor: progress; }
   .watch[aria-busy="true"] .caption { opacity: .65; }
+  .watch[data-preview^="th15-"] .stamp { background-color: #161628; }
   .watch[data-preview^="th11-"] .stamp { background-color: #161628; }
   .watch[data-preview^="th12-"] .stamp { background-color: #161628; }
+  .watch[data-preview^="th15-"] .play { top: 73%; }
   .watch[data-preview^="th11-"] .play { top: 73%; }
   .watch[data-preview^="th12-"] .play { top: 73%; }
   .watch[data-preview^="th08-"] .stamp { background-color: #100920; }
