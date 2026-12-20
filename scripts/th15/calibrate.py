@@ -21,6 +21,16 @@ for n,start,count in [(15,155,249),(16,155,252),(17,155,279),(18,159,280)]:cuts[
 
 for n in range(19,23):cuts[n]=(178,219 if n<22 else 238,46)
 
+for n in range(23,27):cuts[n]=(182,184,102)
+
+for n in range(27,31):cuts[n]=(188,171 if n<=28 else 186,85 if n<=28 else 125)
+
+for n in range(31,35):cuts[n]=(188,158,95)
+
+for n in range(35,39):cuts[n]=(183,274 if n<38 else 305,124)
+
+for n in range(39,43):cuts[n]=(188,264,153)
+
 def calibrate(folder,n):
  start,count,cover=cuts[n]
  full=np.load(folder/f'ts{n}.npy')
@@ -42,6 +52,9 @@ def calibrate(folder,n):
  if 19<=n<=22:
   from ringo import moon
   fit=moon(n,field)
+ if n in (37,38):
+  from doremy import mirror
+  fit=mirror(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

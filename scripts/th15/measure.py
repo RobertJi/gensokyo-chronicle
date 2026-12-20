@@ -39,7 +39,30 @@ def kind(n,t,p):
  if 11<=n<=14:return 28 if w>173 and d>55 else -1
  if 15<=n<=18:return 28 if d>38 and w>144 and r>140 and g>97 else -1
  if 19<=n<=22:return 28 if w>172 and d>46 else -1
+ if 23<=n<=26:return 15 if r>95 and w>127 and d>62 and r>g+13 else -1
+ if 27<=n<=30:return 10 if b>132 and b>g+13 and w>127 and d>50 else -1
+ if 31<=n<=34:return 13 if r>120 and g>135 and g>b+25 and d>45 else -1
+ if 35<=n<=38:return 149 if b>132 and w>174 and d>37 and b>g+5 else -1
  return -1
+
+def hollow(im):
+ b,g,r=np.moveaxis(im.astype('f'),2,0)
+ h=.55*b+.6*g+.32*r
+ q=cv.blur(h,(5,5))
+ z=q-cv.GaussianBlur(h,(3,3),.65)
+ # A hollow rice grain has a dark core enclosed by a coloured rim.
+ # Test opposing sides to reject letters, bright arcs and the life gauge.
+ angles=np.arange(8)*np.pi/8
+ response=np.zeros_like(h)
+ for a in angles:
+  u,v=int(round(2*np.cos(a))),int(round(2*np.sin(a)))
+  x,y=int(round(3.5*np.sin(a))),int(round(-3.5*np.cos(a)))
+  t=np.minimum(np.roll(h,(u,v),(0,1)),np.roll(h,(-u,-v),(0,1)))
+  s=np.minimum(np.roll(h,(x,y),(0,1)),np.roll(h,(-x,-y),(0,1)))
+  response=np.maximum(response,.67*t+.33*s-h)
+ z=z+.48*response
+ y,x=np.where((response>50)&(z>78)&(z==cv.dilate(z,np.ones((5,5),'f')))&(cv.blur(b-g,(5,5))>20)&(g<84))
+ return np.c_[x+.5,y+.5]
 
 def read(folder,n):
  meta=json.loads((folder/(str(n)+'.json')).read_text())
@@ -56,6 +79,10 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if 39<=n<=42:
+   p=hollow(im)
+   real.append(p[(p[:,1]>14)&(p[:,1]<220)&(np.hypot(p[:,0]-96,p[:,1]-72)>18)])
+   continue
   if 3<=n<=6:
    shell=disk(im)
    chosen=np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0]).reshape(-1,2)

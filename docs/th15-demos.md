@@ -49,3 +49,32 @@
 | 20 | Normal | [BV1v88A65Eg6 · P14](https://www.bilibili.com/video/BV1v88A65Eg6/?p=14&t=5) | 5.933 | 219 | 87.9% | 38.2% |
 | 21 | Hard | [BV1v88A65Eg6 · P14](https://www.bilibili.com/video/BV1v88A65Eg6/?p=14&t=5) | 5.933 | 219 | 94.1% | 44.0% |
 | 22 | Lunatic | [BV1v88A65Eg6 · P14](https://www.bilibili.com/video/BV1v88A65Eg6/?p=14&t=5) | 5.933 | 238 | 90.7% | 37.6% |
+
+## 3 面 · 哆来咪
+
+- [第三面攻略](https://wikiwiki.jp/thk/%E7%B4%BA/3) 与四视窗实机对读。23–26 从红米弹的直线轨迹反推半圆和整圆上的出弹点。27–34 先拟合展开期，再量加速段。蓝弧左右独立偏转，黄圈用两组转向刻画内外层。遮挡处的数量和下一轮圆心是估计值。
+- 35–38 按每束光线的方向、偏心距、前端与尾端经过边界的时刻拟合，底边与侧边分开处理。反射过渡、碰角、蓝弹被遮挡后的方向是近似。Hard 与 Lunatic 的返弹采用片中方位，纸鹤沿独立路线行进。
+- 39–42 以暗心、两侧及两端轮廓作候选，生命环、文字、环与环之间的暗隙仍会干扰测量。复核不同弹龄的位移后，给 Hard 蓝弹与 Lunatic 蓝、紫两组补入约晚十帧的后列。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 23 | Easy | [BV1v88A65Eg6 · P16](https://www.bilibili.com/video/BV1v88A65Eg6/?p=16&t=6) | 6.067 | 184 | 74.1% | 5.2% |
+| 24 | Normal | [BV1v88A65Eg6 · P16](https://www.bilibili.com/video/BV1v88A65Eg6/?p=16&t=6) | 6.067 | 184 | 83.7% | 10.5% |
+| 25 | Hard | [BV1v88A65Eg6 · P16](https://www.bilibili.com/video/BV1v88A65Eg6/?p=16&t=6) | 6.067 | 184 | 85.9% | 15.4% |
+| 26 | Lunatic | [BV1v88A65Eg6 · P16](https://www.bilibili.com/video/BV1v88A65Eg6/?p=16&t=6) | 6.067 | 184 | 90.6% | 17.1% |
+| 27 | Easy | [BV1v88A65Eg6 · P18](https://www.bilibili.com/video/BV1v88A65Eg6/?p=18&t=6) | 6.267 | 171 | 84.2% | 4.3% |
+| 28 | Normal | [BV1v88A65Eg6 · P18](https://www.bilibili.com/video/BV1v88A65Eg6/?p=18&t=6) | 6.267 | 171 | 88.9% | 18.6% |
+| 29 | Hard | [BV1v88A65Eg6 · P18](https://www.bilibili.com/video/BV1v88A65Eg6/?p=18&t=6) | 6.267 | 186 | 92.8% | 34.4% |
+| 30 | Lunatic | [BV1v88A65Eg6 · P18](https://www.bilibili.com/video/BV1v88A65Eg6/?p=18&t=6) | 6.267 | 186 | 94.8% | 52.8% |
+| 31 | Easy | [BV1v88A65Eg6 · P20](https://www.bilibili.com/video/BV1v88A65Eg6/?p=20&t=6) | 6.267 | 158 | 99.5% | 27.1% |
+| 32 | Normal | [BV1v88A65Eg6 · P20](https://www.bilibili.com/video/BV1v88A65Eg6/?p=20&t=6) | 6.267 | 158 | 99.7% | 36.3% |
+| 33 | Hard | [BV1v88A65Eg6 · P20](https://www.bilibili.com/video/BV1v88A65Eg6/?p=20&t=6) | 6.267 | 158 | 99.6% | 52.6% |
+| 34 | Lunatic | [BV1v88A65Eg6 · P20](https://www.bilibili.com/video/BV1v88A65Eg6/?p=20&t=6) | 6.267 | 158 | 99.0% | 67.0% |
+| 35 | Easy | [BV1v88A65Eg6 · P22](https://www.bilibili.com/video/BV1v88A65Eg6/?p=22&t=6) | 6.100 | 274 | 91.2% | 30.5% |
+| 36 | Normal | [BV1v88A65Eg6 · P22](https://www.bilibili.com/video/BV1v88A65Eg6/?p=22&t=6) | 6.100 | 274 | 90.7% | 38.5% |
+| 37 | Hard | [BV1v88A65Eg6 · P22](https://www.bilibili.com/video/BV1v88A65Eg6/?p=22&t=6) | 6.100 | 274 | 93.5% | 35.1% |
+| 38 | Lunatic | [BV1v88A65Eg6 · P22](https://www.bilibili.com/video/BV1v88A65Eg6/?p=22&t=6) | 6.100 | 305 | 93.9% | 35.0% |
+| 39 | Easy | [BV1v88A65Eg6 · P23](https://www.bilibili.com/video/BV1v88A65Eg6/?p=23&t=6) | 6.267 | 264 | 66.0% | 14.6% |
+| 40 | Normal | [BV1v88A65Eg6 · P23](https://www.bilibili.com/video/BV1v88A65Eg6/?p=23&t=6) | 6.267 | 264 | 65.3% | 19.7% |
+| 41 | Hard | [BV1v88A65Eg6 · P23](https://www.bilibili.com/video/BV1v88A65Eg6/?p=23&t=6) | 6.267 | 264 | 67.7% | 26.8% |
+| 42 | Lunatic | [BV1v88A65Eg6 · P23](https://www.bilibili.com/video/BV1v88A65Eg6/?p=23&t=6) | 6.267 | 264 | 67.9% | 30.6% |
