@@ -1,3 +1,4 @@
+import {guest} from './clan.ts';
 import {vessel} from './futo.ts';
 import {overhead} from './tao.ts';
 import {mediumAt} from './medium.ts';
@@ -6,7 +7,7 @@ import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {mark,bloom,curvedLight} from './art.ts';
+import {mark,bloom,curvedLight,edictLight} from './art.ts';
 import {spiritFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -93,6 +94,21 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
       ctx.scale(.68,.68);ctx.globalAlpha=clamp(1-4*after);vessel(ctx,no,25);ctx.restore();
     }
     bloom(ctx,no,t,data);
+    if(no>=87&&no<=90&&after<.25){
+      for(const b of [0,1]){
+        const q=guest(no,t*30,b);
+        if(q.alpha<=0)continue;
+        ctx.save();ctx.globalAlpha=q.alpha*clamp(1-4*after);
+        ctx.translate(q.x*2,q.y*2);ctx.scale(.8,.8);
+        spiritFigure(ctx,b?'futo':'tojiko',t,poster);
+        if(q.flash>0){
+          const glow=ctx.createRadialGradient(0,0,0,0,0,42);
+          glow.addColorStop(0,'white');glow.addColorStop(.51,'#aeffffe8');glow.addColorStop(1,'#52ddff00');
+          ctx.globalAlpha*=q.flash;ctx.fillStyle=glow;ctx.fillRect(-42,-42,84,84);
+        }
+        ctx.restore();
+      }
+    }
     if((no>=48&&no<=59||no===123)&&after<.25){
       const q=no>=56?overhead(no,t*30,data):no>51?mediumAt(no,t*30):servant(no,t*30,data);
       ctx.save();ctx.globalAlpha=.62*clamp(1-4*after);
@@ -113,6 +129,7 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
+      if(no>=99&&no<=102)edictLight(ctx,m.visit,t);
       const tao=no>=52&&no<=59||no===123;
       if(tao){
         m.visit(t,(id,x,y,u,v,a,k)=>{if(id===139)mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data)});

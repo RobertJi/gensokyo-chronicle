@@ -243,6 +243,58 @@ def align(folder,n):
    mask=(y>13)&(np.hypot(x-96,y-34)>13)
    real.append(np.concatenate([amulets(im),np.c_[x[mask]+.5,y[mask]+.5][::9]]))
    continue
+  if 79<=n<=82:
+   from badges import badges
+   x,y,b,g,r,v,w,z,d=badges(im).T
+   # Reject the fixed decorations at the bottom corners and the boss glow.
+   clear=(y<215)&(np.hypot(x-96,y-54)>20)&(w>151)&(v>167)&(d>54)
+   real.append(np.concatenate([np.c_[x,y][clear],disk(im)]))
+   continue
+  if 83<=n<=86:
+   def suns(im):
+    b,g,r=im.astype('f').transpose(2,0,1)
+    a=cv.GaussianBlur(.6*np.minimum(g,r)+.4*b,(13,13),2.1)
+    mask=(a==cv.dilate(a,np.ones((14,14),'f')))&(a>216)&(r>220)&(g>214)&(b>166)&(a-cv.blur(a,(23,23))>27)
+    y,x=np.where(mask)
+    return x+.5+1j*(y+.5)
+   z=suns(im)
+   z=z[(z.imag>14)&(z.imag<218)&(abs(z-96-72j)>32)]
+   real.append(np.c_[z.real,z.imag])
+   continue
+  if 87<=n<=90:
+   def arr(im):
+    p=peaks(0,im)
+    x,y,b,g,r,v,w,z,d=p.T
+    return p[(b>r+12)&(g>r+8)&(w>138)&(d>58)&(v>152)&(y<218),:2]
+
+   real.append(arr(im))
+   continue
+  if 91<=n<=94 or n==126:
+   from orrery import stars
+   z=stars(im)
+   z=z[(abs(z-96-100j)>27)&(z.imag>13)&(z.imag<217)]
+   if n==94:
+    x,y,b,g,r,v,w,q,d=peaks(n,im).T
+    blue=(b>r+58)&(b>g+44)&(v>160)&(d>38)
+    z=np.r_[z,x[blue]+1j*y[blue]]
+   real.append(np.c_[z.real,z.imag])
+   continue
+  if 95<=n<=98:
+   from flash import lights
+   z=lights(im)
+   z=z[(z.imag<218)&(abs(z-96-64j)>46)]
+   real.append(np.c_[z.real,z.imag])
+   continue
+  if 99<=n<=102:
+   from orders import slips
+   x,y,b,g,r,v,w,j,d=slips(im).T
+   good=(y>14)&(y<219)&(np.hypot(x-96,y-24)>15)
+   real.append(np.c_[x[good],y[good]])
+   continue
+  if 103<=n<=106:
+   from souls import souls
+   real.append(souls(im)[:,:2])
+   continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
  score=np.zeros(3)

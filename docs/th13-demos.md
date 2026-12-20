@@ -195,3 +195,48 @@
 | 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 125 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=96) | 96.613 | 818 | 77.2% | 29.8% |
+
+## 6 面 · 丰聪耳神子
+
+对照[六面攻略](https://wikiwiki.jp/thk/神/6)及下表各档实机。十二阶按白玉落点与光柱向上经过各层的时刻拟合，鳞弹以同层速度分组。日出组按每层 24、28、26、28 路测半径和转折，重叠处采用两条曲线拟合同一片亮斑。豪族乱舞从箭弹直线反推屠自古、布都各自的发射点，场外齐射不补进场内。两位援军的位移与瞄准来自选段，不追踪图解纸鹤。天球仪拟合两次方向相反的转动，Lunatic 另有 32 路蓝弹。光符按同色光玉分组拟合角度和加速。Hard 录像有重复帧，保留原始时间戳，模拟不随之卡顿。
+
+十七条激光按扇面角度、持续时间和弧光抵达三个高度的时差复核，札弹从无遮挡的片段反推。重叠光柱内部和屏幕外生成的札弹可能缺失。终符选段包含两次全场停顿。光玉在落下后转白，瞄准实机位置再加速。轨迹不足时取下半场中央附近的目标。表中指标只统计前段。后段以原片约 3033.33、270.20、1851.67、592.33 秒附近的额外观测为依据，提前到演示约第 20 秒，衔接处会省略原片的中间波次。短时间内重叠的光玉可能合并。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 79 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2399) | 2399.800 | 273 | 90.1% | 11.1% |
+| 80 | Normal | [BV1us411P7sY · P57](https://www.bilibili.com/video/BV1us411P7sY/?p=57&t=19) | 19.723 | 229 | 90.0% | 18.8% |
+| 81 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1574) | 1574.533 | 274 | 87.1% | 20.2% |
+| 82 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=413) | 413.500 | 273 | 88.0% | 24.6% |
+| 83 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2514) | 2514.533 | 420 | 72.5% | 0.0% |
+| 84 | Normal | [BV1us411P7sY · P57](https://www.bilibili.com/video/BV1us411P7sY/?p=57&t=54) | 54.363 | 350 | 66.7% | 8.1% |
+| 85 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1608) | 1608.066 | 422 | 81.2% | 12.6% |
+| 86 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=429) | 429.000 | 422 | 87.3% | 15.7% |
+| 87 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2636) | 2636.667 | 451 | 91.7% | 2.1% |
+| 88 | Normal | [BV1us411P7sY · P57](https://www.bilibili.com/video/BV1us411P7sY/?p=57&t=95) | 95.603 | 380 | 96.0% | 2.2% |
+| 89 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1668) | 1668.033 | 375 | 86.3% | 1.4% |
+| 90 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=456) | 456.400 | 345 | 92.0% | 4.4% |
+| 91 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2758) | 2758.867 | 304 | 80.9% | 1.8% |
+| 92 | Normal | [BV1us411P7sY · P57](https://www.bilibili.com/video/BV1us411P7sY/?p=57&t=138) | 138.643 | 252 | 81.5% | 1.2% |
+| 93 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1719) | 1719.833 | 304 | 67.1% | 2.5% |
+| 94 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=477) | 477.233 | 302 | 74.2% | 2.2% |
+| 95 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2821) | 2821.767 | 393 | 96.5% | 1.6% |
+| 96 | Normal | [BV1us411P7sY · P57](https://www.bilibili.com/video/BV1us411P7sY/?p=57&t=171) | 171.163 | 364 | 95.1% | 0.0% |
+| 97 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1745) | 1745.800 | 445 | 71.0% | 8.1% |
+| 98 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=491) | 491.767 | 440 | 95.6% | 0.0% |
+| 99 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2885) | 2885.600 | 556 | 84.6% | 20.8% |
+| 100 | Normal | [BV1us411P7sY · P57](https://www.bilibili.com/video/BV1us411P7sY/?p=57&t=198) | 198.163 | 471 | 64.2% | 23.9% |
+| 101 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1774) | 1774.500 | 626 | 74.1% | 31.4% |
+| 102 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=512) | 512.867 | 626 | 67.4% | 34.3% |
+| 103 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2959) | 2959.167 | 593 | 94.3% | 10.2% |
+| 104 | Normal | [BV1us411P7sY · P57](https://www.bilibili.com/video/BV1us411P7sY/?p=57&t=232) | 232.163 | 486 | 83.2% | 7.7% |
+| 105 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1811) | 1811.900 | 614 | 84.3% | 7.8% |
+| 106 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=557) | 557.700 | 586 | 79.5% | 9.8% |
+
+## OverDrive · 丰聪耳神子
+
+按[加强版攻略](https://wikiwiki.jp/thk/神/OD)和两轮实机观测分别拟合内外多组光玉。快慢两组同时反向转动，下一轮两组均换向。只在足够多帧中辨认出轨迹的光玉参与拟合，预告期及交叠处仍有角度误差。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 126 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=137) | 137.479 | 304 | 81.9% | 1.1% |
