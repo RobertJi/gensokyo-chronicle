@@ -88,6 +88,38 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if 67<=n<=70:
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((g>166)&(b>135)&(r>220)&(cv.blur(r-g,(9,9))>18))
+   real.append(np.c_[x+.5,y+.5][(y>17)&(y<217)&(np.hypot(x-96,y-72)>34)&((x+3*y)%7==0)])
+   continue
+  if 75<=n<=78:
+   from clownpiece import violet
+   p=violet(im)
+   p=p[(p.imag>16)&(p.imag<216)]
+   real.append(np.c_[p.real,p.imag])
+   continue
+  if 71<=n<=74:
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((cv.blur(((r>181)&(g>140)).astype('f'),(25,1))>.83)&(g>164)&(np.arange(192)%4==0))
+   real.append(np.c_[x+.5,y+.5][(y>10)&(y<220)])
+   continue
+  if 63<=n<=66:
+   p=peaks(n,im)
+   x,y,b,g,r,m,w,z,d=p.T
+   stars=p[(w>148)&(b>155)&(b>r-7)&(d>45)&(y>21)&(y<215),:2]
+   b,g,r=im.astype('f').transpose(2,0,1)
+   belt=cv.blur(((r>185)&(g>152)).astype('f'),(27,1))
+   v,u=np.where((belt>.86)&(g>174)&(np.arange(192)%8==0))
+   real.append(np.vstack([stars,np.c_[u+.5,v+.5]]))
+   continue
+  if 59<=n<=62:
+   p=peaks(n,im)
+   x,y,b,g,r,m,w,z,d=p.T
+   a=(i-19.5)*np.pi/112.5
+   rr=np.hypot(x-96.1-70*np.cos(a),y-96-70*np.sin(a))
+   real.append(p[(w>174)&(d>34)&(y<212)&(y>20)&(rr>25)&((b>194)|(r>b+23)),:2])
+   continue
   if 55<=n<=58:
    b,g,r=im.astype('f').transpose(2,0,1)
    h=np.minimum(r,g)

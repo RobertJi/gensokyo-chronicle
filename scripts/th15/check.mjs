@@ -53,7 +53,10 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
       if(id>=140&&id<200){
         if(origin){
           const dx=x-origin[1],dy=y-origin[2];
-          assert.ok(Math.hypot(dx,dy)<2.6&&Math.hypot(dx+u-origin[3],dy+v-origin[4])<2.6,no+' beam jump '+k+' at '+i);
+          // Horizontal stripes cross 192 units in 16 video frames.
+          if(id===155&&no>=63&&no<=66)assert.ok(Math.abs(dx-3)<.001&&dy>0&&dy<=.451,no+' stripe timing');
+          const bound=id===155&&no>=63&&no<=66?3.04:2.6;
+          assert.ok(Math.hypot(dx,dy)<bound&&Math.hypot(dx+u-origin[3],dy+v-origin[4])<bound,no+' beam jump '+k+' at '+i);
           assert.ok(Math.abs(a-origin[5])<.091,no+' beam blink '+k+' at '+i);steps++;
         }
         continue;

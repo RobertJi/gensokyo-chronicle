@@ -56,7 +56,7 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
   const c=timeline(id,rank,path);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
-  c.survival=false;
+  c.survival=(no>=59&&no<=62)||(no>=75&&no<=78);
   const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
     const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
@@ -96,6 +96,12 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
     if(replay){
       crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);
       if(after<0&&!c.survival)gauge(ctx,t,hp,c.clear);
+      if(after<0&&c.survival){
+        ctx.save();ctx.fillStyle='#09082ec7';ctx.fillRect(10,9,107,20);
+        ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textBaseline='middle';
+        ctx.fillText('耐久节选  '+Math.ceil(-after)+' 秒',16,19);
+        ctx.restore();
+      }
     }
     if(after>=0)finish(ctx,after,rank,c.clear,boss);
   }

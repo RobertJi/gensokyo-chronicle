@@ -39,6 +39,16 @@ for n in range(51,55):cuts[n]=(95,[280,203,191,155][n-51],128)
 
 for n in range(55,59):cuts[n]=(182 if n<57 else 172,[220,220,200,160][n-55],[125,125,111,102][n-55])
 
+for n in range(59,63):cuts[n]=(136+int(n%2==0),520,281)
+
+for n in range(63,67):cuts[n]=(169,375,93)
+
+for n in range(67,71):cuts[n]=(161,440,94)
+
+for n in range(71,75):cuts[n]=(169,495,51)
+
+for n in range(75,79):cuts[n]=([110,110,109,111][n-75],650,246)
+
 def calibrate(folder,n):
  start,count,cover=cuts[n]
  full=np.load(folder/f'ts{n}.npy')
@@ -69,6 +79,21 @@ def calibrate(folder,n):
  if 47<=n<=50:
   from sagume import mines
   fit=mines(n,field)
+ if 59<=n<=62:
+  import clownpiece
+  fit=clownpiece.eclipse(n,field)
+ if 63<=n<=66:
+  import clownpiece
+  fit=clownpiece.stripe(n,field)
+ if 67<=n<=70:
+  import clownpiece
+  fit=clownpiece.inferno(n,field)
+ if 71<=n<=74:
+  import clownpiece
+  fit=clownpiece.abyss(n,field)
+ if 75<=n<=78:
+  import clownpiece
+  fit=clownpiece.apollo(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)
