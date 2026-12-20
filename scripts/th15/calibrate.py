@@ -31,6 +31,14 @@ for n in range(35,39):cuts[n]=(183,274 if n<38 else 305,124)
 
 for n in range(39,43):cuts[n]=(188,264,153)
 
+for n in range(43,47):cuts[n]=(173,177 if n!=46 else 220,115)
+
+for n in range(47,51):cuts[n]=(173,345,225)
+
+for n in range(51,55):cuts[n]=(95,[280,203,191,155][n-51],128)
+
+for n in range(55,59):cuts[n]=(182 if n<57 else 172,[220,220,200,160][n-55],[125,125,111,102][n-55])
+
 def calibrate(folder,n):
  start,count,cover=cuts[n]
  full=np.load(folder/f'ts{n}.npy')
@@ -55,6 +63,12 @@ def calibrate(folder,n):
  if n in (37,38):
   from doremy import mirror
   fit=mirror(n,field)
+ if 43<=n<=46:
+  from sagume import talismans
+  fit=talismans(n,field)
+ if 47<=n<=50:
+  from sagume import mines
+  fit=mines(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

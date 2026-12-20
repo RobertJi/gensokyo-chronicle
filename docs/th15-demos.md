@@ -78,3 +78,28 @@
 | 40 | Normal | [BV1v88A65Eg6 · P23](https://www.bilibili.com/video/BV1v88A65Eg6/?p=23&t=6) | 6.267 | 264 | 65.3% | 19.7% |
 | 41 | Hard | [BV1v88A65Eg6 · P23](https://www.bilibili.com/video/BV1v88A65Eg6/?p=23&t=6) | 6.267 | 264 | 67.7% | 26.8% |
 | 42 | Lunatic | [BV1v88A65Eg6 · P23](https://www.bilibili.com/video/BV1v88A65Eg6/?p=23&t=6) | 6.267 | 264 | 67.9% | 30.6% |
+
+## 4 面 · 稀神探女
+
+- [第四面攻略](https://wikiwiki.jp/thk/%E7%B4%BA/4) 用于核对机雷、札弹及光线机制。乌合系列按列测量上抛、减速和转向，瞄准方向参考原片自机。双重咒后排和被前排遮挡的部分按相邻列推算。
+- 机雷通过五个旋转亮点推算中心与航向，消失后的小弹方向在重叠处为估计。记录的是未主动击破的走法，未展示 Lunatic 主动击破时的五向反击。弹冠按约 137.5° 的相邻出射角、分段发射间隔和加速度展开，正面击破范围按原片估算。二次比对调整了金札的散开位置与角度，Lunatic 改为较宽的五向。
+- 白鹭按每次发射时的敌机位置画平行光线和外侧斜束，第二程左右反转。复看后收窄了束尖。光束计数按高亮线体像素，重叠使错时对照偏高。敌机每次折返的横坐标和光尾脱离时间为拟合值。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 43 | Easy | [BV1v88A65Eg6 · P26](https://www.bilibili.com/video/BV1v88A65Eg6/?p=26&t=5) | 5.767 | 177 | 30.0% | 6.5% |
+| 44 | Normal | [BV1v88A65Eg6 · P26](https://www.bilibili.com/video/BV1v88A65Eg6/?p=26&t=5) | 5.767 | 177 | 39.6% | 11.8% |
+| 45 | Hard | [BV1v88A65Eg6 · P26](https://www.bilibili.com/video/BV1v88A65Eg6/?p=26&t=5) | 5.767 | 177 | 34.6% | 12.9% |
+| 46 | Lunatic | [BV1v88A65Eg6 · P26](https://www.bilibili.com/video/BV1v88A65Eg6/?p=26&t=5) | 5.767 | 220 | 42.9% | 16.4% |
+| 47 | Easy | [BV1v88A65Eg6 · P28](https://www.bilibili.com/video/BV1v88A65Eg6/?p=28&t=5) | 5.767 | 345 | 82.7% | 2.7% |
+| 48 | Normal | [BV1v88A65Eg6 · P28](https://www.bilibili.com/video/BV1v88A65Eg6/?p=28&t=5) | 5.767 | 345 | 33.1% | 9.6% |
+| 49 | Hard | [BV1v88A65Eg6 · P28](https://www.bilibili.com/video/BV1v88A65Eg6/?p=28&t=5) | 5.767 | 345 | 33.5% | 11.2% |
+| 50 | Lunatic | [BV1v88A65Eg6 · P28](https://www.bilibili.com/video/BV1v88A65Eg6/?p=28&t=5) | 5.767 | 345 | 34.4% | 11.8% |
+| 51 | Easy | [BV1v88A65Eg6 · P30](https://www.bilibili.com/video/BV1v88A65Eg6/?p=30&t=3) | 3.167 | 280 | 63.2% | 0.5% |
+| 52 | Normal | [BV1v88A65Eg6 · P30](https://www.bilibili.com/video/BV1v88A65Eg6/?p=30&t=3) | 3.167 | 203 | 62.1% | 2.6% |
+| 53 | Hard | [BV1v88A65Eg6 · P30](https://www.bilibili.com/video/BV1v88A65Eg6/?p=30&t=3) | 3.167 | 191 | 60.9% | 3.5% |
+| 54 | Lunatic | [BV1v88A65Eg6 · P30](https://www.bilibili.com/video/BV1v88A65Eg6/?p=30&t=3) | 3.167 | 155 | 44.3% | 4.7% |
+| 55 | Easy | [BV1v88A65Eg6 · P31](https://www.bilibili.com/video/BV1v88A65Eg6/?p=31&t=6) | 6.067 | 220 | 85.2% | 58.4% |
+| 56 | Normal | [BV1v88A65Eg6 · P31](https://www.bilibili.com/video/BV1v88A65Eg6/?p=31&t=6) | 6.067 | 220 | 84.9% | 49.9% |
+| 57 | Hard | [BV1v88A65Eg6 · P31](https://www.bilibili.com/video/BV1v88A65Eg6/?p=31&t=5) | 5.733 | 200 | 86.9% | 48.3% |
+| 58 | Lunatic | [BV1v88A65Eg6 · P31](https://www.bilibili.com/video/BV1v88A65Eg6/?p=31&t=5) | 5.733 | 160 | 79.7% | 51.2% |

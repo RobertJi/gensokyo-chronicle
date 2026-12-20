@@ -45,6 +45,15 @@ def kind(n,t,p):
  if 35<=n<=38:return 149 if b>132 and w>174 and d>37 and b>g+5 else -1
  return -1
 
+def seals(im):
+ b,g,r=im.astype('f').transpose(2,0,1)
+ a=np.maximum(b,r)
+ avg=cv.blur(a,(5,5))
+ gap=avg-a
+ z=.8*(avg-cv.blur(a,(11,11)))+gap
+ y,x=np.where((z==cv.dilate(z,np.ones((6,6),'f')))&(avg>149)&(z>69)&(gap>20)&(cv.blur(g,(5,5))>83))
+ return np.c_[x+.5,y+.5]
+
 def hollow(im):
  b,g,r=np.moveaxis(im.astype('f'),2,0)
  h=.55*b+.6*g+.32*r
@@ -79,6 +88,37 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if 55<=n<=58:
+   b,g,r=im.astype('f').transpose(2,0,1)
+   h=np.minimum(r,g)
+   y,x=np.where((h>193)&(h-cv.blur(h,(11,11))>37)&(b>64))
+   real.append(np.c_[x+.5,y+.5][(y>20)&(y<218)])
+   continue
+  if 51<=n<=54:
+   from sagume import flowers
+   h=flowers(im)
+   y,x=np.where((h==cv.dilate(h,np.ones((15,15),'f')))&(h>24))
+   p=np.c_[x+.5,y+.5]
+   p=p[(abs(x-96)>20)&(y>18)&(y<218)]
+   cards=seals(im)
+   u,v=cards.T.astype(int)
+   b,g,r=np.moveaxis(cv.blur(im.astype('f'),(5,5)),2,0)
+   cards=cards[(v>110)&(v<215)&(g[v,u]>b[v,u]+14)&(g[v,u]>135)]
+   real.append(np.vstack([p,cards]))
+   continue
+  if 47<=n<=50:
+   from sagume import flowers
+   h=flowers(im)
+   y,x=np.where((h==cv.dilate(h,np.ones((15,15),'f')))&(h>27))
+   p=np.c_[x+.5,y+.5]
+   p=p[(p[:,1]>28)&(p[:,1]<218)&(np.hypot(x-96,y-64)>18)]
+   cards=seals(im);cards=cards[cards[:,1]>34] if i>153 and n>47 else cards[:0]
+   real.append(np.vstack([p,cards]))
+   continue
+  if 43<=n<=46:
+   p=seals(im)
+   real.append(p[(p[:,1]>23)&(p[:,1]<213)&(np.hypot(p[:,0]-96,p[:,1]-64)>24)])
+   continue
   if 39<=n<=42:
    p=hollow(im)
    real.append(p[(p[:,1]>14)&(p[:,1]<220)&(np.hypot(p[:,0]-96,p[:,1]-72)>18)])
