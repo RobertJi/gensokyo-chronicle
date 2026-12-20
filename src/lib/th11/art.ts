@@ -18,7 +18,12 @@ function grains(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:number,n
     tile=document.createElement('canvas');tile.width=tile.height=80;
     const p=tile.getContext('2d')!;
     p.translate(40,40);p.scale(2,2);
-    if(id===61){
+    if(id===68||id===69){
+      const g=p.createRadialGradient(0,0,0,0,0,17);
+      g.addColorStop(0,'white');g.addColorStop(.56,'#fffbfb');g.addColorStop(.67,id===68?'#ffe0db':'#dfddff');
+      g.addColorStop(.79,id===68?'#ff977b97':'#97a5ff8f');g.addColorStop(1,'#f9e1ff00');
+      p.fillStyle=g;p.fillRect(-17,-17,34,34);
+    }else if(id===61){
       for(const [r,color] of [[14,'#171939'],[13,'#52c6ef'],[11.25,'#f1fdff']] as const){
         p.beginPath();p.arc(0,0,r,0,Math.PI*2);p.fillStyle=color;p.fill();
       }
@@ -35,8 +40,8 @@ function grains(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:number,n
     tiles.set(key,tile);
   }
   ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);
-  if(id!==61)ctx.rotate(Math.atan2(v,u));
-  const r=needle||id===61?20:16.4;
+  if(id!==61&&id!==68&&id!==69)ctx.rotate(Math.atan2(v,u));
+  const r=needle||id===61||id===68||id===69?20:16.4;
   ctx.drawImage(tile,-r,-r,2*r,2*r);ctx.restore();
 }
 export function bridgeLight(ctx:Pen,no:number,f:number,data:Uint16Array,x:number,y:number){
@@ -44,6 +49,23 @@ export function bridgeLight(ctx:Pen,no:number,f:number,data:Uint16Array,x:number
     const g=ctx.createRadialGradient(2*u,2*v,0,2*u,2*v,r);
     g.addColorStop(0,'#f4fff2');g.addColorStop(.29,color+'af');g.addColorStop(.86,color+'19');g.addColorStop(1,color+'00');
     ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle=g;ctx.fillRect(2*u-r,2*v-r,2*r,2*r);ctx.restore();
+  }
+  if(no>=67){
+    for(let j=0;j<7;j++){
+      const a=(f*.04+j*tau/7),d=11+3*Math.sin(1.8*a+.02*f);
+      soft(x+d*Math.cos(a),y+d*Math.sin(a),48,.49,'#75e1ff');
+    }
+    soft(x,y,67,.96,'#96f3ff');
+    return;
+  }
+  if(no>=63){soft(x,y,40,.6,'#b0afff');return}
+  if(no>=59){
+    for(let i=0,p=1;i<data[0];i++){
+      const t=f%700-data[p];
+      if(t<4&&t> -43)soft(data[p+1],data[p+2],107+Math.max(-36,t),.74*Math.sin((t+43)*Math.PI/47),'#fde3e6');
+      p+=5+5*data[p+4];
+    }
+    return;
   }
   if(no>=43){
     if(no<=46){
@@ -222,6 +244,20 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     if(id===30||id===35||id===37){
       ctx.save();ctx.translate(x,y);ctx.scale(.94,.94);
       bullet(ctx,id,0,0,Math.atan2(v,u),a);ctx.restore();return;
+    }
+  }
+  if(no>=59&&no<=70){
+    if(id===137)return facet(ctx,id,x,y,u,v,a);
+    if(id===61)return grains(ctx,id,x,y,u,v,a,false);
+    if(id===28)return bridgeTile(ctx,id,x,y,u,v,a);
+    if(id===10){
+      ctx.save();ctx.translate(x,y);ctx.scale(1.02,1);
+      bullet(ctx,id,0,0,Math.atan2(v,u),a);ctx.restore();return;
+    }
+    if(id===69||id===68)return grains(ctx,id,x,y,0,0,a,false);
+    if(id===60||id===65){
+      ctx.save();ctx.translate(x,y);ctx.scale(1.04,1.04);
+      bullet(ctx,id,0,0,0,a);ctx.restore();return;
     }
   }
   if(id>=140)return beam(ctx,id,x,y,2*u,2*v,a);

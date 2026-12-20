@@ -6,7 +6,7 @@ import cv2 as cv
 import numpy as np
 from braids import trace
 
-def fit(obs,speed):
+def fit(obs,speed=None):
  # Index the nearest observed centre with a two-dimensional lookup.
  frames=len(obs)
  cells=np.full((frames,224,192,2),-1000,np.int16)
@@ -20,7 +20,7 @@ def fit(obs,speed):
   tab=np.zeros((len(q)+1,2),'i')
   tab[labels[y,x]]=np.stack([x,y],1)
   cells[t]=tab[labels]
- seqs=trace(0,obs,lambda n,t,p:1)
+ seqs=trace(0,[np.pad(a,((0,0),(0,9-a.shape[1]))) if a.shape[1]<9 else a for a in obs],lambda n,t,p:1)
  proposals=[]
  for seq in seqs:
   for start in range(0,len(seq)-10,16):
@@ -28,7 +28,8 @@ def fit(obs,speed):
    f,x,y=z[:,:3].mean(0)
    t=z[:,0]-f
    u,v=t@z[:,1:3]/(t@t)
-   if abs(np.hypot(u,v)-speed)>.19:continue
+   if speed is not None and abs(np.hypot(u,v)-speed)>.19:continue
+   if speed is None and not .81<np.hypot(u,v)<5:continue
    proposals.append([round(f),x+u*(round(f)-f),y+v*(round(f)-f),u,v])
  if not proposals:return []
  f,x,y,u,v=np.array(proposals).T[:,:,None]
@@ -51,7 +52,8 @@ def fit(obs,speed):
  for i in np.argsort(-(ratio+.0015*w)[:,0]):
   if w[i,0]<8 or ratio[i,0]<.15:continue
   vel=complex(u[i,0],v[i,0])
-  if abs(abs(vel)-speed)>.11:continue
+  if speed is not None and abs(abs(vel)-speed)>.11:continue
+  if speed is None and not .84<abs(vel)<5:continue
   j=int(f[i,0]);p=complex(x[i,0],y[i,0])-j*vel
   if any(abs(p-a+(vel-b)*((j+k)/2))+38*abs(vel-b)<6.8 for a,b,k in out):continue
   out.append((p,vel,j))

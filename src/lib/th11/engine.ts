@@ -1,3 +1,4 @@
+import {oni,oniAt} from './oni.ts';
 import {memory,memoryAt} from './memory.ts';
 import {capital,capitalAt} from './capital.ts';
 import {bridge,bridgeAt} from './bridge.ts';
@@ -11,6 +12,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=26)return bridgeAt(no,f,data);
     if(no<=42)return capitalAt(no,f,data);
     if(no<=58)return memoryAt(no,f,data);
+    if(no<=70)return oniAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -19,6 +21,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=26)return bridge(no,f,ink,data);
     if(no<=42)return capital(no,f,ink,data);
     if(no<=58)return memory(no,f,ink,data);
+    if(no<=70)return oni(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

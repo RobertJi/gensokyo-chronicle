@@ -48,6 +48,9 @@ def kind(n,t,p):
  if n<=46:return 3 if g>114 and r>b+14 and d>40 else -1
  if n<=54:return 37 if w>177 and m>193 and d>38 and max(b,r)>163 and max(b,r)>g+15 and y>16 else -1
  if n<=58:return 15 if w>117 and m>143 and d>67 and r>b-11 else -1
+ if n<=62:return 1 if min(g,b)>r+22 and m>161 else -1
+ if n<=66:return 28 if m>161 and w>120 and d>46 else -1
+ if n<=70:return 10 if m>149 and w>97 and b>140 and b>r+9 and b>g+10 and y>16 else -1
  return -1
 
 def read(folder,n):
@@ -68,6 +71,11 @@ def align(folder,n):
   if 35<=n<=38:
    from capital import ball
    real.append(ball(im))
+   continue
+  if 59<=n<=62:
+   from capital import ball
+   dots=np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0]).reshape(-1,2)
+   real.append(np.vstack([ball(im),disk(im),dots]))
    continue
   if n<=2 or 11<=n<=14:
    from bridge import trail

@@ -114,3 +114,24 @@
 | 56 | Normal | [BV1HYp16oErZ · P15](https://www.bilibili.com/video/BV1HYp16oErZ/?p=15&t=5) | 5.533 | 720 | 80.0% | 12.6% |
 | 57 | Hard | [BV1HYp16oErZ · P15](https://www.bilibili.com/video/BV1HYp16oErZ/?p=15&t=5) | 5.533 | 720 | 93.3% | 21.0% |
 | 58 | Lunatic | [BV1HYp16oErZ · P15](https://www.bilibili.com/video/BV1HYp16oErZ/?p=15&t=5) | 5.533 | 720 | 95.0% | 15.9% |
+
+### 四面 · 萃香路线
+
+- 59–62 从抛出后的中玉、大玉轨迹反推每次投掷的位置和时间。用间隔 7 帧的两点提出速度，再以沿途观测筛选，补测了青色小弹。收拢时原片有大面积闪白，按聚集半径和抛出位置生成，部分被挡住的弹用相近角度补齐。Hard 的投掷间隔逐渐缩短，Lunatic 约两秒一轮。
+- 63–66 按两档弹速和约三向旋转的亮团分开拟合，沿半径抽样修正觉的位置和亮团角度。Hard 及以上增加 10 帧一圈的小弹，Lunatic 另有中玉。成团部分用三颗近邻表示，实机里发白的区域很难分清数量。亮点覆盖在 Easy 尤其有限。
+- 67–70 单独跟踪青色雾团和米弹。临近边缘、雾团中心不可见时插值。米弹移动慢，尤其前两档，错时对照也会较高。纸鹤路线额外避开雾团。末段雾团回到上方的路线和新米弹属于延伸模拟。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 59 | Easy | [BV1HYp16oErZ · P16](https://www.bilibili.com/video/BV1HYp16oErZ/?p=16&t=4) | 4.733 | 652 | 58.7% | 12.8% |
+| 60 | Normal | [BV1HYp16oErZ · P16](https://www.bilibili.com/video/BV1HYp16oErZ/?p=16&t=4) | 4.733 | 652 | 45.6% | 12.2% |
+| 61 | Hard | [BV1HYp16oErZ · P16](https://www.bilibili.com/video/BV1HYp16oErZ/?p=16&t=4) | 4.733 | 652 | 51.9% | 10.4% |
+| 62 | Lunatic | [BV1HYp16oErZ · P16](https://www.bilibili.com/video/BV1HYp16oErZ/?p=16&t=4) | 4.733 | 652 | 52.7% | 12.6% |
+| 63 | Easy | [BV1HYp16oErZ · P17](https://www.bilibili.com/video/BV1HYp16oErZ/?p=17&t=4) | 4.133 | 660 | 37.1% | 11.7% |
+| 64 | Normal | [BV1HYp16oErZ · P17](https://www.bilibili.com/video/BV1HYp16oErZ/?p=17&t=4) | 4.133 | 660 | 48.6% | 14.1% |
+| 65 | Hard | [BV1HYp16oErZ · P17](https://www.bilibili.com/video/BV1HYp16oErZ/?p=17&t=4) | 4.133 | 660 | 73.6% | 36.0% |
+| 66 | Lunatic | [BV1HYp16oErZ · P17](https://www.bilibili.com/video/BV1HYp16oErZ/?p=17&t=4) | 4.133 | 660 | 70.0% | 39.5% |
+| 67 | Easy | [BV1HYp16oErZ · P18](https://www.bilibili.com/video/BV1HYp16oErZ/?p=18&t=5) | 5.000 | 660 | 87.4% | 76.4% |
+| 68 | Normal | [BV1HYp16oErZ · P18](https://www.bilibili.com/video/BV1HYp16oErZ/?p=18&t=5) | 5.000 | 660 | 89.2% | 82.1% |
+| 69 | Hard | [BV1HYp16oErZ · P18](https://www.bilibili.com/video/BV1HYp16oErZ/?p=18&t=5) | 5.000 | 660 | 86.2% | 7.1% |
+| 70 | Lunatic | [BV1HYp16oErZ · P18](https://www.bilibili.com/video/BV1HYp16oErZ/?p=18&t=5) | 5.000 | 660 | 87.0% | 11.6% |
