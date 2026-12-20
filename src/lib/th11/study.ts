@@ -1,3 +1,4 @@
+import {dollLight} from './dolls.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
@@ -74,6 +75,7 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
       if(no>=11&&no<=70)bridgeLight(ctx,no,t*30,data,boss.x/2.25,boss.y/2.25);
+      if(no>=83&&no<=90)dollLight(ctx,no,t*30,data);
       if(no>=71&&no<=74){
         const phase=(t*30)%(no===74?110:120);
         const energy=clamp((phase-11)/6)*clamp((76-phase)/7);
@@ -90,6 +92,7 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
         });ctx.stroke();
       }
       m.visit(t,(id,x,y,u,v,a)=>mark(ctx,no,id,2*x,2*y,u,v,a,t));
+      if(no>=91&&no<=94)dollLight(ctx,no,t*30,data);
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);

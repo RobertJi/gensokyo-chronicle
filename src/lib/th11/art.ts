@@ -282,6 +282,24 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=a;
     ctx.drawImage(tile,-18,-18,36,36);ctx.restore();return;
   }
+  if(no>=83&&no<=86){
+    ctx.save();ctx.translate(x,y);ctx.scale(1.21,1.21);grains(ctx,id,0,0,u,v,a,false);ctx.restore();return;
+  }
+  if(no>=87&&no<=94){
+    const key=3100+id;
+    let tile=tiles.get(key);
+    if(!tile){
+      tile=document.createElement('canvas');tile.width=tile.height=60;
+      const p=tile.getContext('2d')!;
+      const g=p.createRadialGradient(30,30,2,30,30,27);
+      g.addColorStop(0,'#fff');g.addColorStop(.31,id===3?'#fffeda':'#fff2f4');
+      g.addColorStop(.43,id===3?'#ffea93':'#ff6775');
+      g.addColorStop(.58,id===3?'#ece26b52':'#ff143b78');
+      g.addColorStop(1,id===3?'#fff27500':'#ff002100');p.fillStyle=g;p.fillRect(0,0,60,60);
+      tiles.set(key,tile);
+    }
+    ctx.save();ctx.globalAlpha*=a;ctx.drawImage(tile,x-14,y-14,28,28);ctx.restore();return;
+  }
   if(id>=140)return beam(ctx,id,x,y,2*u,2*v,a);
   bullet(ctx,id,x,y,Math.atan2(v,u),a,false,no<=2?68:0);
 }

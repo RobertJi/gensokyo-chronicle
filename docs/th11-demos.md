@@ -156,3 +156,24 @@
 | 80 | Normal | [BV1HYp16oErZ · P21](https://www.bilibili.com/video/BV1HYp16oErZ/?p=21&t=4) | 4.500 | 700 | 70.0% | 29.6% |
 | 81 | Hard | [BV1HYp16oErZ · P21](https://www.bilibili.com/video/BV1HYp16oErZ/?p=21&t=4) | 4.500 | 700 | 74.0% | 23.7% |
 | 82 | Lunatic | [BV1HYp16oErZ · P21](https://www.bilibili.com/video/BV1HYp16oErZ/?p=21&t=4) | 4.500 | 700 | 73.5% | 33.3% |
+
+### 四面 · 爱丽丝路线
+
+- 京人偶逐档量首轮 20 次双向发射，轨道内收后外扩，半径、速差与偏角分别求取。首轮后沿用同一算法，中心参照后续团簇的位置，换相为推算。
+- 黄弹以悬停段做锚点，测量方向、延迟和加速。重叠段有漏点或错配，复核后允许更短的悬停，增加相邻列方向约束。冲刺由发光尾迹表示。实机的瞄准方向保留在弹道里，独立规划的纸鹤不会重定向弹幕。
+- 爆光按档位分四、六、七、八处。重看后调整白光遮挡、红玉轮廓与加速开始时间。白光边缘、画面外的碎弹只能部分配对，爆光是提示效果，路线只计入飞行弹体。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 83 | Easy | [BV1HYp16oErZ · P22](https://www.bilibili.com/video/BV1HYp16oErZ/?p=22&t=5) | 5.200 | 130 | 89.5% | 5.3% |
+| 84 | Normal | [BV1HYp16oErZ · P22](https://www.bilibili.com/video/BV1HYp16oErZ/?p=22&t=5) | 5.200 | 130 | 92.0% | 16.5% |
+| 85 | Hard | [BV1HYp16oErZ · P22](https://www.bilibili.com/video/BV1HYp16oErZ/?p=22&t=5) | 5.200 | 130 | 92.7% | 18.5% |
+| 86 | Lunatic | [BV1HYp16oErZ · P22](https://www.bilibili.com/video/BV1HYp16oErZ/?p=22&t=5) | 5.200 | 130 | 91.7% | 18.2% |
+| 87 | Easy | [BV1HYp16oErZ · P23](https://www.bilibili.com/video/BV1HYp16oErZ/?p=23&t=4) | 4.000 | 680 | 75.1% | 51.4% |
+| 88 | Normal | [BV1HYp16oErZ · P23](https://www.bilibili.com/video/BV1HYp16oErZ/?p=23&t=4) | 4.000 | 680 | 74.7% | 51.9% |
+| 89 | Hard | [BV1HYp16oErZ · P23](https://www.bilibili.com/video/BV1HYp16oErZ/?p=23&t=4) | 4.000 | 680 | 75.3% | 53.5% |
+| 90 | Lunatic | [BV1HYp16oErZ · P23](https://www.bilibili.com/video/BV1HYp16oErZ/?p=23&t=4) | 4.000 | 680 | 70.2% | 48.7% |
+| 91 | Easy | [BV1HYp16oErZ · P24](https://www.bilibili.com/video/BV1HYp16oErZ/?p=24&t=5) | 5.200 | 640 | 53.8% | 8.5% |
+| 92 | Normal | [BV1HYp16oErZ · P24](https://www.bilibili.com/video/BV1HYp16oErZ/?p=24&t=5) | 5.200 | 640 | 47.2% | 10.0% |
+| 93 | Hard | [BV1HYp16oErZ · P24](https://www.bilibili.com/video/BV1HYp16oErZ/?p=24&t=5) | 5.200 | 640 | 52.2% | 12.5% |
+| 94 | Lunatic | [BV1HYp16oErZ · P24](https://www.bilibili.com/video/BV1HYp16oErZ/?p=24&t=5) | 5.200 | 640 | 52.4% | 13.2% |
