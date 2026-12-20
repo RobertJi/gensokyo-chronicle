@@ -322,4 +322,16 @@ const notes: Record<string, CardNote> = {
   },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+const observation:Record<string,string>={
+  1:'蓝环一轮四圈，先拢向幽幽子，再向外散开。下一轮旋向相反。Normal 起红弹会中途瞄准，Hard 和 Lunatic 另有左右两股斜射。',
+  5:'先看中心的蓝环转红，成对向两侧散开。随后五圈紫弹从左到右依次出现，相邻两圈反向旋转。紫弹脱离圆环后，前后速度差会把每一点拉成一列。',
+  9:'蓝色弹列交替射向上方和两侧。触边后的白米弹会停留片刻，随后加速穿回场内。越到后面，下一扇蓝弹来得越早。',
+  13:'每圈十二路，顺时针与逆时针交替。贴近幽幽子处的米弹弯成花瓣，到了下半场逐渐拉直。Lunatic 每两圈之间比 Hard 少约十分之一秒。',
+  120:'两股樱吹雪各有节奏。顺时针的一股每次转过固定角度，逆时针的一股出得慢些，起始角也在变。看下半场两股米弹交叉留下的空隙。',
+};
+
+export const spellcards = buildCards(raw, ranges, notes).map(card => {
+  const guide=observation[card.id];
+  if(!guide)return card;
+  return {...card,preview:`th13-${card.id}` as const,pattern:guide,previewNote:guide};
+});

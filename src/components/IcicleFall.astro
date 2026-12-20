@@ -89,14 +89,16 @@ const lake = findImage('th06/scenes/misty-lake');
     return reference(id, level);
   }
   const loadStudy = (entry: Entry, rank: Rank, poster = false) =>
-    entry.id.startsWith('th15-')
+    entry.id.startsWith('th13-')
+      ? import('../lib/th13/study').then(m => m.spiritStudy(entry.id, rank, entry.owner, poster))
+      : entry.id.startsWith('th15-')
       ? import('../lib/th15/study').then(m => m.lunarStudy(entry.id, rank, entry.owner, poster))
       : entry.id.startsWith('th11-')
       ? import('../lib/th11/study').then(m => m.earthStudy(entry.id, rank, entry.owner, poster))
       : entry.id.startsWith('th12-')
       ? import('../lib/th12/study').then(m => m.shipStudy(entry.id, rank, entry.owner, poster))
       : import('../lib/th08/study').then(m => m.nightStudy(entry.id, rank, entry.owner, poster));
-  const lazyStudy = (id: string) => /^th(08|11|12|15)-/.test(id);
+  const lazyStudy = (id: string) => /^th(08|11|12|13|15)-/.test(id);
   const scopes = {
     trajectory: ['实机轨迹拟合', '逐帧定位可见弹心，再按轨迹计算位置。重叠、遮蔽区及光束为近似。'],
     activation: ['发动效果示意', '按实机发动时段和亮度变化绘制。'],

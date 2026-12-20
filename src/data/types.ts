@@ -56,7 +56,7 @@ export interface CardNote {
   /** 演示中要观察的动作，缺省时沿用图鉴里的说明。 */
   previewNote?: string;
   /** 有独立演示的符卡才显示播放入口 */
-  preview?: 'icicle-fall' | 'hailstorm' | 'perfect-freeze' | 'diamond-blizzard' | `${'th06' | 'th07' | 'th08' | 'th11' | 'th12' | 'th15'}-${string}`;
+  preview?: 'icicle-fall' | 'hailstorm' | 'perfect-freeze' | 'diamond-blizzard' | `${'th06' | 'th07' | 'th08' | 'th11' | 'th12' | 'th13' | 'th15'}-${string}`;
   motif: Motif;
   /** 图案主色，缺省用角色色 */
   hue?: string;

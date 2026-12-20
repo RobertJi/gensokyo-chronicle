@@ -10,6 +10,12 @@ import { phaseAt } from './measuredExtra.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th13-') && c.clip) {
+    const id=Number(c.id.slice(5));
+    const stage=id<15?1:id<31?2:id<45?3:id<60?4:id<79?5:id<107?6:id<120?'EX':'OD';
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E7%A5%9E/'+stage],
+      ['实机 '+(typeof stage==='number'?c.rank[0]:stage)+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th15-') && c.clip) {
     const id=Number(c.id.slice(5));
     const stage=id<11?1:id<23?2:id<43?3:id<59?4:id<79?5:id<107?6:'EX';
@@ -58,7 +64,7 @@ export function sources(c: Script) {
   return [['攻略 ↗', wiki + stage]];
 }
 
-const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom', LW: 'LastWord' };
+const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom', LW: 'LastWord', OD: 'OverDrive' };
 export function registration(button: HTMLButtonElement, owner: string) {
   const preview = button.dataset.preview!;
   const id = preview.replace(/^th06-/, '');
@@ -117,6 +123,11 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
+  if(id.startsWith('th13-')){
+    const n=Number(id.slice(5)),level=names.indexOf(rank);
+    if(n===1)return ['十二向蓝环','追加红弹','蓝环二十四向','蓝环三十二向'][level];
+    return '';
+  }
   if(id.startsWith('th15-')){
     const n=Number(id.slice(5)),level=names.indexOf(rank);
     if(n===1)return rank==='Hard'?'弯曲放射':'追加慢弹';
@@ -217,7 +228,7 @@ export function badge(id: string, rank: Rank) {
 
 export function explain(c: Script, t: number, replay: boolean, note: string) {
   const n = c.no;
-  if (c.id.startsWith('th08-') || c.id.startsWith('th11-') || c.id.startsWith('th12-') || c.id.startsWith('th15-')) {
+  if (c.id.startsWith('th08-') || c.id.startsWith('th11-') || c.id.startsWith('th12-') || c.id.startsWith('th13-') || c.id.startsWith('th15-')) {
     if (c.bomb) return note;
     if (t >= c.clear) return c.survival?'耐久节选结束。完整流程请看同档实机。':'符卡收取。纸鹤路线和收取时刻由本站模拟。';
     if (!replay) return '短尾线标出弹体运动的方向。'+note;
