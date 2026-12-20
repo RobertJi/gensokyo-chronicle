@@ -90,6 +90,30 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if 159<=n<=162:
+   from sun import gravityP
+   p=gravityP(im)
+   real.append(p[(p[:,1]>15)&(p[:,1]<218)])
+   continue
+  if 155<=n<=158:
+   from sun import fire
+   p=fire(im)
+   r=np.hypot(p[:,0]-96,np.minimum(p[:,1],224-p[:,1]))
+   real.append(p[(r>80)&(p[:,1]>22)&(p[:,1]<208)])
+   continue
+  if 151<=n<=154:
+   from sun import spot
+   p=spot(im)
+   if n==154:
+    # The white gaps between purple rings have a centre peak too.
+    # Real projectiles have a dark edge about three units out.
+    a=3.2*np.exp(1j*np.arange(16)*np.pi/8)
+    z=p[:,0,None]-.5+1j*(p[:,1,None]-.5)+a
+    if len(p):
+     g=cv.remap(im[:,:,1],z.real.astype('f'),z.imag.astype('f'),cv.INTER_LINEAR)
+     p=p[g.mean(1)<158]
+   real.append(p[(p[:,1]>19)&(p[:,1]<218)])
+   continue
   if 147<=n<=150:
    from sun import specks
    p=specks(n,im)

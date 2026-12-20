@@ -161,3 +161,111 @@ def flares(n,m):
   f=starts[i]
   out.extend([int(f),round((x+32)*64),round((b+2000)*16),int(j)])
  return out
+
+def spot(im):
+ b,g,r=np.moveaxis(im.astype('f'),2,0);w=np.minimum(g,np.minimum(r,b))
+ y,x=np.mgrid[-6:7,-6:7];rad=np.hypot(x,y)
+ inner=np.clip(3-rad,0,1)
+ rim=np.clip(4.9-rad,0,1)*(1-inner)
+ inner/=inner.sum();rim/=rim.sum()
+ core=cv.filter2D(w,-1,inner)
+ h=cv.filter2D(w,-1,inner-rim)
+ yy,xx=np.where((h==cv.dilate(h,np.ones((5,5),'f')))&(h>29)&(core>139))
+ return np.stack([xx+.5,yy+.5],1)
+def rings(im,k):
+ p=spot(im);r=np.hypot(p[:,0]-96,p[:,1]-48);a=np.arctan2(p[:,1]-48,p[:,0]-96)
+ hist=np.histogram(r,np.arange(211))[0].astype('f')
+ h=cv.GaussianBlur(hist[:,None],(1,9),1)[:,0]
+ out=[]
+ for i in np.where((h==cv.dilate(h[:,None],np.ones((7,1)))[:,0])&(h>1))[0]:
+  q=abs(r-i-.5)<2.9
+  z=np.mean(np.exp(1j*k*a[q]))
+  if abs(z)>.62:out.append([r[q].mean(),np.angle(z)*57.296/k,q.sum()])
+ return np.array(out)
+def fixed(n,m):
+ # On the spiral the half angle between launch and tangent
+ # increases by .36 degrees/frame. Average over full rings.
+ k=[10,16,16,20][n-151]
+ z=[]
+ for t in range(105,len(m)-145,2):
+  for r,a,q in rings(m[t+145],k):z.append([t,r,a,q])
+ t,r,a,q=np.array(z).T
+ s=1.715 if n==153 else 1.43
+ idx=np.rint((t-r/s-111)/7.5)
+ age=t-111-7.5*idx
+ ok=(q>=4)&(age>9)&(age<86)&(abs(r-s*age)<3)
+ h=[.86,1.24,.99,.77][n-151]
+ phase=np.deg2rad(k*(a-.36*(age-h)*(-1 if n<153 else 1)))
+ out=[]
+ for i in range(84):
+  sel=(idx==i)&ok
+  if np.any(sel):p=np.average(np.exp(1j*phase[sel]),weights=r[sel])
+  else:p=np.exp(1j*np.pi*(i+1)/3)
+  out.append(round((np.degrees(np.angle(p))/k%360)*100))
+ return out
+
+def fire(im):
+ b,g,r=np.moveaxis(im.astype('f'),2,0);w=np.minimum(g,b)
+ h=cv.GaussianBlur(w,(5,5),1)
+ diff=h-cv.GaussianBlur(w,(11,11),2.6)
+ yy,xx=np.where((diff==cv.dilate(diff,np.ones((5,5),'f')))&(diff>12)&(h>178)&(r>222))
+ return np.stack([xx+.5,yy+.5],1)
+def heat(n,m):
+ out=[]
+ for i,im in enumerate(m[175:]):
+  p=fire(im)
+  out.extend([[i,x,y]for x,y in p if y>20 and y<220])
+ return np.array(out).T
+def resonance(n,observations,step=0,j=0):
+ t,x,y=observations
+ c=[22,22,136,142][n-155]-j*15 +min(step,3)*[22,22,38,34][n-155]+max(0,step-3)*(26 if n==158 else 30)
+ d=[0,0,49,59][n-155]
+ z=x-96+1j*(y-224*j)
+ age=t-c
+ dist=np.hypot(age,d)
+ mask=(age>9)&(age<156)
+ diff=abs(z)-dist
+ a=np.angle(z/(age-d*1j+1e-6))
+ return c,dist,a,diff,mask
+def melt(n,m):
+ obs=heat(n,m)
+ k=24 if n==155 else 48
+ out=[]
+ for i in range(21):
+  for j in range(2):
+   c,r,a,d,mask=resonance(n,obs,i,j)
+   q=mask&(abs(d)<3)&(r>81)&(r<136)
+   p=np.sum(np.exp(1j*k*a[q]))
+   out.append(round((np.degrees(np.angle(p))/k%360)*100))
+ return out
+
+def gravityP(im):
+ b,g,r=np.moveaxis(im.astype('f'),2,0)
+ w=np.minimum(g,b)
+ h=cv.GaussianBlur(w,(5,5),1)
+ diff=h-cv.GaussianBlur(w,(11,11),2.6)
+ yy,xx=np.where((diff==cv.dilate(diff,np.ones((5,5),'f')))&(diff>52)&(h>161)&(r>217))
+ return np.stack([xx+.5,yy+.5],1)
+def gn(n,f,i):
+ delta=[0,-.2,.38,.22][n-159]
+ t=f-166.7+delta/.48
+ r=np.maximum(t,0)*.48+.004*np.maximum(0,30-np.abs(t))**2
+ return np.where(i<20,8*i,np.where(i==20,162.4,168.4+7.2*(i-21)))-r
+
+def gravity(n,m):
+ k=[8,16,18,20][n-159]
+ # Track the red rings across the two changes of radial velocity.
+ z=np.zeros(68,complex)
+ for f,im in enumerate(m[141:]):
+  p=gravityP(im)
+  pos=p[:,0]-96+1j*(p[:,1]-112)
+  u=f-[740,741,739,747][n-159]
+  phase=gn(n,f,np.arange(68))-.24*(max(0,u)+max(0,15-abs(u))**2/60)
+  idx=np.searchsorted((phase[:-1]+phase[1:])*.5,abs(pos))
+  q=(abs(phase[idx]-abs(pos))<1.7)&(abs(pos)>18)&(p[:,1]>16)
+  np.add.at(z,idx[q],np.exp(1j*k*np.angle(pos[q])))
+ # Continue the launch increment beyond the last visible wave.
+ a=np.degrees(np.angle(z))/k
+ da=np.angle(np.sum(np.exp(1j*k*np.radians(np.diff(a[8:49])))))
+ for i in range(53,len(z)):a[i]=a[i-1]+np.degrees(da)/k
+ return [round((v%360)*100) for v in a]

@@ -278,3 +278,24 @@
 | 148 | Normal | [BV1HYp16oErZ · P38](https://www.bilibili.com/video/BV1HYp16oErZ/?p=38&t=4) | 4.467 | 704 | 53.5% | 7.1% |
 | 149 | Hard | [BV1HYp16oErZ · P38](https://www.bilibili.com/video/BV1HYp16oErZ/?p=38&t=4) | 4.467 | 704 | 69.1% | 6.5% |
 | 150 | Lunatic | [BV1HYp16oErZ · P38](https://www.bilibili.com/video/BV1HYp16oErZ/?p=38&t=4) | 4.467 | 704 | 66.7% | 8.0% |
+
+### 六面 · 焰星、熔毁与人工太阳
+
+- 151–154 分别测量离上边 64 单位的公转中心和 48 单位的发射点。内外圈各有 3、4、4、5 颗恒星。小玉每 7.5 帧一组，沿弧线飞行。复看后延长了起手时两圈分开的过程。154 紫色描边间的空白也呈亮点，原筛选为 54.5%（错时 34.1%），表中另要求距峰值 3.2 单位的一圈绿通道平均小于 158。
+- 155–158 分别测上下两组经过中线的时间与交角，主要核对远离发光中心的区域。Hard、Lunatic 加入切向发射前的转动，蓄力时长、内圈火光和被恒星遮住的敌机位置为近似。
+- 159–162 按 8、16、18、20 路跟踪向内运动的红色小玉，白点用角度随时间与距离的变化估计。按片中进度重现布置、吸入、反向出弹和首次增强，30 秒演示不包含实机超长战斗里此后的全部血量阶段。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 151 | Easy | [BV1HYp16oErZ · P39](https://www.bilibili.com/video/BV1HYp16oErZ/?p=39&t=4) | 4.833 | 726 | 86.4% | 3.8% |
+| 152 | Normal | [BV1HYp16oErZ · P39](https://www.bilibili.com/video/BV1HYp16oErZ/?p=39&t=4) | 4.833 | 726 | 86.5% | 19.7% |
+| 153 | Hard | [BV1HYp16oErZ · P39](https://www.bilibili.com/video/BV1HYp16oErZ/?p=39&t=4) | 4.833 | 726 | 86.0% | 10.9% |
+| 154 | Lunatic | [BV1HYp16oErZ · P39](https://www.bilibili.com/video/BV1HYp16oErZ/?p=39&t=4) | 4.833 | 726 | 86.8% | 53.7% |
+| 155 | Easy | [BV1HYp16oErZ · P40](https://www.bilibili.com/video/BV1HYp16oErZ/?p=40&t=5) | 5.833 | 701 | 47.6% | 6.0% |
+| 156 | Normal | [BV1HYp16oErZ · P40](https://www.bilibili.com/video/BV1HYp16oErZ/?p=40&t=5) | 5.833 | 701 | 69.8% | 9.5% |
+| 157 | Hard | [BV1HYp16oErZ · P40](https://www.bilibili.com/video/BV1HYp16oErZ/?p=40&t=5) | 5.833 | 701 | 58.3% | 7.2% |
+| 158 | Lunatic | [BV1HYp16oErZ · P40](https://www.bilibili.com/video/BV1HYp16oErZ/?p=40&t=5) | 5.833 | 701 | 48.9% | 9.8% |
+| 159 | Easy | [BV1HYp16oErZ · P41](https://www.bilibili.com/video/BV1HYp16oErZ/?p=41&t=4) | 4.700 | 760 | 86.8% | 15.4% |
+| 160 | Normal | [BV1HYp16oErZ · P41](https://www.bilibili.com/video/BV1HYp16oErZ/?p=41&t=4) | 4.700 | 760 | 89.8% | 18.6% |
+| 161 | Hard | [BV1HYp16oErZ · P41](https://www.bilibili.com/video/BV1HYp16oErZ/?p=41&t=4) | 4.700 | 760 | 90.8% | 18.5% |
+| 162 | Lunatic | [BV1HYp16oErZ · P41](https://www.bilibili.com/video/BV1HYp16oErZ/?p=41&t=4) | 4.700 | 760 | 88.5% | 17.9% |

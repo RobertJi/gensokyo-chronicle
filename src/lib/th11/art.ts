@@ -437,6 +437,13 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
       p.fillStyle=g;p.fillRect(0,0,384,384);tiles.set(7209,tile);
     }
     ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha*=a;
+    if(no>=159){
+      const extent=u*6.8;
+      const glow=ctx.createRadialGradient(x,y,0,x,y,extent);
+      glow.addColorStop(0,'#ff8811');glow.addColorStop(.36,'#ff1200cd');
+      glow.addColorStop(.58,'#ff00066e');glow.addColorStop(1,'#df102000');
+      ctx.fillStyle=glow;ctx.fillRect(x-extent,y-extent,extent*2,extent*2);
+    }
     const radius=u*2.72;
     ctx.drawImage(tile,x-radius,y-radius,2*radius,2*radius);ctx.restore();return;
   }
@@ -447,6 +454,33 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
   if(no>=147&&no<=150){
     ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(x,y);
     ctx.scale(.625,.625);bridgeTile(ctx,119,0,0,u,v,a);ctx.restore();return;
+  }
+  if(no>=151&&no<=154){
+    ctx.save();ctx.globalAlpha*=a;ctx.beginPath();ctx.arc(x,y,6.35,0,tau);
+    ctx.fillStyle=no===154?'#fff9ff':'#ffffe4';ctx.fill();
+    ctx.strokeStyle=no===154?'#692060':'#8e6622';ctx.lineWidth=2;ctx.stroke();ctx.restore();return;
+  }
+  if(no>=155&&no<=158){
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha*=a;
+    ctx.beginPath();ctx.arc(x,y,9.5,0,tau);ctx.fillStyle='#ff842c77';ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,7.3,0,tau);ctx.fillStyle='#ff4529';ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,5.7,0,tau);ctx.fillStyle='#fffadb';ctx.fill();ctx.restore();return;
+  }
+  if(no>=159&&no<=162){
+    ctx.save();ctx.globalAlpha*=a;
+    if(id===5){
+      let halo=tiles.get(7210);
+      if(!halo){
+        halo=document.createElement('canvas');halo.width=halo.height=32;
+        const p=halo.getContext('2d')!,g=p.createRadialGradient(16,16,4,16,16,16);
+        g.addColorStop(0,'#ff1616d9');g.addColorStop(.42,'#ff274140');g.addColorStop(1,'#ed283300');
+        p.fillStyle=g;p.fillRect(0,0,32,32);tiles.set(7210,halo);
+      }
+      ctx.drawImage(halo,x-16,y-16);
+    }
+    ctx.beginPath();ctx.arc(x,y,id===5?5.65:3.55,0,tau);
+    ctx.fillStyle='#fffaf5';ctx.fill();
+    ctx.strokeStyle=id===5?'#aa1532':'#fff6bd';ctx.lineWidth=id===5?2.4:.72;ctx.stroke();ctx.restore();return;
   }
   if(id>=140)return beam(ctx,id,x,y,2*u,2*v,a);
   bullet(ctx,id,x,y,Math.atan2(v,u),a,false,no<=2?68:0);
