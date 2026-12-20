@@ -85,7 +85,7 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,a)=>mark(ctx,no,id,2*x,2*y,u,v,a,t));
+      m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,no,id,2*x,2*y,u,v,a,t,k));
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);

@@ -15,6 +15,12 @@ for n,start,count,cover in [
 ]:
  cuts[n]=(start,count,cover)
 
+for n in range(11,15):cuts[n]=(171,132,73)
+
+for n,start,count in [(15,155,249),(16,155,252),(17,155,279),(18,159,280)]:cuts[n]=(start,count,151)
+
+for n in range(19,23):cuts[n]=(178,219 if n<22 else 238,46)
+
 def calibrate(folder,n):
  start,count,cover=cuts[n]
  full=np.load(folder/f'ts{n}.npy')
@@ -27,6 +33,15 @@ def calibrate(folder,n):
  if 7<=n<=9:
   from seiran import wheel_angles
   fit=wheel_angles(n,field)
+ if 11<=n<=14:
+  from ringo import fall
+  fit=fall(n,field)
+ if 15<=n<=18:
+  from ringo import scatter
+  fit=scatter(n,field)
+ if 19<=n<=22:
+  from ringo import moon
+  fit=moon(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

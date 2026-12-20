@@ -29,3 +29,23 @@
 | 8 | Normal | [BV1v88A65Eg6 · P7](https://www.bilibili.com/video/BV1v88A65Eg6/?p=7&t=6) | 6.033 | 180 | 62.5% | 22.8% |
 | 9 | Hard | [BV1v88A65Eg6 · P7](https://www.bilibili.com/video/BV1v88A65Eg6/?p=7&t=6) | 6.033 | 194 | 72.0% | 24.5% |
 | 10 | Lunatic | [BV1v88A65Eg6 · P7](https://www.bilibili.com/video/BV1v88A65Eg6/?p=7&t=6) | 6.033 | 194 | 86.1% | 55.3% |
+
+## 2 面 · 铃瑚
+
+- [第二面攻略](https://wikiwiki.jp/thk/%E7%B4%BA/2) 用于交叉核对各档弹种和走位特征。11–14 分别测量白色点弹的弯曲弹列和红色空心弹的下落。15–18 按中弹接触各圈的先后推开粒弹，沿场边反推散射。环上被中弹挡住的点位、撞击时的变形和极短轨迹为近似。
+- 19–22 以九个花心、七个小环槽位拟合。散开后的方向是环上方位角的两倍，按各条射线采样估算速度。重叠或过早出界的点使用区间内的估计速度。Lunatic 的白光只作用于新一轮。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 11 | Easy | [BV1v88A65Eg6 · P10](https://www.bilibili.com/video/BV1v88A65Eg6/?p=10&t=5) | 5.700 | 132 | 50.8% | 5.6% |
+| 12 | Normal | [BV1v88A65Eg6 · P10](https://www.bilibili.com/video/BV1v88A65Eg6/?p=10&t=5) | 5.700 | 132 | 43.6% | 10.7% |
+| 13 | Hard | [BV1v88A65Eg6 · P10](https://www.bilibili.com/video/BV1v88A65Eg6/?p=10&t=5) | 5.700 | 132 | 65.1% | 14.5% |
+| 14 | Lunatic | [BV1v88A65Eg6 · P10](https://www.bilibili.com/video/BV1v88A65Eg6/?p=10&t=5) | 5.700 | 132 | 66.2% | 18.8% |
+| 15 | Easy | [BV1v88A65Eg6 · P12](https://www.bilibili.com/video/BV1v88A65Eg6/?p=12&t=5) | 5.167 | 249 | 83.3% | 2.1% |
+| 16 | Normal | [BV1v88A65Eg6 · P12](https://www.bilibili.com/video/BV1v88A65Eg6/?p=12&t=5) | 5.167 | 252 | 84.9% | 40.8% |
+| 17 | Hard | [BV1v88A65Eg6 · P12](https://www.bilibili.com/video/BV1v88A65Eg6/?p=12&t=5) | 5.167 | 279 | 83.1% | 45.1% |
+| 18 | Lunatic | [BV1v88A65Eg6 · P12](https://www.bilibili.com/video/BV1v88A65Eg6/?p=12&t=5) | 5.300 | 280 | 78.6% | 48.3% |
+| 19 | Easy | [BV1v88A65Eg6 · P14](https://www.bilibili.com/video/BV1v88A65Eg6/?p=14&t=5) | 5.933 | 219 | 91.7% | 25.2% |
+| 20 | Normal | [BV1v88A65Eg6 · P14](https://www.bilibili.com/video/BV1v88A65Eg6/?p=14&t=5) | 5.933 | 219 | 87.9% | 38.2% |
+| 21 | Hard | [BV1v88A65Eg6 · P14](https://www.bilibili.com/video/BV1v88A65Eg6/?p=14&t=5) | 5.933 | 219 | 94.1% | 44.0% |
+| 22 | Lunatic | [BV1v88A65Eg6 · P14](https://www.bilibili.com/video/BV1v88A65Eg6/?p=14&t=5) | 5.933 | 238 | 90.7% | 37.6% |
