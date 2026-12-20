@@ -1,3 +1,4 @@
+import {roses,rosesAt} from './roses.ts';
 import {late,lateAt} from './late.ts';
 import {mind,mindAt} from './mind.ts';
 import {shrine,shrineAt} from './shrine.ts';
@@ -33,6 +34,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=165)return shrineAt(no,f,data);
     if(no<=169)return mindAt(no,f,data);
     if(no<=173)return lateAt(no,f,data);
+    if(no<=175)return rosesAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -52,9 +54,14 @@ export function field(no:number,data:Uint16Array){
     if(no<=165)return shrine(no,f,ink,data);
     if(no<=169)return mind(no,f,ink,data);
     if(no<=173)return late(no,f,ink,data);
+    if(no<=175)return roses(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){
+    if(no===174){
+      if(time>3.5&&time<15.1)return {x:161,y:33};
+      if(time>15.1)return {x:95,y:121};
+    }
     if(no===170){
       const i=Math.min(data.length-2,2*Math.round(time*7.5));
       return {x:data[i]/128,y:data[i+1]/128};

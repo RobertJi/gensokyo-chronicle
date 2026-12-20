@@ -37,7 +37,7 @@
 
 - 11 至 14 以静止圆弹的中心和发光先后重建路径，交叠部分根据持续可见的白色区域补点。纸鹤不会改变已拟合的路径。延伸段复用前三轮观测。
 - 15 至 18 测大玉速度、方向和五瓣花布局。瓣心长期重叠时会缺花，变红、消散和环状弹时机是估计。静止弹的错时覆盖本身偏高。
-- 19 至 22 按小粒弹的位置测角相，分别估计双侧轮换间隔、弹数及速度。大玉以六向发射，角度为近似。亮点检测会混入大玉边缘及分身特效，低难度尤为明显。
+- 19 至 22 按小粒弹的位置测角相，分别估计双侧轮换间隔、弹数及速度。大玉以六向发射，复核时改为逐轮测角度和延迟，并补测 Lunatic 后两轮。亮点检测会混入大玉边缘及分身特效，低难度尤为明显。另按绿色中心单独核对，距模拟中心不超过 6 个场地像素的占比依次为 88.3%、87.8%、87.6%、86.5%。
 - 23 至 26 由蓝白光点的局部运动估计来向，逐步延长拟合区间到场地边缘。红针按瞄准方向抽样并插值。亮点覆盖只计算蓝白光点候选。速度和数量受高密度重叠影响。
 
 | 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
@@ -50,10 +50,10 @@
 | 16 | Normal | [BV1HYp16oErZ · P5](https://www.bilibili.com/video/BV1HYp16oErZ/?p=5&t=5) | 5.333 | 540 | 58.0% | 56.8% |
 | 17 | Hard | [BV1HYp16oErZ · P5](https://www.bilibili.com/video/BV1HYp16oErZ/?p=5&t=5) | 5.333 | 540 | 65.3% | 62.7% |
 | 18 | Lunatic | [BV1HYp16oErZ · P5](https://www.bilibili.com/video/BV1HYp16oErZ/?p=5&t=5) | 5.333 | 540 | 68.9% | 66.2% |
-| 19 | Easy | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 24.2% | 2.1% |
-| 20 | Normal | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 36.2% | 17.7% |
-| 21 | Hard | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 64.3% | 32.4% |
-| 22 | Lunatic | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 71.2% | 24.7% |
+| 19 | Easy | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 23.9% | 2.1% |
+| 20 | Normal | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 36.1% | 17.7% |
+| 21 | Hard | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 64.2% | 32.3% |
+| 22 | Lunatic | [BV1HYp16oErZ · P6](https://www.bilibili.com/video/BV1HYp16oErZ/?p=6&t=4) | 4.667 | 636 | 78.7% | 27.2% |
 | 23 | Easy | [BV1HYp16oErZ · P7](https://www.bilibili.com/video/BV1HYp16oErZ/?p=7&t=5) | 5.333 | 561 | 93.0% | 11.4% |
 | 24 | Normal | [BV1HYp16oErZ · P7](https://www.bilibili.com/video/BV1HYp16oErZ/?p=7&t=5) | 5.333 | 561 | 91.1% | 10.9% |
 | 25 | Hard | [BV1HYp16oErZ · P7](https://www.bilibili.com/video/BV1HYp16oErZ/?p=7&t=5) | 5.333 | 561 | 88.0% | 26.1% |
@@ -338,3 +338,13 @@
 | 171 | Extra | [BV18b4y1Z7HZ · P1](https://www.bilibili.com/video/BV18b4y1Z7HZ/?p=1&t=1147) | 1147.900 | 665 | 95.4% | 32.4% |
 | 172 | Extra | [BV18b4y1Z7HZ · P1](https://www.bilibili.com/video/BV18b4y1Z7HZ/?p=1&t=1173) | 1173.800 | 779 | 73.6% | 37.0% |
 | 173 | Extra | [BV18b4y1Z7HZ · P1](https://www.bilibili.com/video/BV18b4y1Z7HZ/?p=1&t=1204) | 1204.800 | 780 | 95.8% | 47.5% |
+
+### Extra · 玫瑰
+
+- [Extra 攻略](https://wikiwiki.jp/thk/%E5%9C%B0/EX) 与单画面录像交叉核对。174 为 60 秒耐久的节选，取开场大玉、第一段蓝色四连和第二段黄色交叉，未演示第三段。用亮区内白色弹心的变化反推移动路径，黄色起点按实机走位估计。复看后修正开场过早盛开的花和消散前的尺寸突变。
+- 175 取第一段和切入第二段的过程，未演示之后的血量阶段。弹环由 64 路变为 48 路，间隔从约 50 帧缩短至 27.5 帧。复看后修正外圈过早收拢的问题。花色、花瓣和展开范围为程序绘制，覆盖指标只测亮点位置，不度量花瓣形状。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 174 | Extra | [BV18b4y1Z7HZ · P1](https://www.bilibili.com/video/BV18b4y1Z7HZ/?p=1&t=1265) | 1265.000 | 780 | 92.9% | 3.9% |
+| 175 | Extra | [BV18b4y1Z7HZ · P1](https://www.bilibili.com/video/BV18b4y1Z7HZ/?p=1&t=1325) | 1325.000 | 780 | 96.6% | 0.9% |

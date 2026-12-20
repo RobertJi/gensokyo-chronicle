@@ -79,6 +79,7 @@ def kind(n,t,p):
    return 1
  if n==170:return 1 if w>142 and d>81 and m>184 and m<250 and g<166 else -1
  if n in (171,173):return 0 if d>43 and m>199 and w>169 and b>124 and g>126 and y>14 else -1
+ if n in (174,175):return 1 if w>169 and m>199 and d>43 and y>14 and g>126 else -1
  return -1
 
 def read(folder,n):
@@ -94,6 +95,17 @@ def align(folder,n):
  images=read(folder,n)
  model=json.loads((folder/('model%d.json'%n)).read_text())
  assert len(images)==len(model)
+ if 19<=n<=22:
+  # The general peak test also finds the edges of large orbs.
+  # Check their green cores independently using the same tolerance.
+  from bridge import green
+  distances=[]
+  for im,frame in zip(images,model):
+   p=np.array(green(im)).reshape(-1,2)
+   p=p[(p[:,0]>9)&(p[:,0]<183)&(p[:,1]>12)&(p[:,1]<215)]
+   a=np.array([q[1:3]for q in frame if q[0]==132 and q[5]>.3]).reshape(-1,2)
+   distances.extend(cKDTree(a).query(p)[0])
+  print(n,'green cores',len(distances),round(float(np.mean(np.array(distances)<3)),4))
  real=[]
  for i,im in enumerate(images):
   if n in (168,169,172):

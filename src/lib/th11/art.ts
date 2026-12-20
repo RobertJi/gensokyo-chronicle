@@ -209,7 +209,70 @@ function facet(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:number){
   ctx.drawImage(tile,96-r*2.5,96-r*2.5,r*5,r*5,-w,-w,w*2,w*2);ctx.restore();
 }
 
+// Only three flower tiles are cached. Every petal is drawn in local
+// coordinates so that it can grow smoothly out of the same moving bead.
+function bloom(ctx:Pen,id:number,x:number,y:number,open:number,angle:number,alpha:number,t:number){
+  const key=7300+id;
+  const [line,shade,middle,light,rim]=id===216
+    ?['#484fff','#17126b','#1e44f9','#268aff','#c9eeff']
+    :id===217?['#fff383','#368210','#b3f90a','#faee25','#fffdb2']
+    :['#ff3141','#940418','#fd380a','#ffb80c','#fff992'];
+  let tile=tiles.get(key);
+  if(!tile){
+    tile=document.createElement('canvas');tile.width=tile.height=144;
+    const p=tile.getContext('2d')!;
+    p.translate(72,72);
+    p.lineJoin='round';p.lineCap='round';
+    const halo=p.createRadialGradient(0,0,27,0,0,72);
+    halo.addColorStop(0,shade);halo.addColorStop(.37,middle);halo.addColorStop(1,middle+'00');
+    p.fillStyle=halo;p.fillRect(-72,-72,144,144);
+    for(let layer=0;layer<5;layer++){
+      const radius=[60,48,36,24,13][layer],n=[6,5,4,4,3][layer];
+      const span=[.63,.74,.85,.89,1.13][layer];
+      for(let j=0;j<n;j++){
+        const twist=Math.sin(1.87*j+layer);
+        p.save();p.rotate(tau*j/n+layer*2.3+.12*twist);
+        p.scale(radius*span,radius*(1+twist*.065));
+        const g=p.createLinearGradient(0,-1,0,-.24);
+        g.addColorStop(0,rim);g.addColorStop(.21,light);
+        g.addColorStop(.59,middle);g.addColorStop(.94,shade);g.addColorStop(1,middle);
+        p.beginPath();p.moveTo(-.95,-.51);
+        p.bezierCurveTo(-1.06,-.84,-.55,-.85,-.27,-.98);
+        p.bezierCurveTo(.01,-1.07,.43,-.84,.79,-.78);
+        p.bezierCurveTo(1.06,-.56,.79,-.32,.32,-.13);
+        p.quadraticCurveTo(-.43,-.16,-.95,-.51);
+        p.fillStyle=g;p.fill();p.strokeStyle=shade+'7a';p.lineWidth=.027;p.stroke();
+        p.beginPath();p.moveTo(-.96,-.59);
+        p.quadraticCurveTo(-.65,-.84,-.22,-.94);
+        p.bezierCurveTo(.14,-1.02,.12,-.73,.56,-.78);
+        p.lineWidth=.058;p.strokeStyle=rim+'cd';p.stroke();
+        p.restore();
+      }
+    }
+    p.beginPath();
+    for(let i=0;i<=48;i++){
+      const r=i*.28;p.lineTo(r*Math.cos(i*.27),r*Math.sin(i*.27));
+    }
+    p.strokeStyle=light;p.lineWidth=2.6;p.stroke();
+    tiles.set(key,tile);
+  }
+  ctx.save();ctx.globalAlpha*=alpha;
+  ctx.beginPath();ctx.arc(x,y,5.25,0,tau);
+  ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=line;ctx.stroke();
+  ctx.globalAlpha*=.27;ctx.lineWidth=5;ctx.stroke();
+  ctx.globalAlpha/=.27;
+  if(open>0){
+    ctx.translate(x,y);ctx.rotate(angle%tau+.37*t);
+    ctx.globalAlpha*=Math.min(1,3*open);
+    const r=6.5+26*open;
+    ctx.drawImage(tile,-r,-r,2*r,2*r);
+  }
+  ctx.restore();
+}
+
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,a:number,t:number){
+  if(no===174&&id===137)return facet(ctx,id,x,y,u,v,a);
+  if(id>=216&&id<=218)return bloom(ctx,id,x,y,u,v,a,t);
   if(id===200)return lance(ctx,x,y,u,v,a);
   if(no<=10)return grains(ctx,id,x,y,u,v,a,no>=7);
   if(no<=26)return bridgeTile(ctx,id,x,y,u,v,a);

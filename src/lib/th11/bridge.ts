@@ -55,18 +55,21 @@ function blossom(no:number,f:number,ink:Ink,data:Uint16Array){
 function sparrow(no:number,f:number,ink:Ink,data:Uint16Array){
   const period=no===22?121:196,stop=no===22?80:160;
   const count=no===19?16:32,gap=[30,20,10,5][no-19];
+  const waves=no===22?6:4,perWave=Math.ceil(stop/gap);
   for(let wave=0;wave*period<=f;wave++){
     const dt=f-wave*period;
     if(dt>310)continue;
     const x=wave%2?48:144;
-    for(let t=0;t<stop&&t+5.5<dt;t+=40){
-      const aim=([-.07,-.026,-.16,-.04][t/40])*(wave%2?-1:1);
-      for(let k=0;k<6;k++)ray(ink,132,10000+wave*100+t+k,192-x,64,tau*k/6+aim,2,dt-5.5-t);
+    const w=wave%waves;
+    for(let t=0;t<stop&&t<dt;t+=40){
+      const slot=waves*perWave+2*(stop*w+t)/40;
+      const aim=data[slot]/10000-1,lag=data[slot+1]/1000;
+      for(let k=0;k<6;k++)ray(ink,132,10000+wave*100+t+k,192-x,64,tau*k/6+aim,2,dt-lag-t);
     }
     for(let t=0;t<stop;t+=gap){
-      const w=wave%4,age=dt-t-[5.78+.16*w,7.12+.18*w,7.43+.21*w,7.46-.13*w][no-19];
+      const age=dt-t-[5.78+.16*w,7.12+.18*w,7.43+.21*w,7.46-.13*w][no-19];
       if(age<=0)break;
-      const phase=(data[(wave%4)*Math.ceil(stop/gap)+t/gap]/10000-Math.PI)/count;
+      const phase=(data[w*perWave+t/gap]/10000-Math.PI)/count;
       for(let k=0;k<count;k++)ray(ink,28,20000+wave*1000+t/gap*count+k,x,64,phase+tau*k/count,no===19?2.27:2.5,age);
     }
   }

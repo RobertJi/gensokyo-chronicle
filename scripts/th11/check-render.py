@@ -61,6 +61,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  find('.modes button:first-child').click();move(1620);
  if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
  move(1710);
+ if((no===170||no===174)&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
  find('.close').click();await closed;
  return visible;

@@ -131,7 +131,8 @@ def double(n,imgs):
  interval=[30,20,10,5][n-19]
  hop=121 if n==22 else 196
  out=[]
- for wave in range(4):
+ waves=6 if n==22 else 4
+ for wave in range(waves):
   x=48 if wave%2 else 144
   lag=[5.78+.16*wave,7.12+.18*wave,7.43+.21*wave,7.46-.13*wave][n-19]
   for t in range(0,80 if n==22 else 160,interval):
@@ -144,6 +145,20 @@ def double(n,imgs):
     p=p[abs(abs(p)-(2.27 if n==19 else 2.5)*(age+6-lag))<3.5]
     z+=np.exp(1j*count*np.angle(p)).sum()
    out.append(round(10000*(np.angle(z)+np.pi)))
+ # The other figure's green orbs change their six-way aim every
+ # volley, even within the same swap. Measure those independently.
+ obs=np.array([(i,x,y)for i,im in enumerate(imgs)for x,y in green(im)])
+ f,x,y=obs.T
+ for wave in range(waves):
+  offset=x-(144 if wave%2 else 48)+1j*(y-64)
+  radius=abs(offset)
+  for t in range(0,80 if n==22 else 160,40):
+   dt=f-wave*hop-t
+   good=(abs(2*(dt-6)-radius)<11)&(dt>20)&(dt<92)
+   direction=np.mean(np.exp(6j*np.angle(offset[good])))
+   assert abs(direction)>.8
+   lag=np.median((dt-radius/2)[good])
+   out.extend((round(10000*(1+np.angle(direction)/6)),round(lag*1000)))
  return out
 
 def nail(n,imgs):

@@ -73,6 +73,9 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
         continue;
       }
       assert.equal(origin[0],id);
+      if(id>=216&&id<=218){
+        assert.ok(u>=0&&u<=1&&Math.abs(u-origin[3])<.15,no+' flower size jump at '+i);
+      }
       const dx=x-origin[1],dy=y-origin[2];
       assert.ok(Math.hypot(dx,dy)<(id===206?3.03:id===137?2.001:id===200?3:id===61&&no<=2?2.2:2),no+' jump '+k+' at '+i);
       assert.ok(Math.abs(a-origin[5])<.091,no+' blink '+k+' at '+i);
