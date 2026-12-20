@@ -1,3 +1,4 @@
+import {tojikoAt} from './tojiko.ts';
 import type {Ink} from '../th12/field.ts';
 import {seigaAt} from './seiga.ts';
 import {petals,desireAt} from './eater.ts';
@@ -34,7 +35,21 @@ function spirit(p:Pen,id:number){
   b.addColorStop(.63,col);b.addColorStop(.76,col);b.addColorStop(1,col+'00');
   p.fillStyle=b;p.fillRect(-8,-8,16,16);
 }
-export function bloom(ctx:Pen,no:number,t:number){
+export function bloom(ctx:Pen,no:number,t:number,data:Uint16Array){
+  if(no>=60&&no<=62||no===124){
+    const f=t*30*(no===60?1.196/1.2:no===61?.995:1),p=tojikoAt(no,t*30,data);
+    const h=f%105,q=Math.min(1,h/8,(78-h)/12),b=(f+26)%30;
+    function aura(x:number,y:number,r:number,strength:number){
+      if(strength<=0)return;
+      ctx.save();ctx.globalAlpha*=strength;
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'#fffcca');g.addColorStop(.29,'#fff7b2b5');g.addColorStop(.54,'#ffe04463');g.addColorStop(1,'#fce55a00');
+      ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
+    }
+    aura(2*p.x,2*p.y-29,71,q*.87);
+    aura(2*p.x,2*p.y,52,Math.max(0,1-Math.min(b,30-b)/11)*Math.min(1,f/5));
+    return;
+  }
   if(no>=45&&no<=47){
     const d=no-45,f=t*30,u=f*[1.19/1.2,.995,1][d]%[280,169.8,140][d];
     const p=seigaAt(no,f);
@@ -157,6 +172,33 @@ export function curvedLight(ctx:Pen,t:number,visit:(t:number,ink:Ink)=>void){
 }
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,a:number,t:number,key:number,data:Uint16Array){
   if(id===141||no>=41&&no<=44&&id===147)return;
+  if(id===3&&(no===124||no>=60&&no<=62)){
+    const tile=stamp(503,p=>{
+      const g=p.createRadialGradient(0,0,0,0,0,12);
+      g.addColorStop(0,'#fff');g.addColorStop(.4,'#fffdf3');g.addColorStop(.54,'#fff374');
+      g.addColorStop(.62,'#ffdf4b99');g.addColorStop(1,'#e9c64200');p.fillStyle=g;p.fillRect(-12,-12,24,24);
+    });
+    ctx.save();ctx.globalAlpha*=a;ctx.drawImage(tile,x-30,y-30,60,60);ctx.restore();return;
+  }
+  if(id===203||id===205){
+    const tile=stamp(id,p=>{
+      const g=p.createRadialGradient(0,0,0,0,0,9);
+      const color=id===203?'#f8df44':'#ff435b';
+      g.addColorStop(.3,color+'9a');g.addColorStop(1,color+'00');
+      p.fillStyle=g;p.fillRect(-9,-9,18,18);
+      const wing=new Path2D('M6 0 L-3.9 -4.1 L-2.2 0 L-3.9 4.1Z');
+      p.strokeStyle='#391333';p.lineWidth=1.3;p.stroke(wing);p.fillStyle=color;p.fill(wing);
+      p.fillStyle='#ffffed';p.fill(new Path2D('M4 0 L-2 -2.6 L-1.4 0 L-2 2.6Z'));
+    });
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=a;
+    const trail=stamp(id+400,p=>{
+      const g=p.createLinearGradient(-22,0,0,0);
+      g.addColorStop(0,'#ffffdf00');g.addColorStop(1,id===203?'#fffbcaa3':'#ff9284b7');
+      p.fillStyle=g;p.fillRect(-22,-1.2,22,2.4);
+    });
+    ctx.save();ctx.scale(Math.hypot(u,v)+.1,1);ctx.drawImage(trail,-30,-30,60,60);ctx.restore();
+    ctx.drawImage(tile,-30,-30,60,60);ctx.restore();return;
+  }
   if(id===200){
     const tile=stamp(200,p=>{
       p.fillStyle='#3c35a6';p.strokeStyle='#161036';p.lineWidth=1.2;

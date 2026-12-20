@@ -65,10 +65,14 @@ cuts={
  57:('BV1us411P7sY.54',116,351,172),
  58:('BV1ds411s7YH.2',293,423,157),
  59:('BV1dM4y1u7HG',68,425,173),
+ 60:('BV1us411P7sY.55',49,365,133),
+ 61:('BV1ds411s7YH.2',55,424,151),
+ 62:('BV1dM4y1u7HG',132,418,168),
  120:('BV1tS411w7NY',154,478,341),
  121:('BV1tS411w7NY',106,436,266),
  122:('BV1tS411w7NY',137,304,101),
  123:('BV1tS411w7NY',93,173,115),
+ 124:('BV1tS411w7NY',144,415,161),
 }
 
 def calibrate(folder,n):
@@ -101,6 +105,9 @@ def calibrate(folder,n):
  if 56<=n<=59 or n==123:
   import tao
   fit=tao.calibrate(n,field)
+ if 60<=n<=62 or n==124:
+  import thunder
+  fit=thunder.calibrate(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

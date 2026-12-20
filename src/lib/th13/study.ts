@@ -83,7 +83,7 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
       ctx.fillStyle=g;ctx.fillRect(0,0,384,448);
     }
     if(!c.survival)circle(ctx,boss.x/1.125,boss.y/1.125,t);
-    bloom(ctx,no,t);
+    bloom(ctx,no,t,data);
     if((no>=48&&no<=59||no===123)&&after<.25){
       const q=no>=56?overhead(no,t*30,data):no>51?mediumAt(no,t*30):servant(no,t*30,data);
       ctx.save();ctx.globalAlpha=.62*clamp(1-4*after);

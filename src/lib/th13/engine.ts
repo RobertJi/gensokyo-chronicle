@@ -1,3 +1,4 @@
+import {tojiko,tojikoAt} from './tojiko.ts';
 import {seiga,seigaAt,lure} from './seiga.ts';
 import {yoshika,yoshikaAt} from './yoshika.ts';
 import {kogasa,kogasaAt} from './kogasa.ts';
@@ -13,6 +14,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=32)return kogasaAt(no,f,data);
     if(no<=44||no===122)return yoshikaAt(no,f,data);
     if(no<=59||no===123)return seigaAt(no,f,data);
+    if(no<=62||no===124)return tojikoAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -22,6 +24,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=32)return kogasa(no,f,ink,data);
     if(no<=44||no===122)return yoshika(no,f,ink,data);
     if(no<=59||no===123)return seiga(no,f,ink,data);
+    if(no<=62||no===124)return tojiko(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

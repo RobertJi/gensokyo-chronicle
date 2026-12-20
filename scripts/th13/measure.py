@@ -218,6 +218,12 @@ def align(folder,n):
    if n<=55:pts.append(blues[i])
    real.append(np.concatenate(pts))
    continue
+  if 60<=n<=62 or n==124:
+   from thunder import thunder
+   big,arrows,red=thunder(im)
+   z=np.r_[big,arrows,red] if n in (62,124) else np.r_[big,arrows]
+   real.append(np.c_[z.real,z.imag])
+   continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
  score=np.zeros(3)
