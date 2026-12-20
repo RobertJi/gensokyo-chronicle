@@ -74,6 +74,14 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
       if(no>=11&&no<=70)bridgeLight(ctx,no,t*30,data,boss.x/2.25,boss.y/2.25);
+      if(no>=71&&no<=74){
+        const phase=(t*30)%(no===74?110:120);
+        const energy=clamp((phase-11)/6)*clamp((76-phase)/7);
+        const g=ctx.createRadialGradient(192,128,2,192,128,39);
+        g.addColorStop(0,'#fff');g.addColorStop(.46,no<=72?'#baffcdcf':'#d4efffc9');
+        g.addColorStop(1,'#b9dcff00');ctx.save();ctx.globalAlpha*=energy;
+        ctx.fillStyle=g;ctx.fillRect(150,86,84,84);ctx.restore();
+      }
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
         m.visit(t,(id,x,y,u,v,a)=>{

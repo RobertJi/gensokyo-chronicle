@@ -28,6 +28,9 @@ for start,frame,count,cover in [(43,160,700,215),(47,128,720,213),(51,140,660,11
 for start,frame,count,cover in [(59,142,652,186),(63,124,660,128),(67,150,660,254)]:
  for q in range(start,start+4):cuts[q]=(frame,count,cover)
 
+for start,frame,count,cover in [(71,107,660,94),(75,105,738,139),(79,135,700,129)]:
+ for q in range(start,start+4):cuts[q]=(frame,count,cover)
+
 def buckets(n,imgs):
  # Assign each stationary circle a launch time by also fitting its fall.
  spots=[]
@@ -161,6 +164,9 @@ def calibrate(folder,n):
  elif n<=70:
   import oni
   fit=oni.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r')[start:])
+ elif n<=82:
+  import gale
+  fit=gale.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

@@ -135,3 +135,24 @@
 | 68 | Normal | [BV1HYp16oErZ · P18](https://www.bilibili.com/video/BV1HYp16oErZ/?p=18&t=5) | 5.000 | 660 | 89.2% | 82.1% |
 | 69 | Hard | [BV1HYp16oErZ · P18](https://www.bilibili.com/video/BV1HYp16oErZ/?p=18&t=5) | 5.000 | 660 | 86.2% | 7.1% |
 | 70 | Lunatic | [BV1HYp16oErZ · P18](https://www.bilibili.com/video/BV1HYp16oErZ/?p=18&t=5) | 5.000 | 660 | 87.0% | 11.6% |
+
+### 四面 · 文路线
+
+- 木叶隐分离两股反向弧线。叠合各路亮点求初相，积分减速转向段，离开时保留切向速度。密集区有多颗重叠，出弹颗数为估计值。
+- 天狗用两翼各八颗的弯曲队形估计顶点、方向、速度与颜色。侧墙反射在接触前后圆滑过渡，角落相叠的队形可能缺失。敌机浮动近似。
+- 鸟居旋风拟合逐点不同转速和半径，再逐对量取横坐标、转角。复核将 Hard 下降速度从 1.5 修到 1.4，另调了楔弹白芯、外缘和木叶隐中心的发射光。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 71 | Easy | [BV1HYp16oErZ · P19](https://www.bilibili.com/video/BV1HYp16oErZ/?p=19&t=3) | 3.567 | 660 | 82.5% | 53.1% |
+| 72 | Normal | [BV1HYp16oErZ · P19](https://www.bilibili.com/video/BV1HYp16oErZ/?p=19&t=3) | 3.567 | 660 | 82.4% | 56.5% |
+| 73 | Hard | [BV1HYp16oErZ · P19](https://www.bilibili.com/video/BV1HYp16oErZ/?p=19&t=3) | 3.567 | 660 | 77.3% | 53.2% |
+| 74 | Lunatic | [BV1HYp16oErZ · P19](https://www.bilibili.com/video/BV1HYp16oErZ/?p=19&t=3) | 3.567 | 660 | 82.3% | 56.7% |
+| 75 | Easy | [BV1HYp16oErZ · P20](https://www.bilibili.com/video/BV1HYp16oErZ/?p=20&t=3) | 3.500 | 738 | 82.7% | 1.8% |
+| 76 | Normal | [BV1HYp16oErZ · P20](https://www.bilibili.com/video/BV1HYp16oErZ/?p=20&t=3) | 3.500 | 738 | 88.7% | 5.5% |
+| 77 | Hard | [BV1HYp16oErZ · P20](https://www.bilibili.com/video/BV1HYp16oErZ/?p=20&t=3) | 3.500 | 738 | 84.5% | 5.7% |
+| 78 | Lunatic | [BV1HYp16oErZ · P20](https://www.bilibili.com/video/BV1HYp16oErZ/?p=20&t=3) | 3.500 | 738 | 85.0% | 6.2% |
+| 79 | Easy | [BV1HYp16oErZ · P21](https://www.bilibili.com/video/BV1HYp16oErZ/?p=21&t=4) | 4.500 | 700 | 73.3% | 30.1% |
+| 80 | Normal | [BV1HYp16oErZ · P21](https://www.bilibili.com/video/BV1HYp16oErZ/?p=21&t=4) | 4.500 | 700 | 70.0% | 29.6% |
+| 81 | Hard | [BV1HYp16oErZ · P21](https://www.bilibili.com/video/BV1HYp16oErZ/?p=21&t=4) | 4.500 | 700 | 74.0% | 23.7% |
+| 82 | Lunatic | [BV1HYp16oErZ · P21](https://www.bilibili.com/video/BV1HYp16oErZ/?p=21&t=4) | 4.500 | 700 | 73.5% | 33.3% |

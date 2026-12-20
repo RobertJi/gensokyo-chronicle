@@ -1,3 +1,4 @@
+import {gale,galeAt} from './gale.ts';
 import {oni,oniAt} from './oni.ts';
 import {memory,memoryAt} from './memory.ts';
 import {capital,capitalAt} from './capital.ts';
@@ -13,6 +14,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=42)return capitalAt(no,f,data);
     if(no<=58)return memoryAt(no,f,data);
     if(no<=70)return oniAt(no,f,data);
+    if(no<=82)return galeAt(no,f);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -22,6 +24,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=42)return capital(no,f,ink,data);
     if(no<=58)return memory(no,f,ink,data);
     if(no<=70)return oni(no,f,ink,data);
+    if(no<=82)return gale(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){
