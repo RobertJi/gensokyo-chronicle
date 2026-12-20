@@ -1,3 +1,4 @@
+import {dream,dreamAt} from './extra.ts';
 import {pure,pureAt,anchor} from './junko.ts';
 import {clown,clownAt,grazeTarget} from './clownpiece.ts';
 import {sagume,sagumeAt} from './sagume.ts';
@@ -15,6 +16,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=58)return sagumeAt(no,f,data);
     if(no<=78)return clownAt(no,f,data);
     if(no<=106)return pureAt(no,f,data);
+    if(no<=109)return dreamAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -25,6 +27,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=58)return sagume(no,f,ink,data);
     if(no<=78)return clown(no,f,ink,data);
     if(no<=106)return pure(no,f,ink,data);
+    if(no<=109)return dream(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

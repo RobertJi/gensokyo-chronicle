@@ -131,6 +131,21 @@ def align(folder,n):
    p=pearl(im)
    real.append(p[(p[:,1]>15)&(p[:,1]<215)&(np.hypot(p[:,0]-96,p[:,1]-64)>29)&(abs(p[:,0]-96)>8),:2])
    continue
+  if 107<=n<=109:
+   from extra import wings,snow,rice
+   if n==107:
+    p=wings(im)
+    real.append(p[(p[:,1]>14)&(p[:,1]<202)&(p[:,2]>66),:2])
+   if n==108:
+    h=snow(im)
+    p=peaks(n,im)
+    x,y,b,g,r,m,w,z,d=p.T
+    hearts=p[(w>127)&(m<234)&(m>148)&(d>40)&(y>108)&(y<208)&(b>128)&(b-r>32)&(g>95),:2]
+    real.append(np.vstack([np.c_[h.real,h.imag],hearts]))
+   if n==109:
+    p=rice(im)
+    real.append(p[(p[:,1]>16)&(p[:,1]<218)&(np.hypot(p[:,0]-96,p[:,1]-72)>25),:2])
+   continue
   if 79<=n<=82:
    b,g,r=im.astype('f').transpose(2,0,1)
    y,x=np.where((np.minimum(g,b)>170)&(r>151)&(np.maximum(b,r)>209))

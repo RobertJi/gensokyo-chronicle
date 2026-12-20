@@ -63,12 +63,16 @@ for n in range(99,103):cuts[n]=(98,796,275)
 
 for n in range(103,107):cuts[n]=(92,200,161)
 
+cuts[107]=(143,474,171)
+cuts[108]=(113,541,204)
+cuts[109]=(69,545,384)
+
 def calibrate(folder,n):
  start,count,cover=cuts[n]
  full=np.load(folder/f'ts{n}.npy')
  ts=full[start:start+count]
  assert len(ts)==count and np.all(np.diff(ts)>0)
- video='BV1v88A65Eg6'
+ video='BV1v88A65Eg6' if n<=106 else 'BV1vv411h7r5'
  part=pages[(n+1)//4] if n<=106 else 1
  field=np.load(folder/f'field{n}.npy',mmap_mode='r')
  fit=[]
@@ -129,6 +133,9 @@ def calibrate(folder,n):
  if 103<=n<=106:
   import junko
   fit=junko.hell(n,field)
+ if 107<=n<=109:
+  import extra
+  fit=[extra.butterflies,extra.express,extra.creeping][n-107](field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)
