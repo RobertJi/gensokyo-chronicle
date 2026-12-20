@@ -20,6 +20,8 @@ export function layout(no,data){
       if(id===252||id===253)return fn(x,y,4.6,0,0);
       if(id===255)return fn(x,y,3.93,0,0);
       if(id>=260&&id<=263)return fn(x,y,id===263?3.8:2.95,0,0);
+      if(id===267)return fn(x,y,5.6,0,0);
+      if(id===265||id===266)return fn(x,y,2.25,0,0);
       if(id===264)return fn(x,y,1.95,0,0);
       if(id===241)return fn(x,y,5.5,0,0);
       if(id===240)return fn(x,y,1.96,0,0);

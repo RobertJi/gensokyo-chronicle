@@ -262,7 +262,8 @@ const lake = findImage('th06/scenes/misty-lake');
       let detail = '';
       if (clip) {
         const within = seconds < clip.seconds;
-        const ms = Math.round((clip.start + seconds) * 1000);
+        const offset = clip.sourceOffset?.(seconds) ?? seconds;
+        const ms = Math.round((clip.start + offset) * 1000);
         const [scope, explanation] = scopes[clip.study ?? 'layer'];
         const tag = clip.period && clip.study !== 'sample' ? scope + ' · ' + clip.period.toFixed(2) + ' 秒' : scope;
         const excerpt = chart && lazyStudy(chart.id) ? chart.survival : chart?.id === 'th07-127' || chart?.id === 'th07-139';
@@ -274,7 +275,7 @@ const lake = findImage('th06/scenes/misty-lake');
         if (referenceLabel.textContent !== detail) referenceLabel.textContent = detail;
         const stepLabel = within ? '下一帧（按原片时间步进）' : '下一帧';
         if (step.title !== stepLabel) step.title = stepLabel;
-        const url = sourceURL(clip, within && !playing ? seconds : 0);
+        const url = sourceURL(clip, within && !playing ? offset : 0);
         const link = references[chart ? 1 : levels.indexOf(level)];
         if (link.href !== url) {
           link.href = url;

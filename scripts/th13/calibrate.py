@@ -122,6 +122,9 @@ cuts={
  114:('BV1dM4y1u7HG',108,556,281),
  115:('BV1dM4y1u7HG',0,800,225),
  116:('BV1dM4y1u7HG',85,679,264),
+ 117:('BV1dM4y1u7HG',99,818,550),
+ 118:('BV1dM4y1u7HG',152,690,615),
+ 119:('BV1dM4y1u7HG',238,515,285),
  120:('BV1tS411w7NY',154,478,341),
  121:('BV1tS411w7NY',106,436,266),
  122:('BV1tS411w7NY',137,304,101),
@@ -216,7 +219,21 @@ def calibrate(folder,n):
  if n==115:
   import academy
   fit=academy.calibrate(n,field)
+ if n==117:
+  import decoy
+  fit=decoy.calibrate(n,field)
+ if n==118:
+  import contest
+  a=np.load(folder/f'field{n}.npy',mmap_mode='r')
+  fit=contest.calibrate(n,a[start+contest.frames(815)])
+ if n==119:
+  import drum
+  fit=drum.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
+ if n==118:
+  ix=contest.frames(count)
+  obj['index']=ix.tolist()
+  obj['sourceTimes']=np.load(folder/f'ts{n}.npy')[start+ix].tolist()
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)
 

@@ -53,6 +53,13 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
  find('.modes button:nth-child(2)').click();
+ if(no===118){
+   for(const [f,sec] of [[540,919],[1020,941]]){
+     move(f);
+     const url=new URL(d.querySelectorAll('.references a')[1].href);
+     if(Number(url.searchParams.get('t'))!==sec)throw Error('phase offset '+url);
+   }
+ }
  const visible=[];
  // The boat carries Futo completely off screen. Check the crew on screen at launch.
  const boat=no>=63&&no<=66;
@@ -106,7 +113,10 @@ with sync_playwright() as pw:
                     times.append(2*age)
                 else:
                     frame=start+round(float(token)*(length-1))
-                    which.append(frame)
+                    if n==118:
+                        from contest import frames
+                        which.append(start+frames(length)[frame-start])
+                    else:which.append(frame)
                     times.append(round((ts[frame]-ts[start])*60))
         images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times))
         assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n

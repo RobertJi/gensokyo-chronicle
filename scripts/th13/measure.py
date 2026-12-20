@@ -66,6 +66,10 @@ def read(folder,n):
  a=np.load(folder/('field%d.npy'%n),mmap_mode='r')
  t=np.load(folder/('ts%d.npy'%n))
  start=int(np.argmin(abs(t-meta['times'][0])))
+ if 'index' in meta:
+  ix=start+np.array(meta['index'])
+  assert np.allclose(t[ix],meta['sourceTimes'],atol=.00001)
+  return a[ix]
  images=a[start:start+len(meta['times'])]
  assert np.allclose(t[start:start+len(images)],meta['times'],atol=.00001)
  return images
@@ -340,6 +344,24 @@ def align(folder,n):
    from beasts import grain,beast
    x,y,w,h,k=beast(im,0).T
    real.append(np.r_[grain(im),np.c_[x,y][(k>48)&(abs((y-i-7+45)%90-45)<5)]])
+   continue
+  if n==117:
+   from decoy import tags,frogs,scroll
+   real.append(np.r_[frogs(im),scroll(im),tags(im,0),tags(im,1)])
+   continue
+  if n==118:
+   from contest import balls,sensor
+   from beasts import beast
+   z=np.r_[sensor(im,1),balls(im)]
+   if i>=240:z=np.r_[z,sensor(im,2)]
+   if i>=480:
+    x,y,w,h,k=beast(im,0).T
+    z=np.r_[z,(x+1j*y)[k>42]]
+   real.append(np.c_[z.real,z.imag][z.imag>11])
+   continue
+  if n==119:
+   from drum import candidates
+   real.append(candidates(im))
    continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
