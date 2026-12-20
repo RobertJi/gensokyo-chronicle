@@ -1,3 +1,4 @@
+import {memory,memoryAt} from './memory.ts';
 import {capital,capitalAt} from './capital.ts';
 import {bridge,bridgeAt} from './bridge.ts';
 import type {Ink} from '../th12/field.ts';
@@ -9,6 +10,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=10)return caveAt(no,f);
     if(no<=26)return bridgeAt(no,f,data);
     if(no<=42)return capitalAt(no,f,data);
+    if(no<=58)return memoryAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -16,6 +18,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=10)return cave(no,f,ink,data);
     if(no<=26)return bridge(no,f,ink,data);
     if(no<=42)return capital(no,f,ink,data);
+    if(no<=58)return memory(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

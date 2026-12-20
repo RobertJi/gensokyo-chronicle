@@ -73,7 +73,7 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
     const fade=clamp(1-after*2.3);
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
-      if(no>=11&&no<=42)bridgeLight(ctx,no,t*30,data,boss.x/2.25,boss.y/2.25);
+      if(no>=11&&no<=58)bridgeLight(ctx,no,t*30,data,boss.x/2.25,boss.y/2.25);
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
         m.visit(t,(id,x,y,u,v,a)=>{

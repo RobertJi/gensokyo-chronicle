@@ -45,6 +45,9 @@ def kind(n,t,p):
  if n<=34:return 28 if m>144 and w>115 and d>32 else -1
  if n<=38:return 137
  if n<=42:return 8 if m>142 and d>34 and max(b,r)>143 else -1
+ if n<=46:return 3 if g>114 and r>b+14 and d>40 else -1
+ if n<=54:return 37 if w>177 and m>193 and d>38 and max(b,r)>163 and max(b,r)>g+15 and y>16 else -1
+ if n<=58:return 15 if w>117 and m>143 and d>67 and r>b-11 else -1
  return -1
 
 def read(folder,n):

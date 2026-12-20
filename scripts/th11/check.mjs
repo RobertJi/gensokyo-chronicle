@@ -44,6 +44,8 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
   }
   let last=new Map(),speeds=new Map(),accel=0,peak=0,steps=0;
   for(let i=0;i<=3300;i++){
+    const boss=c.emitter(i/120);
+    assert.ok(Number.isFinite(boss.x+boss.y)&&Math.abs(boss.x-96)<205&&Math.abs(boss.y-112)<242,no+' emitter off course at '+i);
     const now=visit(i/120),next=new Map();
     peak=Math.max(peak,now.size);
     for(const [k,[id,x,y,u,v,a]] of now){

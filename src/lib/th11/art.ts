@@ -45,6 +45,20 @@ export function bridgeLight(ctx:Pen,no:number,f:number,data:Uint16Array,x:number
     g.addColorStop(0,'#f4fff2');g.addColorStop(.29,color+'af');g.addColorStop(.86,color+'19');g.addColorStop(1,color+'00');
     ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle=g;ctx.fillRect(2*u-r,2*v-r,2*r,2*r);ctx.restore();
   }
+  if(no>=43){
+    if(no<=46){
+      const z=Math.max(0,1-Math.abs(f%100-78)/15);
+      soft(x,y,75,.26+z*.52,'#ef207e');
+      if(no>=44){
+        ctx.save();ctx.lineWidth=no===44?10:19;ctx.strokeStyle='#cbc5ff7d';
+        ctx.shadowBlur=11;ctx.shadowColor='#9f69ff';ctx.beginPath();ctx.arc(2*x,2*y,64,0,tau);ctx.stroke();ctx.restore();
+      }
+    }else if(no<=50){
+      const t=f%90;
+      soft(x,y,62+21*Math.sin(t*.08),.33+.56*Math.pow(Math.sin(t*Math.PI/90),4),'#fb99ff');
+    }else if(no>=55)soft(x,y,83,.8,'#fa65a5');
+    return;
+  }
   if(no>=39){
     const t=f%240;
     for(const at of [21,60,118]){
@@ -183,6 +197,33 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     if(id>=100)return facet(ctx,id,x,y,u,v,a);
     if(id===8)return bullet(ctx,id,x,y,0,a);
   }
-  if(id>=140)return beam(ctx,id,x,y,u,v,a);
+  if(no>=43&&no<=58){
+    if(id===137)return facet(ctx,id,x,y,u,v,a);
+    if(id===28)return bridgeTile(ctx,id,x,y,u,v,a);
+    if(id===156){
+      if(y<105){
+        ctx.save();ctx.translate(x,y);ctx.globalAlpha*=a*Math.min(1,(105-y)/20);
+        const h=ctx.createRadialGradient(0,0,0,0,0,19);
+        h.addColorStop(0,'white');h.addColorStop(.45,'#ffd8ed');h.addColorStop(1,'#ff59bf00');
+        ctx.fillStyle=h;ctx.fillRect(-19,-19,38,38);ctx.restore();
+      }
+      ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y+v);ctx.scale(4,v);
+      const g=ctx.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,'white');g.addColorStop(.43,'#fff9ff');g.addColorStop(.72,'#ffd3f6');
+      g.addColorStop(1,'#ff7bd700');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+      return;
+    }
+    if(id===145)return beam(ctx,id,x,y,2*u,2*v,a,44);
+    if(id===15){
+      ctx.save();ctx.translate(x,y);ctx.scale(.88,.81);
+      grains(ctx,id,0,0,u,v,a,false);ctx.restore();return;
+    }
+    if(id===117)return bullet(ctx,id,x,y,0,a,false,no===44?60:0);
+    if(id===30||id===35||id===37){
+      ctx.save();ctx.translate(x,y);ctx.scale(.94,.94);
+      bullet(ctx,id,0,0,Math.atan2(v,u),a);ctx.restore();return;
+    }
+  }
+  if(id>=140)return beam(ctx,id,x,y,2*u,2*v,a);
   bullet(ctx,id,x,y,Math.atan2(v,u),a,false,no<=2?68:0);
 }
