@@ -306,6 +306,41 @@ def align(folder,n):
   if n==109:
    real.append(disk(im))
    continue
+  if n==110:
+   from beasts import beast,grain
+   x,y,w,h,k=beast(im,0).T
+   real.append(np.concatenate([grain(im),np.c_[x[k>36],y[k>36]]]))
+   continue
+  if n==111:
+   from beasts import beast
+   p=beast(im,1)
+   real.append(p[p[:,4]>34,:2])
+   continue
+  if n==112:
+   from wings import birds
+   from beasts import beast
+   x,y,w,h,k=beast(im,2).T
+   real.append(np.concatenate([birds(im),np.c_[x,y][(k>=36)&(h<12)&(w<12)]]))
+   continue
+  if n==113:
+   from beasts import beast,grain
+   pts=[grain(im)]
+   for tag in [3]:
+    x,y,w,h,k=beast(im,tag).T
+    pts.append(np.c_[x,y][k>40])
+   real.append(np.concatenate(pts))
+   continue
+  if n in (114,116,127):
+   from swarm import sensor,grain
+   z=np.r_[sensor(im,1),sensor(im,2 if n==114 else 12)]
+   p=np.c_[z.real,z.imag][z.imag>12]
+   real.append(np.r_[p,grain(im)] if n==114 else p)
+   continue
+  if n==115:
+   from beasts import grain,beast
+   x,y,w,h,k=beast(im,0).T
+   real.append(np.r_[grain(im),np.c_[x,y][(k>48)&(abs((y-i-7+45)%90-45)<5)]])
+   continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
  score=np.zeros(3)

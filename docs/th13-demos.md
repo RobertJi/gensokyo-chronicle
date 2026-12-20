@@ -250,3 +250,25 @@
 | 107 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=609) | 609.400 | 438 | 96.7% | 17.1% |
 | 108 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=630) | 630.833 | 456 | 92.6% | 18.7% |
 | 109 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=653) | 653.533 | 427 | 68.2% | 3.3% |
+
+## Extra · 二岩猯藏的七番胜负
+
+按[Extra 攻略](https://wikiwiki.jp/thk/%E7%A5%9E/EX)及实机区分四种变化弹。人形、犬、鸟、蛙用几何轮廓示意。第一张按人形逐次拟合黄弹方向，第二张将落点与横向加速度分开测量，第三张是两组同相位的十六向环，出界后是否返回按可见轨迹估计。第四张每组转过 20 度，七组放完后反向。第五张犬从两边来，鸟从上方来，中央四个固定落点沿用第四张的三档速度。红色法阵及自机火力干扰鸟群检测，稠密处会漏掉相邻的鸟。第六张测量人形横列每次齐射所指的交点。第七张先鸟后犬，分左右两侧拟合每条加速轨迹。重复段沿用观测到的方位与间隔，不能推断实机下一轮的随机变化。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 110 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=672) | 672.533 | 528 | 72.9% | 9.7% |
+| 111 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=695) | 695.767 | 499 | 88.7% | 2.6% |
+| 112 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=716) | 716.533 | 505 | 86.3% | 4.0% |
+| 113 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=738) | 738.733 | 442 | 74.0% | 18.2% |
+| 114 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=758) | 758.600 | 556 | 62.3% | 6.7% |
+| 115 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=782) | 782.000 | 800 | 83.6% | 8.7% |
+| 116 | Extra | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=816) | 816.833 | 679 | 93.8% | 18.9% |
+
+## OverDrive · 二岩猯藏
+
+[练习模式攻略](https://wikiwiki.jp/thk/%E7%A5%9E/OD)。同一段录像先展示了 Extra，再展示 OverDrive。取后者测量鸟与犬同时从相对的两边入场和换边，分别拟合前后轮横移与偏角。密集交叉和短暂出界处可能漏弹。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 127 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=208) | 208.013 | 481 | 95.0% | 3.8% |

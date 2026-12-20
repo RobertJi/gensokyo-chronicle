@@ -115,6 +115,13 @@ cuts={
  107:('BV1dM4y1u7HG',102,438,147),
  108:('BV1dM4y1u7HG',115,456,224),
  109:('BV1dM4y1u7HG',136,427,142),
+ 110:('BV1dM4y1u7HG',16,528,119),
+ 111:('BV1dM4y1u7HG',83,499,245),
+ 112:('BV1dM4y1u7HG',76,505,156),
+ 113:('BV1dM4y1u7HG',52,442,217),
+ 114:('BV1dM4y1u7HG',108,556,281),
+ 115:('BV1dM4y1u7HG',0,800,225),
+ 116:('BV1dM4y1u7HG',85,679,264),
  120:('BV1tS411w7NY',154,478,341),
  121:('BV1tS411w7NY',106,436,266),
  122:('BV1tS411w7NY',137,304,101),
@@ -122,6 +129,7 @@ cuts={
  124:('BV1tS411w7NY',144,415,161),
  125:('BV1tS411w7NY',78,818,497),
  126:('BV1tS411w7NY',104,304,114),
+ 127:('BV1tS411w7NY',1200,481,218),
 }
 
 def calibrate(folder,n):
@@ -193,6 +201,21 @@ def calibrate(folder,n):
  if n==109:
   import jewels
   fit=jewels.calibrate(n,field)
+ if n==110:
+  import callers
+  fit=callers.calibrate(n,field)
+ if n==111:
+  import hounds
+  fit=hounds.calibrate(n,field)
+ if n==112:
+  import wings
+  fit=wings.calibrate(n,field)
+ if n in (114,116,127):
+  import swarm
+  fit=swarm.calibrate(n,field)
+ if n==115:
+  import academy
+  fit=academy.calibrate(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)
