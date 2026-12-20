@@ -240,3 +240,24 @@
 | 128 | Normal | [BV1HYp16oErZ · P33](https://www.bilibili.com/video/BV1HYp16oErZ/?p=33&t=4) | 4.133 | 695 | 81.7% | 35.4% |
 | 129 | Hard | [BV1HYp16oErZ · P33](https://www.bilibili.com/video/BV1HYp16oErZ/?p=33&t=4) | 4.133 | 695 | 86.5% | 42.7% |
 | 130 | Lunatic | [BV1HYp16oErZ · P33](https://www.bilibili.com/video/BV1HYp16oErZ/?p=33&t=4) | 4.133 | 695 | 73.7% | 51.6% |
+
+### 五面后段与六面道中 · 阿燐
+
+- 针山按每层相位、等待和加速拟合，两组针列反向排列。另测得每个旋转组有五只怨灵，半径约 24，每帧转 22.5 度，相邻组反向。连续性测试按该圆周的弦长和二阶差分上限单独检查。
+- 死灰复燃与小恶灵按轮廓拟合红色大玉，再沿水平、垂直方向累积亮度，补出大玉遮盖的火弹。复看后提前了妖精群第一次折返。密集重叠时仍有漏检和多检，尤其是 Normal，群心为近似，不能按图判断实机安全区。大玉覆盖统计用环形模板取中心。
+- 车轮按 12、24、26、28 路分开量取，以折弯处和两端插值。相邻波从 25 帧缩短到 15 帧。第二次修正了 Hard 的半个间隔偏角，将逐段叠色改成每根光带一笔描完。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 131 | Easy | [BV1HYp16oErZ · P34](https://www.bilibili.com/video/BV1HYp16oErZ/?p=34&t=4) | 4.633 | 690 | 88.6% | 38.4% |
+| 132 | Normal | [BV1HYp16oErZ · P34](https://www.bilibili.com/video/BV1HYp16oErZ/?p=34&t=4) | 4.633 | 690 | 81.0% | 38.2% |
+| 133 | Hard | [BV1HYp16oErZ · P34](https://www.bilibili.com/video/BV1HYp16oErZ/?p=34&t=4) | 4.633 | 690 | 83.8% | 44.4% |
+| 134 | Lunatic | [BV1HYp16oErZ · P34](https://www.bilibili.com/video/BV1HYp16oErZ/?p=34&t=4) | 4.633 | 690 | 82.5% | 49.5% |
+| 135 | Easy | [BV1HYp16oErZ · P35](https://www.bilibili.com/video/BV1HYp16oErZ/?p=35&t=4) | 4.933 | 709 | 37.5% | 4.8% |
+| 136 | Normal | [BV1HYp16oErZ · P35](https://www.bilibili.com/video/BV1HYp16oErZ/?p=35&t=4) | 4.933 | 709 | 25.9% | 4.6% |
+| 137 | Hard | [BV1HYp16oErZ · P35](https://www.bilibili.com/video/BV1HYp16oErZ/?p=35&t=4) | 4.933 | 709 | 41.5% | 7.3% |
+| 138 | Lunatic | [BV1HYp16oErZ · P35](https://www.bilibili.com/video/BV1HYp16oErZ/?p=35&t=4) | 4.933 | 709 | 48.1% | 8.8% |
+| 139 | Easy | [BV1HYp16oErZ · P36](https://www.bilibili.com/video/BV1HYp16oErZ/?p=36&t=4) | 4.800 | 680 | 51.7% | 3.9% |
+| 140 | Normal | [BV1HYp16oErZ · P36](https://www.bilibili.com/video/BV1HYp16oErZ/?p=36&t=4) | 4.800 | 680 | 56.6% | 18.8% |
+| 141 | Hard | [BV1HYp16oErZ · P36](https://www.bilibili.com/video/BV1HYp16oErZ/?p=36&t=4) | 4.800 | 680 | 67.0% | 24.5% |
+| 142 | Lunatic | [BV1HYp16oErZ · P36](https://www.bilibili.com/video/BV1HYp16oErZ/?p=36&t=4) | 4.800 | 680 | 69.0% | 30.2% |

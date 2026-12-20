@@ -43,6 +43,9 @@ for start,frame,count,cover in [(107,175,600,98),(111,135,660,146),(115,138,660,
 for start,frame,count,cover in [(119,129,735,151),(123,158,725,162),(127,124,695,141)]:
  for q in range(start,start+4):cuts[q]=(frame,count,cover)
 
+for start,frame,count,cover in [(131,139,690,118),(135,148,709,206),(139,144,680,105)]:
+ for q in range(start,start+4):cuts[q]=(frame,count,cover)
+
 def buckets(n,imgs):
  # Assign each stationary circle a launch time by also fitting its fall.
  spots=[]
@@ -191,6 +194,9 @@ def calibrate(folder,n):
  elif n<=130:
   import hell
   fit=hell.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
+ elif n<=142:
+  import flame
+  fit=flame.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

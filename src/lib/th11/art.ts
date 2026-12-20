@@ -356,7 +356,7 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.beginPath();ctx.ellipse(0,0,6.7,3.32,0,0,tau);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.ellipse(0,0,5.4,2.45,0,0,tau);ctx.fillStyle='#fff';ctx.fill();ctx.restore();return;
   }
-  if(no>=123&&no<=126){
+  if((no>=123&&no<=126)||(id===203&&no>=135&&no<=138)){
     if(id===28)return bridgeTile(ctx,id,x,y,u,v,a);
     if(id===203){
       ctx.save();ctx.translate(x,y);ctx.globalAlpha*=a;
@@ -399,6 +399,32 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
       }
     }
     ctx.restore();return;
+  }
+  if(no>=131&&no<=134){
+    if(id===206){
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(u,-v));ctx.globalAlpha*=a;
+      const g=ctx.createRadialGradient(0,0,0,0,0,15);
+      g.addColorStop(0,'white');g.addColorStop(.31,'white');g.addColorStop(.61,'#dfceff76');g.addColorStop(1,'#c0adff00');
+      ctx.fillStyle=g;ctx.fillRect(-15,-15,30,30);
+      ctx.fillStyle='#fbf7ff';ctx.fill(new Path2D('M-5 2 Q-6 -6 2 -5 L13 3 Q7 0 5 3 Q-3 8 -5 2'));
+      ctx.restore();return;
+    }
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=a;
+    ctx.fillStyle=id===15?'#ff9386':'#d3adf5';
+    ctx.beginPath();ctx.ellipse(0,0,6.7,3.1,0,0,tau);ctx.fill();
+    ctx.fillStyle='#fff5ff';ctx.beginPath();ctx.ellipse(0,0,5.1,2.15,0,0,tau);ctx.fill();
+    ctx.restore();return;
+  }
+  if(no>=135&&no<=138){
+    if(id===135)return facet(ctx,id,x,y,u,v,a);
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));ctx.globalAlpha*=a;
+    const g=ctx.createRadialGradient(0,0,3,0,0,15);
+    g.addColorStop(0,'white');g.addColorStop(.4,id===5?'#ff4765':'#91a4ff');
+    g.addColorStop(1,id===5?'#ff000100':'#4058ff00');
+    ctx.fillStyle=g;ctx.fillRect(-15,-15,30,30);
+    ctx.fillStyle=id===5?'#ff363cc7':'#7799ff7d';
+    ctx.fill(new Path2D('M-14 0 Q-1 -13 6 -5 L7 4 Q-1 11 -14 0'));
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,5.3,0,tau);ctx.fill();ctx.restore();return;
   }
   if(id>=140)return beam(ctx,id,x,y,2*u,2*v,a);
   bullet(ctx,id,x,y,Math.atan2(v,u),a,false,no<=2?68:0);

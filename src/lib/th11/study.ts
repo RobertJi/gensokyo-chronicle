@@ -105,7 +105,27 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,a)=>mark(ctx,no,id,2*x,2*y,u,v,a,t));
+      if(no>=139&&no<=142){
+        // Paint each spoke as one stroke. Repeated caps would make
+        // bright beads along the seam between adjacent segments.
+        let prev=-2,shade=0,opacity=1,width=0;
+        const stroke=()=>{
+          if(prev<0)return;
+          ctx.save();ctx.globalAlpha*=opacity;ctx.globalCompositeOperation='screen';ctx.lineCap=ctx.lineJoin='round';
+          ctx.lineWidth=width*2.55;ctx.strokeStyle=shade===147?'#ff275046':'#7b9dff5e';ctx.stroke();
+          ctx.lineWidth=width*1.52;ctx.strokeStyle=shade===147?'#ff2750ba':'#94a7ffd2';ctx.stroke();
+          ctx.lineWidth=width;ctx.strokeStyle='#fffafa';ctx.stroke();ctx.restore();
+        };
+        m.visit(t,(id,x,y,u,v,a,key)=>{
+          if(key!==prev+1){
+            stroke();ctx.beginPath();ctx.moveTo(2*x,2*y);
+            width=9.2+16*clamp(1-Math.hypot(x-96,y-64)/87);
+            shade=id;opacity=a;
+          }
+          ctx.lineTo(2*(x+u),2*(y+v));prev=key;
+        });
+        stroke();
+      }else m.visit(t,(id,x,y,u,v,a)=>mark(ctx,no,id,2*x,2*y,u,v,a,t));
       if(no>=91&&no<=94)dollLight(ctx,no,t*30,data);
       ctx.restore();
     }

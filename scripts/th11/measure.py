@@ -65,6 +65,9 @@ def kind(n,t,p):
  if n<=122:return 18 if w>115 and m>155 and g>90 and d>60 and b>115 and y>17 else -1
  if n<=126:return 0 if w>125 and b>166 and b-r>13 and y>17 else -1
  if n<=130:return 10 if b>140 and b>r+8 and w>110 and y>17 else 15 if r>160 and r>b+10 and w>110 and y>17 else -1
+ if n<=134:return 18 if min(r,b)>111 and m>151 and w>112 and y>17 else -1
+ if n<=138:return 1 if m>172 and w>150 and d>42 and y>16 else -1
+ if n<=142:return 5 if m>160 and w>131 and d>30 and y>16 else -1
  return -1
 
 def read(folder,n):
@@ -82,6 +85,11 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if 135<=n<=138:
+   from flame import ball
+   dots=np.array([p[:2]for p in peaks(n,im)if kind(n,i,p)>=0 and max(p[2],p[4])>min(p[2],p[4])+20]).reshape(-1,2)
+   real.append(np.vstack([ball(im),dots]))
+   continue
   if 35<=n<=38:
    from capital import ball
    real.append(ball(im))
@@ -107,7 +115,7 @@ def align(folder,n):
    if id==160:
     for q in np.linspace(0,2*np.pi,116):targets.append((x+u*np.cos(q),y+u*np.sin(q)))
    elif 140<=id<200:
-    m=int(np.hypot(u,v)/2)
+    m=max(1 if 139<=n<=142 else 0,int(np.hypot(u,v)/2))
     targets.extend((x+u*j/m,y+v*j/m)for j in range(m))
    elif 0<x<192 and 12<y<218:
     targets.append((x,y))

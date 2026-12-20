@@ -64,11 +64,15 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
       }
       assert.equal(origin[0],id);
       const dx=x-origin[1],dy=y-origin[2];
-      assert.ok(Math.hypot(dx,dy)<(id===137?2.001:id===200?3:id===61&&no<=2?2.2:2),no+' jump '+k+' at '+i);
+      assert.ok(Math.hypot(dx,dy)<(id===206?3.03:id===137?2.001:id===200?3:id===61&&no<=2?2.2:2),no+' jump '+k+' at '+i);
       assert.ok(Math.abs(a-origin[5])<.091,no+' blink '+k+' at '+i);
       if(speeds.has(k)){
         const [vx,vy]=speeds.get(k);
-        accel=Math.max(accel,Math.hypot(vx-dx,vy-dy));
+        // 24-unit orbits turn pi/32 per check. Bound the second
+        // difference by their chord change plus centre acceleration.
+        const delta=Math.hypot(vx-dx,vy-dy);
+        if(id===206)assert.ok(delta<4*24*Math.sin(Math.PI/64)**2+.003,no+' orbital jump at '+i);
+        else accel=Math.max(accel,delta);
       }
       next.set(k,[dx,dy]);steps++;
     }

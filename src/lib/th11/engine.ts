@@ -1,3 +1,4 @@
+import {flame,flameAt} from './flame.ts';
 import {hell,hellAt} from './hell.ts';
 import {river,riverAt} from './river.ts';
 import {elements,elementsAt} from './elements.ts';
@@ -23,6 +24,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=106)return elementsAt(no,f,data);
     if(no<=118)return riverAt(no,f,data);
     if(no<=130)return hellAt(no,f,data);
+    if(no<=142)return flameAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -37,6 +39,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=106)return elements(no,f,ink,data);
     if(no<=118)return river(no,f,ink,data);
     if(no<=130)return hell(no,f,ink,data);
+    if(no<=142)return flame(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){
