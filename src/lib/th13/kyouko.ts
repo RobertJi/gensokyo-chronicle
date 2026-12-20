@@ -48,7 +48,7 @@ export function kyouko(n:number,f:number,ink:Ink,data:Uint16Array){
   if(n<=18)return mountain(n,f,ink);
   if(n<=22)return resonance(n,f,ink,data);
   if(n<=26||n===121)return distanceEcho(n,f,ink);
-  return cry(n,f,ink);
+  return cry(n,f,ink,data);
 }
 
 // Power Resonance. Each side of the rectangle is a moving mirror.
@@ -192,7 +192,7 @@ export function voice(n:number,f:number){
 type Impact={t:number,u:number,v:number};
 type Shard={t:number,x:number,y:number,u:number,v:number,hits:Impact[],end:number};
 const bank=new Map<number,Shard[]>();
-function soundPaths(n:number){
+function soundPaths(n:number,data:Uint16Array){
   const list:Shard[]=[],count=[1,3,32,32][n-27];
   const {angles}=shout[n-27];
   const step=[9,9,30,15][n-27];
@@ -201,7 +201,9 @@ function soundPaths(n:number){
     const start=j*step,{x,y}=speaker(n,start);
     const phi=angles[j%angles.length];
     for(let k=0;k<count;k++){
-      const deg=phi+(n===28?(k-1)*15:n===30?(k%16)*22.5-(k>=16?7.5:0):k*11.25);
+      const p=(count*j+k)*2,fit=n<29&&p+1<data.length;
+      const gap=fit?data[p+1]/1000:[4,3.5,3.5,4][n-27];
+      const deg=phi+(fit?data[p]/1000-6:0)+(n===28?(k-1)*15:n===30?(k%16)*22.5-(k>=16?7.5:0):k*11.25);
       const speed=n<29?1.8:n===29?2.3:k<16?2.68:1.93;
       let u=speed*Math.cos(deg*rad),v=speed*Math.sin(deg*rad),px=x,py=y;
       const shard:Shard={t:start,x,y,u,v,hits:[],end:860};
@@ -212,7 +214,7 @@ function soundPaths(n:number){
         if(px< -36||px>228||py< -36||py>260){shard.end=t;break}
         if(t%200<4||t%200>=159.5){inside=false;continue}
         const dx=px-b.x,dy=py-b.y,r=Math.hypot(dx,dy);
-        if(r<b.r-[4,3.5,3.5,4][n-27]-(n>=29?.025*(t%200):0)){inside=true;continue}
+        if(r<b.r-gap-(n>=29?.025*(t%200):0)){inside=true;continue}
         if(!inside)continue;
         const q=2*(u*dx+v*dy)/(r*r);
         if(q>0){
@@ -228,9 +230,9 @@ function soundPaths(n:number){
 }
 // Smooth around the point of contact without changing the outgoing ray.
 // A bullet can enter a later circle after the first one has burst.
-function cry(n:number,f:number,ink:Ink){
+function cry(n:number,f:number,ink:Ink,data:Uint16Array){
   let rows=bank.get(n);
-  if(!rows){rows=soundPaths(n);bank.set(n,rows)}
+  if(!rows){rows=soundPaths(n,data);bank.set(n,rows)}
   const t=cryTime(n,f);
   for(let i=0;i<rows.length;i++){
     const p=rows[i],h=t-p.t;

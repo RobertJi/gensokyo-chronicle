@@ -229,6 +229,9 @@ def calibrate(folder,n):
  if n==119:
   import drum
   fit=drum.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
+ if n in (27,28):
+  import resonance
+  fit=resonance.calibrate(n,field,ts)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  if n==118:
   ix=contest.frames(count)
