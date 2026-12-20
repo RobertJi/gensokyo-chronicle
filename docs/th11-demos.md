@@ -198,3 +198,24 @@
 | 104 | Normal | [BV1HYp16oErZ · P27](https://www.bilibili.com/video/BV1HYp16oErZ/?p=27&t=5) | 5.333 | 480 | 35.2% | 6.7% |
 | 105 | Hard | [BV1HYp16oErZ · P27](https://www.bilibili.com/video/BV1HYp16oErZ/?p=27&t=5) | 5.333 | 480 | 45.5% | 18.8% |
 | 106 | Lunatic | [BV1HYp16oErZ · P27](https://www.bilibili.com/video/BV1HYp16oErZ/?p=27&t=5) | 5.333 | 480 | 44.4% | 9.2% |
+
+### 四面 · 河城荷取路线
+
+- 分别测量两侧光臂的公共法线、出射点、线头和线尾，分离白色放射弹。第二次复看后，光斑只在出射点停留。光臂遮住米弹时白弹相位仍有误差。
+- 冲潮取下半场的直线斜率，Hard 和 Lunatic 在放行前加入减速和停顿。上方堆叠中无法逐颗配对的发射位置及等候时间按分布估计。
+- 水底的亮弹按高度折叠，二次修正上下两支的共同出射时刻和基线。Lunatic 的纵向重复间距从 48 减到 32，中央中玉单独拟合。波纹约每 10 帧重复，因此错时 21 帧也可能得高分。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 107 | Easy | [BV1HYp16oErZ · P28](https://www.bilibili.com/video/BV1HYp16oErZ/?p=28&t=5) | 5.833 | 600 | 54.4% | 32.3% |
+| 108 | Normal | [BV1HYp16oErZ · P28](https://www.bilibili.com/video/BV1HYp16oErZ/?p=28&t=5) | 5.833 | 600 | 76.7% | 44.9% |
+| 109 | Hard | [BV1HYp16oErZ · P28](https://www.bilibili.com/video/BV1HYp16oErZ/?p=28&t=5) | 5.833 | 600 | 81.2% | 62.1% |
+| 110 | Lunatic | [BV1HYp16oErZ · P28](https://www.bilibili.com/video/BV1HYp16oErZ/?p=28&t=5) | 5.833 | 600 | 87.4% | 67.3% |
+| 111 | Easy | [BV1HYp16oErZ · P29](https://www.bilibili.com/video/BV1HYp16oErZ/?p=29&t=4) | 4.500 | 660 | 93.4% | 4.3% |
+| 112 | Normal | [BV1HYp16oErZ · P29](https://www.bilibili.com/video/BV1HYp16oErZ/?p=29&t=4) | 4.500 | 660 | 90.9% | 8.4% |
+| 113 | Hard | [BV1HYp16oErZ · P29](https://www.bilibili.com/video/BV1HYp16oErZ/?p=29&t=4) | 4.500 | 660 | 67.6% | 11.8% |
+| 114 | Lunatic | [BV1HYp16oErZ · P29](https://www.bilibili.com/video/BV1HYp16oErZ/?p=29&t=4) | 4.500 | 660 | 67.8% | 14.4% |
+| 115 | Easy | [BV1HYp16oErZ · P30](https://www.bilibili.com/video/BV1HYp16oErZ/?p=30&t=4) | 4.600 | 660 | 93.8% | 88.4% |
+| 116 | Normal | [BV1HYp16oErZ · P30](https://www.bilibili.com/video/BV1HYp16oErZ/?p=30&t=4) | 4.600 | 660 | 86.9% | 79.9% |
+| 117 | Hard | [BV1HYp16oErZ · P30](https://www.bilibili.com/video/BV1HYp16oErZ/?p=30&t=4) | 4.600 | 660 | 88.8% | 79.7% |
+| 118 | Lunatic | [BV1HYp16oErZ · P30](https://www.bilibili.com/video/BV1HYp16oErZ/?p=30&t=4) | 4.600 | 660 | 93.2% | 88.0% |

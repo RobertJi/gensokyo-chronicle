@@ -1,3 +1,4 @@
+import {river,riverAt} from './river.ts';
 import {elements,elementsAt} from './elements.ts';
 import {dolls,dollsAt} from './dolls.ts';
 import {gale,galeAt} from './gale.ts';
@@ -19,6 +20,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=82)return galeAt(no,f);
     if(no<=94)return dollsAt(no,f,data);
     if(no<=106)return elementsAt(no,f,data);
+    if(no<=118)return riverAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -31,6 +33,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=82)return gale(no,f,ink,data);
     if(no<=94)return dolls(no,f,ink,data);
     if(no<=106)return elements(no,f,ink,data);
+    if(no<=118)return river(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){
