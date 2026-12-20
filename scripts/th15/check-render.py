@@ -58,10 +58,10 @@ check=r"""async ({id,rank,no,meta,samples})=>{
    if(face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
- find('.modes button:first-child').click();move(1620);
+ find('.modes button:first-child').click();move(1644);
  if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
  move(1710);
- if(((no>=59&&no<=62)||(no>=75&&no<=78)||(no>=99&&no<=102))&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
+ if(((no>=59&&no<=62)||(no>=75&&no<=78)||(no>=99&&no<=102)||no===118)&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
  find('.close').click();await closed;
  return visible;

@@ -146,6 +146,57 @@ def align(folder,n):
     p=rice(im)
     real.append(p[(p[:,1]>16)&(p[:,1]<218)&(np.hypot(p[:,0]-96,p[:,1]-72)>25),:2])
    continue
+  if n==110:
+   y,x=np.where((im.min(2)>206)&(np.indices(im.shape[:2]).sum(0)%5==0))
+   real.append(np.c_[x+.5,y+.5][(y>12)&(y<217)&(np.hypot(x-96,y-96)>31)])
+   continue
+  if n==111:
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((b>201)&(g>153)&(b>=r-15)&(np.indices(b.shape).sum(0)%4==0))
+   real.append(np.c_[x+.5,y+.5][(y>14)&(y<219)&(np.hypot(x-96,y-64)>26)&(abs(x-96)>11)])
+   continue
+  if n==112:
+   from hecatia import stars
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((b>210)&(g>150)&(b>=r+6)&(np.indices(b.shape).sum(0)%5==0))
+   p=np.vstack([stars(im)[:,:2],np.c_[x+.5,y+.5]])
+   real.append(p[(p[:,1]>13)&(p[:,1]<218)&(abs(p[:,0]-96)>11)])
+   continue
+  if n==113:
+   from hecatia import beans
+   p=beans(im)
+   real.append(p[(p[:,1]>14)&(p[:,1]<218),:2])
+   continue
+  if n==114:
+   y,x=np.where((im.min(2)>206)&(np.indices(im.shape[:2]).sum(0)%5==0))
+   real.append(np.c_[x+.5,y+.5][(y>12)&(y<217)&(np.hypot(x-96,y-64)>31)])
+   continue
+  if n==115:
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((b>201)&(g>153)&(b>=r-15)&(np.indices(b.shape).sum(0)%4==0))
+   real.append(np.c_[x+.5,y+.5][(y>14)&(y<219)&(np.hypot(x-96,y-64)>26)])
+   continue
+  if n==116:
+   from hecatia import stars
+   p=stars(im)
+   real.append(p[(p[:,1]>14)&(p[:,1]<218),:2])
+   continue
+  if n==117:
+   from hecatia import deathshell
+   q=deathshell(im)
+   real.append(np.c_[q.real,q.imag][(q.imag>14)&(q.imag<218)])
+   continue
+  if n==118:
+   from hecatia import starlight
+   p=starlight(im)
+   real.append(np.c_[p.real,p.imag][(p.imag>14)&(p.imag<218)])
+   continue
+  if n==119:
+   from hecatia import needles,starlight
+   z=starlight(im)
+   p=np.vstack([np.c_[z.real,z.imag],needles(im)[:,:2]])
+   real.append(p[(p[:,1]>14)&(p[:,1]<218)])
+   continue
   if 79<=n<=82:
    b,g,r=im.astype('f').transpose(2,0,1)
    y,x=np.where((np.minimum(g,b)>170)&(r>151)&(np.maximum(b,r)>209))

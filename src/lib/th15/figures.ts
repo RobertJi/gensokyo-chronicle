@@ -13,8 +13,11 @@ const palette: Record<string,string[]>={
   hecatia:['#f24b51','#942644','#303045','#b02d3a']
 };
 const paths=new Map<string,Path2D>();
-export function lunarFigure(ctx:Pen,owner:string,t:number,poster:boolean){
-  const [hair,shade,dress,eye]=palette[owner];
+export function lunarFigure(ctx:Pen,owner:string,t:number,poster:boolean,no=0){
+  const earth=owner==='hecatia'&&(no===111||no===115);
+  const moon=owner==='hecatia'&&(no===112||no===116);
+  const [hair,shade,dress,eye]=earth?['#4a99fa','#3049a1','#303045','#1d57cd']:
+    moon?['#ffe265','#bc742f','#303045','#9a5825']:palette[owner];
   const wave=Math.sin(t*3.7),lift=Math.cos(t*3);
   function paint(d:string,fill:string,line=.9,edge=ink){
     let p=paths.get(d);if(!p){p=new Path2D(d);paths.set(d,p)}
@@ -102,7 +105,7 @@ export function lunarFigure(ctx:Pen,owner:string,t:number,poster:boolean){
     oval(0,-13,2,2,gold);
   }
   if(owner==='hecatia'){
-    oval(0,-10,11,2.7,ink);oval(0,-15+lift,5,5,'#a83b45',1);
+    oval(0,-10,11,2.7,ink);oval(0,-15+lift,5,5,earth?'#3f89df':moon?'#ffea89':'#a83b45',1);
     pair(()=>{oval(17,0+wave,3.6,3.6,white,.7)});
   }
   ctx.restore();

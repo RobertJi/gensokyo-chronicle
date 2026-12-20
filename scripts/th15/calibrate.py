@@ -66,6 +66,16 @@ for n in range(103,107):cuts[n]=(92,200,161)
 cuts[107]=(143,474,171)
 cuts[108]=(113,541,204)
 cuts[109]=(69,545,384)
+cuts[110]=(193,604,197)
+cuts[111]=(135,539,178)
+cuts[112]=(76,552,242)
+cuts[113]=(115,677,420)
+cuts[114]=(36,750,504)
+cuts[115]=(37,798,418)
+cuts[116]=(91,808,646)
+cuts[117]=(94,811,460)
+cuts[118]=(69,250,699)
+cuts[119]=(1012,584,459)
 
 def calibrate(folder,n):
  start,count,cover=cuts[n]
@@ -136,6 +146,12 @@ def calibrate(folder,n):
  if 107<=n<=109:
   import extra
   fit=[extra.butterflies,extra.express,extra.creeping][n-107](field)
+ if 110<=n<=119 and n not in (110,114):
+  import hecatia
+  methods={111:hecatia.taint,112:hecatia.reflected,113:hecatia.simple,
+   115:hecatia.rain,116:hecatia.impact,117:hecatia.murder,
+   118:hecatia.trinity,119:hecatia.duet}
+  fit=methods[n](field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

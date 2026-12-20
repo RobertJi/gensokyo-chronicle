@@ -1,3 +1,4 @@
+import {warnings} from './hecatia.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
@@ -56,7 +57,7 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
   const c=timeline(id,rank,path);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
-  c.survival=(no>=59&&no<=62)||(no>=75&&no<=78)||(no>=99&&no<=102);
+  c.survival=(no>=59&&no<=62)||(no>=75&&no<=78)||(no>=99&&no<=102)||no===118;
   const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
     const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
@@ -72,12 +73,14 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
       ctx.fillStyle=g;ctx.fillRect(0,0,384,448);
     }
     if(!c.survival)circle(ctx,boss.x/1.125,boss.y/1.125,t);
+    if(no===119)circle(ctx,128.3,128.5,t);
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=replay&&shots.length?feathers(ctx,t,shots):1;
     ctx.restore();
     const fade=clamp(1-after*2.3);
     if(fade){
       ctx.save();ctx.globalAlpha=fade;
+      if(no===118)warnings(ctx,t*30,data);
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
         m.visit(t,(id,x,y,u,v,a)=>{
@@ -101,13 +104,16 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
             ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(bands[i]);
           }
         }
-      }else m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,no,id,2*x,2*y,u,v,a,t,k));
+      }else m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data));
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);
     if(after<.25){
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
-      ctx.translate(boss.x,boss.y);lunarFigure(ctx,owner,t,poster);ctx.restore();
+      if(no===119){
+        ctx.save();ctx.translate(64.15*2.25,boss.y);lunarFigure(ctx,'hecatia',t,poster,no);ctx.restore();
+      }
+      ctx.translate(boss.x,boss.y);lunarFigure(ctx,no===113||no===117||no===119?'junko':owner,t,poster,no);ctx.restore();
     }
     if(replay){
       crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);
