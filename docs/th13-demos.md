@@ -79,3 +79,34 @@
 | 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 121 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=33) | 33.546 | 436 | 86.8% | 2.7% |
+
+## 3 面 · 多多良小伞与宫古芳香
+
+[三面攻略](https://wikiwiki.jp/thk/%E7%A5%9E/3)用于核对出招顺序。小伞按双臂和三臂生成，分开量了三档速度。芳香的四向弹用轨迹交点反推发射位置，遮挡处沿同一运动模型推算。爪痕按弧长排布，转向后分出快慢层。神灵的聚集与吸收只画示意光效，未模拟回复判定。
+
+最后一组沿同一条曲线画出光束头尾和计算避让。第二轮分束数增加，Hard 与 Lunatic 从 32 增至 34。复看修正了两档各自偏转约 6° 的红弹副层。仅看首轮第 50 至 74 个采样帧（从 0 计），两档红色候选点覆盖约 97% 和 98%。表中统计的是整段，包含粉色光束亮点，也会混入自机光效和背景。后两轮的发射角与中心移动按前两轮推演。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 31 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=576) | 576.966 | 262 | 90.9% | 15.4% |
+| 32 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=134) | 134.967 | 292 | 95.6% | 21.6% |
+| 33 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=1026) | 1026.800 | 512 | 97.5% | 6.9% |
+| 34 | Normal | [BV1us411P7sY · P53](https://www.bilibili.com/video/BV1us411P7sY/?p=53&t=20) | 20.923 | 415 | 94.5% | 9.7% |
+| 35 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=660) | 660.966 | 558 | 87.3% | 18.3% |
+| 36 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=150) | 150.700 | 467 | 89.7% | 18.3% |
+| 37 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=1102) | 1102.333 | 296 | 84.2% | 10.6% |
+| 38 | Normal | [BV1us411P7sY · P53](https://www.bilibili.com/video/BV1us411P7sY/?p=53&t=59) | 59.363 | 249 | 86.8% | 11.2% |
+| 39 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=708) | 708.600 | 302 | 92.6% | 27.7% |
+| 40 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=173) | 173.333 | 304 | 95.2% | 44.4% |
+| 41 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=1200) | 1200.667 | 383 | 56.5% | 17.1% |
+| 42 | Normal | [BV1us411P7sY · P53](https://www.bilibili.com/video/BV1us411P7sY/?p=53&t=99) | 99.723 | 327 | 66.9% | 19.9% |
+| 43 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=754) | 754.966 | 389 | 73.9% | 28.5% |
+| 44 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=191) | 191.333 | 347 | 76.8% | 31.0% |
+
+## OverDrive · 芳香
+
+另量了苦无交错的位置。慢速副列隔点出现，释放之后保留到离场。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 122 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=63) | 63.579 | 304 | 95.7% | 47.9% |

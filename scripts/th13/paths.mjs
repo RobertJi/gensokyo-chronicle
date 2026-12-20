@@ -11,7 +11,7 @@ export function layout(no,data){
   const m=field(no,data);
   function obstacles(t,fn){
     m.visit(t,(id,x,y,u,v,a)=>{
-      if(a<.35)return;
+      if(a<.35||id===208)return;
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
     });

@@ -1,3 +1,5 @@
+import {yoshika,yoshikaAt} from './yoshika.ts';
+import {kogasa,kogasaAt} from './kogasa.ts';
 import {kyouko,kyoukoAt} from './kyouko.ts';
 import type {Ink} from '../th12/field.ts';
 import {yuyuko,yuyukoAt,danceTarget} from './yuyuko.ts';
@@ -7,12 +9,16 @@ export function field(no:number,data:Uint16Array){
     const f=time*30;
     if(no<=14||no===120)return yuyukoAt(no,f,data);
     if(no<=30||no===121)return kyoukoAt(no,f,data);
+    if(no<=32)return kogasaAt(no,f,data);
+    if(no<=44||no===122)return yoshikaAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
     const f=time*30;
     if(no<=14||no===120)return yuyuko(no,f,ink,data);
     if(no<=30||no===121)return kyouko(no,f,ink,data);
+    if(no<=32)return kogasa(no,f,ink,data);
+    if(no<=44||no===122)return yoshika(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

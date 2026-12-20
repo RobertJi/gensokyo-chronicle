@@ -36,8 +36,23 @@ cuts={
  28:('BV1us411P7sY.52',69,314,176),
  29:('BV1ds411s7YH.2',103,374,145),
  30:('BV1dM4y1u7HG',68,365,129),
+ 31:('BV1ds411s7YH.2',119,262,88),
+ 32:('BV1dM4y1u7HG',59,292,99),
+ 33:('BV1cs411E7HX.3',144,512,358),
+ 34:('BV1us411P7sY.53',98,415,361),
+ 35:('BV1ds411s7YH.2',89,558,349),
+ 36:('BV1dM4y1u7HG',111,467,276),
+ 37:('BV1cs411E7HX.3',70,296,107),
+ 38:('BV1us411P7sY.53',59,249,106),
+ 39:('BV1ds411s7YH.2',48,302,108),
+ 40:('BV1dM4y1u7HG',70,304,104),
+ 41:('BV1cs411E7HX.3',20,383,184),
+ 42:('BV1us411P7sY.53',18,327,178),
+ 43:('BV1ds411s7YH.2',59,389,192),
+ 44:('BV1dM4y1u7HG',40,347,175),
  120:('BV1tS411w7NY',154,478,341),
  121:('BV1tS411w7NY',106,436,266),
+ 122:('BV1tS411w7NY',137,304,101),
 }
 
 def calibrate(folder,n):
@@ -58,6 +73,12 @@ def calibrate(folder,n):
  if 19<=n<=22:
   import echo
   fit=echo.release(n,field,ts)
+ if 33<=n<=36:
+  import hunger
+  fit=hunger.heal(n,field)
+ if 41<=n<=44:
+  import eater
+  fit=eater.eater(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

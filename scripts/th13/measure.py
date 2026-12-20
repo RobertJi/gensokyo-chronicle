@@ -86,6 +86,24 @@ def cones(n,im):
  m=(w>122)&(d>41)&(r>129)&(r>g+30)&((r>165)&(r>b+17)&(v>178)&(w>165)&(d>53) if n<=28 else (b>121)&(b>g+28))
  return p[m,:2]
 
+
+def lights(im):
+ w=im.min(2).astype('f')
+ g=cv.GaussianBlur(w,(5,5),.82)
+ y,x=np.where((g==cv.dilate(g,np.ones((5,5),'f')))&(g>148)&(g-cv.blur(w,(9,9))>38))
+ c=cv.blur(im.astype('f'),(7,7))[y,x]
+ return np.c_[x+.5,y+.5,c,g[y,x],w[y,x],g[y,x]-cv.blur(w,(7,7))[y,x]]
+
+
+def blades(n,im):
+ p=peaks(n,im);x,y,b,g,r,v,w,z,d=p.T
+ return p[(v>159)&(w>123)&(d>43)&(np.maximum(r,b)>g+29)&(np.minimum(b,r)<181)]
+
+
+def red(n,im):
+ p=peaks(n,im);x,y,b,g,r,v,w,z,d=p.T
+ return p[(r>139)&(r>b+39)&(r>g+55)&(v>145)&(d>42)&(w>117)]
+
 def align(folder,n):
  images=read(folder,n)
  model=json.loads((folder/('model%d.json'%n)).read_text())
@@ -124,6 +142,26 @@ def align(folder,n):
   if 27<=n<=30:
    x,y=cones(n,im).T
    real.append(np.c_[x,y][(y>16)&(y<196)&(np.hypot(x-96,y-80)>34)])
+   continue
+  if 31<=n<=32:
+   x,y,b,g,r,v,w,d=lights(im).T
+   real.append(np.c_[x,y][(y>15)&(y<217)&(w>196)])
+   continue
+  if 33<=n<=36:
+   from hunger import orbs
+   x,y,b,g,r,v,w,z,d=orbs(n,im).T
+   real.append(np.c_[x,y][(y>12)&(y<210)&(np.hypot(x-96,y-72)>17)])
+   continue
+  if 37<=n<=40 or n==122:
+   x,y,b,g,r,v,w,z,d=blades(n,im).T
+   real.append(np.c_[x,y][(y>16)&(y<209)&(np.hypot(x-96,y-72)>18)])
+   continue
+  if 41<=n<=44:
+   pts=red(n,im)[:,:2]
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((np.minimum(r,b)>192)&(g>135)&(g<245)&(np.minimum(r,b)>g+17)&(np.abs(b-r)<56))
+   mask=(y>14)&(y<211)&(np.hypot(x-96,y-80)>29)
+   real.append(np.concatenate((pts,np.c_[x+.5,y+.5][mask][::6])))
    continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
