@@ -162,3 +162,36 @@
 | 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 124 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=239) | 239.813 | 415 | 92.3% | 30.8% |
+
+## 5 面 · 物部布都
+
+按[五面攻略](https://wikiwiki.jp/thk/%E7%A5%9E/5)分解发射与转向顺序，再逐档量测。磐舟用船头跟踪得到的起点拟合米弹前 60 刻的加速度及之后的直线运动，一刻为 1/30 秒。金箭按移动的发射点展开，出界折返时允许布都离场。投皿测量每串起点、方向和由慢到快的速度分布，碎片有减速和重新加速两段。二次复看后合并交叉时重复识别的碎片，并用后半段补拟下落方向。投皿 Lunatic 截至前两次相反方向的投掷，边缘碎片和重叠区误差较大。炎符根据点燃先后分组，从每颗火焰的白芯拟合离开原位的方向。
+
+大物忌正餐的中心约在 (96,152)，稳定段每刻约转 +1.2°、+1.2°、−1.8°、−2.1°。按各颗经过中心附近的时刻分别计算切线。修正展开段的瓣序、白芯叠色及外层加速。对照时合并红白亮带上的采样点与蓝札中心。Lunatic 后段按这次收取的时序让外列换成蓝札，进入内圈的方位按观测到的角差外推。血量变化可改变实际换弹时机。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 63 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=1937) | 1937.400 | 360 | 81.6% | 6.3% |
+| 64 | Normal | [BV1us411P7sY · P56](https://www.bilibili.com/video/BV1us411P7sY/?p=56&t=24) | 24.763 | 301 | 85.7% | 10.8% |
+| 65 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1318) | 1318.200 | 362 | 80.6% | 17.0% |
+| 66 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=330) | 330.433 | 360 | 82.0% | 18.0% |
+| 67 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2037) | 2037.467 | 384 | 79.5% | 11.2% |
+| 68 | Normal | [BV1us411P7sY · P56](https://www.bilibili.com/video/BV1us411P7sY/?p=56&t=61) | 61.603 | 342 | 79.2% | 10.7% |
+| 69 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1359) | 1359.733 | 411 | 78.5% | 14.2% |
+| 70 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=348) | 348.900 | 274 | 71.7% | 14.8% |
+| 71 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2137) | 2137.600 | 360 | 86.1% | 22.4% |
+| 72 | Normal | [BV1us411P7sY · P56](https://www.bilibili.com/video/BV1us411P7sY/?p=56&t=96) | 96.163 | 300 | 84.9% | 20.3% |
+| 73 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1395) | 1395.000 | 362 | 85.5% | 27.1% |
+| 74 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=364) | 364.133 | 316 | 85.2% | 29.8% |
+| 75 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=2190) | 2190.000 | 750 | 88.7% | 18.2% |
+| 76 | Normal | [BV1us411P7sY · P56](https://www.bilibili.com/video/BV1us411P7sY/?p=56&t=118) | 118.523 | 628 | 78.2% | 18.4% |
+| 77 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1418) | 1418.333 | 740 | 77.5% | 18.7% |
+| 78 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=379) | 379.600 | 798 | 85.1% | 19.4% |
+
+## OverDrive · 布都
+
+[太陽神の贄](https://wikiwiki.jp/thk/%E7%A5%9E/OD)的对称阶数改为五，开场黄弹崩解后，另用慢行、加速及匀速三段拟合可追踪的碎片。亮点密集时相邻黄弹难以区分，金色火花只表示崩解位置。后段和 Lunatic 一样复核红色弹列退场的顺序。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 125 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=96) | 96.613 | 818 | 77.2% | 29.8% |

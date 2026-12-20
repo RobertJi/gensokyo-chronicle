@@ -1,3 +1,4 @@
+import {vessel} from './futo.ts';
 import {overhead} from './tao.ts';
 import {mediumAt} from './medium.ts';
 import {servant} from './duet.ts';
@@ -83,6 +84,14 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
       ctx.fillStyle=g;ctx.fillRect(0,0,384,448);
     }
     if(!c.survival)circle(ctx,boss.x/1.125,boss.y/1.125,t);
+    if(no>=63&&no<=66&&after<.25){
+      ctx.save();ctx.translate(boss.x/1.125,boss.y/1.125);
+      ctx.globalAlpha=clamp(1-4*after);vessel(ctx,no,t*30);ctx.restore();
+    }
+    if((no>=75&&no<=78||no===125)&&after<.25){
+      ctx.save();ctx.translate(boss.x/1.125,boss.y/1.125);
+      ctx.scale(.68,.68);ctx.globalAlpha=clamp(1-4*after);vessel(ctx,no,25);ctx.restore();
+    }
     bloom(ctx,no,t,data);
     if((no>=48&&no<=59||no===123)&&after<.25){
       const q=no>=56?overhead(no,t*30,data):no>51?mediumAt(no,t*30):servant(no,t*30,data);
@@ -109,8 +118,12 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
         m.visit(t,(id,x,y,u,v,a,k)=>{if(id===139)mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data)});
         curvedLight(ctx,t,m.visit);
       }
+      const wheel=no>=75&&no<=78||no===125;
+      if(wheel)ctx.globalCompositeOperation='lighter';
+      let lit=wheel;
       m.visit(t,(id,x,y,u,v,a,k)=>{
         if(tao&&id===139)return;
+        if(lit&&id!==225&&id!==223){ctx.globalCompositeOperation='source-over';lit=false}
         mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
       });
       ctx.restore();

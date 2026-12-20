@@ -68,11 +68,28 @@ cuts={
  60:('BV1us411P7sY.55',49,365,133),
  61:('BV1ds411s7YH.2',55,424,151),
  62:('BV1dM4y1u7HG',132,418,168),
+ 63:('BV1cs411E7HX.3',132,360,182),
+ 64:('BV1us411P7sY.56',69,301,185),
+ 65:('BV1ds411s7YH.2',156,362,190),
+ 66:('BV1dM4y1u7HG',103,360,187),
+ 67:('BV1cs411E7HX.3',74,384,172),
+ 68:('BV1us411P7sY.56',90,342,174),
+ 69:('BV1ds411s7YH.2',112,411,179),
+ 70:('BV1dM4y1u7HG',57,274,178),
+ 71:('BV1cs411E7HX.3',138,360,124),
+ 72:('BV1us411P7sY.56',129,300,101),
+ 73:('BV1ds411s7YH.2',150,362,117),
+ 74:('BV1dM4y1u7HG',34,316,126),
+ 75:('BV1cs411E7HX.3',90,750,441),
+ 76:('BV1us411P7sY.56',88,628,401),
+ 77:('BV1ds411s7YH.2',130,740,457),
+ 78:('BV1dM4y1u7HG',138,798,463),
  120:('BV1tS411w7NY',154,478,341),
  121:('BV1tS411w7NY',106,436,266),
  122:('BV1tS411w7NY',137,304,101),
  123:('BV1tS411w7NY',93,173,115),
  124:('BV1tS411w7NY',144,415,161),
+ 125:('BV1tS411w7NY',78,818,497),
 }
 
 def calibrate(folder,n):
@@ -108,6 +125,18 @@ def calibrate(folder,n):
  if 60<=n<=62 or n==124:
   import thunder
   fit=thunder.calibrate(n,field)
+ if 63<=n<=66:
+  import ship
+  fit=ship.calibrate(n,field)
+ if 67<=n<=70:
+  import plates
+  fit=plates.calibrate(n,field)
+ if 71<=n<=74:
+  import flames
+  fit=flames.calibrate(n,field)
+ if 75<=n<=78 or n==125:
+  import banquet
+  fit=banquet.calibrate(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

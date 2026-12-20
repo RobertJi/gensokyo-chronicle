@@ -224,6 +224,25 @@ def align(folder,n):
    z=np.r_[big,arrows,red] if n in (62,124) else np.r_[big,arrows]
    real.append(np.c_[z.real,z.imag])
    continue
+  if 63<=n<=66:
+   from ship import grains,golden
+   real.append(np.concatenate([grains(im)[:,:2],golden(im)]))
+   continue
+  if 67<=n<=70:
+   from plates import shards
+   real.append(np.concatenate([shards(im)[:,:2],disk(im)]))
+   continue
+  if 71<=n<=74:
+   from flames import fire
+   real.append(fire(im)[:,:2])
+   continue
+  if 75<=n<=78 or n==125:
+   from banquet import amulets
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((r>218)&(g>162)&(r>b-6))
+   mask=(y>13)&(np.hypot(x-96,y-34)>13)
+   real.append(np.concatenate([amulets(im),np.c_[x[mask]+.5,y[mask]+.5][::9]]))
+   continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))
  score=np.zeros(3)

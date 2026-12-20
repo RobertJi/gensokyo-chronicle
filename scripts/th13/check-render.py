@@ -54,12 +54,14 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
  find('.modes button:nth-child(2)').click();
  const visible=[];
- for(const f of samples){
+ // The boat carries Futo completely off screen. Check the crew on screen at launch.
+ const boat=no>=63&&no<=66;
+ for(const f of (boat?[6,...samples]:samples)){
    move(f);
    const a=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
    let face=0;
    for(let i=0;i<a.length;i+=4)if(a[i]===255&&a[i+1]===225&&a[i+2]===191&&a[i+3]===255)face++;
-   if(face<7)throw Error('Figure '+no);
+   if(face<7&&!boat||boat&&f===6&&face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
  find('.modes button:first-child').click();move(1644);
@@ -68,7 +70,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  if(no===118&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
  find('.close').click();await closed;
- return visible;
+ return boat?visible.slice(1):visible;
 }"""
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
