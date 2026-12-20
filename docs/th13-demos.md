@@ -43,3 +43,39 @@
 | 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 120 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=5) | 5.179 | 478 | 77.0% | 18.4% |
+
+## 2 面 · 幽谷响子
+
+参考[二面攻略](https://wikiwiki.jp/thk/%E7%A5%9E/2)的路数、反射和引导说明。按实机出场次序分别测量四组。
+
+- 15–18 先追踪鳞弹射线，再测折返位置和速度。二次调大长弹，按 Normal 的实际解码时间调整后一扇。
+- 19–22 上下边和左右边以不同速度收拢。以出框后的观测补偿碰撞时差，转向处做短时平滑。
+- 23–26 按停留位置计算离屏路径。上方和左右两侧回场不是同一时刻。复看后加大中玉和小玉，调整浅紫色边缘。
+- 27–30 从录像估测移动圆的方向和收缩曲线，持续计算跨轮反射。复看调了反射半径、放开时刻与 Normal 第二圈的发射角。图中蓝圈沿参考局的引导方向，本站纸鹤独立规划。反复碰撞、遮挡和随机方向会带来累计偏差，尤其是破圈后的散弹。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 15 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=452) | 452.667 | 278 | 96.9% | 0.5% |
+| 16 | Normal | [BV1us411P7sY · P52](https://www.bilibili.com/video/BV1us411P7sY/?p=52&t=22) | 22.523 | 256 | 90.3% | 1.2% |
+| 17 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=313) | 313.966 | 283 | 93.0% | 1.2% |
+| 18 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=63) | 63.533 | 226 | 96.3% | 44.9% |
+| 19 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=573) | 573.300 | 417 | 59.8% | 5.9% |
+| 20 | Normal | [BV1us411P7sY · P52](https://www.bilibili.com/video/BV1us411P7sY/?p=52&t=52) | 52.963 | 371 | 57.0% | 7.5% |
+| 21 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=387) | 387.733 | 422 | 72.6% | 17.8% |
+| 22 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=75) | 75.400 | 413 | 85.9% | 21.5% |
+| 23 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=658) | 658.133 | 456 | 64.9% | 1.1% |
+| 24 | Normal | [BV1us411P7sY · P52](https://www.bilibili.com/video/BV1us411P7sY/?p=52&t=89) | 89.243 | 362 | 66.8% | 1.8% |
+| 25 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=431) | 431.633 | 445 | 69.9% | 2.7% |
+| 26 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=94) | 94.167 | 313 | 91.4% | 2.9% |
+| 27 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=704) | 704.433 | 380 | 49.8% | 2.4% |
+| 28 | Normal | [BV1us411P7sY · P52](https://www.bilibili.com/video/BV1us411P7sY/?p=52&t=107) | 107.763 | 314 | 47.2% | 6.1% |
+| 29 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=453) | 453.433 | 374 | 63.9% | 16.2% |
+| 30 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=108) | 108.267 | 365 | 61.9% | 27.8% |
+
+## OverDrive · 响子
+
+录像中三圈鳞弹从上下左右返回，区别于本篇。初版底排大玉到场偏晚，复看后把下反射面从 384 调到 368（半尺寸网格），并重新求解路线。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 121 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=33) | 33.546 | 436 | 86.8% | 2.7% |

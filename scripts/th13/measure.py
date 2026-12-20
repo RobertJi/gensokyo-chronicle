@@ -32,6 +32,10 @@ def peaks(n,im):
 def kind(n,t,p):
  x,y,b,g,r,v,w,z,d=p
  if n<=4:return (0 if b>r else 5) if abs(b-r)>26 and w>133 and d>36 else -1
+ if n<=22:
+  if r>136 and r>g+49 and b<162 and d>51 and w>147 and r>b+34:return 45
+  if r>213 and b>133 and v>210 and w>191 and r>b+24 and d>44 and g>142:return 13
+  return -1
  return 28 if w>147 and d>45 else -1
 
 
@@ -66,6 +70,22 @@ def read(folder,n):
  assert np.allclose(t[start:start+len(images)],meta['times'],atol=.00001)
  return images
 
+
+def balls(im):
+ b,g,r=im.astype('f').transpose(2,0,1);w=im.min(2).astype('f')
+ y,x=np.mgrid[-17:18,-17:18]
+ rr=np.hypot(x,y)
+ template=np.clip(4-abs(rr-12),0,1).astype('f')
+ s=cv.matchTemplate(cv.copyMakeBorder(w,17,17,17,17,cv.BORDER_REFLECT),template,cv.TM_CCOEFF_NORMED)
+ j,i=np.where((s>.32)&(s==cv.dilate(s,np.ones((13,13),'f'))))
+ return np.c_[i+.5,j+.5,s[j,i]]
+
+
+def cones(n,im):
+ p=peaks(n,im);x,y,b,g,r,v,w,z,d=p.T
+ m=(w>122)&(d>41)&(r>129)&(r>g+30)&((r>165)&(r>b+17)&(v>178)&(w>165)&(d>53) if n<=28 else (b>121)&(b>g+28))
+ return p[m,:2]
+
 def align(folder,n):
  images=read(folder,n)
  model=json.loads((folder/('model%d.json'%n)).read_text())
@@ -91,6 +111,19 @@ def align(folder,n):
    large=(b>r+35)&(w>172)&(b>148)&(d>41)
    pts=np.c_[x,y][(small|large)&(y>15)&(y<210)&(np.hypot(x-96,y-96)>23)]
    real.append(pts)
+   continue
+  if 23<=n<=26 or n==121:
+   x,y,b,g,r,v,w,z,d=peaks(n,im).T
+   small=(r>b+33)&(r>g+44)&(r>146)&(w>149)&(d>54)
+   p,q,h=balls(im).T
+   pts=[np.c_[x,y][small],np.c_[p,q][(h>.43)&(p>5)&(p<187)]]
+   if n<=25:pts.append(disk(im))
+   a,b=np.concatenate(pts).T
+   real.append(np.c_[a,b][(b>12)&(b<217)])
+   continue
+  if 27<=n<=30:
+   x,y=cones(n,im).T
+   real.append(np.c_[x,y][(y>16)&(y<196)&(np.hypot(x-96,y-80)>34)])
    continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))

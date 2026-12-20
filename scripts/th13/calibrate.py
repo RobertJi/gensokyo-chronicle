@@ -20,7 +20,24 @@ cuts={
  12:('BV1dM4y1u7HG',39,451,371),
  13:('BV1ds411s7YH.2',98,626,316),
  14:('BV1dM4y1u7HG',59,423,302),
+ 15:('BV1cs411E7HX.3',50,278,233),
+ 16:('BV1us411P7sY.52',113,256,231),
+ 17:('BV1ds411s7YH.2',149,283,241),
+ 18:('BV1dM4y1u7HG',76,226,206),
+ 19:('BV1cs411E7HX.3',69,417,205),
+ 20:('BV1us411P7sY.52',99,371,201),
+ 21:('BV1ds411s7YH.2',52,422,191),
+ 22:('BV1dM4y1u7HG',72,413,195),
+ 23:('BV1cs411E7HX.3',94,456,280),
+ 24:('BV1us411P7sY.52',56,362,265),
+ 25:('BV1ds411s7YH.2',109,445,281),
+ 26:('BV1dM4y1u7HG',65,313,236),
+ 27:('BV1cs411E7HX.3',163,380,193),
+ 28:('BV1us411P7sY.52',69,314,176),
+ 29:('BV1ds411s7YH.2',103,374,145),
+ 30:('BV1dM4y1u7HG',68,365,129),
  120:('BV1tS411w7NY',154,478,341),
+ 121:('BV1tS411w7NY',106,436,266),
 }
 
 def calibrate(folder,n):
@@ -38,6 +55,9 @@ def calibrate(folder,n):
  if n in (13,14,120):
   import night
   fit=night.storm(n,field)
+ if 19<=n<=22:
+  import echo
+  fit=echo.release(n,field,ts)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)
