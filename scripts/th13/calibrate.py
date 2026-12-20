@@ -50,9 +50,25 @@ cuts={
  42:('BV1us411P7sY.53',18,327,178),
  43:('BV1ds411s7YH.2',59,389,192),
  44:('BV1dM4y1u7HG',40,347,175),
+ 45:('BV1us411P7sY.54',130,381,184),
+ 46:('BV1ds411s7YH.2',165,562,184),
+ 47:('BV1dM4y1u7HG',108,637,183),
+ 48:('BV1cs411E7HX.3',53,361,204),
+ 49:('BV1us411P7sY.54',102,302,242),
+ 50:('BV1ds411s7YH.2',96,487,234),
+ 51:('BV1R7411o78H',127,468,173),
+ 52:('BV1cs411E7HX.3',88,475,153),
+ 53:('BV1us411P7sY.54',89,330,148),
+ 54:('BV1ds411s7YH.2',179,183,147),
+ 55:('BV1R7411o78H',107,178,151),
+ 56:('BV1cs411E7HX.3',59,425,160),
+ 57:('BV1us411P7sY.54',116,351,172),
+ 58:('BV1ds411s7YH.2',293,423,157),
+ 59:('BV1dM4y1u7HG',68,425,173),
  120:('BV1tS411w7NY',154,478,341),
  121:('BV1tS411w7NY',106,436,266),
  122:('BV1tS411w7NY',137,304,101),
+ 123:('BV1tS411w7NY',93,173,115),
 }
 
 def calibrate(folder,n):
@@ -79,6 +95,12 @@ def calibrate(folder,n):
  if 41<=n<=44:
   import eater
   fit=eater.eater(n,field)
+ if 48<=n<=51:
+  import duet
+  fit=duet.duet(n,field)
+ if 56<=n<=59 or n==123:
+  import tao
+  fit=tao.calibrate(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

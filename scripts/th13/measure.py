@@ -104,11 +104,49 @@ def red(n,im):
  p=peaks(n,im);x,y,b,g,r,v,w,z,d=p.T
  return p[(r>139)&(r>b+39)&(r>g+55)&(v>145)&(d>42)&(w>117)]
 
+
+def curses(im):
+ w=im.min(2).astype('f')
+ y,x=np.mgrid[-12:13,-12:13]
+ r=np.hypot(x,y)
+ shape=np.clip(5.8-r,0,1)*205+45
+ c=cv.matchTemplate(cv.copyMakeBorder(w,12,12,12,12,cv.BORDER_REFLECT),shape.astype('f'),cv.TM_CCOEFF_NORMED)
+ m=cv.blur(w,(7,7));a=cv.blur(im.astype('f').max(2),(21,21))
+ y,x=np.where((c>.38)&(c==cv.dilate(c,np.ones((7,7),'f')))&(m>186)&(a<188))
+ return np.c_[x+.5,y+.5,c[y,x],a[y,x]]
+
+def cyan(im):
+ b,g,r=im.astype('f').transpose(2,0,1)
+ return (np.minimum(b,g)>185)&(g>r+68)&(b>r+64)
+
+def knives(im):
+ p=peaks(0,im)
+ x,y,b,g,r,v,w,z,d=p.T
+ return p[(b>r+6)&(b>g+22)&(b>100)&(d>31)&(v>96)&(w>85)&(y<218),:2]
+
+def travelling(images):
+ # Blue flecks in the background can outnumber the knives. Require a
+ # downward, nearly straight track for at least nine video frames.
+ pts=[knives(im) for im in images]
+ trees=[cKDTree(row) for row in pts]
+ out=[]
+ for j,p in enumerate(pts):
+  if not len(p) or j<4 or j+4>=len(pts):
+   out.append(p[:0]);continue
+  i,k=np.where(pts[j+2][None,:,1]>p[:,None,1]+1)
+  d=(pts[j+2][k]-p[i])*.5
+  good=(np.hypot(d[:,0],d[:,1])>1.2)&(np.hypot(d[:,0],d[:,1])<4.4)
+  i=i[good];d=d[good]
+  votes=sum(trees[j+h].query(p[i]+d*h,distance_upper_bound=2.45)[0]<2.45 for h in (-4,-3,-2,-1,1,3,4))
+  out.append(p[np.unique(i[votes>=5])])
+ return out
+
 def align(folder,n):
  images=read(folder,n)
  model=json.loads((folder/('model%d.json'%n)).read_text())
  assert len(images)==len(model)
  real=[]
+ if 52<=n<=55:blues=travelling(images)
  for i,im in enumerate(images):
   if n<=4:
    x,y,c,w,d=dots(im).T
@@ -162,6 +200,23 @@ def align(folder,n):
    y,x=np.where((np.minimum(r,b)>192)&(g>135)&(g<245)&(np.minimum(r,b)>g+17)&(np.abs(b-r)<56))
    mask=(y>14)&(y<211)&(np.hypot(x-96,y-80)>29)
    real.append(np.concatenate((pts,np.c_[x+.5,y+.5][mask][::6])))
+   continue
+  if 45<=n<=47:
+   y,x=np.where(cyan(im))
+   p=curses(im)
+   real.append(np.concatenate([np.c_[x+.5,y+.5][::10],p[p[:,2]>.58,:2]]))
+   continue
+  if 48<=n<=51:
+   from duet import yellow,green
+   z=np.r_[yellow(im),green(im)]
+   real.append(np.c_[z.real,z.imag])
+   continue
+  if 52<=n<=59 or n==123:
+   y,x=np.where(cyan(im))
+   p=curses(im)
+   pts=[np.c_[x+.5,y+.5][::5],p[p[:,2]>.54,:2]]
+   if n<=55:pts.append(blues[i])
+   real.append(np.concatenate(pts))
    continue
   real.append(np.array([p[:2] for p in peaks(n,im) if kind(n,i,p)>=0 and
     (abs(p[0]-96)>22 or p[1]>110) and p[1]<218 and p[8]>34]).reshape(-1,2))

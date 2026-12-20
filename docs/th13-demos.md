@@ -110,3 +110,37 @@
 | 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 122 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=63) | 63.579 | 304 | 95.7% | 47.9% |
+
+## 4 面 · 霍青娥与宫古芳香
+
+参照[四面攻略](https://wikiwiki.jp/thk/%E7%A5%9E/4)核对出招次序和追踪机制。道中结晶列用各半径上的角度分布拟合曲率，按 19、25、35 列调整持续时间。黑珠沿示意路线追踪，纸鹤实际路线会因避让略有偏差。表中这组按水色亮点与黑珠统计，深色背景和自机光效对黑珠识别有影响。
+
+「入魔」用十一边形顶点反推青娥的位置，另将两列苦无沿弹道反投影到芳香的位置。两人分别移动。Lunatic 换用较长的通关片段。降灵与通灵按五路飞刀的交点和两段光弧分开测量，第二段释放时芳香可能已经位移。复核时蓝色刀尖要求在连续九帧的窗口里有同向运动支持，以排除静止的背景蓝斑。以两人仍在共同出招的阶段作延伸，没有模拟击倒芳香及复活分支。
+
+「道符」两组光弧反向弯曲。黑珠扩张、减速后再出发，中央珠数每两轮增加一颗。用前四轮的出射方位延伸，方向取自选段，遮挡处取附近方向推算。光弧的中心线同时用于绘制、位置比较与纸鹤路线检查。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 45 | Normal | [BV1us411P7sY · P54](https://www.bilibili.com/video/BV1us411P7sY/?p=54&t=21) | 21.203 | 381 | 75.4% | 18.7% |
+| 46 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=878) | 878.500 | 562 | 80.7% | 25.6% |
+| 47 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=231) | 231.600 | 637 | 78.2% | 22.0% |
+| 48 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=1465) | 1465.767 | 361 | 96.7% | 6.0% |
+| 49 | Normal | [BV1us411P7sY · P54](https://www.bilibili.com/video/BV1us411P7sY/?p=54&t=57) | 57.083 | 302 | 97.7% | 10.9% |
+| 50 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=971) | 971.200 | 487 | 97.8% | 8.7% |
+| 51 | Lunatic | [BV1R7411o78H · P1](https://www.bilibili.com/video/BV1R7411o78H/?p=1&t=998) | 998.233 | 468 | 97.5% | 8.5% |
+| 52 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=1565) | 1565.933 | 475 | 94.5% | 1.8% |
+| 53 | Normal | [BV1us411P7sY · P54](https://www.bilibili.com/video/BV1us411P7sY/?p=54&t=108) | 108.563 | 330 | 94.2% | 2.8% |
+| 54 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1038) | 1038.966 | 183 | 92.7% | 2.8% |
+| 55 | Lunatic | [BV1R7411o78H · P1](https://www.bilibili.com/video/BV1R7411o78H/?p=1&t=1068) | 1068.567 | 178 | 95.2% | 4.1% |
+| 56 | Easy | [BV1cs411E7HX · P3](https://www.bilibili.com/video/BV1cs411E7HX/?p=3&t=1665) | 1665.967 | 425 | 82.8% | 3.0% |
+| 57 | Normal | [BV1us411P7sY · P54](https://www.bilibili.com/video/BV1us411P7sY/?p=54&t=161) | 161.643 | 351 | 87.3% | 3.1% |
+| 58 | Hard | [BV1ds411s7YH · P2](https://www.bilibili.com/video/BV1ds411s7YH/?p=2&t=1092) | 1092.766 | 423 | 85.5% | 5.3% |
+| 59 | Lunatic | [BV1dM4y1u7HG · P1](https://www.bilibili.com/video/BV1dM4y1u7HG/?p=1&t=287) | 287.267 | 425 | 85.4% | 5.9% |
+
+## OverDrive · 青娥
+
+出招间隔缩至约 70 个 30 Hz 刻度，黑珠在第一次追击后减速并再次转向。资料片段中的自机斩击和芳香倒下会遮住后续出射位置，保留前两组发射参数，第二次转向的可见时段有限。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 123 | OverDrive | [BV1tS411w7NY · P1](https://www.bilibili.com/video/BV1tS411w7NY/?p=1&t=265) | 265.113 | 173 | 83.5% | 6.5% |

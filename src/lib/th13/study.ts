@@ -1,8 +1,11 @@
+import {overhead} from './tao.ts';
+import {mediumAt} from './medium.ts';
+import {servant} from './duet.ts';
 import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {mark,bloom} from './art.ts';
+import {mark,bloom,curvedLight} from './art.ts';
 import {spiritFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -81,6 +84,13 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
     }
     if(!c.survival)circle(ctx,boss.x/1.125,boss.y/1.125,t);
     bloom(ctx,no,t);
+    if((no>=48&&no<=59||no===123)&&after<.25){
+      const q=no>=56?overhead(no,t*30,data):no>51?mediumAt(no,t*30):servant(no,t*30,data);
+      ctx.save();ctx.globalAlpha=.62*clamp(1-4*after);
+      ctx.translate(q.x*2,q.y*2);ctx.scale(.78,.78);circle(ctx,0,0,-t);ctx.restore();
+      ctx.save();ctx.globalAlpha=clamp(1-4*after);ctx.translate(q.x*2,q.y*2);
+      ctx.scale(1/1.125,1/1.125);spiritFigure(ctx,'yoshika',t,poster);ctx.restore();
+    }
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=replay&&shots.length?feathers(ctx,t,shots):1;
     ctx.restore();
@@ -94,7 +104,15 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data));
+      const tao=no>=52&&no<=59||no===123;
+      if(tao){
+        m.visit(t,(id,x,y,u,v,a,k)=>{if(id===139)mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data)});
+        curvedLight(ctx,t,m.visit);
+      }
+      m.visit(t,(id,x,y,u,v,a,k)=>{
+        if(tao&&id===139)return;
+        mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
+      });
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);

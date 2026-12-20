@@ -1,3 +1,4 @@
+import {seiga,seigaAt,lure} from './seiga.ts';
 import {yoshika,yoshikaAt} from './yoshika.ts';
 import {kogasa,kogasaAt} from './kogasa.ts';
 import {kyouko,kyoukoAt} from './kyouko.ts';
@@ -11,6 +12,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=30||no===121)return kyoukoAt(no,f,data);
     if(no<=32)return kogasaAt(no,f,data);
     if(no<=44||no===122)return yoshikaAt(no,f,data);
+    if(no<=59||no===123)return seigaAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -19,10 +21,12 @@ export function field(no:number,data:Uint16Array){
     if(no<=30||no===121)return kyouko(no,f,ink,data);
     if(no<=32)return kogasa(no,f,ink,data);
     if(no<=44||no===122)return yoshika(no,f,ink,data);
+    if(no<=59||no===123)return seiga(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){
     if(no>=2&&no<=4)return danceTarget(no,time);
+    if(no>=45&&no<=47)return lure(no,time);
     return null;
   }
   return {no,emitter,visit,sight};
