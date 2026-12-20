@@ -219,3 +219,24 @@
 | 116 | Normal | [BV1HYp16oErZ · P30](https://www.bilibili.com/video/BV1HYp16oErZ/?p=30&t=4) | 4.600 | 660 | 86.9% | 79.9% |
 | 117 | Hard | [BV1HYp16oErZ · P30](https://www.bilibili.com/video/BV1HYp16oErZ/?p=30&t=4) | 4.600 | 660 | 88.8% | 79.7% |
 | 118 | Lunatic | [BV1HYp16oErZ · P30](https://www.bilibili.com/video/BV1HYp16oErZ/?p=30&t=4) | 4.600 | 660 | 93.2% | 88.0% |
+
+### 五面 · 阿燐的猫符、呪精与恨灵
+
+- 用静止阶段的角向分量找出每个落点及各层米弹的相位。第二圈反向横移，Easy 与其余难度分别为 16 路两层和 24 路四层。以收束前后帧反查加速度，复看后增大米弹。
+- 蓝弹独立拟合各方向及速度。二次检查补入较晚出现的白粒。妖精以示意图标表现，追逐路线按实机群心的平滑轨迹估算，不能对演示纸鹤实时反应，也不假定妖精被击破。
+- 八条弧线按实机每轮的收束位置、旋角、放行时刻拟合，Easy 在中心收去，其他档穿出。复看后单独调整怨灵向内的速度和中心闪光时长。怨灵重叠时的转角和闪光范围为估计值。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 119 | Easy | [BV1HYp16oErZ · P31](https://www.bilibili.com/video/BV1HYp16oErZ/?p=31&t=4) | 4.300 | 735 | 91.7% | 58.4% |
+| 120 | Normal | [BV1HYp16oErZ · P31](https://www.bilibili.com/video/BV1HYp16oErZ/?p=31&t=4) | 4.300 | 735 | 87.8% | 61.3% |
+| 121 | Hard | [BV1HYp16oErZ · P31](https://www.bilibili.com/video/BV1HYp16oErZ/?p=31&t=4) | 4.300 | 735 | 97.3% | 69.2% |
+| 122 | Lunatic | [BV1HYp16oErZ · P31](https://www.bilibili.com/video/BV1HYp16oErZ/?p=31&t=4) | 4.300 | 735 | 91.5% | 65.3% |
+| 123 | Easy | [BV1HYp16oErZ · P32](https://www.bilibili.com/video/BV1HYp16oErZ/?p=32&t=5) | 5.267 | 725 | 74.9% | 4.3% |
+| 124 | Normal | [BV1HYp16oErZ · P32](https://www.bilibili.com/video/BV1HYp16oErZ/?p=32&t=5) | 5.267 | 725 | 63.1% | 7.2% |
+| 125 | Hard | [BV1HYp16oErZ · P32](https://www.bilibili.com/video/BV1HYp16oErZ/?p=32&t=5) | 5.267 | 725 | 70.6% | 7.5% |
+| 126 | Lunatic | [BV1HYp16oErZ · P32](https://www.bilibili.com/video/BV1HYp16oErZ/?p=32&t=5) | 5.267 | 725 | 75.2% | 14.6% |
+| 127 | Easy | [BV1HYp16oErZ · P33](https://www.bilibili.com/video/BV1HYp16oErZ/?p=33&t=4) | 4.133 | 695 | 84.1% | 46.9% |
+| 128 | Normal | [BV1HYp16oErZ · P33](https://www.bilibili.com/video/BV1HYp16oErZ/?p=33&t=4) | 4.133 | 695 | 81.7% | 35.4% |
+| 129 | Hard | [BV1HYp16oErZ · P33](https://www.bilibili.com/video/BV1HYp16oErZ/?p=33&t=4) | 4.133 | 695 | 86.5% | 42.7% |
+| 130 | Lunatic | [BV1HYp16oErZ · P33](https://www.bilibili.com/video/BV1HYp16oErZ/?p=33&t=4) | 4.133 | 695 | 73.7% | 51.6% |

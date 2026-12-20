@@ -13,6 +13,9 @@ export function layout(no,data){
     if(no>=67&&no<=70){const p=m.emitter(t);fn(p.x,p.y,24,0,0)}
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===205)return fn(x,y,18,0,0);
+      if(id===204)return fn(x,y,4,0,0);
+      if(id===203)return fn(x,y,4.25,0,0);
       if(id===202)return fn(x,y,2.14,0,0);
       if(id===160){
         let px=x+u,py=y;
