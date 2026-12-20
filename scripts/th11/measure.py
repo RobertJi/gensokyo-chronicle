@@ -41,6 +41,10 @@ def kind(n,t,p):
  if n<=18:return 16 if m>146 and r-g>5 and d>41 else -1
  if n<=22:return 28 if w>128 and d>63 and m>149 else -1
  if n<=26:return 119 if m>165 and w>145 and b>170 and b-r>8 and b-g>3 else -1
+ if n<=30:return 5 if r>129 and r-g>19 and m>143 else -1
+ if n<=34:return 28 if m>144 and w>115 and d>32 else -1
+ if n<=38:return 137
+ if n<=42:return 8 if m>142 and d>34 and max(b,r)>143 else -1
  return -1
 
 def read(folder,n):
@@ -58,6 +62,10 @@ def align(folder,n):
  assert len(images)==len(model)
  real=[]
  for i,im in enumerate(images):
+  if 35<=n<=38:
+   from capital import ball
+   real.append(ball(im))
+   continue
   if n<=2 or 11<=n<=14:
    from bridge import trail
    centers=disk(im) if n<=2 else trail(im)
@@ -71,7 +79,9 @@ def align(folder,n):
   targets=[]
   for id,x,y,u,v,a in points:
    if a<.32:continue
-   if 140<=id<200:
+   if id==160:
+    for q in np.linspace(0,2*np.pi,116):targets.append((x+u*np.cos(q),y+u*np.sin(q)))
+   elif 140<=id<200:
     m=int(np.hypot(u,v)/2)
     targets.extend((x+u*j/m,y+v*j/m)for j in range(m))
    elif 0<x<192 and 12<y<218:

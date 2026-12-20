@@ -1,3 +1,4 @@
+import {tau} from '../th12/field.ts';
 import {beam,bullet} from '../th08/art.ts';
 type Pen=CanvasRenderingContext2D;
 
@@ -44,7 +45,23 @@ export function bridgeLight(ctx:Pen,no:number,f:number,data:Uint16Array,x:number
     g.addColorStop(0,'#f4fff2');g.addColorStop(.29,color+'af');g.addColorStop(.86,color+'19');g.addColorStop(1,color+'00');
     ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle=g;ctx.fillRect(2*u-r,2*v-r,2*r,2*r);ctx.restore();
   }
-  if(no<=14){
+  if(no>=39){
+    const t=f%240;
+    for(const at of [21,60,118]){
+      const glow=(t-at+9)/21;
+      if(glow>=0&&glow<1)soft(x,y,65+glow*74,.66*Math.sin(Math.PI*glow),'#ffdfef');
+    }
+  }else if(no>=35)return;
+  else if(no>=31){
+    if(f>132&&(f-132)%105<90)soft(x,y,61,.86,'#b6b3ff');
+  }else if(no>=27){
+    let offset=0;
+    for(let k=0;k<Math.floor(f/168)%4;k++)offset+=data[offset+2]*4+3;
+    for(let j=0;j<data[offset+2];j+=2){
+      const p=offset+j*4+3,age=f%168-data[p+2]/32+56;
+      if(age>-11&&age<9)soft(data[p]/16,data[p+1]/16,27,.36*Math.sin(Math.PI*(age+11)/20),'#efa6f5');
+    }
+  }else if(no<=14){
     const phase=f%720;
     for(let i=0;i<data.length;i+=3){
       const gap=data[i]-phase;
@@ -101,10 +118,71 @@ function bridgeTile(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:numb
   if(id===201||id===95)ctx.rotate(id===201?u:Math.atan2(v,u));
   ctx.drawImage(tile,80-r*2,80-r*2,4*r,4*r,-r,-r,r*2,r*2);ctx.restore();
 }
+function chain(ctx:Pen,x:number,y:number,r:number,a:number,t:number){
+  if(r<=0)return;
+  ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);ctx.rotate(.49*t);
+  ctx.beginPath();ctx.arc(0,0,r*2,0,tau);
+  for(const [size,c] of [[11,'#5749ffa9'],[6,'#c1afff'],[2,'#ecefff']] as const){
+    ctx.strokeStyle=c;ctx.lineWidth=size;ctx.stroke();
+  }
+  ctx.fillStyle='#f5eeff';ctx.strokeStyle='#8484ff';ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let i=0;i<44;i++){
+    const f=tau*i/44,u=Math.cos(f),v=Math.sin(f);
+    ctx.moveTo((2*r-6)*u,(2*r-6)*v);ctx.lineTo(2*r*u+3*v,2*r*v-3*u);
+    ctx.lineTo((2*r+6)*u,(2*r+6)*v);ctx.lineTo(2*r*u-3*v,2*r*v+3*u);ctx.closePath();
+  }
+  ctx.stroke();ctx.fill();ctx.restore();
+}
+function facet(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:number){
+  const dart=id===202,key=dart?1200+Math.round(v*18):1000+id;
+  let tile=tiles.get(key);
+  if(!tile){
+    tile=document.createElement('canvas');tile.width=tile.height=192;
+    const p=tile.getContext('2d')!;
+    p.translate(96,96);p.scale(2.5,2.5);
+    if(id>=130&&!dart){
+      const color=id===135?'#fa2446':id===130?'#3658fc':'#6334d2';
+      const g=p.createRadialGradient(0,0,0,0,0,34);
+      g.addColorStop(0,'#100625ed');g.addColorStop(.3,'#211654ee');g.addColorStop(.47,color);
+      g.addColorStop(.62,'#f3e6ff');g.addColorStop(.8,'white');g.addColorStop(.9,'#fffeff');g.addColorStop(1,'#eee8ff00');
+      p.fillStyle=g;p.fillRect(-34,-34,68,68);
+    }else if(dart){
+      const h='hsl('+(300+(key-1200)*3.3)+' 86% 55%)';
+      const halo=p.createRadialGradient(0,0,0,0,0,13);
+      halo.addColorStop(0,h);halo.addColorStop(.52,'#ff7a9748');halo.addColorStop(1,'#e93eb100');
+      p.fillStyle=halo;p.fillRect(-13,-13,26,26);
+      p.fillStyle=h;p.strokeStyle='#31163f';p.lineWidth=1;
+      p.beginPath();p.moveTo(8,0);p.lineTo(-3.5,-6.2);p.lineTo(-6,0);p.lineTo(-3.5,6.2);p.closePath();p.fill();p.stroke();
+      p.fillStyle='#fff1e7';p.beginPath();
+      p.moveTo(7,0);p.lineTo(-3,-4);p.lineTo(-4,-2);
+      p.moveTo(6,0);p.lineTo(-3,4);p.lineTo(-4,2);p.fill();
+      p.beginPath();p.ellipse(1,0,2,1,0,0,tau);p.fill();
+    }else{
+      const color=id===100?'#514aff':id===101?'#62f1ff':id===105?'#f3566d':'#e695fc';
+      p.fillStyle=color;p.strokeStyle=color+'a6';p.lineWidth=1;
+      p.beginPath();p.moveTo(9,0);p.lineTo(4,-3.7);p.lineTo(-6,-3);p.lineTo(-9,0);p.lineTo(-6,3);p.lineTo(4,3.7);p.closePath();
+      p.fill();p.stroke();p.fillStyle='#ffffffae';p.beginPath();p.moveTo(-6,-1.7);p.lineTo(6,-.8);p.lineTo(0,1.4);p.closePath();p.fill();
+    }
+    tiles.set(key,tile);
+  }
+  const r=id>=130&&!dart?36:14;
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha*=a;
+  if(id<130||dart)ctx.rotate(dart?u:Math.atan2(v,u));
+  const w=r===14?15.5:r;
+  ctx.drawImage(tile,96-r*2.5,96-r*2.5,r*5,r*5,-w,-w,w*2,w*2);ctx.restore();
+}
+
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,a:number,t:number){
   if(id===200)return lance(ctx,x,y,u,v,a);
   if(no<=10)return grains(ctx,id,x,y,u,v,a,no>=7);
   if(no<=26)return bridgeTile(ctx,id,x,y,u,v,a);
+  if(no<=42){
+    if(id===160)return chain(ctx,x,y,u,a,t);
+    if(id===28)return bridgeTile(ctx,id,x,y,u,v,a);
+    if(id>=100)return facet(ctx,id,x,y,u,v,a);
+    if(id===8)return bullet(ctx,id,x,y,0,a);
+  }
   if(id>=140)return beam(ctx,id,x,y,u,v,a);
   bullet(ctx,id,x,y,Math.atan2(v,u),a,false,no<=2?68:0);
 }

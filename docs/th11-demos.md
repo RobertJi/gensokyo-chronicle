@@ -58,3 +58,31 @@
 | 24 | Normal | [BV1HYp16oErZ · P7](https://www.bilibili.com/video/BV1HYp16oErZ/?p=7&t=5) | 5.333 | 561 | 91.1% | 10.9% |
 | 25 | Hard | [BV1HYp16oErZ · P7](https://www.bilibili.com/video/BV1HYp16oErZ/?p=7&t=5) | 5.333 | 561 | 88.0% | 26.1% |
 | 26 | Lunatic | [BV1HYp16oErZ · P7](https://www.bilibili.com/video/BV1HYp16oErZ/?p=7&t=5) | 5.333 | 561 | 76.8% | 23.3% |
+
+## 三面 · 星熊勇仪
+
+[三面攻略](https://wikiwiki.jp/thk/%E5%9C%B0/3) 和第 8 至 11 段四分屏用于区分各档。对照时保留以下差异。
+
+- 27–30 从紫色卷曲弹链取四次移位前的静止坐标，按红弹外移的加速曲线反推次序和方向。链条相交处有漏点。
+- 31–34 原片没有击破光环，按未击破处理。开场六环，随后约每 105 帧追加。白弹按 24 向圆环减速再下落，二次调整了勇仪移位和正下方的缺口。边界处近似。
+- 35–38 以大玉的暗芯和白边定位，初版只取了两侧上角的高速列，复看后补入两档不同高度、不同斜率的侧向慢列。
+- 39–42 前两档按 8 路和 16 路结晶布阵，后两档另取散点。两轮内外层分别放行。第二轮外圈在原片过曝，保留单颗大玉轮廓，散射角为近似。
+
+| 编号 | 难度 | 实机 | 首帧（秒） | 帧数 | 覆盖 | 错时对照 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 27 | Easy | [BV1HYp16oErZ · P8](https://www.bilibili.com/video/BV1HYp16oErZ/?p=8&t=5) | 5.233 | 672 | 51.4% | 31.9% |
+| 28 | Normal | [BV1HYp16oErZ · P8](https://www.bilibili.com/video/BV1HYp16oErZ/?p=8&t=5) | 5.233 | 672 | 50.8% | 34.4% |
+| 29 | Hard | [BV1HYp16oErZ · P8](https://www.bilibili.com/video/BV1HYp16oErZ/?p=8&t=5) | 5.233 | 672 | 54.4% | 36.9% |
+| 30 | Lunatic | [BV1HYp16oErZ · P8](https://www.bilibili.com/video/BV1HYp16oErZ/?p=8&t=5) | 5.233 | 672 | 54.3% | 38.9% |
+| 31 | Easy | [BV1HYp16oErZ · P9](https://www.bilibili.com/video/BV1HYp16oErZ/?p=9&t=4) | 4.233 | 672 | 51.2% | 17.5% |
+| 32 | Normal | [BV1HYp16oErZ · P9](https://www.bilibili.com/video/BV1HYp16oErZ/?p=9&t=4) | 4.233 | 672 | 46.1% | 21.8% |
+| 33 | Hard | [BV1HYp16oErZ · P9](https://www.bilibili.com/video/BV1HYp16oErZ/?p=9&t=4) | 4.233 | 672 | 57.6% | 29.7% |
+| 34 | Lunatic | [BV1HYp16oErZ · P9](https://www.bilibili.com/video/BV1HYp16oErZ/?p=9&t=4) | 4.233 | 672 | 61.7% | 32.4% |
+| 35 | Easy | [BV1HYp16oErZ · P10](https://www.bilibili.com/video/BV1HYp16oErZ/?p=10&t=4) | 4.667 | 600 | 88.5% | 3.6% |
+| 36 | Normal | [BV1HYp16oErZ · P10](https://www.bilibili.com/video/BV1HYp16oErZ/?p=10&t=4) | 4.667 | 600 | 90.1% | 3.5% |
+| 37 | Hard | [BV1HYp16oErZ · P10](https://www.bilibili.com/video/BV1HYp16oErZ/?p=10&t=4) | 4.667 | 600 | 92.5% | 4.0% |
+| 38 | Lunatic | [BV1HYp16oErZ · P10](https://www.bilibili.com/video/BV1HYp16oErZ/?p=10&t=4) | 4.667 | 600 | 92.3% | 5.4% |
+| 39 | Easy | [BV1HYp16oErZ · P11](https://www.bilibili.com/video/BV1HYp16oErZ/?p=11&t=4) | 4.633 | 636 | 51.8% | 43.9% |
+| 40 | Normal | [BV1HYp16oErZ · P11](https://www.bilibili.com/video/BV1HYp16oErZ/?p=11&t=4) | 4.633 | 636 | 51.6% | 43.2% |
+| 41 | Hard | [BV1HYp16oErZ · P11](https://www.bilibili.com/video/BV1HYp16oErZ/?p=11&t=4) | 4.633 | 636 | 57.6% | 51.3% |
+| 42 | Lunatic | [BV1HYp16oErZ · P11](https://www.bilibili.com/video/BV1HYp16oErZ/?p=11&t=4) | 4.633 | 636 | 56.6% | 50.7% |

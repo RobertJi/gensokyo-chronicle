@@ -113,6 +113,10 @@ export function badge(id: string, rank: Rank) {
   if(id.startsWith('th11-')){
     const n=Number(id.slice(5)),level=names.indexOf(rank);
     if(n===1)return rank==='Hard'?'单束长弹':'三束长弹';
+    if(n===15||n===17)return ['单向花枝','单向与圆弹','双向花枝','六向花枝'][level];
+    if(n===19||n===21)return ['十六向粒弹','三十二向粒弹','密集弹环','加快换边'][level];
+    if(n===27)return ['六条旋臂','八条旋臂','十条旋臂','十二条旋臂'][level];
+    if(n===39)return ['八路结晶','十六路结晶','散布结晶','红色外圈'][level];
     if(n===3||n===5)return ['六向蛛丝','八向蛛丝','十二向蛛丝','十六向蛛丝'][level];
     return '';
   }
