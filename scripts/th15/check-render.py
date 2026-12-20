@@ -61,7 +61,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  find('.modes button:first-child').click();move(1620);
  if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
  move(1710);
- if(((no>=59&&no<=62)||(no>=75&&no<=78))&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
+ if(((no>=59&&no<=62)||(no>=75&&no<=78)||(no>=99&&no<=102))&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
  find('.close').click();await closed;
  return visible;
@@ -89,8 +89,19 @@ with sync_playwright() as pw:
             ts=np.load(args.frames/('ts%d.npy'%n))
             start=np.argmin(abs(ts-meta[2]))
             length=int.from_bytes((repo/('public/danmaku/th15/%d.bin'%n)).read_bytes()[6:8],'little')
-            which=[start+round(float(v)*(length-1)) for v in args.sample.split(',')]
-            times=[round((ts[i]-ts[start])*60) for i in which]
+            # A fraction samples the reference window. For shortened
+            # multi-phase cards, source-frame@diagram-frame compares a
+            # particular layer after its entrance has been moved forward.
+            which=[];times=[]
+            for token in args.sample.split(','):
+                if '@' in token:
+                    frame,age=map(int,token.split('@'))
+                    which.append(frame)
+                    times.append(2*age)
+                else:
+                    frame=start+round(float(token)*(length-1))
+                    which.append(frame)
+                    times.append(round((ts[frame]-ts[start])*60))
         images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times))
         assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n
         if args.frames:

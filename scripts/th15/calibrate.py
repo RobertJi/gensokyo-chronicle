@@ -49,6 +49,20 @@ for n in range(71,75):cuts[n]=(169,495,51)
 
 for n in range(75,79):cuts[n]=([110,110,109,111][n-75],650,246)
 
+for n in range(79,83):cuts[n]=(200,580,77)
+
+for n in range(83,87):cuts[n]=(175,350,[72,130,115,107][n-83])
+
+for n in range(87,91):cuts[n]=(193,650,120) if n<89 else (196,690,157)
+
+for n in range(91,95):cuts[n]=(181,735,141)
+
+for n in range(95,99):cuts[n]=(170,660,51)
+
+for n in range(99,103):cuts[n]=(98,796,275)
+
+for n in range(103,107):cuts[n]=(92,200,161)
+
 def calibrate(folder,n):
  start,count,cover=cuts[n]
  full=np.load(folder/f'ts{n}.npy')
@@ -94,6 +108,27 @@ def calibrate(folder,n):
  if 75<=n<=78:
   import clownpiece
   fit=clownpiece.apollo(n,field)
+ if 79<=n<=82:
+  import junko
+  fit=junko.palm(n,field)
+ if 83<=n<=86:
+  import junko
+  fit=junko.lily(n,field)
+ if 87<=n<=90:
+  import junko
+  fit=junko.spirits(n,field)
+ if 91<=n<=94:
+  import junko
+  fit=junko.frost(n,field)
+ if 95<=n<=98:
+  import junko
+  fit=junko.psyche(n,field)
+ if 99<=n<=102:
+  import junko
+  fit=junko.purity(n,field)
+ if 103<=n<=106:
+  import junko
+  fit=junko.hell(n,field)
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

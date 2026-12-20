@@ -56,7 +56,7 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
   const c=timeline(id,rank,path);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
-  c.survival=(no>=59&&no<=62)||(no>=75&&no<=78);
+  c.survival=(no>=59&&no<=62)||(no>=75&&no<=78)||(no>=99&&no<=102);
   const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
     const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
@@ -85,7 +85,23 @@ export async function lunarStudy(id:string,rank:Rank,owner:string,poster=false){
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,no,id,2*x,2*y,u,v,a,t,k));
+      if(no>=95&&no<=98){
+        // Batch adjacent pieces of the same brightness to keep the glow
+        // continuous at joins even at poster scale.
+        const bands=Array.from({length:25},()=>new Path2D());
+        m.visit(t,(_,x,y,u,v,a)=>{
+          const path=bands[Math.round(a*24)];
+          const pad=.24/Math.max(1,Math.hypot(u,v));
+          path.moveTo(2*x-u*pad,2*y-v*pad);path.lineTo(2*(x+u)+u*pad,2*(y+v)+v*pad);
+        });
+        ctx.lineCap='butt';ctx.globalCompositeOperation='lighter';
+        for(let i=1;i<bands.length;i++){
+          ctx.globalAlpha=fade*i/24;
+          for(const [width,color] of [[16,'#c0219d29'],[10,'#e442a445'],[6,'#ef97d691'],[3.4,'#ffeafb']] as const){
+            ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(bands[i]);
+          }
+        }
+      }else m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,no,id,2*x,2*y,u,v,a,t,k));
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);

@@ -93,6 +93,49 @@ def align(folder,n):
    y,x=np.where((g>166)&(b>135)&(r>220)&(cv.blur(r-g,(9,9))>18))
    real.append(np.c_[x+.5,y+.5][(y>17)&(y<217)&(np.hypot(x-96,y-72)>34)&((x+3*y)%7==0)])
    continue
+  if 83<=n<=86:
+   from junko import bud
+   h=im.min(2).astype('f')
+   y,x=np.where((h>213)&(cv.blur(h,(5,5))>196)&((np.indices(h.shape).sum(0)%9)==0))
+   p=np.vstack([bud(im)[:,:2],np.c_[x+.5,y+.5]])
+   x,y=p.T
+   real.append(p[(y>19)&(y<218)&(np.hypot(x-96,y-64)>23)])
+   continue
+  if 87<=n<=90:
+   from junko import balls
+   p=balls(im)
+   real.append(p[(p[:,1]<218)&(np.hypot(p[:,0]-96,p[:,1]-64)>20),:2])
+   continue
+  if 91<=n<=94:
+   h=im.min(2).astype('f')
+   y,x=np.where((h>195)&(cv.blur(h,(5,5))>153)&((np.indices(h.shape).sum(0)%5)==0))
+   real.append(np.c_[x+.5,y+.5][(y>13)&(y<217)&(np.hypot(x-96,y-64)>21)])
+   continue
+  if 95<=n<=98:
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((np.minimum(b,r)>200)&(g>145)&(np.indices(g.shape).sum(0)%6==0))
+   real.append(np.c_[x+.5,y+.5][(y>14)&(y<218)&(np.hypot(x-96,y-96)>16)])
+   continue
+  if 99<=n<=102:
+   from junko import bud
+   p=bud(im)
+   if n==102:
+    b,g,r=im.astype('f').transpose(2,0,1)
+    q=cv.GaussianBlur(.65*b+.35*g+.4*(b-r),(5,5),.9)
+    y,x=np.where((q>197)&(q==cv.dilate(q,np.ones((5,5),'f')))&(cv.blur(b-r,(6,6))>28))
+    p=np.vstack([p,np.c_[x+.5,y+.5,q[y,x]]])
+   real.append(p[(p[:,1]>14)&(p[:,1]<214)&(np.hypot(p[:,0]-96,p[:,1]-96)>16),:2])
+   continue
+  if 103<=n<=106:
+   from junko import pearl
+   p=pearl(im)
+   real.append(p[(p[:,1]>15)&(p[:,1]<215)&(np.hypot(p[:,0]-96,p[:,1]-64)>29)&(abs(p[:,0]-96)>8),:2])
+   continue
+  if 79<=n<=82:
+   b,g,r=im.astype('f').transpose(2,0,1)
+   y,x=np.where((np.minimum(g,b)>170)&(r>151)&(np.maximum(b,r)>209))
+   real.append(np.c_[x+.5,y+.5][(y>15)&(y<215)&(np.hypot(x-96,y-64)>36)&((x+3*y)%5==0)])
+   continue
   if 75<=n<=78:
    from clownpiece import violet
    p=violet(im)
