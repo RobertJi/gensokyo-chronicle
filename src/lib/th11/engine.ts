@@ -1,3 +1,4 @@
+import {shrine,shrineAt} from './shrine.ts';
 import {sun,sunAt} from './sun.ts';
 import {flame,flameAt} from './flame.ts';
 import {hell,hellAt} from './hell.ts';
@@ -27,6 +28,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=130)return hellAt(no,f,data);
     if(no<=142)return flameAt(no,f,data);
     if(no<=162)return sunAt(no,f,data);
+    if(no<=165)return shrineAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -43,6 +45,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=130)return hell(no,f,ink,data);
     if(no<=142)return flame(no,f,ink,data);
     if(no<=162)return sun(no,f,ink,data);
+    if(no<=165)return shrine(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){

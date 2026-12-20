@@ -49,6 +49,12 @@ for start,frame,count,cover in [(131,139,690,118),(135,148,709,206),(139,144,680
 for start,frame,count,cover in [(143,176,735,124),(147,134,704,124),(151,145,726,186),(155,175,701,153),(159,141,760,174)]:
  for q in range(start,start+4):cuts[q]=(frame,count,cover)
 
+for n,count,cover in [(163,491,83),(164,351,77),(165,436,186),
+ (166,678,204),(167,611,187),(168,570,232),(169,634,204),
+ (170,780,243),(171,665,212),(172,779,237),(173,780,221),
+ (174,780,185),(175,780,351)]:
+ cuts[n]=(0,count,cover)
+
 def buckets(n,imgs):
  # Assign each stationary circle a launch time by also fitting its fall.
  spots=[]
@@ -203,6 +209,10 @@ def calibrate(folder,n):
  elif n<=162:
   import sun
   fit=sun.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
+ elif n<=165:
+  import shrine
+  fit=shrine.calibrate(n,np.load(folder/f'field{n}.npy',mmap_mode='r'))
+ if n>=163:video='BV18b4y1Z7HZ';part=1
  obj=dict(times=ts.tolist(),video=video,part=part,fit=fit,cover=cover/30)
  (folder/f'{n}.json').write_text(json.dumps(obj))
  print(n,round(ts[0],3),part,count,len(fit),flush=True)

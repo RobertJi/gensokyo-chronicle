@@ -12,7 +12,7 @@ export function sources(c: Script) {
   const n = c.no;
   if (c.id.startsWith('th11-') && c.clip) {
     const id=Number(c.id.slice(5));
-    const stage=id<11?1:id<27?2:id<43?3:id<119?4:id<139?5:id<163?6:'Ex';
+    const stage=id<11?1:id<27?2:id<43?3:id<119?4:id<139?5:id<163?6:'EX';
     const pos=id===1?(c.rank==='Hard'?'上':'下'):['左上','右上','左下','右下'][names.indexOf(c.rank)];
     return [['攻略 ↗','https://wikiwiki.jp/thk/%E5%9C%B0/'+stage],
       ['实机 '+(c.rank==='Extra'?'EX':c.rank[0]+' · '+pos)+' ↗',sourceURL(c.clip)]];

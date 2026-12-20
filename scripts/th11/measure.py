@@ -73,6 +73,10 @@ def kind(n,t,p):
  if n<=154:return 3 if w>174 and d>29 else -1
  if n<=158:return 5 if w>164 and r>180 and d>28 else -1
  if n<=162:return 5 if r>160 and r>g+17 and w>114 else -1
+ if 163<=n<=165:
+  if w>164 and g>95 and d>69 and m>189:
+   if n==164 and r-b<10:return -1
+   return 1
  return -1
 
 def read(folder,n):

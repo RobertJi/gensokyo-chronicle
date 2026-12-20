@@ -1,3 +1,4 @@
+import {fruitGlow} from './shrine.ts';
 import {dollLight} from './dolls.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
@@ -105,6 +106,7 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
+      if(no===164)fruitGlow(ctx,t*30,data);
       if(no>=139&&no<=142){
         // Paint each spoke as one stroke. Repeated caps would make
         // bright beads along the seam between adjacent segments.
