@@ -1,3 +1,4 @@
+import {music,musicAt} from './music.ts';
 import {wolf,wolfAt} from './wolf.ts';
 import {banki,bankiAt} from './banki.ts';
 import {lake,lakeAt} from './lake.ts';
@@ -11,6 +12,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=10)return lakeAt(no,f,data);
     if(no<=26)return bankiAt(no,f,data);
     if(no<=40)return wolfAt(no,f,data);
+    if(no<=64)return musicAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -19,6 +21,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=10)return lake(no,f,ink,data);
     if(no<=26)return banki(no,f,ink,data);
     if(no<=40)return wolf(no,f,ink,data);
+    if(no<=64)return music(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){return null}

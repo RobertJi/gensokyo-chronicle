@@ -24,6 +24,9 @@ export function layout(no,data){
       if(id===274)return;
       if(id===209||id===210)return fn(x,y,id===209?3:2.1,0,0);
       if(id===211||id===212)return fn(x,y,id===211?3.15:2.15,0,0);
+      if(id>=213&&id<=219)return fn(x,y,1.81,0,0);
+      if(id===220)return fn(x,y,3.27,0,0);
+      if(id===222)return fn(x,y,1.78,0,0);
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
     });

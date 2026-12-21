@@ -77,12 +77,12 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;
         m.visit(t,(id,x,y,u,v,a)=>{
-          if(id>=140&&id<200)return;
+          if(id===220||id>=140&&id<200)return;
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
       charge(ctx,no,t,data);
-      if(no>=11&&no<=26)lights(ctx,m.visit,t);
+      if(no>=11&&no<=26||no>=49&&no<=52)lights(ctx,m.visit,t);
       m.visit(t,(id,x,y,u,v,a,k)=>{
         if(id!==270)mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
       });

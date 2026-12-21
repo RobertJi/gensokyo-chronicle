@@ -8,6 +8,9 @@ base=Path(__file__).resolve().parents[1]
 sys.path.extend(str(base/p)for p in ('th13','th11','th08'))
 from measure import peaks
 from windows import windows
+from staff import glyphs,staff
+from shades import ghostHits,spirits
+from bells import melody,voices
 from pounce import groups,pounce
 from howl import howl
 from stars import markers,stars
@@ -39,6 +42,9 @@ def detect(n,im,i):
  if n<=32:return markers(im)
  if n<=36:return markers(im)
  if n<=40:return groups(im)
+ if n<=44:return melody(im)
+ if n<=48:return ghostHits(im)
+ if n<=52:return glyphs(im)
  raise ValueError(n)
 
 def fit(n,images,t):
@@ -53,6 +59,9 @@ def fit(n,images,t):
  if n<=32:return stars(n,images,t)
  if n<=36:return howl(n,images,t)
  if n<=40:return pounce(n,images,t)
+ if n<=44:return voices(n,images,t)
+ if n<=48:return spirits(n,images,t)
+ if n<=52:return staff(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':
