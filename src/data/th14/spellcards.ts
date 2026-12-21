@@ -298,4 +298,16 @@ const notes: Record<string, CardNote> = {
   },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+const observation:Record<string,string>={
+  1:'白针分三层从八个方向旋出，下一轮反向。先看每束前端和末端怎样拉开，再看水色冰弹减速、拐弯，穿过上一轮的空隙。',
+  3:'先看蓝鳞在身边绕出细密的螺线，再看外沿怎样散开。上一圈的慢弹还在下落，下一圈已从另一侧反向卷出。',
+  7:'绿鳞沿弧线一片片排好，稍停，再从队首开始加速散开。Normal 会从另一边补入一列水色鳞弹，两列相遇时会卷出小圈。',
+  9:'先看绿、青两列交叉，随后蓝鳞循着相反的弧线补入。鳞片刚出现时几乎停在原地，等前段散开，脚下就要同时避开几层。',
+  10:'四列鳞片依次从两侧卷入，最后一列是粉色。顺着同一种颜色看，弧线会从头到尾依次松开，留下向外扩散的波纹。',
+};
+
+export const spellcards = buildCards(raw, ranges, notes).map(card => {
+  const guide=observation[card.id];
+  if(!guide)return card;
+  return {...card,preview:`th14-${card.id}` as const,pattern:guide,previewNote:guide};
+});

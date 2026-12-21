@@ -1,0 +1,43 @@
+"""Local inputs: fieldN.npy (BGR, 192 x 224), tsN.npy (seconds in source).
+Only timing, geometric parameters and the suggested path go into the build.
+"""
+import json,sys
+from pathlib import Path
+import numpy as np
+base=Path(__file__).resolve().parents[1]
+sys.path.extend(str(base/p)for p in ('th13','th11','th08'))
+from measure import peaks
+from windows import windows
+from blizzard import frost
+from scales import scales,slap
+from ripple import soundings,ripple
+
+def sample(folder,n):
+ video,part,start,count,cover=windows[n]
+ a=np.load(folder/('field%d.npy'%n),mmap_mode='r')
+ ts=np.load(folder/('ts%d.npy'%n))
+ i=int(np.argmin(abs(ts-start)))
+ assert abs(ts[i]-start)<.002 and len(a)==len(ts) and len(a)>=i+count
+ return a[i:i+count],ts[i:i+count]
+
+def detect(n,im,i):
+ if n<=2:return frost(im)
+ if n<=6:return scales(im)
+ if n<=10:return ripple(n,im)
+ raise ValueError(n)
+
+def fit(n,images,t):
+ if n<=2:return []
+ if n<=6:return slap(n,images,t)
+ if n<=10:return soundings(n,images,t)
+ raise ValueError(n)
+
+if __name__=='__main__':
+ folder=Path(sys.argv[1])
+ for n in map(int,sys.argv[2:]):
+  a,t=sample(folder,n)
+  video,part,_,_,cover=windows[n]
+  coefficients=list(map(int,fit(n,a,(t-t[0])*30)))
+  data=dict(times=t.tolist(),video=video,part=part,cover=cover/30,fit=coefficients)
+  print(n,len(t),len(coefficients),flush=True)
+  (folder/(str(n)+'.json')).write_text(json.dumps(data))

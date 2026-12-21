@@ -5,7 +5,7 @@ import { orbColors } from './iceField';
 
 type BossSprite = (ctx: CanvasRenderingContext2D) => (seconds: number, section: Section, level: IceLevel) => void;
 export type Preview = Exclude<NonNullable<SpellCard['preview']>, `th${string}-${string}`>;
-export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-'));
+export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th14-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-'));
 export const previews = {
   'icicle-fall': { section: 'opening', level: 'Normal', time: 3.4 },
   hailstorm: { section: 'opening', level: 'Hard', time: 1.55 },
@@ -24,6 +24,10 @@ export const bossSprites = new Map<string, BossSprite>([['cirno', createIceFairy
 export const hasPreview = (card: SpellCard) => !!card.preview && (isChart(card.preview) || bossSprites.has(card.owner));
 
 export function backdrop(card: SpellCard) {
+  if (card.preview?.startsWith('th14-')) {
+    if (card.stage.startsWith('Extra')) return 'thunderclouds';
+    return ['misty-lake-summer','willow-canal','bamboo-full-moon','storm-clouds','upside-down-castle','castle-keep'][Number(card.stage[0])-1];
+  }
   if (card.preview?.startsWith('th13-')) {
     const stage=card.stage==='Overdrive'?[1,2,3,4,5,5,6,7][Number(card.id)-120]:
       card.stage.startsWith('Extra')?7:Number(card.stage[0]);
