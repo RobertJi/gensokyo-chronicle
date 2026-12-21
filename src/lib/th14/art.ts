@@ -143,8 +143,10 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
   if(id===222)ctx.scale(1.04,1.04);
   else if(id<213||id>219)ctx.rotate(Math.atan2(v,u));
   else{
-    ctx.scale(1.12,1.12);
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.86;
+    if(no>=57&&no<=60)ctx.scale(1.1,1.36);
+    else if(no>=61&&no<=64)ctx.scale(1,1.25);
+    else ctx.scale(1.12,1.12);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=no>=61&&no<=64?.79:no>=57&&no<=60?.96:.86;
   }
   ctx.drawImage(stamp(id),-12,-12,24,24);ctx.restore();
 }
