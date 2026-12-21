@@ -8,6 +8,9 @@ base=Path(__file__).resolve().parents[1]
 sys.path.extend(str(base/p)for p in ('th13','th11','th08'))
 from measure import peaks
 from windows import windows
+from night import traces,knight
+from many import picks,multiples
+from flying import pieces,flying,redlight,chase
 from blizzard import frost
 from scales import scales,slap
 from ripple import soundings,ripple
@@ -24,12 +27,20 @@ def detect(n,im,i):
  if n<=2:return frost(im)
  if n<=6:return scales(im)
  if n<=10:return ripple(n,im)
+ if n<=14:return pieces(im)
+ if n<=18:return redlight(im)
+ if n<=22:return picks(im)
+ if n<=26:return traces(im)
  raise ValueError(n)
 
 def fit(n,images,t):
  if n<=2:return []
  if n<=6:return slap(n,images,t)
  if n<=10:return soundings(n,images,t)
+ if n<=14:return flying(n,images,t)
+ if n<=18:return chase(n)
+ if n<=22:return multiples(n,images,t)
+ if n<=26:return knight(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

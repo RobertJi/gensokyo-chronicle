@@ -16,10 +16,10 @@ const palette:Record<string,string[]>={
   shinmyoumaru:['#d994db','#974883','#e34735','#b94394'],
   raiko:['#d03744','#822738','#fcf3ff','#cd5137'],
 };
-export function castleFigure(ctx:Pen,owner:string,t:number,poster:boolean){
+export function castleFigure(ctx:Pen,owner:string,t:number,poster:boolean,part:'body'|'head'|'all'='all'){
   ctx.lineJoin='round';ctx.lineCap='round';
   if(poster)ctx.scale(1.52,1.52);
-  glow(ctx,34,'#78d5ffac');
+  glow(ctx,part==='head'?22:34,'#78d5ffac');
   ctx.save();ctx.rotate(t*.87);ctx.strokeStyle='#adf0ffbb';ctx.lineWidth=.9;
   ctx.beginPath();ctx.arc(0,0,21,0,tau);ctx.stroke();ctx.setLineDash([3,7]);
   ctx.beginPath();ctx.arc(0,0,18,0,tau);ctx.stroke();ctx.restore();
@@ -41,7 +41,9 @@ export function castleFigure(ctx:Pen,owner:string,t:number,poster:boolean){
     for(const s of [-1,1]){ctx.save();ctx.scale(s,1);fn(s);ctx.restore()}
   }
   ctx.save();ctx.translate(0,1.12*wave);
+  if(part!=='head'){
   const fish=owner==='wakasagihime',wolf=owner==='kagerou',drummer=owner==='raiko';
+  if(owner==='sekibanki')pair(()=>paint('M1 2L15 1L19 15L12 12L6 16Z','#ac2033',1));
   if(drummer){
     ctx.save();ctx.rotate(.16*wave);
     for(let i=0;i<7;i++){
@@ -65,7 +67,7 @@ export function castleFigure(ctx:Pen,owner:string,t:number,poster:boolean){
   paint('M-7 6Q0 8 7 6V9Q0 11 -7 9Z',fish?'#26455a':gold,.7);
   pair(side=>{
     ctx.save();ctx.translate(5,3);ctx.rotate(.2+wave*.125*side);
-    paint('M0 0L7 -1L9 5L2 6Z',dress,.85);oval(9.3,1.8,2.4,2.1,skin,.75);
+    paint('M0 0L7 -1L9 5L2 6Z',dress,.85);oval(9.3,1.8,2.65,2.45,skin,.75);
     if(drummer)paint('M9 2l1 0 8 -15 -1 0Z',gold,.8);
     ctx.restore();
     if(wolf){
@@ -73,8 +75,13 @@ export function castleFigure(ctx:Pen,owner:string,t:number,poster:boolean){
       paint('M7 -13L10 -19L11 -10Z','#f49492',0);
     }
     if(owner==='seija')paint('M7 -9L9 -19L12 -9Z',white,1);
-    if(owner==='sekibanki')paint('M1 2L16 2L17 15L12 12L6 16Z','#ac2033',1);
   });
+  }
+  if(part==='body'){
+    paint('M-11 0Q0 3 11 0L12 5Q0 8 -12 5Z','#cf203e',1);
+    ctx.restore();return;
+  }
+  const fish=owner==='wakasagihime';
   ctx.save();ctx.rotate(.045*lift);ctx.translate(0,-5);
   oval(0,-.2,12,10,shade,1.08);oval(0,1.3,9.7,7.35,skin,1);
   paint('M-10 5Q-16 -5 -6 -10Q6 -15 12 -4L11 6L8 1L6 -4L3 0L2 -5L-3 0L-4 -5L-7 -1Z',hair,.96);

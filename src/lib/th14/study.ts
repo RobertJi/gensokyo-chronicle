@@ -2,7 +2,7 @@ import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {mark} from './art.ts';
+import {mark,lights} from './art.ts';
 import {castleFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -81,13 +81,21 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data));
+      if(no>=11&&no<=26)lights(ctx,m.visit,t);
+      m.visit(t,(id,x,y,u,v,a,k)=>{
+        if(id!==270)mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
+      });
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);
     if(after<.25){
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
-      ctx.translate(boss.x,boss.y);castleFigure(ctx,owner,t,poster);ctx.restore();
+      ctx.translate(boss.x,boss.y);castleFigure(ctx,owner,t,poster,no>=11&&no<=26?'body':'all');ctx.restore();
+    }
+    if(no>=11&&no<=26&&fade){
+      m.visit(t,(id,x,y,u,v,a,k)=>{
+        if(id===270)mark(ctx,no,id,2.25*x,2.25*y,u,v,a*fade,t,k,data);
+      });
     }
     if(replay){
       crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);

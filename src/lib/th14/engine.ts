@@ -1,3 +1,4 @@
+import {banki,bankiAt} from './banki.ts';
 import {lake,lakeAt} from './lake.ts';
 import type {Ink} from '../th12/field.ts';
 import {blizzard,fairyAt} from './blizzard.ts';
@@ -7,12 +8,14 @@ export function field(no:number,data:Uint16Array){
     const f=time*30;
     if(no<=2)return fairyAt(no,f);
     if(no<=10)return lakeAt(no,f,data);
+    if(no<=26)return bankiAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
     const f=time*30;
     if(no<=2)return blizzard(no,f,ink);
     if(no<=10)return lake(no,f,ink,data);
+    if(no<=26)return banki(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){return null}
