@@ -18,13 +18,14 @@ cards=json.loads((repo/'src/data/cards/th14.json').read_text('utf8'))
 cli=argparse.ArgumentParser()
 cli.add_argument('--site',default='http://127.0.0.1:4321')
 cli.add_argument('--frames',type=Path)
+cli.add_argument('--replay',action='store_true')
 cli.add_argument('--sample',default='.5')
 cli.add_argument('--width',type=int,default=126)
 cli.add_argument('numbers',nargs='*',type=int)
 args=cli.parse_args()
 targets=args.numbers or list(map(int,index))
 url=args.site+'/th14/spellcards/?demos=1'
-check=r"""async ({id,rank,no,meta,samples})=>{
+check=r"""async ({id,rank,no,meta,samples,replay,referenceMs})=>{
  const d=document.querySelector('#ice-player'),find=s=>d.querySelector(s);
  const wait=async fn=>{
    const start=performance.now();
@@ -54,6 +55,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
  find('.modes button:nth-child(2)').click();
+ if(replay)find('.modes button:first-child').click();
  const visible=[];
  for(const f of samples){
    move(f);
@@ -64,7 +66,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
    visible.push(canvas.toDataURL().split(',')[1]);
  }
  find('.modes button:first-child').click();move(1644);
- if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
+ if(!label.textContent.includes(referenceMs>27400?'原片约':'延伸模拟'))throw Error('extension '+no+' '+label.textContent);
  move(1710);
  if((no>=97&&no<=100||no===119)&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
@@ -107,7 +109,10 @@ with sync_playwright() as pw:
                     frame=start+round(float(token)*(length-1))
                     which.append(frame)
                     times.append(round((ts[frame]-ts[start])*60))
-        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times))
+        raw=(repo/('public/danmaku/th14/%d.bin'%n)).read_bytes()
+        end=8+4*int.from_bytes(raw[4:6],'little')+2*int.from_bytes(raw[6:8],'little')
+        duration=2*int.from_bytes(raw[end-2:end],'little')-int.from_bytes(raw[end-4:end-2],'little')
+        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times,replay=args.replay,referenceMs=duration))
         assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n
         if args.frames:
             def small(im):

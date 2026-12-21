@@ -1,3 +1,4 @@
+import {shinmyoumaru,shinmyoumaruAt} from './mallet.ts';
 import {seija,seijaAt} from './inversion.ts';
 import {strings,stringsAt} from './strings.ts';
 import {music,musicAt} from './music.ts';
@@ -17,6 +18,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=52)return musicAt(no,f,data);
     if(no<=64)return stringsAt(no,f,data);
     if(no<=84)return seijaAt(no,f,data);
+    if(no<=108)return shinmyoumaruAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -28,6 +30,7 @@ export function field(no:number,data:Uint16Array){
     if(no<=52)return music(no,f,ink,data);
     if(no<=64)return strings(no,f,ink,data);
     if(no<=84)return seija(no,f,ink,data);
+    if(no<=108)return shinmyoumaru(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){return null}

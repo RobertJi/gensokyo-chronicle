@@ -1,3 +1,4 @@
+import {core,magnification} from '../../src/lib/th14/mallet.ts';
 import {field} from '../../src/lib/th14/engine.ts';
 import {solve} from '../th08/plan.mjs';
 import {reach} from '../../src/lib/th08/motion.ts';
@@ -31,6 +32,17 @@ export function layout(no,data){
       if(id===224)return fn(x,y,2.25,0,0);
       if(id>=225&&id<=230)return fn(x,y,1.68,0,0);
       if(id===231)return fn(x,y,1.55,0,0);
+      if(id===232||id===233)return fn(x,y,1.42,0,0);
+      if(id===276)return;
+      if(id>=234&&id<=236)return fn(x,y,core(no,id,Math.hypot(u,v))*.69+.5,0,0);
+      if(id===237)return fn(x,y,2.19,0,0);
+      if(id===239)return fn(x,y,1.15+1.1*magnification(t*30),0,0);
+      if(id===238){
+        const s=7/Math.hypot(u,v);
+        return fn(x-s*u,y-s*v,no>=97?2.3+1.1*magnification(t*30):3.04,2*s*u,2*s*v);
+      }
+      if(id===240||id===241)return fn(x,y,id===240?1.5:4.45,0,0);
+      if(id>=243&&id<=252)return fn(x,y,id<250?1.62:4.21,0,0);
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
     });

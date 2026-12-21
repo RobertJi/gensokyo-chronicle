@@ -1,3 +1,4 @@
+import {magnification} from './mallet.ts';
 import {view} from './inversion.ts';
 import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
@@ -88,7 +89,10 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
       charge(ctx,no,t,data);
       if(no>=11&&no<=26||no>=49&&no<=52)lights(ctx,m.visit,t);
       m.visit(t,(id,x,y,u,v,a,k)=>{
-        if(id!==270)mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
+        if(id!==270&&(id<243||id>249))mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
+      });
+      if(no>=105&&no<=108)m.visit(t,(id,x,y,u,v,a,k)=>{
+        if(id>=243&&id<=249)mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
       });
       ctx.restore();
     }
@@ -102,7 +106,16 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
         if(id===270)mark(ctx,no,id,2.25*x,2.25*y,u,v,a*fade,t,k,data);
       });
     }
-    if(replay)crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);
+    if(replay){
+      ctx.save();
+      const p=c.point(t);
+      if(no>=97&&no<=100){
+        const size=1+(magnification(t*30)-1)*clamp(1-2*after);
+        ctx.translate(p.x,p.y);ctx.scale(size,size);ctx.translate(-p.x,-p.y);
+      }
+      crane(ctx,t,p,c.point(Math.max(0,t-.05)),after);
+      ctx.restore();
+    }
     ctx.restore();ctx.scale(1/1.125,1/1.125);
     if(replay){
       if(after<0&&!c.survival)gauge(ctx,t,hp,c.clear);

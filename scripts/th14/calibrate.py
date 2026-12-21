@@ -8,6 +8,12 @@ base=Path(__file__).resolve().parents[1]
 sys.path.extend(str(base/p)for p in ('th13','th11','th08'))
 from measure import peaks
 from windows import windows
+from seven import sevenXY,seven
+from walls import wallXY,walls
+from hammer import hugeXY,hammer
+from blades import swordXY,sabres
+from growth import globes,enlarge
+from footpath import peas,footpath
 from hierarchy import redChain,whorls
 from bow import pointers,archery
 from mirror import terrain,overturn
@@ -61,6 +67,12 @@ def detect(n,im,i):
  if n<=76:return terrain(im)
  if n<=80:return pointers(im)
  if n<=84:return redChain(n,im,i)
+ if n<=88:return peas(im)
+ if n<=92:return globes(im)
+ if n<=96:return swordXY(im)
+ if n<=100:return hugeXY(im)
+ if n<=104:return wallXY(im)
+ if n<=108:return sevenXY(im)
  raise ValueError(n)
 
 def fit(n,images,t):
@@ -86,6 +98,12 @@ def fit(n,images,t):
  if n<=76:return overturn(n,images,t)
  if n<=80:return archery(n,images,t)
  if n<=84:return whorls(n,images,t)
+ if n<=88:return footpath(n,images,t)
+ if n<=92:return enlarge(n,images,t)
+ if n<=96:return sabres(n,images,t)
+ if n<=100:return hammer(n,images,t)
+ if n<=104:return walls(n,images,t)
+ if n<=108:return seven(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

@@ -10,7 +10,7 @@
 - `python scripts/th14/check-render.py --site https://gensokyo.robertji.com` 在桌面浏览器逐档检查卡片、精灵、两种模式、来源、逐帧步进和文件摘要，在手机尺寸下抽查分享链接和画幅。
 - 本地校准依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `windows.py` 准备含指定时间段的 `field编号.npy` 与 `ts编号.npy`，前者为 192 × 224 的 BGR 数组，后者为实机秒数。依次运行 `scripts/th14/` 中的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。`check-render.py --frames 目录 --sample .2,.4,.6,.8 编号` 并排检查实机和网站绘图。网站只含几何系数、路线、时间戳及外链。
 
-当前共 84 档、25957 帧。各档等权的同帧候选点覆盖为 72.0%，错时对照为 18.6%。
+当前共 108 档、39143 帧。各档等权的同帧候选点覆盖为 71.3%，错时对照为 16.0%。
 
 ## 一面 · 琪露诺与若鹭姬
 
@@ -149,3 +149,38 @@
 | 82 | Normal | [2:31.883](https://www.bilibili.com/video/BV1us411P7sY/?p=63&t=151) | 22.60 | 565 | 457638 | 69.0% | 21.2% |
 | 83 | Hard | [19:46.000](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1186) | 21.27 | 638 | 534809 | 74.7% | 23.3% |
 | 84 | Lunatic | [20:57.667](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1257) | 22.93 | 688 | 622552 | 71.2% | 25.1% |
+
+## 六面 · 少名针妙丸
+
+[六面攻略](https://wikiwiki.jp/thk/%E8%BC%9D/6)辅助核对各阶段的触发条件。85–88 用每圈缺口和绿弹的停顿反推起点。88 后半程约每 10.5 个时间单位发一圈，错移 21 帧恰好又接近同相位。89–92 的两色大玉从不同时间起转，沿直线加速长大，辉光和心弹大小用画面对照调整。93–96 蓝刀扇面旋转，出射后保持直线。白刀逐对测角，剔除 96 收卡闪光。93 的录像有重复帧，实际可区分的画面少于解码帧数。
+
+97–100 节选耐久前段，放大纸鹤并扩大路线检验半径。分别估计两侧刀列朝向、发射角及蓝色苦无缺口。判定圈是示意，未区分不同机体。101–104 用小弹的半径与角间距估计每道弹墙。追踪中玉按原片诱导位置设置转折点，重叠时依靠前后帧推断，后段按停顿和再次追踪的规律延伸。中玉不会根据本站纸鹤实时变色。
+
+105–108 分开测七色苦无与两对中玉的时序和角度。因原片按血量推进，演示在 18.2 秒提前引入最后一对蓝玉分身。蓝玉另看了各档原片后段，分别每组 1、3、4、5 轮，未计入下表同帧统计。重叠高光、自机射击及分身遮挡都会增减候选点。
+
+| 编号 | 难度 | 实机起点 | 取样秒数 | 帧数 | 候选点 | 同帧 | 错时 |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 85 | Easy | [28:35.976](https://www.bilibili.com/video/BV1ts41187rR/?p=1&t=1715) | 19.57 | 587 | 226041 | 59.7% | 2.4% |
+| 86 | Normal | [26:43.690](https://www.bilibili.com/video/BV1oZ4y1e71E/?p=58&t=1603) | 25.10 | 753 | 425562 | 62.8% | 7.1% |
+| 87 | Hard | [22:12.867](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1332) | 18.43 | 553 | 282601 | 74.6% | 9.4% |
+| 88 | Lunatic | [23:48.267](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1428) | 24.17 | 725 | 479518 | 69.7% | 55.4% |
+| 89 | Easy | [27:41.767](https://www.bilibili.com/video/BV1ts41187rR/?p=2&t=1661) | 15.80 | 474 | 3913 | 82.6% | 1.1% |
+| 90 | Normal | [1:06.563](https://www.bilibili.com/video/BV1us411P7sY/?p=64&t=66) | 17.48 | 437 | 6223 | 70.5% | 2.4% |
+| 91 | Hard | [23:00.567](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1380) | 17.63 | 529 | 7192 | 71.1% | 3.0% |
+| 92 | Lunatic | [25:07.467](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1507) | 19.50 | 585 | 11604 | 74.3% | 6.8% |
+| 93 | Easy | [30:33.208](https://www.bilibili.com/video/BV1ts41187rR/?p=1&t=1833) | 8.37 | 251 | 10368 | 52.8% | 4.0% |
+| 94 | Normal | [1:42.803](https://www.bilibili.com/video/BV1us411P7sY/?p=64&t=102) | 18.08 | 452 | 58172 | 77.3% | 9.5% |
+| 95 | Hard | [23:35.934](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1415) | 17.07 | 512 | 74903 | 81.5% | 11.5% |
+| 96 | Lunatic | [26:00.233](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1560) | 19.63 | 589 | 92614 | 86.8% | 10.4% |
+| 97 | Easy | [29:07.767](https://www.bilibili.com/video/BV1ts41187rR/?p=2&t=1747) | 27.47 | 824 | 34561 | 52.9% | 1.3% |
+| 98 | Normal | [2:29.243](https://www.bilibili.com/video/BV1us411P7sY/?p=64&t=149) | 27.48 | 687 | 35309 | 58.2% | 2.4% |
+| 99 | Hard | [24:35.234](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1475) | 27.47 | 824 | 51450 | 63.1% | 3.2% |
+| 100 | Lunatic | [26:48.800](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1608) | 27.47 | 824 | 58564 | 64.2% | 3.2% |
+| 101 | Easy | [29:52.067](https://www.bilibili.com/video/BV1ts41187rR/?p=2&t=1792) | 14.20 | 426 | 70513 | 80.0% | 1.1% |
+| 102 | Normal | [3:15.243](https://www.bilibili.com/video/BV1us411P7sY/?p=64&t=195) | 13.32 | 333 | 48125 | 84.2% | 1.3% |
+| 103 | Hard | [25:19.800](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1519) | 14.33 | 430 | 69311 | 87.5% | 1.7% |
+| 104 | Lunatic | [27:33.200](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1653) | 13.37 | 401 | 82389 | 85.7% | 1.4% |
+| 105 | Easy | [30:25.600](https://www.bilibili.com/video/BV1ts41187rR/?p=2&t=1825) | 17.23 | 517 | 88629 | 47.1% | 3.1% |
+| 106 | Normal | [3:42.803](https://www.bilibili.com/video/BV1us411P7sY/?p=64&t=222) | 17.52 | 438 | 78813 | 56.3% | 5.9% |
+| 107 | Hard | [25:45.467](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1545) | 17.33 | 520 | 93956 | 57.1% | 4.7% |
+| 108 | Lunatic | [28:00.233](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1680) | 17.17 | 515 | 122031 | 50.8% | 5.1% |
