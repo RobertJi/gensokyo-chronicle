@@ -35,6 +35,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  };
  const b=document.querySelector('[data-preview="th14-'+id+'"]');
  if(!b)throw Error('Missing poster '+no);
+ await wait(()=>!b.hidden);
  b.click();
  await wait(()=>d.open);
  const level=()=>find('.levels button[aria-pressed=true]:not([hidden])').firstChild.textContent.trim();

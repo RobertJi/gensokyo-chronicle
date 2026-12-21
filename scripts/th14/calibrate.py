@@ -8,6 +8,10 @@ base=Path(__file__).resolve().parents[1]
 sys.path.extend(str(base/p)for p in ('th13','th11','th08'))
 from measure import peaks
 from windows import windows
+from pounce import groups,pounce
+from howl import howl
+from stars import markers,stars
+from fangs import directions,teeth
 from night import traces,knight
 from many import picks,multiples
 from flying import pieces,flying,redlight,chase
@@ -31,6 +35,10 @@ def detect(n,im,i):
  if n<=18:return redlight(im)
  if n<=22:return picks(im)
  if n<=26:return traces(im)
+ if n<=28:return directions(im)
+ if n<=32:return markers(im)
+ if n<=36:return markers(im)
+ if n<=40:return groups(im)
  raise ValueError(n)
 
 def fit(n,images,t):
@@ -41,6 +49,10 @@ def fit(n,images,t):
  if n<=18:return chase(n)
  if n<=22:return multiples(n,images,t)
  if n<=26:return knight(n,images,t)
+ if n<=28:return teeth(n,images,t)
+ if n<=32:return stars(n,images,t)
+ if n<=36:return howl(n,images,t)
+ if n<=40:return pounce(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

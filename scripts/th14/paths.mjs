@@ -20,6 +20,10 @@ export function layout(no,data){
       if(id===206)return fn(x,y,2.18,0,0);
       if(id===201)return fn(x,y,2.65,0,0);
       if(id>=202&&id<=205)return fn(x,y,2.22,0,0);
+      if(id===207||id===208)return fn(x,y,id===207?1.63:2.04,0,0);
+      if(id===274)return;
+      if(id===209||id===210)return fn(x,y,id===209?3:2.1,0,0);
+      if(id===211||id===212)return fn(x,y,id===211?3.15:2.15,0,0);
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
     });
