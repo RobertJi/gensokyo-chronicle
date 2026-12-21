@@ -43,6 +43,17 @@ export function layout(no,data){
       }
       if(id===240||id===241)return fn(x,y,id===240?1.5:4.45,0,0);
       if(id>=243&&id<=252)return fn(x,y,id<250?1.62:4.21,0,0);
+      if(id===253||id===254)return fn(x,y,10,0,0);
+      if(id===255)return fn(x,y,1.48,0,0);
+      if(id===256||id===257)return fn(x,y,id===256?3.58:1.86,0,0);
+      if(id===258||id===259)return fn(x,y,id===258?4.25:10,0,0);
+      if(id===260)return fn(x,y,1.37,0,0);
+      if(id===261)return fn(x,y,4.22,0,0);
+      if(id===152)return fn(x,y,1.98,u,v);
+      if(id===262)return fn(x,y,1.58,0,0);
+      if(id===153||id===154)return fn(x,y,id===153?5.75:4,u,v);
+      if(id===263)return;
+      if(id>=264&&id<=268)return fn(x,y,id===264?1.72:1.44,0,0);
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
     });

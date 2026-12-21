@@ -10,7 +10,7 @@
 - `python scripts/th14/check-render.py --site https://gensokyo.robertji.com` 在桌面浏览器逐档检查卡片、精灵、两种模式、来源、逐帧步进和文件摘要，在手机尺寸下抽查分享链接和画幅。
 - 本地校准依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `windows.py` 准备含指定时间段的 `field编号.npy` 与 `ts编号.npy`，前者为 192 × 224 的 BGR 数组，后者为实机秒数。依次运行 `scripts/th14/` 中的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。`check-render.py --frames 目录 --sample .2,.4,.6,.8 编号` 并排检查实机和网站绘图。网站只含几何系数、路线、时间戳及外链。
 
-当前共 108 档、39143 帧。各档等权的同帧候选点覆盖为 71.3%，错时对照为 16.0%。
+当前共 120 档、43277 帧。各档等权的同帧候选点覆盖为 71.7%，错时对照为 15.8%。
 
 ## 一面 · 琪露诺与若鹭姬
 
@@ -184,3 +184,26 @@
 | 106 | Normal | [3:42.803](https://www.bilibili.com/video/BV1us411P7sY/?p=64&t=222) | 17.52 | 438 | 78813 | 56.3% | 5.9% |
 | 107 | Hard | [25:45.467](https://www.bilibili.com/video/BV19s411W7cD/?p=1&t=1545) | 17.33 | 520 | 93956 | 57.1% | 4.7% |
 | 108 | Lunatic | [28:00.233](https://www.bilibili.com/video/BV1BmdSYJEmz/?p=3&t=1680) | 17.17 | 515 | 122031 | 50.8% | 5.1% |
+
+## Extra · 九十九姐妹与堀川雷鼓
+
+用[咲夜 B 线实机](https://www.bilibili.com/video/BV1m8phzkESF/)定位弹心，以[Extra 攻略](https://wikiwiki.jp/thk/%E8%BC%9D/EX)核对攻击顺序。109、110 分开测两色音符的旋转与反射。两人交换声部时保留场上旧音符。111 测了前两排的三个爆点，区分破鼓和骷髅鼓落底。112 测量四边的碰撞时间，两个上角受遮挡，用前后出射间距推定。箭头和两翼红玉分别拟合。
+
+113 从三面鼓的九个完整拍间隔和下一拍起手估计可见白玉的出射速度，两侧转向和中间横移用不同周期。114 为每圈 140 个方向估计鼓点过后的径向速度，画布不跟随实机震动。角度受遮挡时依据同圈分布补全。115 和 118 以蓝光像素估计雷光的弯曲和轮次，对金玉单独拟合减速、转向和加速。复查修正了五鼓的弯折半径和后段密度。弧线末端、放电分叉和光玉重叠处有差异。116 区分隔行的横移和斜向加速。117 对照十鼓的发射次序、双鼓尾焰转成红玉的时刻和两次爆点。长尾焰与雷光均对亮部抽样。鼓被击中、下坠与后续轮次采用示意时序。
+
+119 的 75 秒耐久在 30 秒内节选三段。表中为四个声部依次进入的第一段，另看了[换向后](https://www.bilibili.com/video/BV1m8phzkESF/?t=616)和[中央休止符](https://www.bilibili.com/video/BV1m8phzkESF/?t=648)。120 取开头两轮作同帧对照，另从[粉色](https://www.bilibili.com/video/BV1m8phzkESF/?t=682)、[红色](https://www.bilibili.com/video/BV1m8phzkESF/?t=694)、[黄色](https://www.bilibili.com/video/BV1m8phzkESF/?t=708)和[末段](https://www.bilibili.com/video/BV1m8phzkESF/?t=720)测量出弹位置和相位。按血量变化的段落提前进入，末尾蓝音符的角度、速度为估计值。复算 120 需要原片约 666.017–729 秒的观测文件，附加片段不计入下表。
+
+| 编号 | 难度 | 实机起点 | 取样秒数 | 帧数 | 候选点 | 同帧 | 错时 |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 109 | Extra | [1:57.167](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=117) | 11.57 | 347 | 31375 | 73.0% | 28.1% |
+| 110 | Extra | [2:15.200](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=135) | 19.33 | 580 | 65307 | 59.0% | 9.3% |
+| 111 | Extra | [4:22.767](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=262) | 8.87 | 266 | 17547 | 71.2% | 19.9% |
+| 112 | Extra | [5:01.200](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=301) | 13.43 | 403 | 42033 | 78.0% | 13.3% |
+| 113 | Extra | [5:36.967](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=336) | 15.10 | 453 | 20289 | 86.1% | 8.1% |
+| 114 | Extra | [6:28.017](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=388) | 10.87 | 326 | 32330 | 79.5% | 6.4% |
+| 115 | Extra | [7:13.683](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=433) | 7.70 | 231 | 10396 | 70.6% | 24.2% |
+| 116 | Extra | [7:59.517](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=479) | 10.60 | 318 | 12893 | 80.9% | 10.0% |
+| 117 | Extra | [8:40.883](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=520) | 12.50 | 375 | 48946 | 63.6% | 26.8% |
+| 118 | Extra | [9:16.683](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=556) | 10.00 | 300 | 15392 | 79.1% | 16.5% |
+| 119 | Extra | [9:53.517](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=593) | 11.83 | 355 | 12615 | 75.0% | 1.7% |
+| 120 | Extra | [11:10.017](https://www.bilibili.com/video/BV1m8phzkESF/?p=1&t=670) | 6.00 | 180 | 11306 | 88.1% | 4.8% |

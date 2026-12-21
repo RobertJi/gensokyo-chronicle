@@ -1,3 +1,4 @@
+import {sister} from './duo.ts';
 import {magnification} from './mallet.ts';
 import {view} from './inversion.ts';
 import {baseName} from '../cards';
@@ -72,6 +73,8 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
     ctx.save();ctx.translate(192,224);ctx.rotate(angle);ctx.scale(sx,sy);ctx.translate(-192,-224);
     ctx.beginPath();ctx.rect(0,0,384,448);ctx.clip();
     ctx.fillStyle='#080822c9';ctx.fillRect(0,0,384,448);
+    const other=no===109||no===110?sister(no,no===109?1:0):null;
+    if(other)circle(ctx,2*other.x,2*other.y,t);
     circle(ctx,boss.x/1.125,boss.y/1.125,t);
     ctx.save();ctx.scale(1/1.125,1/1.125);
     const hp=replay&&shots.length?feathers(ctx,t,shots):1;
@@ -87,7 +90,7 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
         });ctx.stroke();
       }
       charge(ctx,no,t,data);
-      if(no>=11&&no<=26||no>=49&&no<=52)lights(ctx,m.visit,t);
+      if(no>=11&&no<=26||no>=49&&no<=52||no===115||no===118)lights(ctx,m.visit,t);
       m.visit(t,(id,x,y,u,v,a,k)=>{
         if(id!==270&&(id<243||id>249))mark(ctx,no,id,2*x,2*y,u,v,a,t,k,data);
       });
@@ -99,6 +102,10 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
     ctx.scale(1/1.125,1/1.125);
     if(after<.25){
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
+      if(other){
+        ctx.save();ctx.translate(2.25*other.x,2.25*other.y);
+        castleFigure(ctx,no===109?'yatsuhashi':'benben',t+.4,poster);ctx.restore();
+      }
       ctx.translate(boss.x,boss.y);castleFigure(ctx,owner,t,poster,no>=11&&no<=26?'body':'all');ctx.restore();
     }
     if(no>=11&&no<=26&&fade){

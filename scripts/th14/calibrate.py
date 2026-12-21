@@ -8,6 +8,16 @@ base=Path(__file__).resolve().parents[1]
 sys.path.extend(str(base/p)for p in ('th13','th11','th08'))
 from measure import peaks
 from windows import windows
+from finale import pristine,pristineXY
+from lady import lady,noteXY
+from rockets import exhaustXY,jets
+from sides import stickXY,sticks
+from surge import sparkXY,surge
+from land import landXY,percussion
+from roll import rollXY,triplet
+from drums import marked,haunt
+from drums import drumXY,falling
+from duet import duetXY,duet
 from seven import sevenXY,seven
 from walls import wallXY,walls
 from hammer import hugeXY,hammer
@@ -73,9 +83,19 @@ def detect(n,im,i):
  if n<=100:return hugeXY(im)
  if n<=104:return wallXY(im)
  if n<=108:return sevenXY(im)
+ if n<=110:return duetXY(n,im)
+ if n<=111:return drumXY(im)
+ if n<=112:return marked(im)
+ if n<=113:return rollXY(im)
+ if n<=114:return landXY(im)
+ if n<=115 or n==118:return sparkXY(im)
+ if n<=116:return stickXY(im)
+ if n<=117:return exhaustXY(im)
+ if n<=119:return noteXY(im)
+ if n<=120:return pristineXY(im)
  raise ValueError(n)
 
-def fit(n,images,t):
+def fit(n,images,t,folder=None):
  if n<=2:return []
  if n<=6:return slap(n,images,t)
  if n<=10:return soundings(n,images,t)
@@ -104,6 +124,16 @@ def fit(n,images,t):
  if n<=100:return hammer(n,images,t)
  if n<=104:return walls(n,images,t)
  if n<=108:return seven(n,images,t)
+ if n<=110:return duet(n,images,t)
+ if n<=111:return falling(images,t)
+ if n<=112:return haunt(images,t)
+ if n<=113:return triplet(images,t)
+ if n<=114:return percussion(images,t)
+ if n<=115 or n==118:return surge(n,images,t)
+ if n<=116:return sticks(images,t)
+ if n<=117:return jets(images,t)
+ if n<=119:return lady(images,t)
+ if n<=120:return pristine(folder)
  raise ValueError(n)
 
 if __name__=='__main__':
@@ -111,7 +141,7 @@ if __name__=='__main__':
  for n in map(int,sys.argv[2:]):
   a,t=sample(folder,n)
   video,part,_,_,cover=windows[n]
-  coefficients=list(map(int,fit(n,a,(t-t[0])*30)))
+  coefficients=list(map(int,fit(n,a,(t-t[0])*30,folder)))
   data=dict(times=t.tolist(),video=video,part=part,cover=cover/30,fit=coefficients)
   print(n,len(t),len(coefficients),flush=True)
   (folder/(str(n)+'.json')).write_text(json.dumps(data))

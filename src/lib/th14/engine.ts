@@ -1,3 +1,5 @@
+import {raiko,raikoAt} from './drums.ts';
+import {duo,duoAt} from './duo.ts';
 import {shinmyoumaru,shinmyoumaruAt} from './mallet.ts';
 import {seija,seijaAt} from './inversion.ts';
 import {strings,stringsAt} from './strings.ts';
@@ -19,6 +21,8 @@ export function field(no:number,data:Uint16Array){
     if(no<=64)return stringsAt(no,f,data);
     if(no<=84)return seijaAt(no,f,data);
     if(no<=108)return shinmyoumaruAt(no,f,data);
+    if(no<=110)return duoAt(no,f,data);
+    if(no<=120)return raikoAt(no,f,data);
     throw Error('No emitter '+no);
   }
   function visit(time:number,ink:Ink){
@@ -31,6 +35,8 @@ export function field(no:number,data:Uint16Array){
     if(no<=64)return strings(no,f,ink,data);
     if(no<=84)return seija(no,f,ink,data);
     if(no<=108)return shinmyoumaru(no,f,ink,data);
+    if(no<=110)return duo(no,f,ink,data);
+    if(no<=120)return raiko(no,f,ink,data);
     throw Error('No pattern '+no);
   }
   function sight(time:number){return null}
