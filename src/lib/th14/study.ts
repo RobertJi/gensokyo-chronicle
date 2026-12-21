@@ -1,3 +1,4 @@
+import {view} from './inversion.ts';
 import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
@@ -66,6 +67,9 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
     const t=Math.min(c.clear,time),after=time-c.clear,boss=c.boss(t);
     ctx.setTransform(ctx.canvas.width/384,0,0,ctx.canvas.height/448,0,0);
     ctx.clearRect(0,0,384,448);
+    const {x:sx,y:sy,angle}=view(no,t*30);
+    ctx.save();ctx.translate(192,224);ctx.rotate(angle);ctx.scale(sx,sy);ctx.translate(-192,-224);
+    ctx.beginPath();ctx.rect(0,0,384,448);ctx.clip();
     ctx.fillStyle='#080822c9';ctx.fillRect(0,0,384,448);
     circle(ctx,boss.x/1.125,boss.y/1.125,t);
     ctx.save();ctx.scale(1/1.125,1/1.125);
@@ -98,8 +102,9 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
         if(id===270)mark(ctx,no,id,2.25*x,2.25*y,u,v,a*fade,t,k,data);
       });
     }
+    if(replay)crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);
+    ctx.restore();ctx.scale(1/1.125,1/1.125);
     if(replay){
-      crane(ctx,t,c.point(t),c.point(Math.max(0,t-.05)),after);
       if(after<0&&!c.survival)gauge(ctx,t,hp,c.clear);
       if(after<0&&c.survival){
         ctx.save();ctx.fillStyle='#09082ec7';ctx.fillRect(10,9,107,20);
@@ -108,7 +113,10 @@ export async function castleStudy(id:string,rank:Rank,owner:string,poster=false)
         ctx.restore();
       }
     }
-    if(after>=0)finish(ctx,after,rank,c.clear,boss);
+    if(after>=0){
+      const x=(boss.x-216)*sx,y=(boss.y-252)*sy;
+      finish(ctx,after,rank,c.clear,{x:216+x*Math.cos(angle)-y*Math.sin(angle),y:252+x*Math.sin(angle)+y*Math.cos(angle)});
+    }
   }
   return {draw,chart:c,cover};
 }

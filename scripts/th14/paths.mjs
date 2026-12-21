@@ -27,6 +27,10 @@ export function layout(no,data){
       if(id>=213&&id<=219)return fn(x,y,1.81,0,0);
       if(id===220)return fn(x,y,3.27,0,0);
       if(id===222)return fn(x,y,1.78,0,0);
+      if(id===223)return fn(x,y,2.66,0,0);
+      if(id===224)return fn(x,y,2.25,0,0);
+      if(id>=225&&id<=230)return fn(x,y,1.68,0,0);
+      if(id===231)return fn(x,y,1.55,0,0);
       if(id>=140 && id<200)return fn(x,y,id<150?1.38:2.52,u,v);
       fn(x,y,reach[Math.floor(id/10)]+.75,0,0);
     });

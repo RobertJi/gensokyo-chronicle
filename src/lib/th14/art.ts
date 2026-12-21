@@ -69,6 +69,35 @@ function stamp(id:number){
     for(const [w,c]of [[5.2,'#352f87'],[3.8,'#8d9dff'],[2.6,'white']]as const){
       g.lineWidth=w;g.strokeStyle=c;g.stroke(shape);
     }
+  }else if(id===223){
+    oval(11.1,5.9,'#ff264690');oval(10.3,5.3,'#f32651');oval(9.2,4.6,'#ff9384');
+    oval(8,4,'#ffe7cc');oval(6.4,3.3,'#fff');
+  }else if(id===224){
+    const glow=g.createRadialGradient(0,0,0,0,0,12);
+    glow.addColorStop(0,'#ffffff');glow.addColorStop(.48,'#fff5ff');
+    glow.addColorStop(.59,'#e571ff');glow.addColorStop(.77,'#bc19ffb6');glow.addColorStop(1,'#c002fd00');
+    g.fillStyle='#ef46fdac';g.fill(new Path2D('M-7 0Q-8 -4 -4 -11L-3 -7Q1 -8 1 -12Q4 -9 4 -6L7 -8Q9 -4 6 1Z'));
+    g.fillStyle=glow;g.fillRect(-12,-12,24,24);oval(6.4,6.4,'#fffcff');
+  }else if(id>=225&&id<=230){
+    const color=['#ff4e64','#ec61ff','#657bff','#70edff','#98ff9d','#ffdc68'][id-225];
+    const halo=g.createRadialGradient(0,0,1.4,0,0,8.2);
+    halo.addColorStop(0,color+'ab');halo.addColorStop(1,color+'00');
+    g.fillStyle=halo;g.fillRect(-9,-9,18,18);
+    const tail=g.createLinearGradient(-11,0,6,0);
+    tail.addColorStop(0,color+'00');tail.addColorStop(.42,color+'d0');tail.addColorStop(1,'white');
+    g.fillStyle=tail;g.fillRect(-11,-1.24,12,2.48);
+    const point=new Path2D('M5.7 0L-.5 4.7L-2 1.8L-6 0L-2 -1.8L-.5 -4.7Z');
+    g.fillStyle=color;g.fill(point);
+    g.scale(.82,.75);g.fillStyle='#fffefc';g.fill(point);
+    g.fillStyle='white';g.fillRect(-4,-.55,6,1.1);
+  }else if(id===231){
+    oval(6.5,4.4,'#ff5f5c6c');oval(5.5,3.4,'#ffe3d8');oval(4.8,2.7,'#a42d38');
+    oval(3.9,1.78,'#ff8070');oval(3.5,.92,'#ffefe6');
+  }else if(id===275){
+    const halo=g.createRadialGradient(0,0,1,0,0,12);
+    halo.addColorStop(0,'#fff6dc');halo.addColorStop(.31,'#ffa09bb0');
+    halo.addColorStop(.7,'#ff93704d');halo.addColorStop(1,'#ff8b7c00');
+    g.fillStyle=halo;g.fillRect(-12,-12,24,24);
   }
   stamps.set(id,tile);
   return tile;
@@ -121,6 +150,12 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.scale(.64,.64);ctx.translate(0,5);
     castleFigure(ctx,'sekibanki',t,false,'head');ctx.restore();return;
   }
+  if(id===273&&no>=73){
+    const r=9+a*15;
+    ctx.globalCompositeOperation='lighter';
+    ctx.drawImage(stamp(224),-r,-r,2*r,2*r);
+    ctx.restore();return;
+  }
   if(id===273){
     ctx.rotate(Math.atan2(v,u)+t*5);ctx.strokeStyle='#fb30fdbf';ctx.lineWidth=3.6;
     for(let j=0;j<4;j++){
@@ -140,7 +175,35 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     flash.addColorStop(.48,'#ff715993');flash.addColorStop(1,'#fa174100');
     ctx.fillStyle=flash;ctx.fillRect(-22,-22,44,44);ctx.restore();return;
   }
-  if(id===222)ctx.scale(1.04,1.04);
+  if(id===231){
+    const r=Math.hypot(x-192,y-192)*.5;
+    const intensity=Math.max(0,1-Math.abs(r-32)/8,1-Math.abs(r-86)/10);
+    ctx.rotate(Math.atan2(v,u));
+    ctx.drawImage(stamp(id),-12,-12,24,24);
+    if(intensity>0){
+      ctx.globalAlpha*=(r<60?.36:.56)*intensity;
+      ctx.drawImage(stamp(275),-18,-18,36,36);
+    }
+    ctx.restore();return;
+  }
+  if(id>=225&&id<=230){
+    const edge=Math.min(x,384-x,y,448-y);
+    const k=id===225?Math.max(0,1-Math.abs(y-180)/26):Math.max(0,1-Math.abs(edge+1)/23);
+    if(k>0){
+      const r=7+9*k;
+      const halo=ctx.createRadialGradient(0,0,0,0,0,r);
+      halo.addColorStop(0,'white');halo.addColorStop(.38,'#fffbffaa');
+      halo.addColorStop(.72,['#ff8a90','#fe87fc','#84a1ff','#80ecff','#aaffc2','#fff185'][id-225]+'8f');
+      halo.addColorStop(1,'#fff0');
+      ctx.save();ctx.globalAlpha*=k;ctx.fillStyle=halo;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+    }
+    ctx.scale(1.06,1.06);
+  }
+  if(id===224){
+    ctx.save();ctx.translate(0,-4);ctx.rotate(.34*Math.sin(t*10+key));
+    ctx.fillStyle='#d936ffbf';ctx.fill(new Path2D('M-5 1Q-6 -5 0 -12Q-1 -7 3 -7L4 -10Q7 -6 4 1Z'));
+    ctx.restore();
+  }else if(id===222)ctx.scale(1.04,1.04);
   else if(id<213||id>219)ctx.rotate(Math.atan2(v,u));
   else{
     if(no>=57&&no<=60)ctx.scale(1.1,1.36);

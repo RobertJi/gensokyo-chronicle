@@ -8,6 +8,11 @@ base=Path(__file__).resolve().parents[1]
 sys.path.extend(str(base/p)for p in ('th13','th11','th08'))
 from measure import peaks
 from windows import windows
+from hierarchy import redChain,whorls
+from bow import pointers,archery
+from mirror import terrain,overturn
+from mirror import flameXY,reflection
+from needles import points,reversals
 from waltz import scoreNotes,requiem
 from echoes import gold,echoesOf
 from koto import strings,koto
@@ -51,6 +56,11 @@ def detect(n,im,i):
  if n<=56:return strings(im)
  if n<=60:return gold(im)
  if n<=64:return scoreNotes(n,im)
+ if n<=68:return points(im)
+ if n<=72:return flameXY(im)
+ if n<=76:return terrain(im)
+ if n<=80:return pointers(im)
+ if n<=84:return redChain(n,im,i)
  raise ValueError(n)
 
 def fit(n,images,t):
@@ -71,6 +81,11 @@ def fit(n,images,t):
  if n<=56:return koto(n,images,t)
  if n<=60:return echoesOf(n,images,t)
  if n<=64:return requiem(n,images,t)
+ if n<=68:return reversals(n,images,t)
+ if n<=72:return reflection(n,images,t)
+ if n<=76:return overturn(n,images,t)
+ if n<=80:return archery(n,images,t)
+ if n<=84:return whorls(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':
