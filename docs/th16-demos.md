@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 90 档、24328 帧。各档等权的同帧覆盖为 76.5%，错时对照为 15.4%。
+目前共 98 档、26388 帧。各档等权的同帧覆盖为 77.4%，错时对照为 17.2%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -142,3 +142,18 @@
 | 88 | Normal | [1706.290 s](https://www.bilibili.com/video/BV1oZ4y1e71E/?p=73&t=1706) | 366 | 91.1% | 6.4% |
 | 89 | Hard | [1572.767 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=1572) | 349 | 85.9% | 14.8% |
 | 90 | Lunatic | [1512.893 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=1512) | 316 | 77.8% | 14.6% |
+
+## 六面终符 · 四种副季节
+
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/6) · 终符随副季节分支。原作可以持续 120 秒，也可因伤害提前换段。图解保留开场发射节奏，在 30 秒内提前展示后三段。表内逐帧统计只覆盖开场，另对照中后段的弹种、运动和层次。春季测量七组错开角度的米弹排成二十一臂、内圈先行和下一轮反向的过程。复核后把后段八向中玉改为先弧行再沿切线散开。夏季拟合每圈起点和角度，区分五向、十一向以及四档间隔，复查调整蓝色大针的边缘和加速起点。后段交叉细针、重新瞄准的中玉、固定弹圈按分段抽样近似。
+
+| 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 91 | Easy | [25.367 s](https://www.bilibili.com/video/BV1dE411j7qk/?p=1&t=25) | 220 | 89.8% | 63.5% |
+| 92 | Normal | [89.767 s](https://www.bilibili.com/video/BV1dE411j7qk/?p=1&t=89) | 220 | 94.5% | 66.6% |
+| 93 | Hard | [151.033 s](https://www.bilibili.com/video/BV1dE411j7qk/?p=1&t=151) | 230 | 93.4% | 65.2% |
+| 94 | Lunatic | [216.967 s](https://www.bilibili.com/video/BV1dE411j7qk/?p=1&t=216) | 240 | 95.3% | 67.0% |
+| 95 | Easy | [28.000 s](https://www.bilibili.com/video/BV1AE411x79J/?p=1&t=28) | 221 | 79.2% | 4.8% |
+| 96 | Normal | [88.500 s](https://www.bilibili.com/video/BV1AE411x79J/?p=1&t=88) | 234 | 82.7% | 9.6% |
+| 97 | Hard | [159.600 s](https://www.bilibili.com/video/BV1AE411x79J/?p=1&t=159) | 359 | 81.0% | 10.0% |
+| 98 | Lunatic | [225.533 s](https://www.bilibili.com/video/BV1AE411x79J/?p=1&t=225) | 336 | 81.4% | 10.4% |

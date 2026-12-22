@@ -1,3 +1,5 @@
+import {crystals} from './crystals.ts';
+import {breeze} from './breeze.ts';
 import {april} from './april.ts';
 import {winter} from './winter.ts';
 import {autumn} from './autumn.ts';
@@ -48,5 +50,7 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=82)return autumn(no,data);
   if(no<=86)return winter(no,data);
   if(no<=90)return april(no,data);
+  if(no<=94)return breeze(no,data);
+  if(no<=98)return crystals(no,data);
   throw Error('未知编号 '+no);
 }

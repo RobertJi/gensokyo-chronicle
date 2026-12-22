@@ -28,6 +28,8 @@ from summer import coal,furnace
 from autumn import frost,harvest
 from winter import snow,chill
 from april import bloomXY,blossom
+from breeze import cherryXY,winders
+from crystals import crystalXY,crystals
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -58,6 +60,8 @@ def detect(n,im,i):
  if n<=82:return frost(n,im)
  if n<=86:return snow(n,im)
  if n<=90:return bloomXY(n,im)
+ if n<=94:return cherryXY(n,im)
+ if n<=98:return crystalXY(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -81,6 +85,8 @@ def fit(n,images,t,folder=None):
  if n<=82:return harvest(n,images,t)
  if n<=86:return chill(n,images,t)
  if n<=90:return blossom(n,images,t)
+ if n<=94:return winders(n,images,t)
+ if n<=98:return crystals(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

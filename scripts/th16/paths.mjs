@@ -11,6 +11,8 @@ export function layout(no,data){
   function obstacles(t,fn){
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===34)return fn(x,y,3.55,0,0);
+      if(id===39)return fn(x-u*1.7,y-v*1.7,2.02,3.4*u,3.4*v);
       if(id===33)return fn(x,y,4.08,0,0);
       if(id===19)return fn(x,y,19.8,0,0);
       if(id===32||id===31||id===20||id===21||id===22)return fn(x,y,2.1,0,0);
@@ -18,7 +20,7 @@ export function layout(no,data){
         const m=2.05/Math.hypot(u,v);
         return fn(x-m*u,y-m*v,1.78,2*m*u,2*m*v);
       }
-      if(id===8||id===17)return fn(x,y,3.85,0,0);
+      if(id===8||id===17||id===37)return fn(x,y,3.85,0,0);
       if(id>=140&&id<200)return fn(x,y,id===141?1.14:id===143?1.18:id===142?1.65:2.2,u,v);
       fn(x,y,id===23||id===24?1.93:id===18?2.12:id===13||id===14?2.34:id===2?2.12:id===4?2.64:1.68,0,0);
     });
