@@ -51,16 +51,12 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     </div>
   </div>
   <div class="cbody">
-    <p>
-      <span class="small">释名</span>
-      {s.meaning}
-    </p>
-    {s.pattern && !s.pattern.includes('说明待补') && (
-      <p class="soft">
-        <span class="small">弹幕</span>
-        {s.pattern}
+    {s.meaning.split('\n\n').map((paragraph, index) => (
+      <p>
+        {index === 0 && <span class="small">释名</span>}
+        {paragraph}
       </p>
-    )}
+    ))}
   </div>
 </article>
 
