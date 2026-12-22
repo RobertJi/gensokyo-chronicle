@@ -179,7 +179,7 @@ function stamp(id:number){
     tip('M-5.4 -5L1 -5L7 0L1 5L-5.4 5L-3 0Z',blue?'#708fff':'#41dc70');
     tip('M-5 -4L0 -4L5.5 0L0 4L-5 4L-2 0Z',blue?'#c2d1ff':'#ccffd6');
     tip('M-3 -2.4L0 -2.4L4.25 0L0 2.4L-3 2.4L-1 0Z','#fff');
-  }else if(id===25||id===28||id===59){
+  }else if(id===25||id===28||id===59||id===67){
     const star=(r:number,ratio:number,c:string)=>{
       g.fillStyle=c;g.beginPath();
       for(let i=0;i<10;i++){
@@ -188,7 +188,12 @@ function stamp(id:number){
       }
       g.closePath();g.fill();
     };
-    if(id===28||id===59){
+    if(id===67){
+      g.scale(.88,.88);
+      oval(8.3,8.3,'#fd56ff47');oval(6.45,6.45,'#ed84ff5c');
+      star(6.9,.61,'#eb65ec');star(5.96,.64,'#fbb3ff');
+      star(5.1,.65,'#ffecff');star(4.13,.65,'#fff');
+    }else if(id===28||id===59){
       if(id===59){
         oval(9.7,9.7,'#4244ed33');oval(7.2,7.2,'#5550fd52');
         g.scale(.75,.75);
@@ -310,7 +315,7 @@ export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
   if(id===33)ctx.scale(1.42,1.42);
   if(id===19)ctx.scale(4,4);
   if(id===49||id===61)ctx.rotate(5.7*t+k*2.1);
-  else if(id===25||id===28)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
+  else if(id===25||id===28||id===67)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
   else if(id!==64&&id!==65&&id!==22&&id!==2&&id!==8&&id!==17&&!(id>=19&&id<=21))ctx.rotate(Math.atan2(v,u));
   if(id===57&&Math.hypot(u,v)<.118){
     ctx.save();ctx.globalAlpha*=Math.min(1,(.118-Math.hypot(u,v))/.047);
