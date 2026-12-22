@@ -315,7 +315,7 @@ const lake = findImage('th06/scenes/misty-lake');
           entry.button.removeAttribute('aria-busy');
         }
         if (token !== revision) return;
-        entry.button.querySelector('.caption')!.textContent='弹幕演示';
+        entry.button.querySelector('.caption')!.textContent='';
         entry.button.removeAttribute('title');
       } else scene = study(entry.id, rank, entry.owner);
       const switching = !!relay.length !== all;

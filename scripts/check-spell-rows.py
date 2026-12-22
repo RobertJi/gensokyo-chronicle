@@ -15,6 +15,21 @@ def row(page, *ids):
 
 
 def check(page):
+    # TH08 starts with a pair, a single entry and a four-way comparison.
+    page.goto(site + '/th08/spellcards/', wait_until='domcontentloaded')
+    for width in (1280, 975, 710, 390, 320):
+        page.set_viewport_size({'width': width, 'height': 900})
+        sizes = page.locator('#card-1, #card-3, #card-7').evaluate_all('''cards => cards.map(card => {
+          const stamp = card.querySelector('.stamp');
+          return [stamp.clientWidth, stamp.clientHeight, stamp.querySelector('.play').clientWidth,
+            getComputedStyle(card.querySelector('h3')).fontSize];
+        })''')
+        assert len(sizes) == 3 and sizes[0][0] > 0 and sizes[0] == sizes[1] == sizes[2], (width, sizes)
+    page.set_viewport_size({'width': 1024, 'height': 900})
+    page.locator('#card-3 .watch').click()
+    expect(page.locator('dialog[open] #ice-title')).to_have_text('灯符「ファイヤフライフェノメノン」')
+    page.locator('dialog .close').click()
+
     page.goto(site + '/th06/spellcards/', wait_until='domcontentloaded')
     row(page, 15, 20, 23)
     row(page, 35, 38)

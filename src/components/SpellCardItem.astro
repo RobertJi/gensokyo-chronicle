@@ -40,7 +40,7 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
           <svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4 20 12 7 20Z" /></svg>
         </span>
       </span>
-      <span class="caption">弹幕演示</span>
+      <span class="caption" role="status"></span>
       <span class="cover-title">
         <span>{s.label} · {owner.name}</span>
         {s.zh}
@@ -87,18 +87,46 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   .cover-title, .variant-rank {
     display: none;
   }
+  /* 单张、难度对照和图鉴共用一个封面尺寸，窄屏为图鉴的两列留出间距。 */
+  .entry {
+    --stamp-width: min(150px, 44.5vw - 8px);
+  }
+  .entry:where(:has(.watch:not([hidden]))) {
+    grid-template-columns: var(--stamp-width) minmax(0, 1fr);
+    padding-inline: 4px;
+  }
+  .entry .preview-heading {
+    align-self: end;
+  }
+  .entry h3 {
+    font-size: 19px;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  .entry h3 + div {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .entry i { font-size: 17px; }
+  .entry .cbody p {
+    font-size: 16px;
+    line-height: 1.92;
+    color: #39362f;
+    text-wrap: pretty;
+  }
   :global(:where(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete)) .entry {
     display: block;
     padding: 0;
     border: 0;
   }
-  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .entry :is(.caption, .preview-heading, .cbody) {
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .entry :is(.preview-heading, .cbody) {
     display: none;
   }
   :global(:where(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete)) .watch {
-    width: 100%;
-    margin: 0;
-    text-align: left;
+    display: block;
+    margin: 5px auto 0;
+    text-align: center;
     font: inherit;
     font-weight: 600;
     line-height: 1.55;
@@ -123,12 +151,9 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   }
   .watch {
     grid-column: 1;
-    grid-row: 1/4;
-    width: min(100%, 116px);
-    margin-top: 2px;
-    color: var(--red);
-    font: 500 14px/1.25 var(--ui);
-    letter-spacing: .08em;
+    grid-row: 1/3;
+    width: min(100%, var(--stamp-width));
+    align-self: start;
   }
   .stamp {
     display: block;
@@ -136,8 +161,11 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     aspect-ratio: 6/7;
     background: linear-gradient(120deg, #070d27e3, #0c1c46b8), var(--scene) 58% center/cover #193c66;
     background-blend-mode: normal, luminosity;
-    box-shadow: 0 1px 3px #0002;
+    outline: 1px solid #bfb39c;
+    outline-offset: 3px;
   }
+  .entry:target .stamp,
+  .watch:is(:hover, :focus-visible) .stamp { outline-color: var(--red); }
   .stamp::before {
     content: '';
     position: absolute;
@@ -151,10 +179,9 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   }
   .play {
     position: absolute;
-    top: 61%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 34%;
+    right: 9px;
+    bottom: 9px;
+    width: 30px;
     aspect-ratio: 1;
     border-radius: 50%;
     display: grid;
@@ -168,56 +195,36 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     width: 61%;
   }
   .watch[aria-busy="true"] { cursor: progress; }
-  .watch[aria-busy="true"] .caption { opacity: .65; }
+  .caption:not(:empty) {
+    display: block;
+    margin-top: 8px;
+    font: 13px/1.5 var(--ui);
+    color: var(--red);
+  }
   .watch[data-preview^="th16-"] .stamp,
   .watch[data-preview^="th14-"] .stamp,
   .watch[data-preview^="th13-"] .stamp,
   .watch[data-preview^="th15-"] .stamp { background-color: #161628; }
   .watch[data-preview^="th11-"] .stamp { background-color: #161628; }
   .watch[data-preview^="th12-"] .stamp { background-color: #161628; }
-  .watch[data-preview^="th16-"] .play,
-  .watch[data-preview^="th14-"] .play,
-  .watch[data-preview^="th13-"] .play,
-  .watch[data-preview^="th15-"] .play { top: 73%; }
-  .watch[data-preview^="th11-"] .play { top: 73%; }
-  .watch[data-preview^="th12-"] .play { top: 73%; }
   .watch[data-preview^="th08-"] .stamp { background-color: #100920; }
-  /* 居中施法时也让出精灵和脚下的光环。自机符卡的发动位置更靠下。 */
-  .watch[data-preview^="th08-"]:not([data-preview^="th08-P"]) .play { top: 73%; }
-  .watch:is([data-preview="th06-59"], [data-preview="th06-EX2"]) .play {
-    top: 76%;
-  }
-  .watch[data-preview^="th06-P"] .play {
-    top: 48%;
-  }
   .watch:is(:hover, :focus-visible) .play {
     background: var(--red);
   }
-  .caption {
-    display: inline-block;
-    margin-top: 9px;
+  @media (min-width: 521px) and (max-width: 710px) {
+    .entry:where(:has(.watch:not([hidden]))) .cbody { grid-column: 2; }
   }
-  .watch:hover .caption {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  @media (max-width: 710px) {
+  @media (max-width: 520px) {
+    .entry:where(:has(.watch:not([hidden]))) {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .watch {
       grid-row: 1;
-      font-size: 12px;
-      letter-spacing: .03em;
+      justify-self: center;
+      margin-bottom: 18px;
     }
-    .stamp::before { inset: 2px; }
-    .play { width: 39%; }
-    .caption { margin-top: 5px; }
-    .preview-heading { container-type: inline-size; }
-    .preview-heading h3 {
-      text-wrap: balance;
-      font-size: clamp(17px, 7.55cqi, 21px);
-      letter-spacing: 0;
-      line-height: 1.5;
-      margin: 9px 0 8px;
-    }
+    .watch:not([hidden]) + .preview-heading { text-align: center; }
+    .watch:not([hidden]) + .preview-heading .by { justify-content: center; }
   }
 
   /* Each variant spans the same five tracks, even when a title wraps. */
@@ -266,25 +273,13 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     grid-column: 1;
     grid-row: 2;
     justify-self: center;
-    width: min(100% - 12px, clamp(148px, 56cqi / var(--variants), 184px));
+    width: min(100% - 8px, var(--stamp-width));
     margin: 5px 0 18px;
-  }
-  :global(.spell-set[data-comparing]) .stamp {
-    outline: 1px solid #bfb39c;
-    outline-offset: 3px;
-    box-shadow: none;
-  }
-  :global(.spell-set[data-comparing]) .entry:target .stamp,
-  :global(.spell-set[data-comparing]) .watch:is(:hover, :focus-visible) .stamp { outline-color: var(--red); }
-  :global(.spell-set[data-comparing]) .entry .watch .play {
-    inset: auto 9px 9px auto;
-    transform: none;
-    width: 30px;
   }
   :global(.spell-set[data-comparing]) .entry .sigil {
     width: min(85%, 114px);
   }
-  :global(.spell-set[data-comparing]) .entry :is(.caption, .by, .small) {
+  :global(.spell-set[data-comparing]) .entry :is(.by, .small) {
     display: none;
   }
   :global(.spell-set[data-comparing]) .spell-heading {
@@ -292,23 +287,16 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   }
   :global(.spell-set[data-comparing]) .entry h3 {
     grid-row: 3;
-    font-size: clamp(17px, 7cqi / var(--variants), 21px);
-    line-height: 1.5;
-    letter-spacing: 0;
     text-align: center;
-    text-wrap: balance;
     margin: 0 0 4px;
   }
   :global(.spell-set[data-comparing]) .entry h3 + div {
     grid-row: 4;
-    font-size: 14px;
-    line-height: 1.55;
     text-align: center;
   }
   :global(.spell-set[data-comparing]) .entry i {
     display: block;
     margin: 3px 0 0;
-    font-size: 17px;
   }
   :global(.spell-set[data-comparing]) .cbody {
     grid-column: 1;
@@ -316,14 +304,10 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     justify-self: center;
     width: 100%;
     max-width: 23em;
-    font-size: clamp(15px, 5.6cqi / var(--variants), 16px);
+    font-size: 16px;
   }
   :global(.spell-set[data-comparing]) .entry .cbody p {
-    font-size: inherit;
-    line-height: 1.92;
     text-align: justify;
-    text-wrap: pretty;
-    color: #39362f;
   }
   /* With only one column in view, a longer title offscreen needn't push its caption down. */
   @container variants (width < 460px) {
@@ -333,7 +317,6 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     }
   }
   :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete .spell-set[data-comparing]) .watch {
-    width: min(100% - 12px, 184px);
     margin: 5px 0 0;
     text-align: center;
   }

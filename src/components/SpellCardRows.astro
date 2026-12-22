@@ -25,7 +25,7 @@ const stageName = (stage: string) =>
     return <SpellCardItem card={first} owner={owner} gameId={gameId} hideOwner={hideOwner} />;
   }
   return (
-    <div class="spell-set" data-comparing style={{ '--variants': row.length }}>
+    <div class="spell-set" data-comparing>
       <div class="set-heading">
         <div class="set-title">
           <span>{stageName(first.stage)}</span>
@@ -156,7 +156,7 @@ const stageName = (stage: string) =>
     cursor: default;
   }
   .set-track {
-    --gutter: clamp(22px, 4.8cqi, 46px);
+    --gutter: clamp(22px, 3.2cqi, 36px);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -183,10 +183,7 @@ const stageName = (stage: string) =>
     .set-heading:has(.set-nav:not([hidden])) .set-title::before { display: none; }
   }
   @container variants (width < 460px) {
-    .set-track {
-      --variants: 1;
-      grid-auto-columns: 100%;
-    }
+    .set-track { grid-auto-columns: 100%; }
   }
   @container variants (width < 340px) {
     .set-heading { font-size: 12px; }

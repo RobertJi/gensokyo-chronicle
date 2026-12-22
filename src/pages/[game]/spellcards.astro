@@ -151,7 +151,6 @@ const notes = data.overview.groupNotes;
         for (const set of sets) {
           const count = set.querySelectorAll('.entry:not([hidden])').length;
           set.toggleAttribute('data-comparing', count > 1);
-          if (count > 1) set.style.setProperty('--variants', String(count));
         }
         if (selected) total += visible;
         counts.push(visible);
@@ -219,7 +218,7 @@ const notes = data.overview.groupNotes;
   /* 所有条目都可播放时，筛选按钮切换为紧凑的演示图鉴，仍复用同一批封面。 */
   .actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete section {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 25px 22px;
     margin-bottom: 28px;
   }
