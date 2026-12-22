@@ -1,0 +1,48 @@
+---
+import { orleans } from '../data/imagined';
+import { url } from '../lib/url';
+import OrleansPoster from './OrleansPoster.astro';
+---
+<a class="feature w" href={url(orleans.href)}>
+  <span class="pair" aria-hidden="true">
+    <span><OrleansPoster version="original" /></span>
+    <span><OrleansPoster version="imagined" /></span>
+  </span>
+  <span class="copy">
+    <span class="series">想象中的符卡 <span>东方妖妖梦</span></span>
+    <strong>如果奥尔良人偶的<span>绿鳞弹再分裂一次？</span></strong>
+  </span>
+  <span class="feature-link"><span>对照演示</span> →</span>
+</a>
+<style>
+  .feature {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 21px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pair { display: flex; gap: 6px; flex: none; }
+  .pair > span { width: 59px; box-shadow: 0 1px 4px #21190c24; }
+  .copy { display: grid; gap: 5px; }
+  .series, .feature-link { font: 14px/1.5 var(--ui); color: var(--red); letter-spacing: .08em; }
+  .series span {
+    margin-left: 8px;
+    border-left: 1px solid var(--line);
+    padding-left: 12px;
+    color: var(--soft);
+    font-size: 13px;
+  }
+  strong { font-size: 21px; text-wrap: balance; line-height: 1.5; }
+  strong span { white-space: nowrap; }
+  .feature-link { margin-left: auto; white-space: nowrap; font-size: 20px; }
+  .feature-link span { font-size: 14px; vertical-align: 2px; }
+  @media (max-width: 710px) {
+    .feature { padding: 17px 0; gap: 14px; }
+    .series { font-size: 13px; }
+    .pair { gap: 4px; }
+    .pair > span { width: clamp(33px, 10vw, 48px); }
+    .feature-link span, .series span { display: none; }
+    strong { font-size: 16px; }
+  }
+</style>

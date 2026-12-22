@@ -128,7 +128,8 @@ const notes = data.overview.groupNotes;
       sets: section.querySelectorAll<HTMLElement>('.spell-set'),
       items: Array.from(section.querySelectorAll<HTMLElement>('.entry'), (el) => ({
         el,
-        text: normalize(el.textContent ?? ''),
+        // 栏目推荐不参与原符卡的符名、释名搜索。
+        text: normalize((el.textContent ?? '').replace(el.querySelector('.imagined')?.textContent ?? '', '')),
         demo: !!el.querySelector('[data-preview]'),
       })),
     }));

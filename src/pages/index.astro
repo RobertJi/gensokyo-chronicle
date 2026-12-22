@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SpringCover from '../components/SpringCover.astro';
+import ImaginedFeature from '../components/ImaginedFeature.astro';
 import HomeReading from '../components/HomeReading.astro';
 import { findImage } from '../lib/images';
 import { workCrests } from '../lib/workCrests';
@@ -17,6 +18,7 @@ const total = all.reduce((n, d) => n + d.spellcards.length, 0);
 <Base current="home">
   <div class="spring">
     <SpringCover />
+    <ImaginedFeature />
     <section id="works" class="w">
       <div class="yearbook">
         <div class="bar">

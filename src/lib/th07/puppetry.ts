@@ -18,12 +18,17 @@ export function visitDolls(c: Script, t: number, draw: (p: XY, hue: Hue, age: nu
   }
 }
 
-export function puppetry(c: Script) {
+type SplitOptions = {
+  branch?: { doll: number; white: number };
+  green?: (time: number, from: XY, angle: number, speed: number) => void;
+};
+
+export function puppetry(c: Script, options?: SplitOptions) {
   ensembles.set(c, []);
   c.motion(() => home);
   switch (c.id) {
     case 'th07-27': return bunraku(c);
-    case 'th07-29': case 'th07-32': return split(c);
+    case 'th07-29': case 'th07-32': return split(c, options);
     case 'th07-33': case 'th07-35': return clusters(c);
     case 'th07-37': case 'th07-39': return colors(c);
     case 'th07-40': return kyoto(c);
@@ -71,7 +76,7 @@ function bunraku(c: Script) {
 }
 
 // 三波的相位相关。母弹从人偶所在的圆周切向滑出，下一层从上一层的终点发射。
-function split(c: Script) {
+function split(c: Script, { branch, green }: SplitOptions = {}) {
   const n = [4,6,10,8][c.d], more = c.d === 3;
   const ways = more ? 5 : 7;
   const period = c.clip!.period!, wave = period/3;
@@ -98,12 +103,14 @@ function split(c: Script) {
     const step = index%3;
     const shift = [.46,0,-.39][step];
     for (let j = 0; j < n; j++) {
+      if (branch && j !== branch.doll) continue;
       const base = phase + j*tau/n + phaseStep*index;
       const a = base-Math.atan2(first*104,96);
       const p = at(origin, a, 96);
       const q = at(p, a + pi/2, first*104);
       c.shoot(t,p,a+pi/2,104*u,'blue','arrow',3.25,first);
       for (let k = 0; k < ways; k++) {
+        if (branch && k !== branch.white) continue;
         const offset = k-(ways-1)/2;
         const b = base+pi + offset*.28 + shift;
         const end = at(q,b,second*(more ? 125 : 102));
@@ -119,7 +126,9 @@ function split(c: Script) {
           if (more) {
             const next = at(end,h,.84*v);
             for (let m = -2; m <= 2; m++) {
-              c.shoot(time+.84,next,h+pi+(m*.83)+offset*.31,84*u,'green','arrow',3);
+              const angle = h+pi+(m*.83)+offset*.31;
+              if (green) green(time+.84,next,angle,84*u);
+              else c.shoot(time+.84,next,angle,84*u,'green','arrow',3);
             }
           }
         }

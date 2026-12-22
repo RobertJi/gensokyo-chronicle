@@ -4,6 +4,7 @@ import { patternSvg } from '../lib/pattern';
 import { url } from '../lib/url';
 import { backdrop, hasPreview } from '../lib/spellPreview';
 import { findImage } from '../lib/images';
+import { imaginedCards } from '../data/imagined';
 interface Props {
   card: SpellCard;
   owner: Character;
@@ -16,6 +17,7 @@ const rankNames: Record<string, string> = { E: 'Easy', N: 'Normal', H: 'Hard', L
 const svg = patternSvg(s.id + s.ja, s.motif, 'currentColor');
 const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')));
 const playable = hasPreview(s);
+const imagined = imaginedCards.find(item => item.game === gameId && item.preview === s.preview);
 const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
 ---
 
@@ -65,10 +67,23 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
         {paragraph}
       </p>
     ))}
+    {imagined && (
+      <a class="imagined" href={url(imagined.href)}>
+        想象中的符卡 · {imagined.question} ↗
+      </a>
+    )}
   </div>
 </article>
 
 <style>
+  .imagined {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--red);
+    font: 14px/1.8 var(--ui);
+    text-wrap: balance;
+  }
+  .imagined:hover { text-decoration: underline; text-underline-offset: 4px; }
   .cover-title, .variant-rank {
     display: none;
   }
