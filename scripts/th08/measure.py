@@ -231,6 +231,11 @@ def measure(i):
             if frame.time>=start+duration-.0001:break
             times.append(round(frame.time*1000000))
             image=frame.to_ndarray(format='bgr24')
+            if i==81:
+                from barrier import locate
+                records[0].append(locate(image,frame.time))
+                geometry[0].append(([],[],[]))
+                continue
             if i==65:
                 previous,points=storm.observe(image,previous,len(controls),controls[-1][0] if controls else 0)
                 controls.append(points)

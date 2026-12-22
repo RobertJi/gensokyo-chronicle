@@ -205,7 +205,7 @@ const lake = findImage('th06/scenes/misty-lake');
         const ms = Math.round((clip.start + offset) * 1000);
         const [scope, explanation] = scopes[clip.study ?? 'layer'];
         const tag = clip.period && clip.study !== 'sample' ? scope + ' · ' + clip.period.toFixed(2) + ' 秒' : scope;
-        const excerpt = chart && lazyStudy(chart.id) ? chart.survival : chart?.id === 'th07-127' || chart?.id === 'th07-139';
+        const excerpt = chart && lazyStudy(chart.id) ? chart.survival && !chart.singlePass : chart?.id === 'th07-127' || chart?.id === 'th07-139';
         const ending = chart?.bomb ? '发动结束' : excerpt ? '节选结束' : '演示收取';
         detail = seconds >= (chart?.clear ?? replayClear) ? ending : !within ? (chart?.bomb ? '效果示意' : '延伸模拟') : playing ? tag :
           '原片约 ' + stamp(ms / 1000) + '.' + String(ms % 1000).padStart(3, '0');
@@ -225,7 +225,11 @@ const lake = findImage('th06/scenes/misty-lake');
     }
 
     function tick(now: number) {
-      if (previous) seconds = (seconds + (now - previous) * speed / 1000) % duration;
+      if (previous) seconds += (now - previous) * speed / 1000;
+      if (seconds >= duration) {
+        if (active?.scene.chart.singlePass) return seek(duration);
+        seconds %= duration;
+      }
       previous = now;
       render();
       request = requestAnimationFrame(tick);
@@ -302,7 +306,7 @@ const lake = findImage('th06/scenes/misty-lake');
         button.setAttribute('aria-pressed', String(value === rank));
       });
       referenceLabel.removeAttribute('title');
-      referenceLabel.textContent = c.bomb ? '效果示意' : c.survival ? '耐久节选 · 模拟' : c.rank === 'Phantom' ? '模拟 · 固定样本' : '同档录像待补';
+      referenceLabel.textContent = c.bomb ? '效果示意' : c.singlePass ? '耐久符卡' : c.survival ? '耐久节选 · 模拟' : c.rank === 'Phantom' ? '模拟 · 固定样本' : '同档录像待补';
       const refs = sources(c);
       references.forEach((link, i) => {
         link.hidden = !refs[i];
@@ -392,6 +396,7 @@ const lake = findImage('th06/scenes/misty-lake');
       speeds.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     }));
     toggle.addEventListener('click', () => {
+      if (!playing && seconds >= duration) seconds = 0;
       playing = !playing;
       sync();
       render();
@@ -412,6 +417,7 @@ const lake = findImage('th06/scenes/misty-lake');
     step.addEventListener('click', () => {
       const clip = active ? active.scene.chart.clip : iceClip(section, level);
       if (clip && seconds < clip.seconds) seek(nextFrame(clip, seconds));
+      else if (active?.scene.chart.singlePass) seek(Math.min(duration, (progress.valueAsNumber + 1) / fps));
       else seek((progress.valueAsNumber + 1) % (duration * fps) / fps);
     });
     dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());

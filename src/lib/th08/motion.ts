@@ -1,3 +1,4 @@
+import { barrierField } from './braids.ts';
 import { wordField,wordPosition } from './words.ts';
 // All distances here use the 192×224 analysis grid. Rendering scales to
 // 384×448; a recorded time, rather than the display frame rate, drives motion.
@@ -122,14 +123,28 @@ function positionAt(path:number[][], time:number) {
 
 export function unpack(bytes:Uint16Array){
   const [version,no,part,n,low,high]=bytes;
-  if((version!==9 && version!==10) || !part || n<2)throw new Error('无效的弹道数据');
+  if((version!==9 && version!==10 && !(version===11 && no===222 && part===81)) || !part || n<2)throw new Error('无效的弹道数据');
   const start=(high*65536+low)/1e6;
-  const ms=bytes.slice(6,6+n), period=(ms[n-1]+33.333)/1000;
+  const ms=version===11?Uint32Array.from(bytes.subarray(6,6+n)):bytes.slice(6,6+n);
+  if(version===11)for(let i=1;i<n;i++)ms[i]+=ms[i-1];
+  const period=(ms[n-1]+33.333)/1000;
   let offset=6+n;
   const count=bytes[offset++], aperture=bytes.subarray(offset,offset+count);
   offset+=count;
   const size=bytes[offset++], centers=bytes.subarray(offset,offset+size);
   offset+=size;
+  function sampleTime(t:number) {
+    let i=Math.min(n-1,Math.max(0,Math.floor(t*30)));
+    const at=t*1000;
+    while(i>0 && ms[i]>at)i--;
+    while(i+1<n && ms[i+1]<=at)i++;
+    return i+(at-ms[i])/((ms[i+1]??period*1000)-ms[i]);
+  }
+  if(version===11){
+    const field=barrierField(bytes.subarray(offset));
+    const barrier=(t:number,ink:Ink)=>field(sampleTime(Math.min(Math.max(t,0),period)),ink);
+    return {no,part,start,period,ms,sight:()=>undefined,visit:barrier,tracked:barrier,emitter:()=>({x:centers[1],y:centers[2]})};
+  }
   const extra=version===10?bytes[offset++]:0;
   const coefficients=bytes.subarray(offset,offset+extra);
   offset+=extra;
@@ -161,13 +176,6 @@ export function unpack(bytes:Uint16Array){
     if(width===3)prepare(offset+1,offset+length-width);
     for(let j=Math.floor(first/12);j<=Math.floor(end/12);j++)bins[j].push(offset);
     offset+=length;
-  }
-  function sampleTime(t:number) {
-    let i=Math.min(n-1,Math.max(0,Math.floor(t*30)));
-    const at=t*1000;
-    while(i>0 && ms[i]>at)i--;
-    while(i+1<n && ms[i+1]<=at)i++;
-    return i+(at-ms[i])/((ms[i+1]??period*1000)-ms[i]);
   }
   function emitter(t:number) {
     const local=t%period;

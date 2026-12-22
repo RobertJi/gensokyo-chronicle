@@ -8,7 +8,7 @@ import type { Rank } from './chart.ts';
 const easy = 'BV1As411s7Ze', normal = 'BV1NW41147DH', hard = 'BV19JVZ6QEjn', lunatic = 'BV1dfvRBPE3S';
 // frames 记录帧数、首帧相对零点的毫秒数、帧间隔毫秒数。
 // 仅用于播放器步进。回归测试逐帧检查还原时间与解码 PTS 的偏差。
-type Clip = { sourceOffset?: (t:number)=>number, stamps?: Uint16Array, gap?: number[], study?: 'sample' | 'stop' | 'burst' | 'freeze' | 'cadence' | 'rotation' | 'trajectory' | 'activation', period?: number, video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
+type Clip = { sourceOffset?: (t:number)=>number, stamps?: Uint16Array | Uint32Array, gap?: number[], study?: 'sample' | 'stop' | 'burst' | 'freeze' | 'cadence' | 'rotation' | 'trajectory' | 'activation', period?: number, video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
 const x = 'BV11Pb46xEVB', y = 'BV1Jx411D7KL';
 const clips: Record<string, Clip> = {
   '1-Hard':      { video: hard,    start: 57.25,   seconds: 6.5,  frames: [194, 18.14, 33.4125] },

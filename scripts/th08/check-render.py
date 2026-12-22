@@ -39,7 +39,7 @@ check=r"""async ([id,rank,part,no,offset])=>{
   find('.step').click();
   if(before===label.textContent||Number(seek.value)!==2)throw Error('step '+id+' '+label.textContent);
   if(part){
-    if(seek.max!=='1800'||Number(ref.searchParams.get('p'))!==part)throw Error('clip '+id);
+    if(seek.max!==(no===222?'8220':'1800')||Number(ref.searchParams.get('p'))!==part)throw Error('clip '+id);
     if(!ref.pathname.includes(part<=50?'BV1QGbz6BEVz':'BV1Bp4y1X7o2'))throw Error('source '+id);
     if(!performance.getEntriesByType('resource').some(r=>r.name.includes('/th08/'+no+'.bin?')))
       throw Error('file '+no);
@@ -76,7 +76,23 @@ check=r"""async ([id,rank,part,no,offset])=>{
     return n;
   };
   const visible=bright();
-  if(part){
+  if(no===222){
+    for(const t of [32,68,96,124,133]){
+      move(t*60);
+      if(!label.textContent.includes('原片')||!find('.time').textContent.endsWith('2:17')||bright()<100)throw Error('missing wave at '+t);
+      find('.step').click();
+      // At 68 s the next PTS is 68.001, in the same 60 Hz slider tick.
+      const next=parseFloat(seek.getAttribute('aria-valuetext'));
+      if(!(next>t && next<=t+.034))throw Error('source step '+t);
+    }
+    move(8214);
+    find('.toggle').click();
+    await wait(()=>+seek.value===8220 && find('.toggle').ariaLabel==='播放');
+    find('.step').click();
+    if(+seek.value!==8220||!label.textContent.includes('收取'))throw Error('capture');
+    find('.toggle').click();
+    await wait(()=>+seek.value<30);
+  }else if(part){
     move(1575);
     if(!label.textContent.includes('延伸'))throw Error('extension '+id+' '+label.textContent);
     move(1710);

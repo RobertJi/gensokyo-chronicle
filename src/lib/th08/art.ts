@@ -5,8 +5,8 @@ const tiles=new Map<number,HTMLCanvasElement>();
 // Body sizes are in 384×448 field pixels. Transparent halos are separate.
 const sizes=[12,16,7.5,20,15,15,20,15,22,17,16,24,24,60];
 const oriented=new Set([1,4,5,7,8,9,10,12]);
-function body(id:number,lunar:boolean,seal:boolean){
-  const key=seal?id+2000:lunar?id+1000:id;
+function body(id:number,lunar:boolean,seal:boolean,barrier:boolean){
+  const key=barrier?id+3000:seal?id+2000:lunar?id+1000:id;
   let image=tiles.get(key);
   if(image)return image;
   const type=Math.floor(id/10),h=colors[id%10];
@@ -28,7 +28,14 @@ function body(id:number,lunar:boolean,seal:boolean){
     circle(r,g);
   };
   const white='#fffefa',dark='#180f31';
-  if(seal){
+  if(barrier && seal){
+    halo(18,h+'bf',h+'64');
+    p.strokeStyle=h;p.lineWidth=3.3;p.strokeRect(-8,-8,16,16);
+    p.strokeStyle=id===55?'#ffebc9':'#f3efff';p.lineWidth=2.2;p.strokeRect(-7.65,-7.65,15.3,15.3);
+    p.fillStyle='#26113ac9';p.fillRect(-5.5,-5.5,11,11);
+    p.fillStyle=h;p.fillRect(-2.6,-2.6,5.2,5.2);
+    p.fillStyle='#fff4e5';p.fillRect(-1,-1,2,2);
+  }else if(seal){
     p.fillStyle=h+'7a';p.fillRect(-10,-10,20,20);
     p.strokeStyle=white;p.lineWidth=2;p.strokeRect(-8,-8,16,16);
     p.strokeStyle=h;p.lineWidth=1.65;p.strokeRect(-6.4,-6.4,12.8,12.8);
@@ -49,6 +56,7 @@ function body(id:number,lunar:boolean,seal:boolean){
     }
     circle(6,white);circle(5.4,dark);circle(4.67,h);circle(3.14,white);
   }else if(type===4){
+    if(barrier)halo(16,h+'f0',h+'86');
     path('M-8 -7 Q3 -8 10 0 Q3 8 -8 7 L-3 0Z',h,dark,2.1);
     path('M-6 -6 Q4 -6 8 0 Q4 6 -6 6 Q7 0 -6 -6Z',white,white,.87);
     path('M-3 -2 L2 0 L-3 2Z',white,h,.7);
@@ -97,15 +105,15 @@ function body(id:number,lunar:boolean,seal:boolean){
 }
 export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=1,lunar=false,part=0){
   const type=Math.floor(id/10);
-  const seal=(part===56||part===57)&&type===5;
-  const r=part===68&&type===6?21:part===67&&type===6?16:part===80&&type===6?14.5:
+  const seal=(part===56||part===57||part===81)&&type===5;
+  const r=part===81?(seal?15:16):part===68&&type===6?21:part===67&&type===6?16:part===80&&type===6?14.5:
     part===77&&type===1?22:part===71&&type===6?14:
     part===75&&type===7?20:part===75&&type===6?32:part===74&&type===5?17:part===76&&type===9?15:
     part===73&&type===13?39:part===69&&type===11?33:seal?(part===56?11:14):part===60&&type===11?15:part===55&&type===11?12:sizes[type];
   if(!r || x< -r || y< -r || x>384+r || y>448+r)return;
-  const bitmap=body(id,lunar&&(type===9||id===118),seal);
+  const bitmap=body(id,lunar&&(type===9||id===118),seal,part===81);
   ctx.save();ctx.translate(x,y);
-  if(!seal&&oriented.has(type)||lunar&&id===118)ctx.rotate(angle);
+  if((!seal||part===81)&&oriented.has(type)||lunar&&id===118)ctx.rotate(angle);
   ctx.globalAlpha*=opacity*(part===75?(type===6?.38:.72):part===80&&type===6?.82:1);
   ctx.drawImage(bitmap,-r,-r,r*2,r*2);
   ctx.restore();

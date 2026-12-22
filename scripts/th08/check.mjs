@@ -1,4 +1,4 @@
-import { verify } from './clearance.mjs';
+import { verify, horizonFor } from './clearance.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -39,7 +39,7 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
   assert.equal(data.part,part);assert.equal(no,data.no);
   assert.ok(data.start>=start-.001 && data.start<start+.035);
   assert.ok(Math.abs(data.period-len)<.05);
-  assert.ok((length-1)/hz>=27.5);
+  assert.ok((length-1)/hz>=horizonFor(data));
   const path=Array.from({length},(_,k)=>[bytes[2+2*k]/4,bytes[3+2*k]/4]);
   assert.ok(path.every(([x,y])=>x>0 && x<192 && y>0 && y<224));
   const clearance=verify(data,{path,hz});
@@ -221,6 +221,30 @@ for(const [key,[no,part,digest]] of Object.entries(index)){
       const b=measured.beams;
       assert.ok(b.record>180000 && b.dice>.65 && b.dice-Math.max(b.early,b.late)>.40,key);
     }
+    if(no===222){
+      // Check all ten formations at their holds, including the transition
+      // across the 16-bit timestamp limit and the red-only contraction.
+      assert.equal(data.ms.length,4028);
+      assert.ok(data.ms.at(-1)>134300 && data.ms.at(-1)<134400);
+      const wave=(t,types,min)=>{
+        const kinds=new Set();
+        let n=0,distance=0;
+        data.visit(t,(id,x,y,u,v,a)=>{
+          if(a<.5 || x<0 || y<0 || x>=192 || y>=224)return;
+          kinds.add(id);
+          distance+=Math.hypot(x-96,y-112);
+          n++;
+        });
+        assert.deepEqual(kinds,new Set(types),'Wrong formation at '+t);
+        assert.ok(n>=min,'Sparse formation at '+t);
+        return distance/n;
+      };
+      for(const t of [10.8,25.1,39.5,53.6,68.6])wave(t,[40,46],120);
+      for(const t of [82.2,94.4])wave(t,[50,55,57],320);
+      for(const t of [103.9,112.8])wave(t,[55,57],180);
+      assert.ok(wave(122.2,[55],400)>wave(130.4,[55],400)+8);
+      wave(134.4,[55],360);
+    }
     if(no===218){
       for(const [t,x] of [[75,147.4],[225,138.4],[354,130.4]]){
         const points=[];
@@ -307,7 +331,7 @@ const low=report.filter(r=>{
 });
 if(process.argv.includes('--json'))console.log(JSON.stringify(report));
 else {
-  console.log(report.length,'routes, 120 Hz through 27.5s');
+  console.log(report.length,'routes, 120 Hz through each clear');
   console.log(frames,'frames, max PTS error',max.toFixed(3),'ms',player.flat().length,'activation frames');
   console.log('Min. correlation',Math.min(...report.map(r=>r.full)),Math.min(...report.map(r=>r.lower)));
 }

@@ -20,9 +20,10 @@ export function obstacles(c,t,fn) {
     }else fn(x,y,type===15?2.35:1.72,dx,dy);
   });
 }
+export const horizonFor=c=>c.no===222?Math.round(c.period*100)/100:27.5;
 export function verify(c,{hz,path}) {
   let min=Infinity,at=0,hits=0;
-  for(let i=0;i<27.5*120;i++){
+  for(let i=0;i<horizonFor(c)*120;i++){
     const t=i/120, f=t*hz,k=Math.floor(f),a=f-k;
     const x=path[k][0]*(1-a)+path[k+1][0]*a, y=path[k][1]*(1-a)+path[k+1][1]*a;
     let best=Infinity;

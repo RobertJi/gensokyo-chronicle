@@ -4,7 +4,7 @@ import { streams } from './extra.ts';
 import { braids } from './braids.ts';
 
 const tau=2*Math.PI,X=96.4,Y=64.25;
-const periods=[410,540,480,360,466,440,452,475,465,540,476,412,400,412,448,690];
+const periods=[410,540,480,360,466,440,452,475,465,540,476,412,400,412,448];
 const echoes=[[X,Y],[127,53],[103,45],[129,31]];
 
 // The dark aperture follows the crane in replay. Reconstruct a full
@@ -420,21 +420,6 @@ function nirvana(f:number,ink:Ink){
   }
 }
 
-function barrier(f:number,ink:Ink){
-  for(let i=0;i*85+95<f;i++){
-    const age=f-95-i*85;
-    if(age>240)continue;
-    for(let j=0;j<6;j++)for(let k=0;k<15;k++){
-      const t=age-k*1.54;
-      if(t<=0)break;
-      const a=j*tau/6+(i%2?-1:1)*(.013*t+k*.032);
-      const r=1.12*t;
-      dot(ink,i%2?57:50,15001+i*100+j*16+k,X+r*Math.cos(a),96+r*Math.sin(a),
-        Math.cos(a),Math.sin(a),clip(t/8));
-    }
-  }
-}
-
 export function wordField(no:number,f:number,data:Uint16Array,ink:Ink){
   const period=periods[no-207];
   if(no===209)return eyes(f,ink);
@@ -456,7 +441,6 @@ export function wordField(no:number,f:number,data:Uint16Array,ink:Ink){
     case 219:return puppets(f,ink);
     case 220:return scarlet(f,ink);
     case 221:return nirvana(f,ink);
-    case 222:return barrier(f,ink);
   }
 }
 
@@ -470,7 +454,6 @@ export function wordPosition(no:number,f:number,observed:(t:number)=>{x:number,y
   }
   if(no===213)return between([X,Y],[138,68],(t-185)/36);
   if(no===214||no===219)return {x:X,y:Y};
-  if(no===222)return {x:X,y:96};
   const at=observed(Math.min(period-26,t)/30),home=observed(0);
   return between([at.x,at.y],[home.x,home.y],(t-period+26)/26);
 }

@@ -1,6 +1,7 @@
 // Colour is inferred from the light around a white core, not its brightest pixel.
 // Codes 0–9 map to indigo, cyan, mint, yellow, orange, red, pink, violet, white, ice.
 export function keep(i,x,y,b,g,r,v,w,bg,k,frame) {
+  if(i===81)return true;
   if(y<15 && (x<48 || x>110))return false;
   if(y>202 && r>g+18 && r>b+18 && v<224)return false;
   if(i===1)return v>182 && b>r-7;
@@ -20,7 +21,7 @@ export function keep(i,x,y,b,g,r,v,w,bg,k,frame) {
   if(i===73)return v>118 && k>36;
   if(i===21 || i===74)return v>135 && k>28;
   if(i===53 || i===78)return v>90 && k>33 && y<194 && (r>b+9 || b>r+10 || v>180);
-  if(i===56 || i===70 || i===81)return v>134 && k>28 && (b>g+14 || r>g+18 || v>192);
+  if(i===56 || i===70)return v>134 && k>28 && (b>g+14 || r>g+18 || v>192);
   if(i===58)return v>137 && k>39 && (r>b+15 || b>r+22 || v>203);
   if(i===25 || i===27 || i===75)return v>148 && (k>37 || bg>183) && (bg<196 || Math.max(r,b,g)-Math.min(r,b,g)>12);
   if(i===46 || i===47 || i===49)return v>171 && b>g-15;
@@ -89,7 +90,7 @@ export function style(i,n,b,g,r,v,w,bg,k,s,t,p) {
     case 76:return 120+(hue===8?9:hue);
     case 77:return 90+(cool?7:6);
     case 80:return 30+(cool?0:5);
-    case 81:return 40+(b-r>35?0:6);
+    case 81:return w;
     default:throw Error('No palette for part '+i);
   }
 }

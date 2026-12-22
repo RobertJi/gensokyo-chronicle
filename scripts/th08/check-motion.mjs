@@ -1,3 +1,4 @@
+import { horizonFor } from './clearance.mjs';
 // Measure positions at 60 Hz using the actual runtime, not just its knots.
 // Compare consecutive displacement vectors of the SAME particle. RMS here
 // includes intentional acceleration, so it is useful for regression only.
@@ -37,7 +38,7 @@ function checkContinuity(c){
   const lunar=c.no>=101 && c.no<=119;
   let previousVeil=0,elapsed=-1;
   let previous=new Map(),steps=0,radius=Infinity;
-  for(let i=0;i<=27.5*120;i++){
+  for(let i=0;i<=horizonFor(c)*120;i++){
     if(c.no>=22 && c.no<=32){
       const {r}=c.sight(i/120);
       assert.ok(r<=radius && r>=19 && (i===0 || radius-r<4),'Aperture jumped on '+c.no);

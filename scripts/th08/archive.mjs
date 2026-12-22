@@ -5,6 +5,9 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { unpack } from '../../src/lib/th08/motion.ts';
 const root=process.argv[2];
+const only=Number(process.argv[3]);
+const previous=only?JSON.parse(readFileSync('src/lib/th08/index.json')):null;
+const counts=only?JSON.parse(readFileSync('scripts/th08/samples.json')):null;
 const rows=JSON.parse(readFileSync('src/data/cards/th08.json'));
 const out='public/danmaku/th08', index={}, samples=[], report=[];
 mkdirSync(out,{recursive:true});
@@ -15,6 +18,12 @@ for(const row of rows) {
   last=title;stage=row.stage;
   const key=group+'-'+row.lv[0];
   if(index[key])throw Error('Duplicate rank: '+key);
+  if(only && no!==only){
+    if(previous[key]?.[0]!==no)throw Error('Regenerate all groups after regrouping');
+    index[key]=previous[key];
+    samples.push('  "' + no + '": ' + JSON.stringify(counts[no]));
+    continue;
+  }
   const raw=readFileSync(join(root,'compiled',no+'.bin'));
   const motion=unpack(new Uint16Array(raw.buffer,raw.byteOffset,raw.length/2));
   const {path,hz,min,hits}=JSON.parse(readFileSync(join(root,'paths',no+'.json')));
@@ -32,4 +41,4 @@ for(const row of rows) {
 }
 writeFileSync('src/lib/th08/index.json',JSON.stringify(index,null,1)+'\n');
 writeFileSync('scripts/th08/samples.json','{\n'+samples.join(',\n')+'\n}\n');
-console.log(rows.length,frames,'frames',new Set(report.map(r=>r[1])).size,'groups',report.reduce((a,b)=>a+b[7],0),'bytes');
+console.log(report.length,frames,'frames',new Set(report.map(r=>r[1])).size,'groups',report.reduce((a,b)=>a+b[7],0),'bytes');

@@ -31,7 +31,7 @@ function web(geo){
 export function calibrateWord(data,read,curves){
   const n=data.no;
   if(n===209)return [];
-  if([215,219,220,221,222].includes(n))return curves(n);
+  if([215,219,220,221].includes(n))return curves(n);
   if([216,217,218].includes(n))return [];
   const shots=[],list=flights(data);
   for(const p of list.sort((a,b)=>b.matched-a.matched)){

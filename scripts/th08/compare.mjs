@@ -9,7 +9,8 @@ import { unpack,halfWidth } from '../../src/lib/th08/motion.ts';
 import { hypnosis,exposure } from '../../src/lib/th08/reisen.ts';
 import { stormAt,stormClock } from '../../src/lib/th08/butterflyStorm.ts';
 const root=process.argv[2];
-const result={};
+const only=Number(process.argv[3]);
+const result=only?JSON.parse(readFileSync('scripts/th08/alignment.json')):{};
 
 // A close pair may appear as one local maximum. Compare the area of the
 // union of the cores to an independent brightness count from measure.py.
@@ -223,7 +224,7 @@ function compareBeams(m){
   return {record,lit,dice:dice(hits),early:dice(early),late:dice(late)};
 }
 
-for(let no=1;no<=222;no++) {
+for(let no=only||1;no<=(only||222);no++) {
   const source=sample(readFileSync(join(root,no+'.raw')));
   const data=readFileSync('public/danmaku/th08/'+no+'.bin');
   const bytes=new Uint16Array(data.buffer,data.byteOffset,data.length/2);
@@ -261,4 +262,4 @@ for(let no=1;no<=222;no++) {
   if(no===206)result[no].controls=compareStorm(m);
 }
 writeFileSync('scripts/th08/alignment.json',JSON.stringify(result,null,1)+'\n');
-console.log(Object.keys(result).length,'clips checked');
+console.log(only?1:Object.keys(result).length,'clips checked');

@@ -6,7 +6,7 @@ receives only the control points of the fitted cubic splines.
 """
 from pathlib import Path
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import numpy as np
 from scipy.linalg import solveh_banded
 
@@ -27,7 +27,7 @@ def classify(n,t,p):
     if n==221:
         if w>112 and d>23 and peak>152 and abs(c)>9:return 65 if c>0 else 60
     if n==222:
-        if w>90 and d>25 and peak>143 and c<17:return 57 if c>-18 else 50
+        return int(w)
     if n==192:
         if c>39 and w>95 and d>32 and (60<t<246 or t>275):return 105
     if n==194:
@@ -43,14 +43,19 @@ def classify(n,t,p):
 
 def trace(n,observations,identify=classify):
     live,done=[],[]
+    barrier=n==222
+    # P81 alternates blue and purple charms, which can change apparent
+    # colour through the red boundary. Vote once for the whole flight.
+    def channel(kind):
+        return 50 if barrier and kind==57 else kind
     for i,frame in enumerate(observations):
         cells=defaultdict(list)
         for p in sorted(frame.tolist(),key=lambda p:-p[8]):
             kind=identify(n,i,p)
             if kind<0:continue
             x,y=p[:2]
-            if y<12 or y>219:continue
-            cells[int(x//6),int(y//6),kind].append((i,x,y,kind))
+            if (y<12 or y>219) and not barrier:continue
+            cells[int(x//6),int(y//6),channel(kind)].append((i,x,y,kind))
         matches=[]
         for j,track in enumerate(live):
             t,x,y,kind=track[-1]
@@ -59,13 +64,16 @@ def trace(n,observations,identify=classify):
             scale=age/max(1,t-t0)
             u,v=(x-x0)*scale,(y-y0)*scale
             reach=3.3 if len(track)==1 else 2.05+.38*age
+            if barrier:
+                reach=4.45 if len(track)==1 else min(5.6,2.55+.42*age)
             a,b=int((x+u)//6),int((y+v)//6)
             for k in range(a-1,a+2):
                 for l in range(b-1,b+2):
-                    for p in cells.get((k,l,kind),()):
+                    for p in cells.get((k,l,channel(kind)),()):
                         d=(p[1]-x-u)**2+(p[2]-y-v)**2
                         if d<reach**2:
                             score=d+.42*age+.8*(len(track)<4)+2*(len(track)<2)
+                            if barrier and p[3]!=kind:score+=.55
                             matches.append((score,j,p))
         used=set()
         for _,j,p in sorted(matches):
@@ -75,25 +83,34 @@ def trace(n,observations,identify=classify):
         keep=[]
         for track in live:
             dt=i-track[-1][0]
-            if dt<(7 if len(track)>12 else 3 if len(track)>4 else 1):
+            limit=7 if len(track)>12 else 3 if len(track)>4 else 1
+            if barrier:limit=9 if len(track)>8 else 4 if len(track)>2 else 2
+            if dt<limit:
                 keep.append(track)
-            elif len(track)>=12:done.append(track)
+            elif len(track)>=(8 if barrier else 12):done.append(track)
         for cell in cells.values():
             for p in cell:
                 if p not in used:keep.append([p])
         live=keep
-    return done+[a for a in live if len(a)>=12]
+    done.extend(a for a in live if len(a)>=(8 if barrier else 12))
+    if barrier:
+        for track in done:
+            kind=Counter(p[3] for p in track).most_common(1)[0][0]
+            track[0]=(*track[0][:3],kind)
+            track[-1]=(*track[-1][:3],kind)
+    return done
 
 def join(pieces):
     pieces.sort(key=lambda p:p[0][0])
     out=[]
+    endings=defaultdict(list)
     for b in pieces:
         f,x,y,kind=b[0]
         t,u,v,_=b[7]
         dx,dy=(u-x)/(t-f),(v-y)/(t-f)
         best=6
         target=None
-        for a in out:
+        for a in (p for frame in range(f-23,f) for p in endings.get((frame,kind),())):
             t,u,v,c=a[-1]
             if c!=kind or not 0<f-t<24:continue
             t1,x1,y1,_=a[-8]
@@ -105,6 +122,7 @@ def join(pieces):
                 best=cost
         if target is not None:target.extend(b)
         else:out.append(b)
+        endings[b[-1][0],kind].append(target if target is not None else b)
     return out
 
 def smooth(track,weight=125):
@@ -132,14 +150,28 @@ def controls(n,tracks):
     for a in tracks:
         t,x,y,kind=a[0]
         end=a[-1][0]
-        if len(a)<17 or len(a)<.5*(end-t):continue
-        if max(np.hypot(u-x,v-y) for _,u,v,_ in a)<7:continue
-        path=smooth(a)
+        if n==222:
+            if len(a)<12 or len(a)<.46*(end-t):continue
+        elif len(a)<17 or len(a)<.5*(end-t):continue
+        if n!=222 and max(np.hypot(u-x,v-y) for _,u,v,_ in a)<7:continue
+        path=smooth(a,weight=45 if n==222 else 125)
+        if n==222:
+            # Preserve the still portions of the rings, including the final pause.
+            fixed=np.median(path,axis=0)
+            if np.max(np.linalg.norm(path-fixed,axis=1))<1:path[:]=fixed
         # Extrapolate a short distance at each end to cover the edge mask.
         a0=(path[5]-path[0])/5
         a1=(path[-1]-path[-6])/5
         head=6 if min(x,y,192-x,224-y)>18 else 14
         tail=7 if min(path[-1,0],path[-1,1],192-path[-1,0],224-path[-1,1])>18 else 15
+        if n==222:
+            # Short extrapolations within the field avoid duplicate rows
+            # at tight crossings. Allow a longer run through the HUD.
+            head=4 if head==6 else 10
+            tail=5 if tail==7 else 12
+            if end>=4024:
+                tail=20
+                a1=np.zeros(2)
         if n in (192,194,196,200):
             # Preserve the measured tangent as a bright spray leaves the
             # observation mask. End a wave only after its last visible arc.
@@ -159,6 +191,7 @@ def controls(n,tracks):
             else:q=path[s]
             xy.extend(np.rint(128*(128+q)).astype(int).tolist())
         data.append([t-head+90,kind,len(samples),*xy])
+    if n==222:return sorted(data)
     # Favor sustained flights over ambiguous short arcs where effects merge.
     data.sort(key=lambda a:-a[2])
     size=0

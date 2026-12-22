@@ -159,9 +159,16 @@ for(const key of process.argv.slice(3)){
     if(!near.length)continue;
     aperture.push(i,...[0,1,2].map(k=>Math.round(near.reduce((s,p)=>s+p[k],0)/near.length)));
   }
-  const anchors=read(key+'.emitter').flatMap(([frame,x,y])=>[frame,x,Math.max(0,y)]);
+  const anchors=no===222?[0,96,112]:read(key+'.emitter').flatMap(([frame,x,y])=>[frame,x,Math.max(0,y)]);
   const data=[9,no,part,n,start&65535,start>>>16,...ms,aperture.length,...aperture,anchors.length,...anchors];
-  if(analytic){
+  if(no===222){
+    // The one-pass recording exceeds both the millisecond and knot-count
+    // limits of v10. Store frame intervals and let the curves run to EOF.
+    data[0]=11;
+    for(let i=n-1;i>0;i--)data[6+i]=ms[i]-ms[i-1];
+    const curves=readFileSync(join(root,key+'.braids'));
+    for(const v of new Uint16Array(curves.buffer,curves.byteOffset,curves.length/2))data.push(v);
+  }else if(analytic){
     const source=sample(readFileSync(join(root,no+'.raw')));
     const curves=num=>{
       const bytes=readFileSync(join(root,num+'.braids'));

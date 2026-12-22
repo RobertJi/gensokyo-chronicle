@@ -98,6 +98,28 @@ function light(ctx:Pen,x:number,y:number,r:number,color:string,power=1){
 }
 function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
   const i=m.part, color=colors[Math.floor(3*s)%8];
+  if(i===81){
+    // The boundary shrinks on the spell clock, independently of the
+    // outward and inward releases. Keep the last field under the flash.
+    const radius=265*clamp(1-s/129.4);
+    const pulse=clamp(1-Math.abs(s-117.6)*1.3)+clamp((s-129.5)/4.9);
+    light(ctx,bx,by,133+79*pulse,'#ee75d2',.3+.46*pulse);
+    if(radius>1){
+      ctx.save();
+      ctx.translate(bx,by);
+      ctx.rotate(s*.13);
+      ctx.globalAlpha*=clamp(radius/42);
+      const rim=ctx.createRadialGradient(0,0,Math.max(0,radius-17),0,0,radius+17);
+      rim.addColorStop(0,'#e83b7100');rim.addColorStop(.45,'#ff447d62');
+      rim.addColorStop(.5,'#fff1da99');rim.addColorStop(.55,'#ff437667');
+      rim.addColorStop(1,'#dd225500');
+      ctx.fillStyle=rim;ctx.fillRect(-286,-286,572,572);
+      ctx.beginPath();ctx.arc(0,0,radius,0,tau);
+      ctx.setLineDash([1,Math.max(1,tau*radius/96-1)]);
+      ctx.lineWidth=7;ctx.strokeStyle='#ffe4cc88';ctx.stroke();
+      ctx.restore();
+    }
+  }
   if([1,2,3,4,65].includes(i)){
     light(ctx,bx,by,47,'#c4ffca',.63+.21*Math.sin(3.9*s));
   }
@@ -182,7 +204,7 @@ const posterTimes:Record<number,number>={
   41:5.1,42:3.68,43:5,44:5.66,45:3.61,46:3.3,47:3.2,48:4.44,49:4,50:7.63,51:2.28,
   52:2.17,53:4.08,54:6.4,55:6.25,56:4.5,57:6.52,58:4,60:7.5,61:6.03,62:18.35,
   63:7,64:10.43,65:8.38,66:2.62,67:4.38,68:3.36,69:3.5,70:6,71:5,72:4.48,
-  73:2.35,74:5,75:2.1,76:3.2,77:11.92,78:4.28,79:3.1,80:3.65,81:8.19,
+  73:2.35,74:5,75:2.1,76:3.2,77:11.92,78:4.28,79:3.1,80:3.65,81:68.6,
 };
 export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
   if(rank==='Bomb')return playerStudy(id,owner,poster);
@@ -191,11 +213,11 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
   const hz=data[0],length=data[1];
   const path=Array.from({length},(_,j)=>[j/hz,data[j*2+2]*.5625,data[j*2+3]*.5625]);
   const m=unpack(data.subarray(2+length*2));
-  const c=timeline(id,rank,path);
+  const c=timeline(id,rank,path,no===222?{duration:137,clear:134.4}:undefined);
   c.motion(t=>origin(m,t));
   c.survival=part===39 || part>=46 && part<=50 || [62,64,81].includes(part);
   c.clip={video:part<=50?'BV1QGbz6BEVz':'BV1Bp4y1X7o2',part,start:m.start,study:'trajectory',
-    seconds:m.period,frames:[m.ms.length,0,1000/30],stamps:m.ms};
+    seconds:c.singlePass?c.clear:m.period,frames:[m.ms.length,0,1000/30],stamps:m.ms};
   const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
     const hit=c.clear-(174-k)*.15, target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
@@ -283,7 +305,9 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         if(!c.survival)gauge(ctx,t,hp,c.clear);
         else {
           ctx.font='bold 14px system-ui';ctx.fillStyle='#fff5e5';
-          ctx.fillText('耐久  '+Math.ceil(c.clear-t),22,33);
+          // P81 holds 99 at the start and 00 under the final burst.
+          const left=no===222?Math.min(99,Math.max(0,Math.ceil(129.4-t))):Math.ceil(c.clear-t);
+          ctx.fillText('耐久  '+left,22,33);
         }
       }
     }

@@ -46,14 +46,14 @@ export type Script = ReturnType<typeof timeline>;
 
 // 这是可来回定位的几何示意。时间和速度使用演示坐标，不依赖帧率或播放模式。
 // 不改动弹道来迁就纸鹤。瞄准弹只读它们各自发射瞬间的位置。
-export function timeline(id: string, rank: Rank, path: Path) {
+export function timeline(id: string, rank: Rank, path: Path, oneShot?: {duration:number, clear:number}) {
   const no = Number(id) || 0; // 自机和新典追加符卡只通过字符串 id 区分
   const d = names.indexOf(rank);
   const bomb = rank === 'Bomb';
   const survival = no === 63 || id === 'th07-113' || id === 'th07-127' || id === 'th07-139' || id === 'th07-141';
   const clip = reference(id, rank);
-  const duration = bomb ? 8 : replayDuration;
-  const clear = bomb ? 7 : replayClear;
+  const duration = oneShot?.duration ?? (bomb ? 8 : replayDuration);
+  const clear = oneShot?.clear ?? (bomb ? 7 : replayClear);
   const sample = new Set<number>();
   const point = (t: number) => along(path, t);
   const target = (t: number) => { sample.add(t); return point(t); };
@@ -122,7 +122,7 @@ export function timeline(id: string, rank: Rank, path: Path) {
       paint(b.shape, b.color, b.r, x, y, b.angle, b.speed, 0, 1, age);
     }
   }
-  return { no, id, d, rank, bomb, survival, clip, duration, clear, boss, motion, wander, point, sample, target, effects,
+  return { no, id, d, rank, bomb, survival, clip, duration, clear, singlePass: !!oneShot, boss, motion, wander, point, sample, target, effects,
     random, spread, shoot, ring, fan, bounce, beam, repeat, visit };
 }
 
