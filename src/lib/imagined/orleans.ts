@@ -5,7 +5,7 @@ import { puppetry } from '../th07/puppetry.ts';
 export const splitDelay = 0.9;
 
 export function orleansScene(path: Path) {
-  const chart = timeline(orleans.preview, orleans.rank, path);
+  const chart = timeline(orleans.preview, orleans.baseRank, path);
 
   function fork(time: number, from: XY, angle: number, speed: number) {
     chart.shoot(time, from, angle, speed, 'green', 'arrow', 3, splitDelay);

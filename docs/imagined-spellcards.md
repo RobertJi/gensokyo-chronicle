@@ -1,6 +1,6 @@
 # 想象中的符卡
 
-[奥尔良人偶通关演示](https://gensokyo.robertji.com/imagined/orleans-split/) 改编自《东方妖妖梦》No. 32 苍符「博爱的奥尔良人偶」的 Lunatic 弹幕。纸鹤在第 27.5 秒无伤收取符卡，30 秒时停在收取画面。页面只播放这一场站内模拟。
+[奥尔良人偶通关演示](https://gensokyo.robertji.com/imagined/orleans-split/) 的难度为 Moonfall（月陨），弹道以《东方妖妖梦》No. 32 苍符「博爱的奥尔良人偶」的 Lunatic 版本为基础。纸鹤在第 27.5 秒无伤收取符卡，30 秒时停在收取画面。页面只播放这一场站内模拟。
 
 ## 入口和播放
 

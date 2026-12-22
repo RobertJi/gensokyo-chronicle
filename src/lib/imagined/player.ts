@@ -9,7 +9,10 @@ export function mountOrleans(root: HTMLElement) {
   if (!ctx) return;
   const chart = orleansScene(routes[`${orleans.preview}-${orleans.rank}`]);
   // 给密集的弹列留出空隙。弹心、速度和判定半径仍由弹道脚本决定。
-  const scene = studyChart(chart, 'alice', { bulletScale: { green: .85, gold: .65 } });
+  const scene = studyChart(chart, 'alice', {
+    rankLabel: orleans.rank,
+    bulletScale: { green: .85, gold: .65 },
+  });
   const play = root.querySelector<HTMLButtonElement>('.play')!;
   const speed = root.querySelector<HTMLButtonElement>('.speed')!;
   const progress = root.querySelector<HTMLInputElement>('input')!;
@@ -28,7 +31,7 @@ export function mountOrleans(root: HTMLElement) {
     clock.textContent = time;
     progress.value = String(frame);
     progress.setAttribute('aria-valuetext', time + ' 秒');
-    announcement.textContent = frame === last ? '符卡收取，纸鹤无伤通关。' : '';
+    announcement.textContent = frame === last ? orleans.rank + ' 符卡收取，纸鹤无伤通关。' : '';
   }
 
   function setPlaying(value: boolean) {

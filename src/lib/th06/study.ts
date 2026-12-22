@@ -194,9 +194,9 @@ export function study(id: string, rank: Rank, owner: string, poster = false, lon
   return studyChart(c, owner, { poster });
 }
 
-type StudyOptions = { poster?: boolean; bulletScale?: Partial<Record<Hue, number>> };
+type StudyOptions = { poster?: boolean; bulletScale?: Partial<Record<Hue, number>>; rankLabel?: string };
 
-export function studyChart(c: Script, owner: string, { poster, bulletScale }: StudyOptions = {}) {
+export function studyChart(c: Script, owner: string, { poster, bulletScale, rankLabel = c.rank }: StudyOptions = {}) {
   const { id, rank, no, clear, bomb, survival } = c;
   const phantasm = owner === 'yukari';
   const bonus = phantasm || owner === 'ran';
@@ -488,7 +488,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale }: St
         }
       }
     }
-    if (!bomb && after >= 0) finish(ctx, after, rank, clear, no === 63 ? labyrinth : boss);
+    if (!bomb && after >= 0) finish(ctx, after, rankLabel, clear, no === 63 ? labyrinth : boss);
   }
   return { draw, chart: c };
 }

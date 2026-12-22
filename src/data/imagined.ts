@@ -2,7 +2,8 @@
 export const orleans = {
   game: 'th07',
   preview: 'th07-32',
-  rank: 'Lunatic',
+  rank: 'Moonfall',
+  baseRank: 'Lunatic', // 原符卡的弹道参数，独立于想象版难度。
   href: '/imagined/orleans-split/',
   question: '如果绿鳞弹再分裂一次？',
 } as const;

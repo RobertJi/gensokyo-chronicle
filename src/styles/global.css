@@ -68,6 +68,9 @@ strong {
 i {
   font: italic 500 21px/1.2 var(--roman);
 }
+.imagined-rank {
+  color: #896318;
+}
 .w {
   max-width: 1110px;
   width: 89%;

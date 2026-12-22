@@ -6,7 +6,7 @@ import OrleansPoster from './OrleansPoster.astro';
 <a class="feature w" href={url(orleans.href)}>
   <span class="cover" aria-hidden="true"><OrleansPoster /></span>
   <span class="copy">
-    <span class="series">想象中的符卡 <span>东方妖妖梦</span></span>
+    <span class="series">想象中的符卡 <span>东方妖妖梦</span> <i class="imagined-rank" lang="en" title="月陨">{orleans.rank}</i></span>
     <strong>如果奥尔良人偶的<span>绿鳞弹再分裂一次？</span></strong>
   </span>
   <span class="feature-link"><span>通关演示</span> →</span>
@@ -22,6 +22,7 @@ import OrleansPoster from './OrleansPoster.astro';
   .cover { flex: none; width: 78px; box-shadow: 0 1px 4px #21190c24; }
   .copy { display: grid; gap: 5px; }
   .series, .feature-link { font: 14px/1.5 var(--ui); color: var(--red); letter-spacing: .08em; }
+  .series i { margin-left: 8px; font-size: 18px; letter-spacing: normal; }
   .series span {
     margin-left: 8px;
     border-left: 1px solid var(--line);

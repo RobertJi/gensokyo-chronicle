@@ -17,8 +17,10 @@ function sample(scene, t) {
 
 const routes = JSON.parse(readFileSync(new URL('../src/lib/imagined/routes.json', import.meta.url), 'utf8'));
 const path = routes[orleans.preview + '-' + orleans.rank];
-const original = makeChart(orleans.preview, orleans.rank, path);
+const original = makeChart(orleans.preview, orleans.baseRank, path);
 const imagined = orleansScene(path);
+assert.equal(orleans.rank, 'Moonfall');
+assert.equal(imagined.rank, 'Lunatic', '想象版沿用原符卡的 Lunatic 弹道参数');
 const period = imagined.clip.period;
 const first = 3.15;
 assert.equal(imagined.duration, 30);
