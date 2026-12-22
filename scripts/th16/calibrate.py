@@ -23,6 +23,8 @@ from fans import markers,seals
 from tanabata import lights,sky
 from behind import both,back
 from concert import duet,concert
+from halo import shine,halos
+from summer import coal,furnace
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -48,6 +50,8 @@ def detect(n,im,i):
  if n<=58:return lights(n,im)
  if n<=66:return both(n,im)
  if n<=70:return duet(n,im)
+ if n<=74:return shine(n,im)
+ if n<=78:return coal(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -66,6 +70,8 @@ def fit(n,images,t,folder=None):
  if n<=58:return sky(n,images,t)
  if n<=66:return back(n,images,t)
  if n<=70:return concert(n,images,t)
+ if n<=74:return halos(n,images,t)
+ if n<=78:return furnace(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

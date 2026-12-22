@@ -1,3 +1,5 @@
+import {summer} from './summer.ts';
+import {halo} from './halo.ts';
 import {concert} from './concert.ts';
 import {behind} from './behind.ts';
 import {tanabata} from './tanabata.ts';
@@ -38,5 +40,7 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=58)return tanabata(no,data);
   if(no<=66)return behind(no,data);
   if(no<=70)return concert(no,data);
+  if(no<=74)return halo(no,data);
+  if(no<=78)return summer(no,data);
   throw Error('未知编号 '+no);
 }

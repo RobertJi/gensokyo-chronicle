@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 70 档、18969 帧。各档等权的同帧覆盖为 77.1%，错时对照为 16.8%。
+目前共 78 档、20600 帧。各档等权的同帧覆盖为 77.8%，错时对照为 16.5%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -115,3 +115,18 @@
 | 68 | Normal | [149.720 s](https://www.bilibili.com/video/BV1us411P7sY/?p=75&t=149) | 251 | 83.9% | 44.8% |
 | 69 | Hard | [1195.930 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=1195) | 261 | 84.2% | 55.1% |
 | 70 | Lunatic | [1316.100 s](https://www.bilibili.com/video/BV16JcLeuEkD/?p=1&t=1316) | 221 | 85.2% | 58.1% |
+
+## 六面 · 摩多罗隐岐奈
+
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/6) · 后光测量首圈小玉的角间距与碰边后光束方向，四边按镜面反射，复核调整相邻发射角、移动与光头的加速。底边反射在部分档位要等首圈发完才看得清。里夏按边框发射点联合搜索延时、方向和加速长度，Hard 和 Lunatic 约束同源双发。Normal 改用无大面积消弹的另一段，修正多条轨迹命中同一个亮点的问题。合围处重叠的火弹、后续随机散角和隐岐奈的移动取近似。
+
+| 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 71 | Easy | [1608.000 s](https://www.bilibili.com/video/BV1jx411b7fj/?p=1&t=1608) | 169 | 71.7% | 12.2% |
+| 72 | Normal | [1555.990 s](https://www.bilibili.com/video/BV1oZ4y1e71E/?p=73&t=1555) | 193 | 88.2% | 23.6% |
+| 73 | Hard | [1430.533 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=1430) | 185 | 80.0% | 24.8% |
+| 74 | Lunatic | [1342.560 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=1342) | 206 | 84.8% | 28.8% |
+| 75 | Easy | [1638.680 s](https://www.bilibili.com/video/BV1jx411b7fj/?p=1&t=1638) | 194 | 86.9% | 2.4% |
+| 76 | Normal | [1554.856 s](https://www.bilibili.com/video/BV1oZ4y1e71E/?p=76&t=1554) | 228 | 91.5% | 6.4% |
+| 77 | Hard | [1461.733 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=1461) | 230 | 86.5% | 8.5% |
+| 78 | Lunatic | [1383.293 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=1383) | 226 | 85.2% | 8.8% |
