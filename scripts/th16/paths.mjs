@@ -9,8 +9,14 @@ import {strict as assert} from 'node:assert';
 export function layout(no,data){
   const m=field(no,data);
   function obstacles(t,fn){
+    if(no===119){
+      const c=m.emitter(t);
+      fn(c.x,c.y,24,0,0);
+    }
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===64)return fn(x,y,3.85,0,0);
+      if(id===146)return fn(x,y,3.9*a,u,v);
       if(id===145)return fn(x,y,1.65,u,v);
       if(id===59)return fn(x,y,1.34,0,0);
       if(id===56)return fn(x,y,2.18,0,0);

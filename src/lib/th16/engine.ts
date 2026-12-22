@@ -1,3 +1,5 @@
+import {anarchy} from './anarchy.ts';
+import {sarugaku} from './sarugaku.ts';
 import {performer} from './performer.ts';
 import {dipper} from './dipper.ts';
 import {inward} from './inward.ts';
@@ -76,5 +78,7 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=115)return inward(no,data);
   if(no<=116)return dipper(no,data);
   if(no<=117)return performer(no,data);
+  if(no<=118)return sarugaku(no,data);
+  if(no<=119)return anarchy(no,data);
   throw Error('未知编号 '+no);
 }

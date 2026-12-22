@@ -55,6 +55,7 @@ check=r"""async ({id,rank,no,meta,samples,replay,referenceMs})=>{
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
  find('.modes button:nth-child(2)').click();
+ if(!find('.modes button:nth-child(2)[aria-pressed=true]'))throw Error('observe '+no);
  if(replay)find('.modes button:first-child').click();
  const visible=[];
  for(const f of samples){
@@ -62,13 +63,19 @@ check=r"""async ({id,rank,no,meta,samples,replay,referenceMs})=>{
    const a=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
    let face=0;
    for(let i=0;i<a.length;i+=4)if(a[i]===255&&a[i+1]===225&&a[i+2]===191&&a[i+3]===255)face++;
-   if(face<7)throw Error('Figure '+no);
+   if(f<1650&&face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
  find('.modes button:first-child').click();move(1644);
+ if(!find('.modes button:first-child[aria-pressed=true]'))throw Error('replay '+no);
  if(!label.textContent.includes(referenceMs>27400?'原片约':'延伸模拟'))throw Error('extension '+no+' '+label.textContent);
- move(1710);
- if((no===118)&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
+ if(no===118){
+   const ctx=canvas.getContext('2d'),write=ctx.fillText,text=[];
+   ctx.fillText=function(...args){text.push(args[0]);return write.apply(this,args)};
+   try{move(1710)}finally{delete ctx.fillText}
+   if(label.textContent!=='节选结束'||!text.includes('耐久节选结束')||text.some(s=>s.includes('收取')))
+     throw Error('survival '+no+' '+label.textContent+' '+text);
+ }else move(1710);
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
  find('.close').click();await closed;
  return visible;

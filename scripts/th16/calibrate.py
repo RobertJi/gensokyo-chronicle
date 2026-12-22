@@ -42,6 +42,8 @@ from theatre import spiral,theatre
 from inward import crystalsIn,inward
 from dipper import seven,dipper
 from performer import artist,performer
+from sarugaku import dance,sarugaku
+from anarchy import anarchyXY,anarchy
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -86,6 +88,8 @@ def detect(n,im,i):
  if n<=115:return crystalsIn(n,im)
  if n<=116:return seven(n,im)
  if n<=117:return artist(n,im)
+ if n<=118:return dance(n,im)
+ if n<=119:return anarchyXY(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -123,6 +127,8 @@ def fit(n,images,t,folder=None):
  if n<=115:return inward(n,images,t)
  if n<=116:return dipper(n,images,t)
  if n<=117:return performer(n,images,t)
+ if n<=118:return sarugaku(n,images,t)
+ if n<=119:return anarchy(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

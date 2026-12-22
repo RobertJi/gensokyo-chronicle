@@ -2,7 +2,7 @@ import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {curtain,mark,ribbons,blades,reflected} from './art.ts';
+import {sweepLight,curtain,mark,ribbons,blades,reflected} from './art.ts';
 import {seasonFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -92,7 +92,8 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
       const fans=new Map<number,{path:Path2D,alpha:number,curved:boolean}>();
       let last=0;
       m.visit(t,(id,x,y,u,v,a,k)=>{
-        if(id===144||id===145)curtain(ctx,2*x,2*y,2*u,2*v,a,id===145);
+        if(id===146)sweepLight(ctx,2*x,2*y,2*u,2*v,a);
+        else if(id===144||id===145)curtain(ctx,2*x,2*y,2*u,2*v,a,id===145);
         else if(id===143)reflected(ctx,2*x,2*y,2*u,2*v,a);
         else if(id===141||id===142){
           const curved=id===142,group=Math.floor(k/(curved?100000:100));
@@ -138,7 +139,19 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
         ctx.restore();
       }
     }
-    if(after>=0)finish(ctx,after,rank,c.clear,boss);
+    if(after>=0&&c.survival){
+      ctx.save();ctx.translate(216,252);
+      ctx.globalAlpha=clamp(after*2);
+      const band=ctx.createLinearGradient(-216,0,216,0);
+      band.addColorStop(0,'#08102d00');band.addColorStop(.23,'#0d193be8');
+      band.addColorStop(.77,'#0d193be8');band.addColorStop(1,'#08102d00');
+      ctx.fillStyle=band;ctx.fillRect(-216,-54,432,108);
+      ctx.textAlign='center';ctx.font='600 28px "Noto Serif SC",SimSun,serif';
+      ctx.fillStyle='#ffebbc';ctx.fillText('耐久节选结束',0,1);
+      ctx.font='15px system-ui,sans-serif';ctx.fillStyle='#e1faff';
+      ctx.fillText('完整过程请看同档实机录像',0,30);
+      ctx.restore();
+    }else if(after>=0)finish(ctx,after,rank,c.clear,boss);
   }
   return {draw,chart:c,cover};
 }
