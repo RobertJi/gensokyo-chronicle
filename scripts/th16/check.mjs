@@ -51,6 +51,7 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
     for(const [k,[id,x,y,u,v,a]] of now){
       const origin=last.get(k);
       if(id>=140&&id<200){
+        if(!origin&&id===140&&i)assert.ok(Math.hypot(u,v)<=1.01,no+" detached beam "+k);
         if(origin){
           const dx=x-origin[1],dy=y-origin[2];
           const bound=2.6;
@@ -74,6 +75,8 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
       next.set(k,[dx,dy]);steps++;
     }
     for(const [k,[id,x,y,u,v,a]] of last){
+      // A travelling pulse retracts its final segment completely.
+      if(id===140&&!now.has(k)&&Math.hypot(u,v)<=1.01)continue;
       if(!now.has(k)&&x>4&&x<188&&y>4&&y<220)assert.ok(a<=.11,no+' vanished '+k+' at '+i);
     }
     last=now;speeds=next;

@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 20 档、4611 帧。各档等权的同帧覆盖为 81.8%，错时对照为 8.2%。
+目前共 34 档、9571 帧。各档等权的同帧覆盖为 82.0%，错时对照为 11.2%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -44,3 +44,24 @@
 | 18 | Normal | [395.856 s](https://www.bilibili.com/video/BV1oZ4y1e71E/?p=73&t=395) | 244 | 90.9% | 9.2% |
 | 19 | Hard | [442.500 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=442) | 282 | 76.2% | 5.2% |
 | 20 | Lunatic | [378.559 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=378) | 244 | 96.7% | 11.4% |
+
+## 三面 · 莉莉白与高丽野阿吽
+
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/3) · 莉莉白按各层起点、扇角、转速和移动发射点拟合，Lunatic 用较长的第二份录像复核。阿吽的散步按分段减速、2／3／4／4 次转向与转色加速演算。红光由恒角速圆弧和直线连接，复查后调整了光头、光尾时刻和光晕，Lunatic 独立计算闭合小环。分身在 Normal、Lunatic 的原片中提前被击破，Easy、Hard 退场放红弹。复核后用能连续追踪的白色中玉回程校正瞄准角。分身、追踪、后程加密和激光中心的后续变化是脚本近似。Hard 光束后段有消弹。首轮取各主要层的发射及转向，未覆盖所有层重新同步或整次超时。
+
+| 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 21 | Hard | [476.043 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=476) | 362 | 87.5% | 15.4% |
+| 22 | Lunatic | [511.000 s](https://www.bilibili.com/video/BV16JcLeuEkD/?p=1&t=511) | 366 | 95.5% | 16.3% |
+| 23 | Easy | [1186.703 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=1186) | 548 | 64.1% | 5.9% |
+| 24 | Normal | [21.760 s](https://www.bilibili.com/video/BV1us411P7sY/?p=73&t=21) | 271 | 87.7% | 4.3% |
+| 25 | Hard | [547.130 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=547) | 380 | 78.2% | 6.7% |
+| 26 | Lunatic | [544.293 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=544) | 422 | 65.9% | 8.5% |
+| 27 | Easy | [1227.477 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=1227) | 304 | 79.8% | 25.3% |
+| 28 | Normal | [52.800 s](https://www.bilibili.com/video/BV1us411P7sY/?p=73&t=52) | 265 | 72.0% | 18.5% |
+| 29 | Hard | [673.900 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=673) | 165 | 93.1% | 34.1% |
+| 30 | Lunatic | [576.893 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=576) | 230 | 91.6% | 47.9% |
+| 31 | Easy | [1259.009 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=1259) | 448 | 91.5% | 6.1% |
+| 32 | Normal | [82.280 s](https://www.bilibili.com/video/BV1us411P7sY/?p=73&t=82) | 380 | 79.9% | 6.1% |
+| 33 | Hard | [624.939 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=624) | 386 | 85.2% | 12.7% |
+| 34 | Lunatic | [610.593 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=610) | 433 | 79.9% | 8.9% |

@@ -12,6 +12,10 @@ from larva import pattern,study
 from shower import rainXY,wet
 from grind import grindXY,hone
 from cleaver import glint,knives
+from spring import blooms,petals
+from walk import dogXY,fido
+from pinwheel import laserXY,wheels
+from breath import twins,mirror
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -26,6 +30,10 @@ def detect(n,im,i):
  if n<=12:return rainXY(n,im)
  if n<=16:return grindXY(n,im)
  if n<=20:return glint(n,im)
+ if n<=22:return blooms(n,im)
+ if n<=26:return dogXY(n,im)
+ if n<=30:return laserXY(n,im)
+ if n<=34:return twins(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -33,6 +41,10 @@ def fit(n,images,t,folder=None):
  if n<=12:return wet(n,images,t)
  if n<=16:return hone(n,images,t)
  if n<=20:return knives(n,images,t)
+ if n<=22:return petals(n,images,t)
+ if n<=26:return fido(n,images,t)
+ if n<=30:return wheels(n,images,t)
+ if n<=34:return mirror(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

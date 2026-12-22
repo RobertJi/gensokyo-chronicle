@@ -1,3 +1,7 @@
+import {breath} from './breath.ts';
+import {pinwheel} from './pinwheel.ts';
+import {walk} from './walk.ts';
+import {spring} from './spring.ts';
 import {blades} from './cleaver.ts';
 import {grind} from './grind.ts';
 import {shower} from './shower.ts';
@@ -6,14 +10,19 @@ import type {Ink} from '../th12/field.ts';
 
 export type Field={
   no:number,
+  second?:(time:number)=>{x:number,y:number,alpha:number},
   emitter:(time:number)=>{x:number,y:number},
   visit:(time:number,ink:Ink)=>void,
-  sight:(time:number)=>null
+  sight:(time:number)=>{x:number,y:number}|null
 };
 export function field(no:number,data:Uint16Array):Field{
   if(no<=8)return butterfly(no,data);
   if(no<=12)return shower(no,data);
   if(no<=16)return grind(no,data);
   if(no<=20)return blades(no,data);
+  if(no<=22)return spring(no,data);
+  if(no<=26)return walk(no,data);
+  if(no<=30)return pinwheel(no,data);
+  if(no<=34)return breath(no,data);
   throw Error('未知编号 '+no);
 }

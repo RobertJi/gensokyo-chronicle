@@ -2,7 +2,7 @@ import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {mark} from './art.ts';
+import {mark,ribbons} from './art.ts';
 import {seasonFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -83,12 +83,27 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
-      m.visit(t,(id,x,y,u,v,a,k)=>mark(ctx,id,2*x,2*y,u,v,a,t,k));
+      const beams=no>=27&&no<=30?new Path2D():undefined;
+      let last=0;
+      m.visit(t,(id,x,y,u,v,a,k)=>{
+        if(id===140&&beams){
+          const group=Math.floor(k/1000);
+          if(group!==last)beams.moveTo(2*x,2*y);
+          beams.lineTo(2*(x+u),2*(y+v));last=group;
+        }else mark(ctx,id,2*x,2*y,u,v,a,t,k);
+      });
+      if(beams)ribbons(ctx,beams);
       ctx.restore();
     }
     ctx.scale(1/1.125,1/1.125);
     if(after<.25){
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
+      const other=m.second?.(t);
+      if(other&&other.alpha>0){
+        ctx.save();ctx.globalAlpha*=other.alpha*.86;
+        ctx.translate(other.x*2.25,other.y*2.25);ctx.scale(-1,1);
+        seasonFigure(ctx,owner,t+.37,poster);ctx.restore();
+      }
       ctx.translate(boss.x,boss.y);seasonFigure(ctx,owner,t,poster);ctx.restore();
     }
     if(replay){
