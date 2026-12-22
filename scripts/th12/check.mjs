@@ -42,8 +42,28 @@ for(const no of (ids.length?ids:Object.keys(index)).map(Number)){
     for(let i=0;i<frames;i++)assert.ok(Math.abs(1000*(meta.times[i]-start)-ms[i])<=.501);
     writeFileSync(join(dir,'model'+no+'.json'),JSON.stringify(recorded));
   }
+  if(no===113){
+    // Check the actual renderer, including both sides and the accelerated
+    // final sweep beyond the old excerpt. Half opacity marks the split.
+    assert.equal(frames,1348);
+    const rain=f=>{
+      const sides=[0,0];
+      for(const [id,x,,,,alpha] of visit(f/30).values()){
+        if(id===18&&alpha>=.5-1e-8)sides[Number(x>=96)]++;
+      }
+      return sides;
+    };
+    for(const [f,step,left,right] of [[83,1.5,4,0],[452,1.5,0,6],[740,1.5,4,4],[1093,1,3,3]]){
+      assert.deepEqual(rain(f-.25),[0,0]);
+      assert.deepEqual(rain(f),[left,right]);
+      assert.deepEqual(rain(f+step-.25),[left,right]);
+      assert.deepEqual(rain(f+step),[2*left,2*right]);
+    }
+    for(const f of [363,695,1069])assert.equal(visit(f/30).size,0,'Uncleared wave at '+f);
+  }
   let last=new Map(),speeds=new Map(),accel=0,peak=0,steps=0;
-  for(let i=0;i<=3300;i++){
+  const end=no===113?Math.ceil(ms.at(-1)*.12):3300;
+  for(let i=0;i<=end;i++){
     const now=visit(i/120),next=new Map();
     peak=Math.max(peak,now.size);
     for(const [k,[id,x,y,u,v,a]] of now){

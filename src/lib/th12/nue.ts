@@ -297,42 +297,61 @@ function nightmare(f:number,ink:Ink){
   }
 }
 
-function bow(f:number,ink:Ink,data:Uint16Array){
-  braids(data,f,768,ink);
-  for(let w=0;w<9;w++){
-    const t=f-w*160,k=50001+w*3000;
-    if(t<0||t>329)continue;
-    // Twin emitters sweep out from above Nue. Each ray keeps its own
-    // bearing after launch. The falling fan traverses the top in turns.
+// Launches and phase clears in the reference's 30 Hz clock. Later fans
+// start while the previous rain is still falling.
+const finalHit=1291;
+const bowFans=[
+  [-4,354,2.8],[156,354,2.8],
+  [368,685,2.8],[528,685,2.8],
+  [701,1061,2.6],[826,1061,2.6],[951,1061,2.6],
+  [1071,finalHit,2],[1162,finalHit,2],[1253,finalHit,2]
+];
+function bow(frame:number,ink:Ink,data:Uint16Array){
+  // Ease into half speed over four frames at the final hit.
+  const elapsed=frame-finalHit,slow=clip((elapsed+2)/4);
+  const f=frame-slow*slow-Math.max(0,elapsed-2)*.5;
+  // The last cancellation spreads from the centre, reaching the
+  // corners later. Use the unscaled clock for this expanding front.
+  const clear=(x:number,y:number)=>elapsed<=0?1:
+    Math.min(clip((Math.hypot(x-96,y-54)+22-3.2*elapsed)/22),clip((1348-frame)/8));
+  for(let w=0;w<bowFans.length;w++){
+    const [start,stop,step]=bowFans[w],t=f-start;
+    if(t<0||t>step*27+49||f>=stop+6)continue;
     for(let j=0;j<28;j++){
-      const age=t-2.8*j;
-      if(age<0||age>53)continue;
+      const age=t-step*j;
+      if(age<0||age>=49||start+step*j>=stop)continue;
       for(let l=0;l<2;l++){
         const a=rad*(-90+(l?1:-1)*(7+3.45*j));
         const u=Math.cos(a),v=Math.sin(a),head=age*5.3,tail=Math.max(0,head-65);
-        beam(ink,146,k+2*j+l,96+(24+tail)*u,54+(24+tail)*v,a,head-tail,
-          clip(age/4)*clip((49-age)/9));
+        beam(ink,146,50001+w*56+2*j+l,96+(24+tail)*u,54+(24+tail)*v,a,head-tail,
+          clip(Math.min(age/4,(49-age)/9,(stop+6-f)/6)));
       }
     }
-    const waves=w>=2?4:3;
-    for(let j=0;j<waves;j++)for(let i=0;i<22;i++){
-      const sign=j%2?-1:1;
-      const s=t-66-32*j-i*1.38;
-      if(s<0||s>215)continue;
-      const x=96+sign*(i-10.5)*10.5;
-      const angle=Math.PI*.5-sign*(.018+i*.034);
-      const u=Math.cos(angle),v=Math.sin(angle);
-      const head=4.35*s,tail=Math.max(0,head-72);
-      const id=k+100+j*300+i*8;
-      beam(ink,146,id,x+tail*u,-23+tail*v,angle,head-tail,clip(s/5)*clip((31-s)/10));
-      for(let l=0;l<2;l++){
-        const age=s-16-3.35*l;
-        if(age<0)continue;
-        const a=Math.PI*.5-sign*(.14+.56*random(id+l));
-        const speed=1.22+1.71*random(id+90+l);
-        dot(ink,18,id+1+l,x+68*u+speed*age*Math.cos(a),68*v-9+speed*age*Math.sin(a),
-          speed*Math.cos(a),speed*Math.sin(a),clip(age/5)*clip((215-s)/12)*clip((329-t)/10));
-      }
+  }
+  // One record per descending ray (scripts/th12/bow.py). The same split
+  // instant ends the ray and releases all its white drops along its axis.
+  for(let p=0;p<data.length;){
+    const key=p+1,turn=data[p]/2,stop=data[p+1],x=data[p+2]/2,a=data[p+3]*rad,n=data[p+4];
+    const velocity=p+5,age=f-turn;
+    p=velocity+2*n;
+    const fade=stop===finalHit?1:clip((stop+6-f)/6);
+    if(age< -38||!fade)continue;
+    const u=Math.cos(a),v=Math.sin(a);
+    const split=turn<stop;
+    if(age<1||!split){
+      const dt=Math.min(0,age);
+      const head=(n===6?141:104)+6*(split?dt:age)+(n===6?.05:.085)*dt*dt;
+      const tail=Math.max(0,head-(n===6?80:45));
+      const mid=(head+tail)/2;
+      if(head*v>16)beam(ink,146,key,x+tail*u,-16+tail*v,a,head-tail,
+        Math.min(fade,clear(x+mid*u,-16+mid*v),split?clip((1-age)/3):1));
+    }
+    if(age<=-1.5||!split)continue;
+    for(let j=0;j<n;j++){
+      const d=40+j*(n===3?30:20);
+      const vx=(data[velocity+2*j]-32768)/4096,vy=(data[velocity+2*j+1]-32768)/4096;
+      const px=x+d*u+vx*age,py=-16+d*v+vy*age;
+      dot(ink,18,key+1+j,px,py,vx,vy,Math.min(fade,clear(px,py),(age+1.5)/3));
     }
   }
 }

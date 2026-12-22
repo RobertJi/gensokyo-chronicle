@@ -273,7 +273,6 @@ def curves(n,tracks,end):
             if n==109 and (not 2.05<speed<2.7 or last[1]<.36):continue
             if n==110 and not 1.25<speed<3.45:continue
             if n==111 and not 1.23<speed<1.82:continue
-            if n==113 and (not .93<speed<3.3 or last[1]<.62):continue
         if 97<=n<=100:
             if not .66<np.linalg.norm(last)<2.6:continue
             if np.hypot(*first)<.69 or len(a)<17:continue
@@ -304,6 +303,11 @@ def calibrate(folder,n):
     meta=folder/(str(n)+'.json')
     info=json.loads(meta.read_text())
     imgs=read(folder,n)
+    if n==113:
+        from bow import fit_rain
+        info['fit']=fit_rain(imgs,info['times'])
+        meta.write_text(json.dumps(info))
+        return
     obs=[peaks(n,img)for img in imgs]
     tracks=join(trace(n,obs,kind))
     if n<=10:
