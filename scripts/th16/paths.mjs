@@ -11,9 +11,11 @@ export function layout(no,data){
   function obstacles(t,fn){
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===145)return fn(x,y,1.65,u,v);
+      if(id===59)return fn(x,y,1.34,0,0);
       if(id===56)return fn(x,y,2.18,0,0);
       if(id===50&&Math.hypot(u,v)<1.5)return;
-      if(id===49)return fn(x,y,4.6,0,0);
+      if(id===49||id===61)return fn(x,y,4.6,0,0);
       if(id===34)return fn(x,y,3.55,0,0);
       if(id===39)return fn(x-u*1.7,y-v*1.7,2.02,3.4*u,3.4*v);
       if(id===33)return fn(x,y,4.08,0,0);

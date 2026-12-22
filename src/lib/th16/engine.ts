@@ -1,3 +1,6 @@
+import {performer} from './performer.ts';
+import {dipper} from './dipper.ts';
+import {inward} from './inward.ts';
 import {theatre} from './theatre.ts';
 import {flares} from './flares.ts';
 import {cocoon} from './cocoon.ts';
@@ -70,5 +73,8 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=112)return cocoon(no,data);
   if(no<=113)return flares(no,data);
   if(no<=114)return theatre(no,data);
+  if(no<=115)return inward(no,data);
+  if(no<=116)return dipper(no,data);
+  if(no<=117)return performer(no,data);
   throw Error('未知编号 '+no);
 }

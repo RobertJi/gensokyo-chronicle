@@ -11,7 +11,29 @@ function stamp(id:number){
   const oval=(r:number,h:number,c:string)=>{
     g.fillStyle=c;g.beginPath();g.ellipse(0,0,r,h,0,0,2*Math.PI);g.fill();
   };
-  if(id===57){
+  if(id===60){
+    const tear=(size:number,color:string)=>{
+      g.save();g.scale(size,size);g.fillStyle=color;
+      g.fill(new Path2D('M-7 0Q1 -5.6 4 -3.5C9 0 5 4.6 2 4Q-2 4 -7 0Z'));g.restore();
+    };
+    tear(1.17,'#6a69e947');tear(1,'#786de7');tear(.89,'#b6c4ff');tear(.7,'#fff');
+  }else if(id===61){
+    oval(14.5,14.5,'#2ae36d30');oval(9.8,9.8,'#073629');
+    for(let i=0;i<5;i++){
+      g.rotate(2*Math.PI/5);g.save();g.translate(10,0);
+      oval(5,4,'#40b26e');oval(4.45,3.45,'#adffa9');oval(3.9,3,'#fff');g.restore();
+    }
+    oval(6.8,6.8,'#062215');g.fillStyle='#98fa93';
+    g.fill(new Path2D('M0 -6A6 6 0 0 1 0 6A3 3 0 0 1 0 0A3 3 0 0 0 0 -6'));
+    g.translate(0,-3);oval(1.25,1.25,'#d3ffc6');g.translate(0,6);oval(1.3,1.3,'#154329');
+  }else if(id===58){
+    const crystal=(size:number,color:string)=>{
+      g.save();g.scale(size,size);g.fillStyle=color;
+      g.fill(new Path2D('M9 0L2 4.7H-3L-8 0L-3 -4.7H2Z'));g.restore();
+    };
+    crystal(1.16,'#e8445661');crystal(1,'#dc4c66');crystal(.86,'#ffb9b0');
+    crystal(.72,'#ffe5cc');crystal(.5,'#fff');
+  }else if(id===57){
     oval(8,5.6,'#ff405942');oval(6,4.3,'#f97680');oval(5.5,3.65,'#ffcebb');
     oval(4.8,3.22,'#fff7e1');
   }else if(id===56){
@@ -137,7 +159,7 @@ function stamp(id:number){
     tip('M-5.4 -5L1 -5L7 0L1 5L-5.4 5L-3 0Z',blue?'#708fff':'#41dc70');
     tip('M-5 -4L0 -4L5.5 0L0 4L-5 4L-2 0Z',blue?'#c2d1ff':'#ccffd6');
     tip('M-3 -2.4L0 -2.4L4.25 0L0 2.4L-3 2.4L-1 0Z','#fff');
-  }else if(id===25||id===28){
+  }else if(id===25||id===28||id===59){
     const star=(r:number,ratio:number,c:string)=>{
       g.fillStyle=c;g.beginPath();
       for(let i=0;i<10;i++){
@@ -146,7 +168,11 @@ function stamp(id:number){
       }
       g.closePath();g.fill();
     };
-    if(id===28){
+    if(id===28||id===59){
+      if(id===59){
+        oval(9.7,9.7,'#4244ed33');oval(7.2,7.2,'#5550fd52');
+        g.scale(.75,.75);
+      }
       g.scale(.86,.86);
       oval(8.7,8.7,'#719dff4d');
       star(8.5,.53,'#546aff');star(7.7,.57,'#9bbcff');
@@ -257,12 +283,13 @@ function stamp(id:number){
 export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number,k:number){
   ctx.save();ctx.translate(x,y);
   ctx.globalAlpha*=alpha;
+  if(id===61)ctx.scale(1.23,1.23);
   if(id===49)ctx.scale(1.8,1.8);
   if(id===48)ctx.scale(1.57,1.57);
   if(id===37)ctx.scale(1.65,1.65);
   if(id===33)ctx.scale(1.42,1.42);
   if(id===19)ctx.scale(4,4);
-  if(id===49)ctx.rotate(5.7*t+k*2.1);
+  if(id===49||id===61)ctx.rotate(5.7*t+k*2.1);
   else if(id===25||id===28)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
   else if(id!==22&&id!==2&&id!==8&&id!==17&&!(id>=19&&id<=21))ctx.rotate(Math.atan2(v,u));
   if(id===57&&Math.hypot(u,v)<.118){
@@ -330,12 +357,12 @@ export function reflected(ctx:Pen,x:number,y:number,u:number,v:number,a:number){
   ctx.fillStyle=g;ctx.fillRect(d-10,-10,20,20);ctx.restore();
 }
 
-export function curtain(ctx:Pen,x:number,y:number,u:number,v:number,a:number){
+export function curtain(ctx:Pen,x:number,y:number,u:number,v:number,a:number,sword=false){
   ctx.save();
   ctx.translate(x,y);ctx.rotate(-Math.atan2(u,v));
   const h=Math.hypot(u,v),w=Math.max(.035,(a-.16)/.84);
   ctx.globalAlpha*=Math.min(1,a*5)*(.55+.45*w);
-  ctx.scale(w,1);
+  ctx.scale(w*(sword?.8:1),1);
   const edge=ctx.createLinearGradient(-11,0,11,0);
   for(const [d,c] of [[0,'#4937ff00'],[.16,'#5037fa39'],[.22,'#7970ff96'],[.26,'#b8c6ff'],[.32,'#f3f6ff'],[.39,'#fff'],[.61,'#fff'],[.68,'#f3f6ff'],[.74,'#b8c6ff'],[.78,'#7970ff96'],[.84,'#5037fa39'],[1,'#4937ff00']] as const)edge.addColorStop(d,c);
   ctx.fillStyle=edge;ctx.fillRect(-11,0,22,h);
@@ -343,7 +370,7 @@ export function curtain(ctx:Pen,x:number,y:number,u:number,v:number,a:number){
   blue.addColorStop(0,'#3134ff');blue.addColorStop(.43,'#5e46fdcc');blue.addColorStop(.82,'#86a6ff6a');blue.addColorStop(1,'#c7e4ff00');
   ctx.fillStyle=blue;ctx.fillRect(-5.3,0,10.6,133);
   ctx.restore();
-  if(!u){
+  if(!u||sword){
     ctx.save();ctx.globalAlpha*=Math.min(1,a*7);
     const core=ctx.createRadialGradient(x,y,0,x,y,21);
     core.addColorStop(0,'#fff');core.addColorStop(.39,'#fff');
