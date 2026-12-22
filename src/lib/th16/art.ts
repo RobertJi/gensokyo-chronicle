@@ -11,7 +11,26 @@ function stamp(id:number){
   const oval=(r:number,h:number,c:string)=>{
     g.fillStyle=c;g.beginPath();g.ellipse(0,0,r,h,0,0,2*Math.PI);g.fill();
   };
-  if(id===16){
+  if(id===22){
+    oval(13.8,12.7,'#ff132017');oval(11.1,10.2,'#f20b1e38');
+    oval(9.8,8.9,'#ed071558');oval(8.5,7.7,'#e722268a');
+    oval(7.1,6.7,'#ff6964');oval(6.3,6.1,'#ffe9d4');oval(5.65,5.65,'#fff');
+  }else if(id===19){
+    const orb=g.createRadialGradient(0,0,0,0,0,16);
+    for(const [k,c] of [[0,'#fff'],[.4,'#fffaf9'],[.58,'#ffe1e3'],[.66,'#ffcacf'],[.69,'#ff8f96'],[.76,'#ed333cf9'],[.82,'#ed1824eb'],[.91,'#eb142781'],[1,'#d5002200']] as const)orb.addColorStop(k,c);
+    g.fillStyle=orb;g.fillRect(-16,-16,32,32);
+  }else if(id===20||id===21){
+    const red=id===20;
+    oval(13,13,red?'#ff373c14':'#ff22fc16');oval(10,10,red?'#ff41453d':'#ff15e938');
+    oval(8.8,8.8,red?'#ff333376':'#ec00ff8c');oval(7.8,7.8,red?'#ff4047':'#ed39ee');
+    oval(6.8,6.8,red?'#ffadad':'#ffafff');oval(6.2,6.2,'#fff');
+  }else if(id===18){
+    g.fillStyle='#6b5a365e';g.fillRect(-7.5,-7,15,14);
+    g.fillStyle='#fcef60';g.fillRect(-7,-6.55,14,13.1);
+    g.fillStyle='#fffd9e';g.fillRect(-6.25,-5.85,12.5,11.7);
+    g.fillStyle='#fffbd9';g.fillRect(-5.25,-4.8,10.5,9.6);
+    oval(3.7,3.7,'#fff362');oval(2.45,2.45,'#cfbb3b');oval(1.4,1.4,'#efdb66');
+  }else if(id===16){
     oval(6.6,4,'#280f32cf');oval(6.1,3.65,'#c059ac');oval(5.62,3.2,'#ffb7f6');oval(4.7,2.74,'#fff3ff');oval(3.6,2,'#fff');
   }else if(id===17){
     oval(13.5,13.5,'#221336d9');oval(12.5,12.5,'#b84c9d');oval(11.7,11.7,'#f597e7');oval(10.4,10.4,'#ffe4fd');oval(9.45,9.45,'#fff');
@@ -80,7 +99,8 @@ function stamp(id:number){
 export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number,k:number){
   ctx.save();ctx.translate(x,y);
   ctx.globalAlpha*=alpha;
-  if(id!==2&&id!==8&&id!==17)ctx.rotate(Math.atan2(v,u));
+  if(id===19)ctx.scale(4,4);
+  if(id!==22&&id!==2&&id!==8&&id!==17&&!(id>=19&&id<=21))ctx.rotate(Math.atan2(v,u));
   if(id===7&&alpha<1){
     const q=1-alpha;
     ctx.save();ctx.globalAlpha*=q;

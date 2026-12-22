@@ -7,6 +7,7 @@ const ink='#241734',white='#fff9ef',skin='#ffe1bf',gold='#ffd45b',red='#ee3449';
 const paths=new Map<string,Path2D>();
 const palette:Record<string,string[]>={
   nemuno:['#e0dfec','#8789a3','#ffad3b','#962627'],
+  narumi:['#b4ad9c','#70676b','#68556a','#9c6046'],
   lily:['#ffe384','#c5874e',white,'#b77b39'],
   aunn:['#9ae39d','#389879','#e65444','#31895c'],
   larva:['#83dfcf','#2f8579','#4d912f','#267873'],
@@ -33,6 +34,9 @@ export function seasonFigure(ctx:Pen,owner:string,t:number,poster:boolean){
     for(const s of [-1,1]){ctx.save();ctx.scale(s,1);fn(s);ctx.restore()}
   }
   ctx.save();ctx.translate(0,1.12*wave);
+  if(owner==='narumi')pair(()=>{
+    paint('M4 -10Q16 -5 11 1L13 6L9 9L5 5Z',shade);
+  });
   if(owner==='lily')pair(()=>{
     paint('M4 -10Q16 -8 12 4L17 8L11 10L13 13L6 10Z',hair);
     ctx.rotate(.16*lift);ctx.scale(.95+.1*wave,1);
@@ -76,6 +80,14 @@ export function seasonFigure(ctx:Pen,owner:string,t:number,poster:boolean){
     paint('M-1 -6H5L9 -16L7 -24L-1 -22Z','#989bab',1);
     paint('M4 -7L7 -19V-23L9 -16L5 -7Z',white,0);
     ctx.restore();
+  }
+  if(owner==='narumi'){
+    paint('M-10 4L-4 1L8 2L11 8L5 11L0 9L-6 12L-10 7Z','#c3343a');
+    pair(()=>{oval(6,7,1.5,1.6,'#fff5d6',.7)});
+    ctx.save();ctx.translate(-14,3);ctx.rotate(.14+.08*wave);
+    paint('M-1 11H1V-14H-1Z','#a48358');
+    oval(0,-14,3.15,4.3,gold,.8);oval(0,-14,1.8,2.65,shade,.55);
+    pair(()=>oval(2.8,-11,1.4,2,gold,.6));ctx.restore();
   }
   if(owner==='lily'){
     paint('M-12 11L0 13L12 11L13 13L0 15L-13 13Z',red,.5);

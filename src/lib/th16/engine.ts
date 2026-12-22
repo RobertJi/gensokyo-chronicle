@@ -1,3 +1,6 @@
+import {salvation} from './salvation.ts';
+import {golem} from './golem.ts';
+import {bodhi} from './bodhi.ts';
 import {breath} from './breath.ts';
 import {pinwheel} from './pinwheel.ts';
 import {walk} from './walk.ts';
@@ -24,5 +27,8 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=26)return walk(no,data);
   if(no<=30)return pinwheel(no,data);
   if(no<=34)return breath(no,data);
+  if(no<=38)return bodhi(no,data);
+  if(no<=42)return golem(no,data);
+  if(no<=46)return salvation(no,data);
   throw Error('未知编号 '+no);
 }

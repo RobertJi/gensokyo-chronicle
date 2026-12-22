@@ -16,6 +16,9 @@ from spring import blooms,petals
 from walk import dogXY,fido
 from pinwheel import laserXY,wheels
 from breath import twins,mirror
+from bodhi import yellow,scrolls
+from golem import orbs,follow
+from salvation import fireXY,flames
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -34,6 +37,9 @@ def detect(n,im,i):
  if n<=26:return dogXY(n,im)
  if n<=30:return laserXY(n,im)
  if n<=34:return twins(n,im)
+ if n<=38:return yellow(n,im)
+ if n<=42:return orbs(n,im)
+ if n<=46:return fireXY(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -45,6 +51,9 @@ def fit(n,images,t,folder=None):
  if n<=26:return fido(n,images,t)
  if n<=30:return wheels(n,images,t)
  if n<=34:return mirror(n,images,t)
+ if n<=38:return scrolls(n,images,t)
+ if n<=42:return follow(n,images,t)
+ if n<=46:return flames(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

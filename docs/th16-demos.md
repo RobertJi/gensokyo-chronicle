@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 34 档、9571 帧。各档等权的同帧覆盖为 82.0%，错时对照为 11.2%。
+目前共 46 档、13411 帧。各档等权的同帧覆盖为 78.5%，错时对照为 12.3%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -65,3 +65,22 @@
 | 32 | Normal | [82.280 s](https://www.bilibili.com/video/BV1us411P7sY/?p=73&t=82) | 380 | 79.9% | 6.1% |
 | 33 | Hard | [624.939 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=624) | 386 | 85.2% | 12.7% |
 | 34 | Lunatic | [610.593 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=610) | 433 | 79.9% | 8.9% |
+
+## 四面 · 矢田寺成美
+
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/4) · 成美的菩提按层测起角、旋向和方弹数，复查后用连续亮度筛除同列重复点。重叠方弹的个数和转向有推算。巨大弹跟随实机这一路走位。用小玉的减速段反推每次发射点，再从回程分离紫色弹列，Easy 没有这层。Hard 的炸弹遮挡段参考[另一段文秋 Hard](https://www.bilibili.com/video/BV1x7411w7Rn/?p=1&t=1847)，轨迹平滑补间。地藏按底边两两一组拟合火焰升空、重力转向、滑行和落下。复查后改为独立估计每组高处滑行时长，开场被消弹的部分补足相同路数。延伸段沿用首轮参数，巨大弹隔轮镜像。
+
+| 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 35 | Easy | [1684.366 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=1684) | 227 | 65.6% | 35.7% |
+| 36 | Normal | [29.400 s](https://www.bilibili.com/video/BV1us411P7sY/?p=74&t=29) | 186 | 63.4% | 30.4% |
+| 37 | Hard | [840.211 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=840) | 242 | 71.8% | 43.3% |
+| 38 | Lunatic | [824.359 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=824) | 236 | 63.4% | 42.6% |
+| 39 | Easy | [1722.638 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=1722) | 301 | 74.5% | 0.9% |
+| 40 | Normal | [66.680 s](https://www.bilibili.com/video/BV1us411P7sY/?p=74&t=66) | 245 | 62.4% | 2.9% |
+| 41 | Hard | [960.300 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=960) | 304 | 54.9% | 6.4% |
+| 42 | Lunatic | [951.533 s](https://www.bilibili.com/video/BV16JcLeuEkD/?p=1&t=951) | 309 | 57.9% | 4.2% |
+| 43 | Easy | [1031.000 s](https://www.bilibili.com/video/BV1jx411b7fj/?p=1&t=1031) | 411 | 76.2% | 2.7% |
+| 44 | Normal | [106.000 s](https://www.bilibili.com/video/BV1us411P7sY/?p=74&t=106) | 429 | 73.8% | 2.4% |
+| 45 | Hard | [906.021 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=906) | 493 | 72.3% | 7.2% |
+| 46 | Lunatic | [904.026 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=904) | 457 | 86.4% | 5.0% |
