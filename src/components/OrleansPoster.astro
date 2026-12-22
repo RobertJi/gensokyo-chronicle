@@ -1,23 +1,28 @@
 ---
-import { fps, openingFrame, orleansScene, type Version } from '../lib/imagined/orleans';
+import { orleansScene } from '../lib/imagined/orleans';
 
-interface Props { version: Version }
-const { version } = Astro.props;
-// 在构建时取比较页开场的静帧，首页不加载播放器或弹道脚本。
-const marks: string[] = [];
-orleansScene(version, true).visit(openingFrame / fps, (_shape, _hue, _r, x, y, angle) => {
-  const a = Math.round(angle * 180 / Math.PI);
-  marks.push(`translate(${Math.round(x)} ${Math.round(y)}) rotate(${a})`);
+// 构建时取第一波黄弹穿过第二波红弹的一帧。首页只需静态图。
+const scene = orleansScene([]);
+const time = 6.35;
+const boss = scene.boss(time);
+let red = '', gold = '';
+scene.visit(time, (_, hue, _r, x, y, angle) => {
+  const mark = `M${Math.round(x)} ${Math.round(y)}l${Math.round(5 * Math.cos(angle))} ${Math.round(5 * Math.sin(angle))}`;
+  if (hue === 'red') red += mark;
+  if (hue === 'gold') gold += mark;
 });
 ---
-<svg viewBox="28 31 336 392" fill={version === 'original' ? '#49eda4' : '#ffe257'} aria-hidden="true">
-  <rect x="28" y="31" width="336" height="392" fill="#101a36" />
-  <g fill="none" stroke="#859bc5" stroke-opacity=".36" stroke-width="2">
-    <circle cx="196" cy="192" r="107" />
-    <circle cx="196" cy="192" r="98" />
-    <path d="M196 85 303 192 196 299 89 192Z M120 116H272V268H120Z" />
+<svg viewBox="0 0 432 504" fill="none" aria-hidden="true">
+  <rect width="432" height="504" fill="#101a36" />
+  <g transform={`translate(${boss.x} ${boss.y})`} stroke="#859bc5" stroke-width="2">
+    <circle r="87" />
+    <circle r="81" />
+    <path d="M0-87 87 0 0 87-87 0Z M-61-61H61V61H-61Z" />
   </g>
-  {marks.map(transform => <path transform={transform} d="M-9-10Q6-9 12 0Q6 9-9 10L-5 0Z" stroke="#fff" stroke-width="1.3" />)}
+  <g stroke-linecap="round" stroke-width="7">
+    <path d={gold} stroke="#ffe257" />
+    <path d={red} stroke="#ff6476" />
+  </g>
 </svg>
 <style>
   svg { display: block; width: 100%; height: auto; }

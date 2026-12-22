@@ -188,6 +188,16 @@ function shots(c: Script) {
 }
 export function study(id: string, rank: Rank, owner: string, poster = false, long?: Sequence) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
+  const path = paths[id + '-' + rank];
+  if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
+  const c = long ? classic(id,rank,long) : makeChart(id, rank, path ?? [[0, user.x, user.y]]);
+  return studyChart(c, owner, { poster });
+}
+
+type StudyOptions = { poster?: boolean; bulletScale?: Partial<Record<Hue, number>> };
+
+export function studyChart(c: Script, owner: string, { poster, bulletScale }: StudyOptions = {}) {
+  const { id, rank, no, clear, bomb, survival } = c;
   const phantasm = owner === 'yukari';
   const bonus = phantasm || owner === 'ran';
   const elbows = id==='th07-124' || id==='th07-136';
@@ -196,10 +206,6 @@ export function study(id: string, rank: Rank, owner: string, poster = false, lon
   const prisonSword = ['th07-73','th07-75','th07-76'].includes(id);
   const humanSword = ['th07-81','th07-83','th07-84'].includes(id);
   const trails = id.startsWith('th07-') ? lightTrails(id) : undefined;
-  const path = paths[id + '-' + rank];
-  if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
-  const c = long ? classic(id,rank,long) : makeChart(id, rank, path ?? [[0, user.x, user.y]]);
-  const { no, clear, bomb, survival } = c;
   const volleys = poster ? [] : shots(c);
   function draw(ctx: Pen, seconds: number, replay: boolean) {
     const t = Math.min(seconds, clear), after = seconds - clear;
@@ -433,7 +439,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false, lon
           ctx.restore();
           return;
         }
-        let magnify=1;
+        let magnify = bulletScale?.[color] ?? 1;
         if (bonus && shape==='orb') magnify=r>=6 ? 1.66 : r>=5 ? 1.43 : r>4 ? 1.2 : 1;
         if (bonus && shape==='butterfly') magnify=.92;
         paintBullet(ctx, shape, tint, r, x, y, angle, scale * fade * magnify, kyoto ? age : undefined, owner === 'prismriver' || !!cue, prisonSword && shape==='orb');

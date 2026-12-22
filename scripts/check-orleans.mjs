@@ -1,7 +1,9 @@
 // node scripts/check-orleans.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { orleans } from '../src/data/imagined.ts';
 import { makeChart } from '../src/lib/th06/chart.ts';
-import { fps, openingFrame, orleansScene, period, splitDelay } from '../src/lib/imagined/orleans.ts';
+import { orleansScene, splitDelay } from '../src/lib/imagined/orleans.ts';
 
 function sample(scene, t) {
   const points = [];
@@ -13,31 +15,33 @@ function sample(scene, t) {
   return points;
 }
 
-const reference = makeChart('th07-32', 'Lunatic', []);
-const original = orleansScene('original', false);
-const imagined = orleansScene('imagined', false);
-const single = orleansScene('imagined', true);
+const routes = JSON.parse(readFileSync(new URL('../src/lib/imagined/routes.json', import.meta.url), 'utf8'));
+const path = routes[orleans.preview + '-' + orleans.rank];
+const original = makeChart(orleans.preview, orleans.rank, path);
+const imagined = orleansScene(path);
+const period = imagined.clip.period;
 const first = 3.15;
+assert.equal(imagined.duration, 30);
+assert.equal(imagined.clear, 27.5);
+assert.deepEqual(path[0], [0, 216, 432]);
+assert.equal(path.at(-1)[0], imagined.clear);
+for (let i = 1; i < path.length; i++) {
+  const [t, x, y] = path[i], [s, a, b] = path[i - 1];
+  assert.ok(t > s && Math.hypot(x-a, y-b) <= (t-s) * 227, '纸鹤移速异常 @ ' + t);
+}
 assert.equal(period, 12.8);
 assert.equal(splitDelay, .9);
-for (const t of [0, .9, 1.8, 2.75, first - .001, first, 5.5, 8, 12.79]) {
-  const chart = sample(reference, t);
-  assert.deepEqual(sample(original, t), chart);
-  if (t < first) assert.deepEqual(sample(imagined, t), chart);
+for (const t of [0, .9, 1.8, 2.75, first - .001]) {
+  assert.deepEqual(sample(imagined, t), sample(original, t));
 }
 
-for (const [t, color, count] of [[1, 'silver', 1], [1.8, 'red', 5], [2.75, 'green', 25], [openingFrame / fps, 'gold', 50]]) {
-  const group = sample(single, t);
-  assert.equal(group.length, count);
-  assert.ok(group.every(b => b.color === color));
-}
-assert.equal(sample(orleansScene('original', true), openingFrame / fps).length, 25);
-
-// 后两波开花时，上一波的黄弹可能还在场内，只核对这个时刻新生成的两路。
-for (let i = 0; i < 3; i++) {
+// 上一波的黄弹可能还在场内，只检查每次分裂时新生成的两路。
+for (let i = 0; i < 6; i++) {
   const t = first + i * period / 3 + 1e-9;
   const parents = sample(original, t).filter(b => b.color === 'green' && Math.abs(b.age - splitDelay) < 1e-7);
-  const children = sample(imagined, t).filter(b => b.age < 1e-7);
+  const frame = sample(imagined, t);
+  assert.ok(frame.every(b => b.color !== 'green'));
+  const children = frame.filter(b => b.age < 1e-7);
   if (!i) assert.equal(parents.length, 893);
   assert.ok(parents.length > 0);
   assert.equal(children.length, 2 * parents.length);
@@ -52,4 +56,4 @@ for (let i = 0; i < 3; i++) {
     }
   }
 }
-console.log('Orleans: three waves, two yellow scales per green scale OK');
+console.log('Orleans: 30s replay, six splits, two yellow scales per green scale OK');

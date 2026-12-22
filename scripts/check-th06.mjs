@@ -1,9 +1,11 @@
-/** node scripts/check-th06.mjs [--th07] [--plan] [编号 ...]
+/** node scripts/check-th06.mjs [--th07 | --orleans] [--plan] [编号 ...]
  * --plan 从几何轨迹中寻路，写入关键帧。默认只读，在更高采样率下独立检查结果。
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { makeChart, along, polar } from '../src/lib/th06/chart.ts';
+import { makeChart as originalChart, along, polar } from '../src/lib/th06/chart.ts';
+import { orleans } from '../src/data/imagined.ts';
+import { orleansScene } from '../src/lib/imagined/orleans.ts';
 import { rhythm, freezeStart, stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
 import { sources } from '../src/lib/th06/guide.ts';
 import { gate, mazeCenter } from '../src/lib/th06/measured.ts';
@@ -13,10 +15,12 @@ import { musicians } from '../src/lib/th07/ensemble.ts';
 import { pcbCases } from './th07-cases.mjs';
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const pcb = process.argv.includes('--th07');
-const cards = pcb ? pcbCases()
+const imagined = process.argv.includes('--orleans');
+const makeChart = imagined ? (_id, _rank, path) => orleansScene(path) : originalChart;
+const cards = imagined ? [{ no: orleans.preview, lv: [orleans.rank] }] : pcb ? pcbCases()
   : read('src/data/cards/th06.json').filter(row => row.no < 4 || row.no > 7);
-if (!pcb) for (const no of ['EX1', 'EX2', 'EX3']) cards.push({ no, lv: ['Phantom'] });
-const file = pcb ? 'src/lib/th07/routes.json' : 'src/lib/th06/routes.json';
+if (!pcb && !imagined) for (const no of ['EX1', 'EX2', 'EX3']) cards.push({ no, lv: ['Phantom'] });
+const file = imagined ? 'src/lib/imagined/routes.json' : pcb ? 'src/lib/th07/routes.json' : 'src/lib/th06/routes.json';
 const routes = existsSync(file) ? read(file) : {};
 const plan = process.argv.includes('--plan');
 const only = process.argv.slice(2).filter(s => !s.startsWith('-'));
@@ -281,7 +285,9 @@ for (const [id, rank] of cases) {
 if (plan) writeFileSync(file, '{\n' + cases.map(([id, rank]) => id + '-' + rank).filter(k => routes[k])
   .map(k => '  "' + k + '": ' + JSON.stringify(routes[k])).join(',\n') + '\n}\n');
 console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px');
-if (!only.length && pcb) {
+if (imagined) {
+  assert.equal(passed, 1);
+} else if (!only.length && pcb) {
   assert.equal(cases.length, 139);
   assert.equal(passed, cases.length);
 } else if (!only.length) {

@@ -4,15 +4,12 @@ import { url } from '../lib/url';
 import OrleansPoster from './OrleansPoster.astro';
 ---
 <a class="feature w" href={url(orleans.href)}>
-  <span class="pair" aria-hidden="true">
-    <span><OrleansPoster version="original" /></span>
-    <span><OrleansPoster version="imagined" /></span>
-  </span>
+  <span class="cover" aria-hidden="true"><OrleansPoster /></span>
   <span class="copy">
     <span class="series">想象中的符卡 <span>东方妖妖梦</span></span>
     <strong>如果奥尔良人偶的<span>绿鳞弹再分裂一次？</span></strong>
   </span>
-  <span class="feature-link"><span>对照演示</span> →</span>
+  <span class="feature-link"><span>通关演示</span> →</span>
 </a>
 <style>
   .feature {
@@ -22,8 +19,7 @@ import OrleansPoster from './OrleansPoster.astro';
     padding: 21px 0;
     border-bottom: 1px solid var(--line);
   }
-  .pair { display: flex; gap: 6px; flex: none; }
-  .pair > span { width: 59px; box-shadow: 0 1px 4px #21190c24; }
+  .cover { flex: none; width: 78px; box-shadow: 0 1px 4px #21190c24; }
   .copy { display: grid; gap: 5px; }
   .series, .feature-link { font: 14px/1.5 var(--ui); color: var(--red); letter-spacing: .08em; }
   .series span {
@@ -40,8 +36,7 @@ import OrleansPoster from './OrleansPoster.astro';
   @media (max-width: 710px) {
     .feature { padding: 17px 0; gap: 14px; }
     .series { font-size: 13px; }
-    .pair { gap: 4px; }
-    .pair > span { width: clamp(33px, 10vw, 48px); }
+    .cover { width: clamp(52px, 16vw, 70px); }
     .feature-link span, .series span { display: none; }
     strong { font-size: 16px; }
   }
