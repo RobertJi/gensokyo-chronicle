@@ -1,7 +1,7 @@
 import {type Ink,clip,dot,spline,rad,tau,ease} from '../th12/field.ts';
 
 export function golem(no:number,d:Uint16Array){
-  const k=no-39,delay=[2.2,3,3.4,3.2][k],period=285;
+  const k=no-39,delay=[3,3,3.3,3.2][k],period=285;
   const x:number[]=[],y:number[]=[];
   for(let i=0;i<114;i+=2){x.push(d[i]/64);y.push(d[i+1]/64)}
   y[y.length-1]=y[0];
@@ -15,7 +15,7 @@ export function golem(no:number,d:Uint16Array){
     const u=giant(r,0).x,v=giant(r,280).x;
     return {x:u+(v-u)*ease((h-55)/100),y:56};
   }
-  const dt=k===2?4.08:5,speed=[3.106,3.149,3.55,3.673][k];
+  const dt=k===2?4:5,speed=[3.106,3.149,3.55,3.673][k];
   const arms=Math.max(1,k);
   function visit(t:number,ink:Ink){
     const f=t*30-delay;
@@ -46,7 +46,7 @@ export function golem(no:number,d:Uint16Array){
           const p=giant(r,start);
           for(let i=0;i<count;i++){
             const a=rad*d[114+j]/64+i*tau/count;
-            const u=Math.cos(a),v=Math.sin(a),radius=(k===2?1.9:2)*age;
+            const u=Math.cos(a),v=Math.sin(a),radius=2*age;
             dot(ink,21,base+700+j*20+i,p.x+radius*u,p.y+radius*v,u,v,clip(age/6));
           }
         }

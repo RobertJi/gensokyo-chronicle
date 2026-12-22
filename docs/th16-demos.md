@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 46 档、13411 帧。各档等权的同帧覆盖为 78.5%，错时对照为 12.3%。
+目前共 54 档、14873 帧。各档等权的同帧覆盖为 78.1%，错时对照为 16.7%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -68,7 +68,7 @@
 
 ## 四面 · 矢田寺成美
 
-[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/4) · 成美的菩提按层测起角、旋向和方弹数，复查后用连续亮度筛除同列重复点。重叠方弹的个数和转向有推算。巨大弹跟随实机这一路走位。用小玉的减速段反推每次发射点，再从回程分离紫色弹列，Easy 没有这层。Hard 的炸弹遮挡段参考[另一段文秋 Hard](https://www.bilibili.com/video/BV1x7411w7Rn/?p=1&t=1847)，轨迹平滑补间。地藏按底边两两一组拟合火焰升空、重力转向、滑行和落下。复查后改为独立估计每组高处滑行时长，开场被消弹的部分补足相同路数。延伸段沿用首轮参数，巨大弹隔轮镜像。
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/4) · 成美的菩提按层测起角、旋向和方弹数，复查后用连续亮度筛除同列重复点。重叠方弹的个数和转向有推算。巨大弹跟随实机这一路走位。用小玉的减速段反推每次发射点，再从回程分离紫色弹列，Easy 没有这层。Easy、Hard 换成能看到折返全程的四档收取录像。另参考[另一段文秋 Hard](https://www.bilibili.com/video/BV1x7411w7Rn/?p=1&t=1847)。图解保留被消去的部分。地藏按底边两两一组拟合火焰升空、重力转向、滑行和落下。复查后改为独立估计每组高处滑行时长，开场被消弹的部分补足相同路数。延伸段沿用首轮参数，巨大弹隔轮镜像。
 
 | 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
 | ---: | --- | --- | ---: | ---: | ---: |
@@ -76,11 +76,26 @@
 | 36 | Normal | [29.400 s](https://www.bilibili.com/video/BV1us411P7sY/?p=74&t=29) | 186 | 63.4% | 30.4% |
 | 37 | Hard | [840.211 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=840) | 242 | 71.8% | 43.3% |
 | 38 | Lunatic | [824.359 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=824) | 236 | 63.4% | 42.6% |
-| 39 | Easy | [1722.638 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=1722) | 301 | 74.5% | 0.9% |
+| 39 | Easy | [26.967 s](https://www.bilibili.com/video/BV1jJ411J73u/?p=1&t=26) | 301 | 64.6% | 1.3% |
 | 40 | Normal | [66.680 s](https://www.bilibili.com/video/BV1us411P7sY/?p=74&t=66) | 245 | 62.4% | 2.9% |
-| 41 | Hard | [960.300 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=960) | 304 | 54.9% | 6.4% |
+| 41 | Hard | [94.967 s](https://www.bilibili.com/video/BV1jJ411J73u/?p=1&t=94) | 304 | 66.3% | 4.9% |
 | 42 | Lunatic | [951.533 s](https://www.bilibili.com/video/BV16JcLeuEkD/?p=1&t=951) | 309 | 57.9% | 4.2% |
 | 43 | Easy | [1031.000 s](https://www.bilibili.com/video/BV1jx411b7fj/?p=1&t=1031) | 411 | 76.2% | 2.7% |
 | 44 | Normal | [106.000 s](https://www.bilibili.com/video/BV1us411P7sY/?p=74&t=106) | 429 | 73.8% | 2.4% |
 | 45 | Hard | [906.021 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=906) | 493 | 72.3% | 7.2% |
 | 46 | Lunatic | [904.026 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=904) | 457 | 86.4% | 5.0% |
+
+## 五面 · 丁礼田舞与尔子田里乃
+
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/5) · 舞的紫札用两段减速、一次出射拟合，里乃的绿札按持续变化的极角拟合。每八圈换向，直光另算停留，弯光按不同半径的亮度峰值测曲率。复核改了光尾退场、亮度、弧度和弹源移动。里乃 Lunatic 改用单五面录像，Hard 开头有消弹。这两组取连续正反向与首次激光出现，直光离开屏幕和后程的换位、随机起角按观察到的规律推演。
+
+| 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 47 | Easy | [2816.559 s](https://www.bilibili.com/video/BV1wh411Y7MM/?p=1&t=2816) | 188 | 75.3% | 47.5% |
+| 48 | Normal | [1242.590 s](https://www.bilibili.com/video/BV1oZ4y1e71E/?p=76&t=1242) | 181 | 71.4% | 41.8% |
+| 49 | Hard | [1114.289 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=1114) | 184 | 55.7% | 31.3% |
+| 50 | Lunatic | [1215.567 s](https://www.bilibili.com/video/BV16JcLeuEkD/?p=1&t=1215) | 199 | 77.1% | 36.8% |
+| 51 | Easy | [2217.065 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=2217) | 181 | 72.9% | 41.6% |
+| 52 | Normal | [43.200 s](https://www.bilibili.com/video/BV1us411P7sY/?p=75&t=43) | 156 | 82.3% | 36.4% |
+| 53 | Hard | [2382.133 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=1&t=2382) | 180 | 83.5% | 49.7% |
+| 54 | Lunatic | [183.300 s](https://www.bilibili.com/video/BV1gx411H7wj/?p=1&t=183) | 193 | 83.9% | 52.0% |

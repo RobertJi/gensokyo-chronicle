@@ -2,7 +2,7 @@ import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {mark,ribbons} from './art.ts';
+import {mark,ribbons,blades} from './art.ts';
 import {seasonFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -84,14 +84,23 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
         });ctx.stroke();
       }
       const beams=no>=27&&no<=30?new Path2D():undefined;
+      const fans=new Map<number,{path:Path2D,alpha:number,curved:boolean}>();
       let last=0;
       m.visit(t,(id,x,y,u,v,a,k)=>{
-        if(id===140&&beams){
+        if(id===141||id===142){
+          const curved=id===142,group=Math.floor(k/(curved?100000:100));
+          const key=curved?-group:group;
+          if(!fans.has(key))fans.set(key,{path:new Path2D(),alpha:a,curved});
+          const path=fans.get(key)!.path;
+          if(!curved||k%1000===1)path.moveTo(2*x,2*y);
+          path.lineTo(2*(x+u),2*(y+v));
+        }else if(id===140&&beams){
           const group=Math.floor(k/1000);
           if(group!==last)beams.moveTo(2*x,2*y);
           beams.lineTo(2*(x+u),2*(y+v));last=group;
         }else mark(ctx,id,2*x,2*y,u,v,a,t,k);
       });
+      for(const {path,alpha,curved} of fans.values())blades(ctx,path,curved,alpha);
       if(beams)ribbons(ctx,beams);
       ctx.restore();
     }
@@ -100,9 +109,9 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
       ctx.save();ctx.globalAlpha=clamp(1-4*after);
       const other=m.second?.(t);
       if(other&&other.alpha>0){
-        ctx.save();ctx.globalAlpha*=other.alpha*.86;
+        ctx.save();ctx.globalAlpha*=other.alpha*(other.owner?1:.86);
         ctx.translate(other.x*2.25,other.y*2.25);ctx.scale(-1,1);
-        seasonFigure(ctx,owner,t+.37,poster);ctx.restore();
+        seasonFigure(ctx,other.owner??owner,t+.37,poster);ctx.restore();
       }
       ctx.translate(boss.x,boss.y);seasonFigure(ctx,owner,t,poster);ctx.restore();
     }

@@ -1,3 +1,4 @@
+import {fans} from './fans.ts';
 import {salvation} from './salvation.ts';
 import {golem} from './golem.ts';
 import {bodhi} from './bodhi.ts';
@@ -13,7 +14,7 @@ import type {Ink} from '../th12/field.ts';
 
 export type Field={
   no:number,
-  second?:(time:number)=>{x:number,y:number,alpha:number},
+  second?:(time:number)=>{x:number,y:number,alpha:number,owner?:string},
   emitter:(time:number)=>{x:number,y:number},
   visit:(time:number,ink:Ink)=>void,
   sight:(time:number)=>{x:number,y:number}|null
@@ -30,5 +31,6 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=38)return bodhi(no,data);
   if(no<=42)return golem(no,data);
   if(no<=46)return salvation(no,data);
+  if(no<=54)return fans(no,data);
   throw Error('未知编号 '+no);
 }

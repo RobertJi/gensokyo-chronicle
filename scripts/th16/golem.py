@@ -27,7 +27,7 @@ def orbs(n,im):
 def anchor(t,cells,path,n):
  k=n-39
  arms=max(1,k)
- dt=4.08 if n==41 else 5
+ dt=4 if n==41 else 5
  s=np.arange(0,224,dt)
  w=t-s[:,None]
  q=w.clip(0,64)
@@ -59,18 +59,13 @@ def anchor(t,cells,path,n):
 
 def follow(n,images,t):
  points=np.array([circles(im)[0] for im in images])
- delay=[2.2,3.,3.4,3.2][n-39]
+ delay=[3.,3.,3.3,3.2][n-39]
  u=t-delay
- # The shot can disappear beneath a bomb. Bridge the missing interval
- # at measured landmarks before smoothing the trajectory.
+ # Suppress centre drift caused by the player shots and overlapping orbs.
  def axis(p):
   return np.interp(np.arange(0,281,5),u,gaussian_filter1d(median_filter(p,7),2))
  path=axis(points.real)+1j*axis(points.imag)
  path[:2]=96.25+64.25j
- if n==39:path[48:]=[58+143j,62+136j,70+128j,79+114j,90+98j,100+84j,106+71j,109+64j,110+64j]
- if n==41:
-  path[21:42:2]=[99+149j,100+156j,102+150j,104+140j,106+131j,108+121j,110+115j,113+114j,115+119j,117+126j,119+136j]
-  path[22:41:2]=(path[21:40:2]+path[23:42:2])/2
  path[-1]=path[-1].real+64.25j
  path=gaussian_filter1d(path,.9)
  path[0]=96.25+64.25j
@@ -86,7 +81,7 @@ def follow(n,images,t):
   ang=np.radians(np.arange(0,360/count,.25)[:,None]+np.arange(count)*(360/count))
   i=np.where((u>start+11)&(u<start+63))[0][::2]
   if len(i)>1:
-   p=source+np.exp(1j*ang[:,:,None])*(2 if n!=41 else 1.9)*(u[i]-start)
+   p=source+np.exp(1j*ang[:,:,None])*2*(u[i]-start)
    score=np.exp(-(abs(nearest(cells,i,p)-p)/3)**2).sum((1,2))
    if score.max()>9:a=score.argmax()/4
   result.append(round(a*64))
