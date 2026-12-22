@@ -24,7 +24,7 @@ const notes: Record<string, CardNote> = {
   // ───────── 1 面 娜兹玲 ─────────
   '棒符「ビジーロッド」': {
     zh: '棒符「忙碌探知棒」', origin: 'Busy Rod', motif: 'cross',
-    meaning: 'Rod 是探矿术用的探测棒。Busy Rod，忙个不停的探测棒。道中 Boss 战的符卡，只在 Hard 以上出现。',
+    meaning: 'Rod 是探宝用的探测棒。娜兹玲能寻出藏起来的宝物，Busy Rod 形容她手中的探测棒忙个不停。',
   },
   '捜符「レアメタルディテクター」': {
     zh: '搜符「稀有金属探测器」', origin: 'Rare Metal Detector', motif: 'beam',
@@ -32,7 +32,7 @@ const notes: Record<string, CardNote> = {
   },
   '捜符「ゴールドディテクター」': {
     zh: '搜符「黄金探测器」', origin: 'Gold Detector', motif: 'beam',
-    meaning: 'Gold Detector，探金器。上一张在 Hard 以上的版本。',
+    meaning: 'Gold Detector，探金器。',
   },
   '視符「ナズーリンペンデュラム」': {
     zh: '视符「娜兹玲灵摆」', origin: 'Nazrin Pendulum', motif: 'ring',
@@ -40,21 +40,21 @@ const notes: Record<string, CardNote> = {
   },
   '視符「高感度ナズーリンペンデュラム」': {
     zh: '视符「高感度娜兹玲灵摆」', motif: 'ring',
-    meaning: '灵敏度调高了的灵摆。Hard 难度的版本。',
+    meaning: '灵摆是一枚用细绳悬挂的坠子。娜兹玲以它探寻宝物，「高感度」形容灵摆连细微的动静也能感应到。',
   },
   '守符「ペンデュラムガード」': {
     zh: '守符「灵摆防御」', origin: 'Pendulum Guard', motif: 'ring',
-    meaning: 'Pendulum Guard，用灵摆做的防护。Lunatic 难度的版本。',
+    meaning: 'Pendulum Guard，用灵摆做的防护。',
   },
 
   // ───────── 2 面 小伞 ─────────
   '大輪「からかさ後光」': {
     zh: '大轮「唐伞后光」', motif: 'fan',
-    meaning: '「后光」是佛像背后的那圈光。撑开的伞从后面看，伞骨向四面散开，正像一圈后光。「大轮」是开得很大的一朵。道中 Boss 战的符卡。',
+    meaning: '「后光」是佛像背后的那圈光。撑开的伞从后面看，伞骨向四面散开，正像一圈后光。「大轮」是开得很大的一朵。',
   },
   '大輪「ハロウフォゴットンワールド」': {
     zh: '大轮「Hello, Forgotten World」', origin: 'Hello Forgotten World', motif: 'fan',
-    meaning: '你好，被遗忘的世界。「ハロウ」既可以读成 Hello，也和表示后光的 Halo 相近。小伞是被人忘掉的伞，幻想乡是被人忘掉的东西去的地方。上一张在 Hard 以上的版本。',
+    meaning: '你好，被遗忘的世界。「ハロウ」既可以读成 Hello，也和表示后光的 Halo 相近。小伞是被人忘掉的伞，幻想乡是被人忘掉的东西去的地方。',
   },
   '傘符「パラソルスターシンフォニー」': {
     zh: '伞符「阳伞星交响曲」', origin: 'Parasol Star Symphony', motif: 'star',
@@ -62,7 +62,7 @@ const notes: Record<string, CardNote> = {
   },
   '傘符「パラソルスターメモリーズ」': {
     zh: '伞符「阳伞星的回忆」', origin: 'Parasol Star Memories', motif: 'star',
-    meaning: 'Parasol Star Memories，阳伞星的回忆。上一张在 Hard 以上的版本。',
+    meaning: 'Parasol 是遮阳伞，Star 是星星。Memories 有回忆的意思，也让人联想到以阳伞为道具的游戏《Parasol Stars》。',
   },
   '雨符「雨夜の怪談」': {
     zh: '雨符「雨夜怪谈」', motif: 'rain',
@@ -70,7 +70,7 @@ const notes: Record<string, CardNote> = {
   },
   '雨傘「超撥水かさかさお化け」': {
     zh: '雨伞「超防水干爽伞妖」', motif: 'rain',
-    meaning: '「かさかさ」是东西干透了的样子，又是两个「伞」字连在一起。防水做得太好、一点也不湿的伞妖怪。上一张在 Hard 以上的版本。',
+    meaning: '「かさかさ」是东西干透了的样子，又是两个「伞」字连在一起。防水做得太好、一点也不湿的伞妖怪。',
   },
   '化符「忘れ傘の夜行列車」': {
     zh: '化符「遗忘之伞的夜行列车」', motif: 'beam',
@@ -78,22 +78,22 @@ const notes: Record<string, CardNote> = {
   },
   '化鉄「置き傘特急ナイトカーニバル」': {
     zh: '化铁「备用伞特急夜晚狂欢号」', origin: 'Night Carnival', motif: 'beam',
-    meaning: '「置き傘」是平时放在公司或学校、以防下雨的备用伞，常常一放就忘。「化铁」大概是妖怪（お化け）加铁道。上一张在 Hard 以上的版本。',
+    meaning: '「置き傘」是平时放在公司或学校、以防下雨的备用伞，常常一放就忘。「化铁」大概是妖怪（お化け）加铁道。',
   },
 
   // ───────── 3 面 一轮与云山 ─────────
   '鉄拳「問答無用の妖怪拳」': {
     zh: '铁拳「问答无用的妖怪拳」', motif: 'burst',
-    meaning: '「问答无用」是多说无益、不容分说。不听解释，先打一拳。道中 Boss 战的符卡。',
+    meaning: '「问答无用」是多说无益、不容分说。不听解释，先打一拳。',
     pattern: '云山的巨拳一只接一只朝自机砸过来。',
   },
   '神拳「雲上地獄突き」': {
     zh: '神拳「云上地狱突刺」', motif: 'burst',
-    meaning: '「地狱突刺」是职业摔角的招式：并拢指尖戳对手的喉咙。Hard 难度的版本。',
+    meaning: '「云上」指云端，暗合入道云妖怪云山的身份。「地狱突き」是日本职业摔角中的招式名，指以并拢的指尖作突刺。',
   },
   '神拳「天海地獄突き」': {
     zh: '神拳「天海地狱突刺」', motif: 'burst',
-    meaning: '从云上换到了天和海。Lunatic 难度的版本。',
+    meaning: '「天海」可指广阔如海的天空。「地狱突き」是日本职业摔角中的突刺招式，符名借它形容云山从天而降的一击。',
   },
   '拳符「天網サンドバッグ」': {
     zh: '拳符「天网沙袋」', origin: 'Sandbag', motif: 'cage',
@@ -101,11 +101,11 @@ const notes: Record<string, CardNote> = {
   },
   '連打「雲界クラーケン殴り」': {
     zh: '连打「云界克拉肯殴打」', origin: 'Kraken', motif: 'cage',
-    meaning: 'Kraken 是北欧传说里的海怪，大得像一座岛，用无数触手把船拖进海底。云山的拳头多得像它的触手。Hard 难度的版本。',
+    meaning: 'Kraken 是北欧传说里的海怪，大得像一座岛，用无数触手把船拖进海底。云山的拳头多得像它的触手。',
   },
   '連打「キングクラーケン殴り」': {
     zh: '连打「帝王克拉肯殴打」', origin: 'King Kraken', motif: 'cage',
-    meaning: 'King Kraken，海怪之王。Lunatic 难度的版本。',
+    meaning: 'Kraken 是北欧传说中能将船只拖入海底的巨型海怪，常被描绘成长着许多触手的样子。King Kraken 即海怪之王。',
   },
   '拳打「げんこつスマッシュ」': {
     zh: '拳打「拳骨扣杀」', origin: 'Smash', motif: 'burst',
@@ -113,7 +113,7 @@ const notes: Record<string, CardNote> = {
   },
   '潰滅「天上天下連続フック」': {
     zh: '溃灭「天上天下连续勾拳」', origin: 'Hook', motif: 'burst',
-    meaning: '「天上天下」出自释迦牟尼降生时说的「天上天下，唯我独尊」。Hook 是拳击的勾拳。上一张在 Hard 以上的版本。',
+    meaning: '「天上天下」出自释迦牟尼降生时说的「天上天下，唯我独尊」。Hook 是拳击的勾拳。',
   },
   '大喝「時代親父大目玉」': {
     zh: '大喝「守旧老爹的怒目」', motif: 'beam',
@@ -122,11 +122,11 @@ const notes: Record<string, CardNote> = {
   },
   '忿怒「天変大目玉焼き」': {
     zh: '忿怒「天变大煎蛋」', motif: 'beam',
-    meaning: '「忿怒」是佛教里明王的怒相。「目玉焼き」是单面煎的荷包蛋，这里借了「大目玉」的字面，是用眼睛把人烤焦。Hard 难度的版本。',
+    meaning: '日语「目玉焼き」指煎蛋，因蛋黄状似眼珠而得名。「大目玉」又有严厉斥责的意思，与云山发怒时圆睁的双眼相合。',
   },
   '忿怒「空前絶後大目玉焼き」': {
     zh: '忿怒「空前绝后大煎蛋」', motif: 'beam',
-    meaning: '空前绝后的一次。Lunatic 难度的版本。',
+    meaning: '「空前绝后」形容前所未有、往后也难再见到。「目玉焼き」是日语里的煎蛋，「大目玉」又指一顿痛骂。两层意思都扣着云山怒瞪的眼睛。',
   },
 
   // ───────── 4 面 村纱 ─────────
@@ -137,11 +137,11 @@ const notes: Record<string, CardNote> = {
   },
   '転覆「沈没アンカー」': {
     zh: '倾覆「沉没之锚」', origin: 'Anchor', motif: 'knives',
-    meaning: '让船沉没的锚。Hard 难度的版本。',
+    meaning: '船锚沉入水底，原为固定船只之用。村纱水蜜是使船沉没的船幽灵，她手中的铁锚也成了沉船的象征。',
   },
   '転覆「撃沈アンカー」': {
     zh: '倾覆「击沉之锚」', origin: 'Anchor', motif: 'knives',
-    meaning: '把船击沉的锚。Lunatic 难度的版本。',
+    meaning: '「击沉」指船只遭受攻击而沉没。船幽灵村纱水蜜携带的巨锚，正是符名中的沉船凶器。',
   },
   '溺符「ディープヴォーテックス」': {
     zh: '溺符「深海漩涡」', origin: 'Deep Vortex', motif: 'spiral',
@@ -149,7 +149,7 @@ const notes: Record<string, CardNote> = {
   },
   '溺符「シンカブルヴォーテックス」': {
     zh: '溺符「沉底漩涡」', origin: 'Sinkable Vortex', motif: 'spiral',
-    meaning: 'Sinkable Vortex，能把船卷沉的漩涡。上一张在 Hard 以上的版本。',
+    meaning: 'Sinkable Vortex，能把船卷沉的漩涡。',
   },
   '湊符「ファントムシップハーバー」': {
     zh: '凑符「幽灵船之港」', origin: 'Phantom Ship Harbor', motif: 'cross',
@@ -157,25 +157,25 @@ const notes: Record<string, CardNote> = {
   },
   '湊符「幽霊船の港」': {
     zh: '凑符「幽灵船之港」', motif: 'cross',
-    meaning: '和上一张意思相同，换成了日语。Hard 难度的版本。',
+    meaning: '「湊」是船只汇集停泊的港湾。幽灵船指传说中无人驾驶却仍在海上航行的船，「幽灵船之港」便是这类船只的归处。',
   },
   '湊符「幽霊船永久停泊」': {
     zh: '凑符「幽灵船永久停泊」', motif: 'cross',
-    meaning: '幽灵船再也不走了。Lunatic 难度的版本。',
+    meaning: '「永久停泊」指抛下船锚后再也不离港。村纱水蜜生前因船难而死，死后成了徘徊于水边的船幽灵。',
   },
   '幽霊「シンカーゴースト」': {
     zh: '幽灵「下沉幽灵」', origin: 'Sinker Ghost', motif: 'wave',
-    meaning: 'Sinker 是让东西沉下去的人，也是钓鱼用的铅坠。Normal 难度的版本，Easy 没有这张。',
+    meaning: 'Sinker 指使物体下沉的东西，也指钓线上的铅坠。Sinker Ghost 可理解为会将船只拖入水底的幽灵。',
   },
   '幽霊「忍び寄る柄杓」': {
     zh: '幽灵「悄悄靠近的长柄勺」', motif: 'wave',
-    meaning: '船幽灵向船上的人讨长柄勺，拿到手就往船里舀水，把船灌沉。所以出海的人会备一把没有底的勺子。上一张在 Hard 以上的版本。',
+    meaning: '船幽灵向船上的人讨长柄勺，拿到手就往船里舀水，把船灌沉。所以出海的人会备一把没有底的勺子。',
   },
 
   // ───────── 5 面 娜兹玲、星 ─────────
   '宝塔「グレイテストトレジャー」': {
     zh: '宝塔「最伟大的宝物」', origin: 'Greatest Treasure', motif: 'beam',
-    meaning: 'Greatest Treasure，最了不起的宝物，指毘沙门天的宝塔。娜兹玲把它找了回来，顺手用了一次。',
+    meaning: 'Greatest Treasure 意为最珍贵的宝物，指毘沙门天的宝塔。这座宝塔原由毘沙门天的代理寅丸星保管，遗失后由擅长寻物的娜兹玲找回。',
   },
   '宝塔「レイディアントトレジャー」': {
     zh: '宝塔「光辉宝物」', origin: 'Radiant Treasure', motif: 'beam',
@@ -183,7 +183,7 @@ const notes: Record<string, CardNote> = {
   },
   '宝塔「レイディアントトレジャーガン」': {
     zh: '宝塔「光辉宝物枪」', origin: 'Radiant Treasure Gun', motif: 'beam',
-    meaning: '把宝塔当枪使。上一张在 Hard 以上的版本。',
+    meaning: 'Radiant Treasure 意为放出光芒的宝物，指寅丸星手中的毘沙门天宝塔。Gun 是枪，形容宝塔能如枪一般射出光芒。',
   },
   '光符「アブソリュートジャスティス」': {
     zh: '光符「绝对正义」', origin: 'Absolute Justice', motif: 'cross',
@@ -191,7 +191,7 @@ const notes: Record<string, CardNote> = {
   },
   '光符「正義の威光」': {
     zh: '光符「正义的威光」', motif: 'cross',
-    meaning: '正义的威严和光辉。上一张在 Hard 以上的版本。',
+    meaning: '正义的威严和光辉。',
   },
   '法力「至宝の独鈷杵」': {
     zh: '法力「至宝的独钴杵」', motif: 'knives',
@@ -199,7 +199,7 @@ const notes: Record<string, CardNote> = {
   },
   '法灯「隙間無い法の独鈷杵」': {
     zh: '法灯「毫无间隙的法之独钴杵」', motif: 'knives',
-    meaning: '「法灯」是把佛法比作照亮黑暗的灯。佛法没有空子可钻。上一张在 Hard 以上的版本。',
+    meaning: '「独钴杵」是密教法器，两端各有一个尖头。「法灯」把佛法比作照亮黑暗的灯，「毫无间隙」则形容佛法周密无碍。',
   },
   '光符「浄化の魔」': {
     zh: '光符「净化之魔」', motif: 'star',
@@ -207,7 +207,7 @@ const notes: Record<string, CardNote> = {
   },
   '「コンプリートクラリフィケイション」': {
     zh: '「完全净化」', origin: 'Complete Clarification', motif: 'star',
-    meaning: 'Clarification 是澄清、提纯。Complete Clarification，彻底净化干净。上一张在 Lunatic 难度的版本。',
+    meaning: 'Clarification 是澄清、提纯。Complete Clarification，彻底净化干净。',
   },
 
   // ───────── 6 面 白莲 ─────────
@@ -217,11 +217,11 @@ const notes: Record<string, CardNote> = {
   },
   '吉兆「紫の雲路」': {
     zh: '吉兆「紫色的云路」', motif: 'ring',
-    meaning: '紫云铺成的路。Hard 难度的版本。',
+    meaning: '「云路」指云间的道路。净土信仰中，阿弥陀佛来迎往生者时常伴有紫云，紫色的云路因而也有通往净土的意味。',
   },
   '吉兆「極楽の紫の雲路」': {
     zh: '吉兆「极乐的紫色云路」', motif: 'ring',
-    meaning: '通往极乐世界的紫云之路。Lunatic 难度的版本。',
+    meaning: '通往极乐世界的紫云之路。',
   },
   '魔法「魔界蝶の妖香」': {
     zh: '魔法「魔界蝶的妖香」', motif: 'fan',
@@ -229,7 +229,7 @@ const notes: Record<string, CardNote> = {
   },
   '魔法「マジックバタフライ」': {
     zh: '魔法「魔法之蝶」', origin: 'Magic Butterfly', motif: 'fan',
-    meaning: 'Magic Butterfly，魔法的蝴蝶。上一张在 Hard 以上的版本。',
+    meaning: 'Magic Butterfly，魔法的蝴蝶。',
   },
   '光魔「スターメイルシュトロム」': {
     zh: '光魔「星辰漩涡」', origin: 'Star Maelstrom', motif: 'spiral',
@@ -237,7 +237,7 @@ const notes: Record<string, CardNote> = {
   },
   '光魔「魔法銀河系」': {
     zh: '光魔「魔法银河系」', motif: 'spiral',
-    meaning: '用魔法造出来的银河。上一张在 Hard 以上的版本。',
+    meaning: '用魔法造出来的银河。',
   },
   '大魔法「魔神復誦」': {
     zh: '大魔法「魔神复诵」', motif: 'beam',
@@ -249,16 +249,16 @@ const notes: Record<string, CardNote> = {
   },
   '超人「聖白蓮」': {
     zh: '超人「圣白莲」', motif: 'burst',
-    meaning: '用魔法把身体强化到超出常人，然后直接用自己的名字当符名。上一张在 Lunatic 难度的版本。',
+    meaning: '「圣白莲」是命莲寺住持的姓名。「白莲」即洁白的莲花，在佛教中象征清净。「超人」指她借魔法获得超越常人的身体能力。',
     pattern: '白莲在画面里高速冲来冲去，身后留下一路弹。',
   },
   '飛鉢「フライングファンタスティカ」': {
     zh: '飞钵「Flying Fantastica」', origin: 'Flying Fantastica', motif: 'star',
-    meaning: '《信贵山缘起》里，命莲让化缘的饭钵自己飞下山去讨布施。有一回富人把钵锁进了粮仓，钵就驮着整座粮仓飞回了山上。白莲的最后一张符卡。',
+    meaning: '「飞钵」出自《信贵山缘起》。相传命莲能让饭钵自行飞下山去化缘。有位富人把钵锁进粮仓，钵竟驮着整座粮仓飞回了山上。',
   },
   '飛鉢「伝説の飛空円盤」': {
     zh: '飞钵「传说中的飞空圆盘」', motif: 'star',
-    meaning: '会飞的钵，就是传说里的飞碟。本作的英文副标题缩写正是 UFO。上一张在 Hard 以上的版本。',
+    meaning: '「飞钵」指《信贵山缘起》中能自行飞行的饭钵。钵口浑圆，飞在空中像一只飞碟，因而有「飞空圆盘」之称。',
   },
 
   // ───────── Extra 小伞、鵺 ─────────
@@ -268,11 +268,11 @@ const notes: Record<string, CardNote> = {
   },
   '驚雨「ゲリラ台風」': {
     zh: '惊雨「游击台风」', origin: 'Guerrilla', motif: 'rain',
-    meaning: '日本把毫无预兆、突然下起来的暴雨叫「游击暴雨」。这里升级成了台风。',
+    meaning: '日语中的「游击暴雨」指局地突发、难以预料的强降雨。「游击台风」借这个说法形容风雨来得出其不意。',
   },
   '後光「からかさ驚きフラッシュ」': {
     zh: '后光「唐伞惊吓闪光」', origin: 'Flash', motif: 'fan',
-    meaning: '正篇里那张「唐伞后光」加上了吓人的闪光。',
+    meaning: '「唐伞」是竹骨纸面的传统雨伞。「后光」指神佛背后的光轮，伞骨自伞心向四周伸展，正像放射的光芒。「惊吓」点出伞妖多多良小伞吓人的本领。',
   },
   '妖雲「平安のダーククラウド」': {
     zh: '妖云「平安时代的黑云」', origin: 'Dark Cloud', motif: 'wave',
@@ -280,7 +280,7 @@ const notes: Record<string, CardNote> = {
   },
   '正体不明「忿怒のレッドＵＦＯ襲来」': {
     zh: '正体不明「愤怒的红色 UFO 来袭」', origin: 'Red UFO', motif: 'ring', hue: '#d9453a',
-    meaning: '红色的飞碟。正篇里收集飞碟的系统有红、蓝、绿三种颜色，鵺一种一种放出来。',
+    meaning: 'UFO 是不明飞行物的英文缩写。日语「来袭」指突然袭来，这里以红色表现愤怒。',
   },
   '鵺符「鵺的スネークショー」': {
     zh: '鵺符「鵺的蛇秀」', origin: 'Snake Show', motif: 'wave',
@@ -304,7 +304,7 @@ const notes: Record<string, CardNote> = {
   },
   '正体不明「恐怖の虹色ＵＦＯ襲来」': {
     zh: '正体不明「恐怖的彩虹色 UFO 来袭」', origin: 'Rainbow UFO', motif: 'ring',
-    meaning: '彩虹色的飞碟。正篇里集齐三种不同颜色，召出来的就是它。',
+    meaning: '「虹色」指彩虹一般的七彩光色。「UFO」即不明飞行物，符名写的是一艘泛着虹光的飞碟突然来袭。',
   },
   '「平安京の悪夢」': {
     zh: '「平安京的噩梦」', motif: 'maze',
@@ -312,7 +312,7 @@ const notes: Record<string, CardNote> = {
   },
   '恨弓「源三位頼政の弓」': {
     zh: '恨弓「源三位赖政之弓」', motif: 'knives',
-    meaning: '射落鵺的武将源赖政晚年升到从三位，世称「源三位」。他那张弓是鵺的仇人。鵺的最后一张符卡。',
+    meaning: '《平家物语》记载，源赖政奉命持弓守夜，一箭射中了藏在黑云中的鵺。赖政晚年获授从三位，世称「源三位」，符名中的弓正是他的武器。',
   },
 };
 

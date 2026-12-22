@@ -24,7 +24,7 @@ const notes: Record<string, CardNote> = {
   // ───────── 1 面 秋姐妹 ─────────
   '葉符「狂いの落葉」': {
     zh: '叶符「狂舞的落叶」', motif: 'rain',
-    meaning: '乱了套的落叶。静叶唯一的一张符卡，只在 Hard 以上出现。',
+    meaning: '「狂舞」形容姿态纷乱、尽情舞动。秋静叶是掌管红叶的神明，风中翻飞的落叶便是她的舞伴。',
   },
   '秋符「オータムスカイ」': {
     zh: '秋符「秋季的天空」', origin: 'Autumn Sky', motif: 'ring',
@@ -32,7 +32,7 @@ const notes: Record<string, CardNote> = {
   },
   '秋符「秋の空と乙女の心」': {
     zh: '秋符「秋季的天空与少女的心」', motif: 'ring',
-    meaning: '日本有句俗话「女人心，秋日天」，都是说变就变。上一张在 Hard 以上的版本。',
+    meaning: '日本有句俗话「女人心，秋日天」，都是说变就变。',
   },
   '豊符「オヲトシハーベスター」': {
     zh: '丰符「大年收获者」', origin: 'Owotoshi Harvester', motif: 'beam',
@@ -40,17 +40,17 @@ const notes: Record<string, CardNote> = {
   },
   '豊作「穀物神の約束」': {
     zh: '丰收「谷物神的允诺」', motif: 'beam',
-    meaning: '谷物之神许下的承诺，也就是丰收。上一张在 Hard 以上的版本。',
+    meaning: '谷物之神许下的承诺，也就是丰收。',
   },
 
   // ───────── 2 面 雏 ─────────
   '厄符「バッドフォーチュン」': {
     zh: '厄符「厄运」', origin: 'Bad Fortune', motif: 'spiral',
-    meaning: 'Bad Fortune，坏运气。道中 Boss 战的符卡。',
+    meaning: 'Bad Fortune，坏运气。',
   },
   '厄符「厄神様のバイオリズム」': {
     zh: '厄符「厄神大人的生理节律」', origin: 'Biorhythm', motif: 'spiral',
-    meaning: 'Biorhythm 是生物节律，一种认为人的身体、情绪、智力各按固定周期起伏的说法。厄神的运势周期。上一张在 Hard 以上的版本。',
+    meaning: 'Biorhythm 是生物节律，一种认为人的身体、情绪、智力各按固定周期起伏的说法。厄神的运势周期。',
   },
   '疵符「ブロークンアミュレット」': {
     zh: '疵符「破裂的护符」', origin: 'Broken Amulet', motif: 'burst',
@@ -58,15 +58,15 @@ const notes: Record<string, CardNote> = {
   },
   '疵痕「壊されたお守り」': {
     zh: '疵痕「损坏的护符」', motif: 'burst',
-    meaning: '被弄坏的护身符。上一张在 Hard 以上的版本，把英文换成了日文。',
+    meaning: '「お守り」指在日本神社或寺院求得的护身符。人们相信，护符有时会因替主人挡下灾厄而损坏。',
   },
   '悪霊「ミスフォーチュンズホイール」': {
     zh: '恶灵「厄运之轮」', origin: "Misfortune's Wheel", motif: 'spiral',
-    meaning: '塔罗牌里有一张「命运之轮」（Wheel of Fortune）。这里前面加了 Mis-，成了厄运之轮。雏自己也总在转。',
+    meaning: 'Wheel of Misfortune 意为厄运之轮。它借用了塔罗牌「命运之轮」的意象，轮子转动，人的际遇也随之改变。',
   },
   '悲運「大鐘婆の火」': {
     zh: '悲运「大钟婆之火」', motif: 'spiral',
-    meaning: '大钟婆之火是日本四国地方传说里的怪火，上一张在 Hard 以上的版本。',
+    meaning: '「大钟婆之火」是日本远江国横须贺一带流传的怪火传说。相传一位老妇死后化作青色的火光，在夜间出没。',
   },
   '創符「ペインフロー」': {
     zh: '创符「痛苦之流」', origin: 'Pain Flow', motif: 'wave',
@@ -74,7 +74,7 @@ const notes: Record<string, CardNote> = {
   },
   '創符「流刑人形」': {
     zh: '创符「流刑人偶」', motif: 'wave',
-    meaning: '被流放的人偶，说的是「流雏」：把灾厄转到人偶身上，放进河里漂走。雏就是这些人偶的神。上一张在 Hard 以上的版本。',
+    meaning: '被流放的人偶，说的是「流雏」：把灾厄转到人偶身上，放进河里漂走。雏就是这些人偶的神。',
   },
 
   // ───────── 3 面 荷取 ─────────
@@ -84,7 +84,7 @@ const notes: Record<string, CardNote> = {
   },
   '光学「ハイドロカモフラージュ」': {
     zh: '光学「水迷彩」', origin: 'Hydro Camouflage', motif: 'burst',
-    meaning: 'Hydro 是水。用水做的迷彩。上一张在 Hard 以上的版本。',
+    meaning: 'Hydro 指水，Camouflage 是伪装。河童荷取以水为掩护，使自己的身形融入周围的景色。',
   },
   '洪水「ウーズフラッディング」': {
     zh: '洪水「泥浆泛滥」', origin: 'Ooze Flooding', motif: 'rain',
@@ -92,11 +92,11 @@ const notes: Record<string, CardNote> = {
   },
   '洪水「デリューヴィアルメア」': {
     zh: '洪水「冲积梦魇」', origin: 'Diluvial Mere', motif: 'rain',
-    meaning: 'Diluvial 是大洪水的，Mere 是湖沼。洪水留下的湖。Hard 难度的版本。',
+    meaning: 'Diluvial 与洪水及洪水留下的沉积物有关。Mare 可指传说中使人做噩梦的妖灵。「冲积梦魇」让人联想到洪水过后仍萦绕心头的恐惧。',
   },
   '漂溺「光り輝く水底のトラウマ」': {
     zh: '漂溺「粼粼水底之心伤」', origin: 'Trauma', motif: 'rain',
-    meaning: '闪着光的水底留下的心理创伤，说的是溺水。河童在传说里会把人拖下水。Lunatic 难度的版本。',
+    meaning: '闪着光的水底留下的心理创伤，说的是溺水。河童在传说里会把人拖下水。',
   },
   '水符「河童のポロロッカ」': {
     zh: '水符「河童之河口浪潮」', origin: 'Pororoca', motif: 'wave',
@@ -104,11 +104,11 @@ const notes: Record<string, CardNote> = {
   },
   '水符「河童のフラッシュフラッド」': {
     zh: '水符「河童之山洪暴发」', origin: 'Flash Flood', motif: 'wave',
-    meaning: 'Flash Flood，暴雨后突然冲下来的山洪。Hard 难度的版本。',
+    meaning: 'Flash Flood，暴雨后突然冲下来的山洪。',
   },
   '水符「河童の幻想大瀑布」': {
     zh: '水符「河童之幻想大瀑布」', motif: 'wave',
-    meaning: '幻想中的大瀑布。Lunatic 难度的版本。妖怪之山上就有一道九天瀑布。',
+    meaning: '「幻想大瀑布」让人联想到妖怪之山的九天瀑布。河童荷取就住在山中的河流一带。',
   },
   '河童「お化けキューカンバー」': {
     zh: '河童「妖怪黄瓜」', origin: 'Cucumber', motif: 'knives',
@@ -116,11 +116,11 @@ const notes: Record<string, CardNote> = {
   },
   '河童「のびーるアーム」': {
     zh: '河童「延展手臂」', origin: 'Arm', motif: 'knives',
-    meaning: '伸——长的手臂。传说河童的两条胳膊在身体里是连着的，一边伸长，另一边就缩短。Hard 难度的版本。',
+    meaning: '伸——长的手臂。传说河童的两条胳膊在身体里是连着的，一边伸长，另一边就缩短。',
   },
   '河童「スピン・ザ・セファリックプレート」': {
     zh: '河童「回转顶板」', origin: 'Spin the Cephalic Plate', motif: 'ring',
-    meaning: 'Cephalic 是头部的，Plate 是盘子。转动头顶的盘子：河童头顶有个盛水的碟，水洒了就没力气。Lunatic 难度的版本。',
+    meaning: 'Cephalic 是头部的，Plate 是盘子。转动头顶的盘子：河童头顶有个盛水的碟，水洒了就没力气。',
   },
 
   // ───────── 4 面 文 ─────────
@@ -130,7 +130,7 @@ const notes: Record<string, CardNote> = {
   },
   '岐符「サルタクロス」': {
     zh: '岐符「猿田十字」', origin: 'Saruta Cross', motif: 'cross',
-    meaning: 'Saruta 是猿田彦，Cross 是十字路口。猿田彦是岔路和引路的神。上一张在 Hard 以上的版本。',
+    meaning: 'Saruta 是猿田彦，Cross 是十字路口。猿田彦是岔路和引路的神。',
   },
   '風神「風神木の葉隠れ」': {
     zh: '风神「风神木叶隐身术」', motif: 'spiral',
@@ -139,11 +139,11 @@ const notes: Record<string, CardNote> = {
   },
   '風神「天狗颪」': {
     zh: '风神「天狗颪」', motif: 'spiral',
-    meaning: '「颪」是日本造的字，指从山上吹下来的大风。天狗从山上刮下来的风。Hard 难度的版本。',
+    meaning: '「颪」是日本造的字，指从山上吹下来的大风。天狗从山上刮下来的风。',
   },
   '風神「二百十日」': {
     zh: '风神「二百十日」', motif: 'spiral',
-    meaning: '从立春算起的第二百一十天，大约是九月一日。这时正是稻子开花、台风多发的时候，日本农家把它当作要提防大风的厄日。Lunatic 难度的版本。',
+    meaning: '从立春算起的第二百一十天，大约是九月一日。这时正是稻子开花、台风多发的时候，日本农家把它当作要提防大风的厄日。',
   },
   '「幻想風靡」': {
     zh: '「幻想风靡」', motif: 'knives',
@@ -152,7 +152,7 @@ const notes: Record<string, CardNote> = {
   },
   '「無双風神」': {
     zh: '「无双风神」', motif: 'knives',
-    meaning: '举世无双的风神。「幻想风靡」的 Lunatic 版本。',
+    meaning: '「无双」意为举世无匹。「风神」是对射命丸文御风本领的形容，这位鸦天狗以飞行神速闻名。',
   },
   '塞符「山神渡御」': {
     zh: '塞符「山神渡御」', motif: 'burst',
@@ -160,26 +160,26 @@ const notes: Record<string, CardNote> = {
   },
   '塞符「天孫降臨」': {
     zh: '塞符「天孙降临」', motif: 'burst',
-    meaning: '天照大神的孙子从天上降到地上统治人间，是日本神话里的大事。给他引路的就是猿田彦。Hard 难度的版本。',
+    meaning: '天照大神的孙子从天上降到地上统治人间，是日本神话里的大事。给他引路的就是猿田彦。',
   },
   '塞符「天上天下の照國」': {
     zh: '塞符「天上天下的照国」', motif: 'burst',
-    meaning: '神话里说猿田彦站在天之八衢，「上照高天原，下照苇原中国」，光芒照遍天上天下。Lunatic 难度的版本。',
+    meaning: '神话里说猿田彦站在天之八衢，「上照高天原，下照苇原中国」，光芒照遍天上天下。',
   },
 
   // ───────── 5 面 早苗 ─────────
   '秘術「グレイソーマタージ」': {
     zh: '秘术「灰色奇术」', origin: 'Gray Thaumaturgy', motif: 'star',
-    meaning: 'Thaumaturgy 是行奇迹的法术。灰色的奇术。道中 Boss 战的符卡。',
+    meaning: 'Thaumaturgy 是行奇迹的法术。灰色的奇术。',
     pattern: '弹排成五角星的形状，画完之后朝四周散开。',
   },
   '秘術「忘却の祭儀」': {
     zh: '秘术「遗忘之祭仪」', motif: 'star',
-    meaning: '被人遗忘的祭祀仪式。守矢神社正是因为被外界遗忘才搬来的。Hard 难度的版本。',
+    meaning: '被人遗忘的祭祀仪式。守矢神社正是因为被外界遗忘才搬来的。',
   },
   '秘術「一子相伝の弾幕」': {
     zh: '秘术「单脉相传之弹幕」', motif: 'star',
-    meaning: '「一子相传」是只传给一个孩子的绝学。早苗家的秘术就是这样代代单传的。Lunatic 难度的版本。',
+    meaning: '「一子相传」是只传给一个孩子的绝学。早苗家的秘术就是这样代代单传的。',
   },
   '奇跡「白昼の客星」': {
     zh: '奇迹「白昼的客星」', motif: 'beam',
@@ -187,28 +187,28 @@ const notes: Record<string, CardNote> = {
   },
   '奇跡「客星の明るい夜」': {
     zh: '奇迹「客星璀璨之夜」', motif: 'beam',
-    meaning: '被客星照亮的夜晚。Hard 难度的版本。',
+    meaning: '「客星」是古人对突然出现在星空中、过一段时间又消失的天体的称呼。「璀璨之夜」写客星在夜空中大放光彩。',
   },
   '奇跡「客星の明るすぎる夜」': {
     zh: '奇迹「客星辉煌之夜」', motif: 'beam',
-    meaning: '客星亮得过头的夜晚。Lunatic 难度的版本。',
+    meaning: '古人把一时出现的陌生星辰称为「客星」，取它来去如客之意。「辉煌之夜」指客星的光芒照亮夜空。',
   },
   '開海「海が割れる日」': {
     zh: '开海「割海成路之日」', motif: 'wave',
-    meaning: '海水分开的日子。',
+    meaning: '「开海」指海水从中分开，露出通路。「海分开之日」让人想到《出埃及记》中摩西带领以色列人过海的故事。',
     pattern: '弹幕像两堵水墙立在左右，中间留出一条通道，自机要在通道里躲从上面落下的弹。',
   },
   '開海「モーゼの奇跡」': {
     zh: '开海「摩西之奇迹」', motif: 'wave',
-    meaning: '《出埃及记》里，摩西举起手杖，红海的水向两边分开，露出一条干路。上一张在 Hard 以上的版本。',
+    meaning: '《出埃及记》里，摩西举起手杖，红海的水向两边分开，露出一条干路。',
   },
   '準備「神風を喚ぶ星の儀式」': {
     zh: '准备「呼唤神风的星之仪式」', motif: 'star',
-    meaning: '召唤神风之前的准备仪式。符卡的前缀直接写了「准备」，下一张才是正题。',
+    meaning: '「神风」指神明所起的风。「星之仪式」是风祝东风谷早苗为请神降风而举行的仪式。',
   },
   '準備「サモンタケミナカタ」': {
     zh: '准备「召请建御名方神」', origin: 'Summon Takeminakata', motif: 'star',
-    meaning: '建御名方神是长野县诹访大社的主祭神，风神，也是武神。神奈子的原型就是他。Summon 是召唤。上一张在 Hard 以上的版本。',
+    meaning: '建御名方神是长野县诹访大社的主祭神，风神，也是武神。神奈子的原型就是他。Summon 是召唤。',
   },
   '奇跡「神の風」': {
     zh: '奇迹「神之风」', motif: 'spiral',
@@ -216,7 +216,7 @@ const notes: Record<string, CardNote> = {
   },
   '大奇跡「八坂の神風」': {
     zh: '大奇迹「八坂之神风」', motif: 'spiral',
-    meaning: '八坂是神奈子的姓。上一张在 Hard 以上的版本，「奇迹」升格成了「大奇迹」。',
+    meaning: '「八坂」是守矢神社祭神八坂神奈子的姓氏。神奈子掌管风雨，「八坂之神风」便是风祝早苗祈请她降下的风。',
   },
 
   // ───────── 6 面 神奈子 ─────────
@@ -227,7 +227,7 @@ const notes: Record<string, CardNote> = {
   },
   '奇祭「目処梃子乱舞」': {
     zh: '奇祭「目处梃子乱舞」', motif: 'beam',
-    meaning: '目处梃子是御柱祭时装在巨木前后的 V 字形木杆，人骑在上面挥舞着指挥。御柱祭是日本有名的「奇祭」。上一张在 Hard 以上的版本。',
+    meaning: '目处梃子是御柱祭时装在巨木前后的 V 字形木杆，人骑在上面挥舞着指挥。御柱祭是日本有名的「奇祭」。',
   },
   '筒粥「神の粥」': {
     zh: '筒粥「神之粥」', motif: 'rain',
@@ -235,11 +235,11 @@ const notes: Record<string, CardNote> = {
   },
   '忘穀「アンリメンバードクロップ」': {
     zh: '忘谷「遗忘之谷」', origin: 'Unremembered Crop', motif: 'rain',
-    meaning: 'Unremembered Crop，被遗忘的谷物。Hard 难度的版本。',
+    meaning: 'Unremembered Crop，被遗忘的谷物。',
   },
   '神穀「ディバイニングクロップ」': {
     zh: '神谷「神谕之谷」', origin: 'Divining Crop', motif: 'rain',
-    meaning: 'Divining 是占卜。用来占卜的谷物，说的还是筒粥神事。Lunatic 难度的版本。',
+    meaning: 'Divining Crop 指用来占卜的谷物。诹访大社的筒粥神事会把芦管和米一同煮成粥，再看管中米粥的多少来占卜收成。',
   },
   '贄符「御射山御狩神事」': {
     zh: '贽符「御射山御狩神事」', motif: 'knives',
@@ -247,11 +247,11 @@ const notes: Record<string, CardNote> = {
   },
   '神秘「葛井の清水」': {
     zh: '神秘「葛井的清水」', motif: 'ring',
-    meaning: '葛井神社的池子是「诹访七不思议」之一。每年除夕，诹访大社把用过的祭具投进这个池里，传说它们第二天会从远方的另一个池子里浮上来。Hard 难度的版本。',
+    meaning: '葛井神社的池子是「诹访七不思议」之一。每年除夕，诹访大社把用过的祭具投进这个池里，传说它们第二天会从远方的另一个池子里浮上来。',
   },
   '神秘「ヤマトトーラス」': {
     zh: '神秘「大和环面」', origin: 'Yamato Torus', motif: 'ring',
-    meaning: 'Yamato 是大和，日本的古称。Torus 是几何里的环面，像甜甜圈那样的形状。Lunatic 难度的版本。',
+    meaning: 'Yamato 是大和，日本的古称。Torus 是几何里的环面，像甜甜圈那样的形状。',
   },
   '天流「お天水の奇跡」': {
     zh: '天流「天水奇迹」', motif: 'rain',
@@ -259,22 +259,22 @@ const notes: Record<string, CardNote> = {
   },
   '天竜「雨の源泉」': {
     zh: '天龙「雨的源泉」', motif: 'rain',
-    meaning: '天龙川发源于诹访湖。神奈子是风雨之神，雨水的源头。上一张在 Hard 以上的版本。',
+    meaning: '天龙川发源于诹访湖。神奈子是风雨之神，雨水的源头。',
   },
   '「マウンテン・オブ・フェイス」': {
     zh: '「Mountain of Faith」', origin: 'Mountain of Faith', motif: 'spiral',
-    meaning: '信仰之山，本作的副标题。山是神奈子的本体，信仰是她搬来幻想乡要找的东西。',
+    meaning: 'Mountain of Faith 是「信仰之山」，也是《东方风神录》的英文副标题。八坂神奈子将守矢神社迁到妖怪之山，希望在那里重新获得信仰。',
     pattern: '神奈子的最后一张符卡。符札形的弹排成花瓣的样子，一层层旋转着向外铺开。',
   },
   '「風神様の神徳」': {
     zh: '「风神之神德」', motif: 'spiral',
-    meaning: '风神的神德，也就是神赐给人的恩惠。「Mountain of Faith」在 Hard 以上的版本。',
+    meaning: '「神德」指神明的功德与恩惠。人们向风神祈求风调雨顺，农田因及时的风雨而丰收，便是风神赐下的恩惠。',
   },
 
   // ───────── Extra ─────────
   '神符「水眼の如き美しき源泉」': {
     zh: '神符「如水眼般美丽的源泉」', motif: 'wave',
-    meaning: '「水眼」是诹访大社上社前宫旁边流过的一条清流的名字，自古被当作神水。神奈子作为道中 Boss 的三张符卡，都取自诹访大社一带的名胜。',
+    meaning: '「水眼」是诹访大社上社前宫旁一条清流的名字。溪水清澈，古来被视为神水，神社的祭祀也会用到它。',
   },
   '神符「杉で結ぶ古き縁」': {
     zh: '神符「结于杉木的古缘」', motif: 'beam',
@@ -286,7 +286,7 @@ const notes: Record<string, CardNote> = {
   },
   '開宴「二拝二拍一拝」': {
     zh: '开宴「二拜二拍一拜」', motif: 'ring',
-    meaning: '日本神社参拜的标准礼法：鞠两次躬，拍两下手，再鞠一次躬。诹访子的第一张符卡，宴会从行礼开始。',
+    meaning: '「二拜二拍一拜」是日本神社常见的参拜礼法。先深鞠两次躬，再拍两下手，祈愿后以一次鞠躬作结。',
   },
   '土着神「手長足長さま」': {
     zh: '土著神「手长足长大人」', motif: 'beam',
@@ -323,7 +323,7 @@ const notes: Record<string, CardNote> = {
   },
   '祟符「ミシャグジさま」': {
     zh: '祟符「御社宫司大人」', motif: 'spiral',
-    meaning: '御社宫司是诹访一带最古老的土著信仰，一种会作祟的神，附在石头和树上，有时被想成蛇的样子。诹访子能当上一国之主，靠的就是只有她镇得住这些神。她的最后一张符卡。',
+    meaning: '御社宫司是诹访一带最古老的土著信仰，一种会作祟的神，附在石头和树上，有时被想成蛇的样子。诹访子能当上一国之主，靠的就是只有她镇得住这些神。',
   },
 };
 

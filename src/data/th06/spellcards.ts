@@ -22,7 +22,7 @@ const ranges: OwnerRange[] = [
 const notes: Record<string, CardNote> = {
   "月符「ムーンライトレイ」": {
     zh: "月符「月光」", origin: "Moonlight Ray", motif: "beam", hue: "#9ec9ff",
-    meaning: "Moonlight Ray，月光的光束。操纵黑暗的妖怪，第一张符卡用的却是夜里唯一的光。",
+    meaning: "Moonlight Ray 意为一束月光。「月符」点明这束光的来源，露米娅所操纵的黑暗恰是月光照不见的地方。",
     pattern: "左右两道蓝色光束向内收拢。每圈小圆弹中有一颗瞄准发射瞬间的自机，在光束间小幅挪动就能引开它。",
   },
   "夜符「ナイトバード」": {
@@ -42,7 +42,7 @@ const notes: Record<string, CardNote> = {
   },
   "雹符「ヘイルストーム」": {
     zh: "雹符「冰雹暴风」", origin: "Hailstorm", motif: "rain", preview: "hailstorm",
-    meaning: "Hailstorm，雹暴。冰符「冰瀑」在高难度下的替代。",
+    meaning: "Hailstorm 指冰雹密集降落的风暴。雹是雷雨云中形成的冰块，大小不一，有时能看见一层层的冰壳。",
     pattern: "冰雹向四周成束射出，每束三颗，随后交错落下。Hard 起手八向，Lunatic 起手十三向。每打完八波，琪露诺就换一次位置，下一轮弹路更多、弹速更快。",
   },
   "凍符「パーフェクトフリーズ」": {
@@ -67,12 +67,12 @@ const notes: Record<string, CardNote> = {
   },
   "虹符「彩虹の風鈴」": {
     zh: "虹符「彩虹的风铃」", motif: "spiral",
-    meaning: "彩虹色的风铃。",
+    meaning: "风铃是悬在檐下、随风发声的铃铛。「彩虹の風鈴」写的是一串虹色的风铃。「铃」字也在红魔馆门卫红美铃的名字里。",
     pattern: "美铃缓缓下降，成排的七色米弹沿直线飞出。每一排的发射角都错开一点，转满一圈后反向。Hard 和 Lunatic 还会出现交叉的反向弹列和慢一拍的青弹。",
   },
   "幻符「華想夢葛」": {
     zh: "幻符「华想梦葛」", motif: "spiral",
-    meaning: "由「华」「想」「梦」「葛」四个字拼成的造词，没有公认的出处。葛是一种藤蔓，可以想成梦里缠绕蔓延的花藤。只在 Hard 以上出现。",
+    meaning: "「葛」是一种攀援生长的藤本植物，开成串的紫色小花。「华想梦葛」可理解为在梦境与想象中蔓延的花藤。",
     pattern: "不同颜色的弹束时疏时密。Hard 的弹更密，Lunatic 的弹更快，空隙也跟着移动。",
   },
   "彩符「彩雨」": {
@@ -82,7 +82,7 @@ const notes: Record<string, CardNote> = {
   },
   "彩符「彩光乱舞」": {
     zh: "彩符「彩光乱舞」", motif: "rain",
-    meaning: "彩色的光纷乱飞舞。彩符「彩雨」的高难度版本。",
+    meaning: "「彩光」指各种颜色的光芒，「乱舞」形容它们交错飞舞的样子。",
     pattern: "彩雨变密，右上方飞来的弹尤其多，两侧的斜线在下半场交叉。",
   },
   "彩符「極彩颱風」": {
@@ -92,7 +92,7 @@ const notes: Record<string, CardNote> = {
   },
   "火符「アグニシャイン」": {
     zh: "火符「火神之光」", origin: "Agni Shine", motif: "spiral", hue: "#ff6a3d",
-    meaning: "Agni（阿耆尼）是印度神话里的火神。火神的光辉。",
+    meaning: "Agni 是古印度神话中的火神阿耆尼，Shine 指闪耀的光芒。Agni Shine 即火神的光辉。",
     pattern: "弧形的火焰一列接一列转过来。每列都会弯曲，外侧的空隙随之改变。",
   },
   "水符「プリンセスウンディネ」": {
@@ -117,42 +117,42 @@ const notes: Record<string, CardNote> = {
   },
   "火符「アグニシャイン上級」": {
     zh: "火符「火神之光 上级」", origin: "Agni Shine", motif: "spiral", hue: "#ff6a3d",
-    meaning: "火符「火神之光」的上级版。",
+    meaning: "阿耆尼是印度神话中的火神，也是祭火的化身。人们把供物投入火中，由他传给诸神。Shine 指火神发出的光，「上级」指魔法的等阶。",
     pattern: "火焰旋涡的条数更多，火焰弹也更大。",
   },
   "木符「シルフィホルン上級」": {
     zh: "木符「风灵的角笛 上级」", origin: "Sylphy Horn", motif: "wave", hue: "#6cc24a",
-    meaning: "木符「风灵的角笛」的上级版。",
+    meaning: "西尔芙是欧洲四元素传说中的风精。Horn 指号角，吹奏时由气流振动发声。「上级」是这道木属性魔法的等阶。",
     pattern: "叶片弹的数量增加，从两侧同时吹来。",
   },
   "土符「レイジィトリリトン上級」": {
     zh: "土符「慵懒三石塔 上级」", origin: "Lazy Trilithon", motif: "ring", hue: "#d9a441",
-    meaning: "土符「慵懒三石塔」的上级版。",
+    meaning: "Trilithon 指以两块巨石直立为柱、顶上横架一块石梁的结构。Lazy 是懒洋洋的意思，形容巨石一动不动。「上级」指这道土属性魔法的等阶。",
     pattern: "下方转向的小弹排得更密，绕过大弹时要给转折后的弹路留出空间。",
   },
   "火符「アグニレイディアンス」": {
     zh: "火符「火神的光辉」", origin: "Agni Radiance", motif: "spiral", hue: "#ff6a3d",
-    meaning: "Radiance 是比 Shine 更强的光辉、辐射。火符系列的最上位。",
+    meaning: "Agni 是印度火神阿耆尼的名字。Radiance 指向四周散发的灿烂光辉，合起来便是火神的光辉。",
     pattern: "在火焰旋涡之上，再加上成片的大火球。",
   },
   "水符「ベリーインレイク」": {
     zh: "水符「湖葬」", origin: "Bury in Lake", motif: "beam", hue: "#4aa8e0",
-    meaning: "Bury in Lake，葬在湖里。水符系列的上位，名字一下子阴沉了许多。",
+    meaning: "Bury in Lake 意为葬于湖中。「湖葬」以湖水为埋骨之地，点出帕秋莉所用的水属性魔法。",
     pattern: "多道蓝色激光交错着切割画面，空隙里填满水弹。",
   },
   "木符「グリーンストーム」": {
     zh: "木符「翠绿风暴」", origin: "Green Storm", motif: "wave", hue: "#6cc24a",
-    meaning: "Green Storm，绿色的风暴。木符系列的最上位。",
+    meaning: "Green Storm 意为翠绿色的风暴。帕秋莉的木属性魔法也能操纵风，绿色则是草木的颜色。",
     pattern: "绿色叶片弹铺满画面，像被狂风卷起的树叶。",
   },
   "土符「トリリトンシェイク」": {
     zh: "土符「三石塔的震动」", origin: "Trilithon Shake", motif: "ring", hue: "#d9a441",
-    meaning: "三石塔摇晃起来。土符系列的最上位，慵懒的石塔这回动了。",
+    meaning: "三石塔是两块立石托住一块横石的巨石建筑，英国巨石阵中便有这样的结构。Shake 指巨石的震动。",
     pattern: "转向的小弹之间又多了瞄向自机的大弹。引开大弹后，再从小弹之间穿过。",
   },
   "金符「シルバードラゴン」": {
     zh: "金符「银龙」", origin: "Silver Dragon", motif: "spiral", hue: "#dfe6ee",
-    meaning: "Silver Dragon，银色的龙。金符「金属疲劳」在高难度下的替代。",
+    meaning: "Silver Dragon 意为银龙。银既是龙鳞的颜色，也是五行中属金的贵金属。",
     pattern: "银色弹群先在帕秋莉身边聚成三层，随后加速飞出。Hard 分八路，Lunatic 分十路。",
   },
   "火＆土符「ラーヴァクロムレク」": {
@@ -187,7 +187,7 @@ const notes: Record<string, CardNote> = {
   },
   "奇術「幻惑ミスディレクション」": {
     zh: "奇术「幻惑误导」", origin: "Misdirection", motif: "knives",
-    meaning: "奇术「误导」的高难度版本，加了「幻惑」二字。",
+    meaning: "「幻惑」指使人眼花缭乱、难辨真假。Misdirection 是魔术师引开观众注意力的手法，让人盯着最抢眼的地方，忽略真正的机关。",
     pattern: "红弹尚未散去，咲夜就从画面的另一边出现。成排的刀弹从新的发射点射向自机。",
   },
   "幻在「クロックコープス」": {
@@ -212,12 +212,12 @@ const notes: Record<string, CardNote> = {
   },
   "メイド秘技「操りドール」": {
     zh: "女仆秘技「操线人偶」", motif: "fan",
-    meaning: "「操り」是用线操纵，操线人偶就是提线木偶。飞刀像被线牵着一样中途变向。",
+    meaning: "日语的「操りドール」指提线人偶。操偶人牵动细线，便能让人偶举手、转身，如同有了自己的意志。",
     pattern: "窄角度的红色刀弹追着蓝色弹列飞出。时间停止后又出现绿弹，其中一部分会在边缘反射。",
   },
   "メイド秘技「殺人ドール」": {
     zh: "女仆秘技「杀人人偶」", motif: "fan",
-    meaning: "女仆秘技「操线人偶」的高难度版本，提线木偶变成了杀人的人偶。咲夜的代表符卡，后来的作品里一再出现。",
+    meaning: "Doll 是人偶。「杀人人偶」指外表如同玩具，却会自行取人性命的人偶，是恐怖故事中常见的形象。",
     pattern: "三层蓝色刀弹向四周展开，红色刀弹密集跟上。时停中再添一批绿色刀弹，复动时三色交错。",
   },
   "奇術「エターナルミーク」": {
@@ -232,7 +232,7 @@ const notes: Record<string, CardNote> = {
   },
   "神罰「幼きデーモンロード」": {
     zh: "神罚「年幼的恶魔领主」", origin: "Demon Lord", motif: "star",
-    meaning: "年幼的恶魔领主，说的就是蕾米莉亚自己。天罚「大卫之星」的高难度版本，「天罚」升格成了「神罚」。",
+    meaning: "Demon Lord 意为统领群魔的领主。「年幼」指蕾米莉亚的少女外表。这位红魔馆的主人其实已经活了五百年。",
     pattern: "激光网更密，网眼里的弹更多、更快。",
   },
   "冥符「紅色の冥界」": {
@@ -242,7 +242,7 @@ const notes: Record<string, CardNote> = {
   },
   "獄符「千本の針の山」": {
     zh: "狱符「千根针的针山」", motif: "rain",
-    meaning: "「针山」是日本地狱传说里的一处刑场：整座山插满尖针，罪人要被赶着爬上去。冥符「红色的冥界」的高难度版本，从冥界升级到了地狱。",
+    meaning: "「针山」是日本地狱传说中的刑场，整座山插满尖针，罪人要被赶着爬上去。「千根针」形容山上的利针密密麻麻。",
     pattern: "刀弹彼此交叉，针弹碰到上沿或左右两侧会折回。Hard 有十二路针弹，Lunatic 增至三十二路。",
   },
   "呪詛「ブラド・ツェペシュの呪い」": {
@@ -252,7 +252,7 @@ const notes: Record<string, CardNote> = {
   },
   "神術「吸血鬼幻想」": {
     zh: "神术「吸血鬼幻想」", motif: "knives",
-    meaning: "吸血鬼的幻想。诅咒「弗拉德·采佩什的诅咒」的高难度版本。",
+    meaning: "「吸血鬼幻想」可读作吸血鬼所怀的幻想，也可指世人围绕吸血鬼编织的种种传说。符名中的吸血鬼正是红魔馆的主人蕾米莉亚。",
     pattern: "大玉向四周散开，沿途留下一串串红色小弹。小弹随后从各自的位置散开，连成新的弹墙。",
   },
   "紅符「スカーレットシュート」": {
@@ -262,22 +262,22 @@ const notes: Record<string, CardNote> = {
   },
   "紅符「スカーレットマイスタ」": {
     zh: "红符「绯红之主」", origin: "Scarlet Meister", motif: "burst",
-    meaning: "Meister 是德语的「大师」「名匠」。红符「绯红射击」的高难度版本。",
+    meaning: "Scarlet 是绯红色，也是蕾米莉亚的姓氏。德语 Meister 有大师、能手之意。「绯红之主」指这位以绯红为名的吸血鬼。",
     pattern: "红色弹团先朝自机连射，随后沿圆周扫过。下一轮的连射次数和扫射方向都会改变。",
   },
   "「レッドマジック」": {
     zh: "「Red Magic」", origin: "Red Magic", motif: "maze",
-    meaning: "红色的魔法，也就是「红魔」。符名没有前缀，表示这是不属于任何分类的最后一招。",
+    meaning: "Red Magic 意为红色的魔法。「红魔」也是红魔馆之主蕾米莉亚的称号。",
     pattern: "大颗红弹在边缘反射。沿途留下的小弹先停在原地，等到信号出现后再同时散开。",
   },
   "「紅色の幻想郷」": {
     zh: "「红色的幻想乡」", motif: "maze",
-    meaning: "把幻想乡染成红色。这既是红雾异变本身，也照应了作品名「红魔乡」。「Red Magic」的高难度版本，本作正篇的最后一张符卡。",
+    meaning: "「红色的幻想乡」指笼罩在红雾中的幻想乡。蕾米莉亚为了遮蔽阳光放出红雾，连白昼的天空也染成了红色。",
     pattern: "密集的大玉向外展开，沿途留下小弹。小弹一齐散开时，新一轮大玉又会从中心飞出。",
   },
   "月符「サイレントセレナ」": {
     zh: "月符「静息的月神」", origin: "Silent Selene", motif: "rain", hue: "#9ec9ff",
-    meaning: "Selene（塞勒涅）是希腊神话里的月亮女神。寂静的月神。正篇里她身体不好，没用上日、月两种属性，到 Extra 才拿出来。",
+    meaning: "Selene 是希腊神话中的月亮女神塞勒涅，Silent 有寂静无声之意。相传塞勒涅每夜驾着月车驶过天空。",
     pattern: "水蓝色的米粒弹列从帕秋莉身边向外排开，路数逐渐增加。头顶落下的深蓝弹从列间穿过。",
   },
   "日符「ロイヤルフレア」": {
@@ -312,7 +312,7 @@ const notes: Record<string, CardNote> = {
   },
   "禁忌「恋の迷路」": {
     zh: "禁忌「恋之迷宫」", motif: "maze",
-    meaning: "恋爱的迷宫。",
+    meaning: "「迷路」在日语里是迷宫的意思。「恋之迷宫」把恋爱时心中的迷惘比作一座难以找到出口的迷宫。",
     pattern: "青色米弹绕成螺旋，三层蓝色圆弹留出逆时针移动的缺口。本段演示只覆盖蓝色阶段，后续红色弹墙的缺口改为顺时针移动。",
   },
   "禁弾「スターボウブレイク」": {
@@ -327,7 +327,7 @@ const notes: Record<string, CardNote> = {
   },
   "禁弾「過去を刻む時計」": {
     zh: "禁弹「刻着过去的钟表」", motif: "cross",
-    meaning: "钟表本该刻下将来的时间，这只钟刻的却是过去。",
+    meaning: "日语里的「時を刻む」形容时钟一刻不停地记录时间。「過去を刻む時計」指一座刻录过往时光的钟。",
       pattern: "上下两组十字光束朝相反方向旋转，各自的中心横向移动。芙兰朵露同时向两侧和自机发射红弹。",
   },
   "秘弾「そして誰もいなくなるか？」": {
@@ -370,7 +370,7 @@ const extras: ExtraCard[] = [
   {
     no: "EX1", owner: "flandre", ja: "呪弾「フラジャイルウィング」", zh: "咒弹「易碎之翼」", origin: "Fragile Wing",
     stage: "Extra Phantom", group: "Extra Phantom", place: "after", motif: "fan", diffs: ['PH'],
-    meaning: "Fragile Wing，易碎的翅膀。让人想到她那对挂着结晶的翅膀。前缀从「禁弹」变成了「咒弹」。",
+    meaning: "Fragile Wing 意为易碎的翅膀。芙兰朵露的双翼上悬着一串彩色晶体，形状如同玻璃制的坠饰。",
     pattern: "七色结晶像翅膀一样向两边张开，稍作停顿后转向自机。其间穿插固定方向的结晶。",
   },
   {
@@ -382,7 +382,7 @@ const extras: ExtraCard[] = [
   {
     no: "EX3", owner: "flandre", ja: "「弾幕の心臓」", zh: "「弹幕的心脏」",
     stage: "Extra Phantom", group: "Extra Phantom", place: "after", motif: "burst", diffs: ['PH'],
-    meaning: "弹幕的心脏。和姐姐的「Red Magic」一样没有符名前缀，是 Extra Phantom 的最后一张。",
+    meaning: "「心脏」既指维系生命的器官，也比喻事物的核心。「弹幕的心脏」把弹幕比作有生命、会搏动的整体。",
     pattern: "红色弹环先从前方逼近，随后前后两侧都出现了七色结晶。留意身后上行的结晶，及时往前挪动。",
   },
 ];

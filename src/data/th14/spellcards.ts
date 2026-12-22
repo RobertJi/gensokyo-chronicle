@@ -28,7 +28,7 @@ const notes: Record<string, CardNote> = {
   // ───────── 1 面 琪露诺、若鹭姬 ─────────
   '氷符「アルティメットブリザード」': {
     zh: '冰符「终极暴风雪」', origin: 'Ultimate Blizzard', motif: 'rain', hue: '#6fc3e8',
-    meaning: 'Ultimate Blizzard，终极的暴风雪。琪露诺在道中 Boss 战用的符卡，只在 Hard 以上出现。',
+    meaning: 'Ultimate 是极致、终极的意思，Blizzard 指狂风裹挟大雪的暴风雪。琪露诺是操纵冰的妖精。',
   },
   '水符「テイルフィンスラップ」': {
     zh: '水符「尾鳍拍击」', origin: 'Tail Fin Slap', motif: 'wave',
@@ -36,44 +36,44 @@ const notes: Record<string, CardNote> = {
   },
   '鱗符「スケールウェイブ」': {
     zh: '鳞符「鳞波」', origin: 'Scale Wave', motif: 'wave',
-    meaning: 'Scale 是鱼鳞。鳞片一样的弹排成波浪。',
+    meaning: 'Scale 指鱼鳞，Wave 指水波。水面的细波在光下如同层层鱼鳞，与人鱼若鹭姬身上的鳞片相映。',
   },
   '鱗符「逆鱗の荒波」': {
     zh: '鳞符「逆鳞的怒涛」', motif: 'wave',
-    meaning: '「逆鳞」出自《韩非子》：龙的喉下有一片倒着长的鳞，谁碰了它，龙就要杀人。后来指惹不得的痛处。Hard 难度的版本。',
+    meaning: '「逆鳞」出自《韩非子》：龙的喉下有一片倒着长的鳞，谁碰了它，龙就要杀人。后来指惹不得的痛处。',
   },
   '鱗符「逆鱗の大荒波」': {
     zh: '鳞符「逆鳞的大怒涛」', motif: 'wave',
-    meaning: '浪更大了。Lunatic 难度的版本。',
+    meaning: '「逆鳞」出自《韩非子·说难》。传说龙喉下有一片倒生的鳞，触碰它便会激怒龙。「大怒涛」指狂怒般翻涌的巨浪。',
   },
 
   // ───────── 2 面 赤蛮奇 ─────────
   '飛符「フライングヘッド」': {
     zh: '飞符「飞头」', origin: 'Flying Head', motif: 'ring',
-    meaning: 'Flying Head，飞出去的头。道中 Boss 战的符卡。',
+    meaning: 'Flying Head，飞出去的头。',
     pattern: '她的头离开身体，飞到一边朝四周放弹。把头打掉，她会再补一个。',
   },
   '首符「クローズアイショット」': {
     zh: '首符「闭眼射击」', origin: 'Close-Eye Shot', motif: 'beam',
-    meaning: 'Close-Eye Shot，闭着眼睛打。头不在脖子上，看不看都一样。',
+    meaning: 'Close-Eye Shot 可理解为闭眼射击。「首」在日语中也指头颅，赤蛮奇是能让头颅离开身体、独自飞行的辘轳首。',
     pattern: '头朝自机飞过来，飞过的路上留下一串弹，身体在原地放激光。',
   },
   '首符「ろくろ首飛来」': {
     zh: '首符「辘轳首飞来」', motif: 'beam',
-    meaning: '辘轳首的头飞过来了。上一张在 Hard 以上的版本。',
+    meaning: '辘轳首的头飞过来了。',
   },
   '飛頭「マルチプリケイティブヘッド」': {
     zh: '飞头「倍增之头」', origin: 'Multiplicative Head', motif: 'cage',
-    meaning: 'Multiplicative 是成倍增加。',
+    meaning: 'Multiplicative 有成倍增加的意思。「倍增之头」指飞头蛮赤蛮奇能让自己的头颅分化出许多个。',
     pattern: '头分裂成好几个，每个头各放两道平行的激光。',
   },
   '飛頭「セブンズヘッド」': {
     zh: '飞头「七个头」', origin: "Seven's Head", motif: 'cage',
-    meaning: '头变成七个。Hard 难度的版本。',
+    meaning: 'Seven 是七，Head 是头颅。「七个头」指辘轳首赤蛮奇以妖术化出的七颗头颅。',
   },
   '飛頭「ナインズヘッド」': {
     zh: '飞头「九个头」', origin: "Nine's Head", motif: 'cage',
-    meaning: '头变成九个。Lunatic 难度的版本。',
+    meaning: 'Nine 是九，Head 是头颅。赤蛮奇的头能离开身体自由飞行，「九个头」指她施展这门妖术时化出的头颅数目。',
   },
   '飛頭「デュラハンナイト」': {
     zh: '飞头「无头骑士之夜」', origin: 'Dullahan Night', motif: 'knives',
@@ -83,7 +83,7 @@ const notes: Record<string, CardNote> = {
   // ───────── 3 面 影狼 ─────────
   '牙符「月下の犬歯」': {
     zh: '牙符「月下的犬齿」', motif: 'knives',
-    meaning: '月光下露出来的尖牙。道中 Boss 战的符卡，只在 Hard 以上出现。',
+    meaning: '「犬齿」是撕咬猎物用的尖牙。今泉影狼是狼人，满月之夜会变成狼，露出尖锐的犬齿。',
   },
   '変身「トライアングルファング」': {
     zh: '变身「三角齿」', origin: 'Triangle Fang', motif: 'star',
@@ -91,7 +91,7 @@ const notes: Record<string, CardNote> = {
   },
   '変身「スターファング」': {
     zh: '变身「星形齿」', origin: 'Star Fang', motif: 'star',
-    meaning: '从三角变成了星形。上一张在 Hard 以上的版本。',
+    meaning: 'Star 是星，Fang 是兽类的尖牙。狼人的利齿在夜色里闪着星光，便有了「星形齿」的意象。',
   },
   '咆哮「ストレンジロア」': {
     zh: '咆哮「奇异的吼声」', origin: 'Strange Roar', motif: 'spiral',
@@ -99,7 +99,7 @@ const notes: Record<string, CardNote> = {
   },
   '咆哮「満月の遠吠え」': {
     zh: '咆哮「满月下的远吠」', motif: 'spiral',
-    meaning: '「远吠」是狼朝着远处拖长了声音的嚎叫。上一张在 Hard 以上的版本。',
+    meaning: '「远吠」是狼朝着远处拖长了声音的嚎叫。',
   },
   '狼符「スターリングパウンス」': {
     zh: '狼符「星环猛扑」', origin: 'Star Ring Pounce', motif: 'burst',
@@ -107,7 +107,7 @@ const notes: Record<string, CardNote> = {
   },
   '天狼「ハイスピードパウンス」': {
     zh: '天狼「高速猛扑」', origin: 'High Speed Pounce', motif: 'burst',
-    meaning: '天狼是天狼星，夜空里最亮的恒星。上一张在 Hard 以上的版本。',
+    meaning: '天狼是天狼星，夜空里最亮的恒星。',
   },
 
   // ───────── 4 面 弁弁（使用妖器） ─────────
@@ -121,26 +121,26 @@ const notes: Record<string, CardNote> = {
   },
   '怨霊「平家の大怨霊」': {
     zh: '怨灵「平家的大怨灵」', motif: 'cage', hue: '#9a6fb5',
-    meaning: '平家一门在坛之浦海战中覆灭，男女老幼投海而死。后世相信他们的怨灵留在那片海上。上一张在 Hard 以上的版本。',
+    meaning: '平家一门在坛之浦海战中覆灭，男女老幼投海而死。后世相信他们的怨灵留在那片海上。',
   },
   '楽符「邪悪な五線譜」': {
     zh: '乐符「邪恶的五线谱」', motif: 'beam', hue: '#9a6fb5',
-    meaning: '五线谱就是写音符的那五条线。',
+    meaning: '五线谱用五条平行线和线间的空隙记录音高。「邪恶」二字给这份乐谱添了妖异的意味，奏乐的九十九弁弁正是由琵琶化成的付丧神。',
     pattern: '弯曲的激光，加上音符和休止符形状的弹。',
   },
   '楽符「凶悪な五線譜」': {
     zh: '乐符「凶恶的五线谱」', motif: 'beam', hue: '#9a6fb5',
-    meaning: '从邪恶升级到了凶恶。Hard 难度的版本。',
+    meaning: '五线谱以五条平行线和线间的空隙记录音高。演奏琵琶的付丧神九十九弁弁使乐谱也有了伤人的力量，因而称它为「凶恶的五线谱」。',
   },
   '楽符「ダブルスコア」': {
     zh: '乐符「双重乐谱」', origin: 'Double Score', motif: 'beam', hue: '#9a6fb5',
-    meaning: 'Score 是乐谱，也是比分。Double Score 在日语里指比分翻倍的大胜。Lunatic 难度的版本。',
+    meaning: 'Score 是乐谱，也是比分。Double Score 在日语里指比分翻倍的大胜。',
   },
 
   // ───────── 4 面 八桥（不用妖器） ─────────
   '琴符「諸行無常の琴の音」': {
     zh: '琴符「诸行无常的琴声」', motif: 'ring', hue: '#c9814a',
-    meaning: '「诸行无常」是佛教的话：世上的一切都在变，没有什么留得住。它也在《平家物语》的第一句里，和姐姐那张「祇园精舍的钟声」是一对。',
+    meaning: '「诸行无常」是佛教用语，指一切因缘所生的事物都在变化。《平家物语》开篇以钟声喻世事无常。九十九八桥是筝的付丧神，她的「琴声」也含有这层感慨。',
   },
   '響符「平安の残響」': {
     zh: '响符「平安的残响」', motif: 'wave', hue: '#c9814a',
@@ -148,21 +148,21 @@ const notes: Record<string, CardNote> = {
   },
   '響符「エコーチェンバー」': {
     zh: '响符「回音室」', origin: 'Echo Chamber', motif: 'wave', hue: '#c9814a',
-    meaning: 'Echo Chamber 是录音用的回音室，声音在里面来回反射。上一张在 Hard 以上的版本。',
+    meaning: 'Echo Chamber 是录音用的回音室，声音在里面来回反射。',
   },
   '箏曲「下克上送箏曲」': {
     zh: '筝曲「下克上送筝曲」', motif: 'knives', hue: '#c9814a',
-    meaning: '「下克上」是日本战国时代的词：下位的人推翻上位的人。「送筝曲」和「葬送曲」同音，是给旧秩序送葬的曲子。',
+    meaning: '「下克上」指地位低的人推翻居于上位的人。「送筝曲」与日语的「葬送曲」同音，既点出九十九八桥所奏的筝，也有为旧秩序送葬的意思。',
   },
   '筝曲「下克上レクイエム」': {
     zh: '筝曲「下克上安魂曲」', origin: 'Requiem', motif: 'knives', hue: '#c9814a',
-    meaning: 'Requiem 是安魂曲，天主教为死者做弥撒时唱的。上一张在 Hard 以上的版本。',
+    meaning: '「下克上」指地位低的人推翻居于上位的人。Requiem 原指为亡者所作的安魂弥撒曲，这里可理解为给旧秩序送葬的乐曲。',
   },
 
   // ───────── 5 面 正邪 ─────────
   '欺符「逆針撃」': {
     zh: '欺符「逆针击」', motif: 'rain',
-    meaning: '倒着打回来的针。针是小人族的武器，她拿来反着用。道中 Boss 战的符卡。',
+    meaning: '倒着打回来的针。针是小人族的武器，她拿来反着用。',
     pattern: '弹从画面下方往上打。',
   },
   '逆符「鏡の国の弾幕」': {
@@ -172,16 +172,16 @@ const notes: Record<string, CardNote> = {
   },
   '逆符「イビルインザミラー」': {
     zh: '逆符「镜中邪恶」', origin: 'Evil in the Mirror', motif: 'cross',
-    meaning: 'Evil in the Mirror，镜子里的恶。Evil 倒过来拼是 Live。上一张在 Hard 以上的版本。',
+    meaning: 'Evil in the Mirror，镜子里的恶。Evil 倒过来拼是 Live。',
   },
   '逆符「天地有用」': {
     zh: '逆符「天地有用」', motif: 'cross',
-    meaning: '日本的货箱上常印着「天地无用」四个字，意思是不可倒置。她把「无」改成了「有」：请倒过来。',
+    meaning: '「天地有用」戏仿日本货箱上的「天地無用」标记。原标记提醒搬运者切勿把箱子倒置，天邪鬼鬼人正邪的本领恰是将事物颠倒。',
     pattern: '画面上下颠倒。',
   },
   '逆符「天下転覆」': {
     zh: '逆符「天下颠覆」', motif: 'cross',
-    meaning: '把天下翻过来，这正是她想干的事。上一张在 Hard 以上的版本。',
+    meaning: '把天下翻过来，这正是她想干的事。',
   },
   '逆弓「天壌夢弓」': {
     zh: '逆弓「天壤梦弓」', motif: 'knives',
@@ -190,7 +190,7 @@ const notes: Record<string, CardNote> = {
   },
   '逆弓「天壌夢弓の詔勅」': {
     zh: '逆弓「天壤梦弓的诏敕」', motif: 'knives',
-    meaning: '「诏敕」是天皇的命令。「天壤无穷的神敕」被她改成了自己的诏书。上一张在 Hard 以上的版本。',
+    meaning: '「诏敕」指天皇发布的命令。「天壤梦弓」与日语的「天壤无穷」同音。日本神话中，天照大神以天地长存比喻皇统绵延，这道神谕便称为「天壤无穷之神敕」。',
   },
   '逆転「リバースヒエラルキー」': {
     zh: '逆转「颠倒阶级」', origin: 'Reverse Hierarchy', motif: 'spiral',
@@ -199,17 +199,17 @@ const notes: Record<string, CardNote> = {
   },
   '逆転「チェンジエアブレイブ」': {
     zh: '逆转「Change Air Brave」', origin: 'Change Air Brave', motif: 'spiral',
-    meaning: '字面可以读成「改变气氛的勇者」。上一张在 Hard 以上的版本，也是正邪的最后一张符卡。',
+    meaning: 'Change Air Brave 的读音近似街机游戏《Change Air Blade》。该作中双方能互换攻守位置，与天邪鬼鬼人正邪颠倒事物的能力相合。',
   },
 
   // ───────── 6 面 针妙丸 ─────────
   '小弾「小人の道」': {
     zh: '小弹「小人之道」', motif: 'ring',
-    meaning: '小人走的路。符名前面的「小弹」是游戏里最小的那种弹。',
+    meaning: '「小人」指身材只有寸许的小人族，少名针妙丸就是其中一员。「小人之道」也可以理解为弱小者为自己争得生路的道路。',
   },
   '小弾「小人の茨道」': {
     zh: '小弹「小人的荆棘路」', motif: 'ring',
-    meaning: '「茨道」是长满荆棘的路，比喻艰难的处境。上一张在 Hard 以上的版本。',
+    meaning: '「茨道」是长满荆棘的路，比喻艰难的处境。',
   },
   '小槌「大きくなあれ」': {
     zh: '小槌「变大吧」', motif: 'burst',
@@ -218,7 +218,7 @@ const notes: Record<string, CardNote> = {
   },
   '小槌「もっと大きくなあれ」': {
     zh: '小槌「再变大些吧」', motif: 'burst',
-    meaning: '再大一点。上一张在 Hard 以上的版本。',
+    meaning: '「もっと大きくなあれ」是祈使的说法，意为「再长大一些吧」。日本童话《一寸法师》中，公主挥动万宝槌许愿，让身高只有一寸的少年长大成人。',
   },
   '妖剣「輝針剣」': {
     zh: '妖剑「辉针剑」', motif: 'knives',
@@ -226,16 +226,16 @@ const notes: Record<string, CardNote> = {
   },
   '小槌「お前が大きくなあれ」': {
     zh: '小槌「你给我变大吧」', motif: 'burst',
-    meaning: '这回槌子对着的是玩家：你变大吧。',
+    meaning: '日语的「お前」指面前的「你」。「你给我变大吧」是挥动万宝槌时念出的愿望，变大的对象正是被点名的人。',
     pattern: '自机被变大，中弹的判定也跟着大了好多。这一张打不掉，只能撑到时间结束。',
   },
   '「進撃の小人」': {
     zh: '「进击的小人」', motif: 'cage',
-    meaning: '小人进攻。本作发售的 2013 年，漫画《进击的巨人》的动画正在热播，这个名字看得出是把「巨人」换成了「小人」。',
+    meaning: '「进击」指向前发起进攻。「小人」指针妙丸所属的小人族。这个题名也让人联想到漫画《进击的巨人》。',
   },
   '「ウォールオブイッスン」': {
     zh: '「一寸之墙」', origin: 'Wall of Issun', motif: 'cage',
-    meaning: 'Wall of Issun，一寸高的墙。《进击的巨人》里人类躲在三道高墙后面，每道墙都叫 Wall 某某。上一张在 Hard 以上的版本。',
+    meaning: 'Issun 是日语的「一寸」，也是童话里一寸法师的身高。Wall of Issun 意为一寸高的墙，恰与这位小人的身高相当。',
   },
   '「ホップオマイサムセブン」': {
     zh: '「七个小拇指」', origin: "Hop-o'-My-Thumb Seven", motif: 'star',
@@ -244,21 +244,21 @@ const notes: Record<string, CardNote> = {
   },
   '「七人の一寸法師」': {
     zh: '「七个一寸法师」', motif: 'star',
-    meaning: '把《小拇指》里的七兄弟换成了日本的一寸法师。上一张在 Hard 以上的版本，也是针妙丸的最后一张符卡。',
+    meaning: '《一寸法师》里的主人公身高只有一寸，以碗为船，用缝衣针作刀。「七个一寸法师」想象了七位这样的小人武士结伴而来。',
   },
 
   // ───────── Extra 九十九姐妹、雷鼓 ─────────
   '弦楽「嵐のアンサンブル」': {
     zh: '弦乐「风暴的合奏」', origin: 'Ensemble', motif: 'wave',
-    meaning: 'Ensemble 是合奏。琵琶和筝都是弦乐器。Extra 道中 Boss 战里姐妹俩一起上，这两张是合用的。',
+    meaning: 'Ensemble 是合奏。九十九弁弁的琵琶和九十九八桥的筝都属弦乐器，「风暴」形容两件乐器齐奏时的声势。',
   },
   '弦楽「浄瑠璃世界」': {
     zh: '弦乐「净琉璃世界」', motif: 'wave',
-    meaning: '净琉璃世界是佛教里药师如来的净土，在东方。日本的说唱艺术「净琉璃」因一位叫净琉璃姬的女主角得名，最早就是用琵琶伴奏的。和上一张一样，是姐妹俩合用的符卡。',
+    meaning: '净琉璃世界是佛教中药师如来的东方净土。「净琉璃」也是日本的一种说唱艺术，早期曾以琵琶伴奏，恰合九十九弁弁的乐器。',
   },
   '一鼓「暴れ宮太鼓」': {
     zh: '一鼓「狂暴的宫太鼓」', motif: 'burst',
-    meaning: '宫太鼓是神社祭典上用的大鼓，鼓身是一整段木头挖空做的。从这张开始，雷鼓的符卡按一鼓、二鼓往下数。',
+    meaning: '宫太鼓是日本神社祭典中常见的大鼓，鼓身以整段木料挖空制成。「狂暴」形容鼓点密集、声势猛烈。',
   },
   '二鼓「怨霊アヤノツヅミ」': {
     zh: '二鼓「怨灵绫鼓」', motif: 'ring',
@@ -270,7 +270,7 @@ const notes: Record<string, CardNote> = {
   },
   '死鼓「ランドパーカス」': {
     zh: '死鼓「大地打击乐」', origin: 'Land Percuss', motif: 'burst',
-    meaning: '轮到第四张，她没写「四鼓」，写的是同音的「死鼓」。Percuss 是敲击，拿大地当鼓敲。',
+    meaning: '日语「死鼓」与「四鼓」同读作 shiko。Land 指大地，Percuss 是敲击，「大地打击乐」把整片大地当成了鼓面。',
   },
   '五鼓「デンデン太鼓」': {
     zh: '五鼓「拨浪鼓」', motif: 'ring',
@@ -282,7 +282,7 @@ const notes: Record<string, CardNote> = {
   },
   '七鼓「高速和太鼓ロケット」': {
     zh: '七鼓「高速和太鼓火箭」', origin: 'Rocket', motif: 'knives',
-    meaning: '和太鼓像火箭一样飞出去。',
+    meaning: '和太鼓是日本传统鼓的统称。Rocket 意为火箭，以火箭升空的速度形容和太鼓的迅疾。',
   },
   '八鼓「雷神の怒り」': {
     zh: '八鼓「雷神之怒」', motif: 'beam', hue: '#e3c84a',
@@ -294,7 +294,7 @@ const notes: Record<string, CardNote> = {
   },
   '「プリスティンビート」': {
     zh: '「原初的节拍」', origin: 'Pristine Beat', motif: 'ring',
-    meaning: 'Pristine 是原初的、没被沾染过的。这也是她主题曲的副标题。雷鼓的最后一张符卡。',
+    meaning: 'Pristine 指原初、未经沾染的状态，Beat 是节拍。Pristine Beat 也是堀川雷鼓主题曲《始原的节拍》的英文副标题。',
   },
 };
 
