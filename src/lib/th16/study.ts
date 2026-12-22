@@ -2,7 +2,7 @@ import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {mark,ribbons,blades,reflected} from './art.ts';
+import {curtain,mark,ribbons,blades,reflected} from './art.ts';
 import {seasonFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -92,7 +92,8 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
       const fans=new Map<number,{path:Path2D,alpha:number,curved:boolean}>();
       let last=0;
       m.visit(t,(id,x,y,u,v,a,k)=>{
-        if(id===143)reflected(ctx,2*x,2*y,2*u,2*v,a);
+        if(id===144)curtain(ctx,2*x,2*y,2*u,2*v,a);
+        else if(id===143)reflected(ctx,2*x,2*y,2*u,2*v,a);
         else if(id===141||id===142){
           const curved=id===142,group=Math.floor(k/(curved?100000:100));
           const key=curved?-group:group;

@@ -30,6 +30,8 @@ from winter import snow,chill
 from april import bloomXY,blossom
 from breeze import cherryXY,winders
 from crystals import crystalXY,crystals
+from maple import mapleXY,mapleRows
+from aurora import snowfield,iceRings
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -62,6 +64,8 @@ def detect(n,im,i):
  if n<=90:return bloomXY(n,im)
  if n<=94:return cherryXY(n,im)
  if n<=98:return crystalXY(n,im)
+ if n<=102:return mapleXY(n,im)
+ if n<=106:return snowfield(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -87,6 +91,8 @@ def fit(n,images,t,folder=None):
  if n<=90:return blossom(n,images,t)
  if n<=94:return winders(n,images,t)
  if n<=98:return crystals(n,images,t)
+ if n<=102:return mapleRows(n,images,t)
+ if n<=106:return iceRings(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':
