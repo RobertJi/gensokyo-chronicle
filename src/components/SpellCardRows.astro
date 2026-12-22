@@ -2,6 +2,7 @@
 import type { Character, SpellCard } from '../data/types';
 import { spellRows } from '../lib/spellRows';
 import { url } from '../lib/url';
+import { workCrests } from '../lib/workCrests';
 import SpellCardItem from './SpellCardItem.astro';
 
 interface Props {
@@ -13,6 +14,8 @@ interface Props {
 
 const { cards, owners, gameId, hideOwner } = Astro.props;
 const rows = spellRows(gameId, cards);
+const stageName = (stage: string) =>
+  stage.replace(/^([1-6]) 面/, (_, n) => '第' + '〇一二三四五六'[Number(n)] + '面');
 ---
 
 {rows.map(row => {
@@ -24,8 +27,11 @@ const rows = spellRows(gameId, cards);
   return (
     <div class="spell-set" data-comparing style={{ '--variants': row.length }}>
       <div class="set-heading">
-        {!hideOwner && <a href={url('/' + gameId + '/characters/' + owner.id + '/')}>{owner.name}</a>}
-        <span>{first.stage}</span>
+        <div class="set-title">
+          <span>{stageName(first.stage)}</span>
+          <svg aria-hidden="true" viewBox="-24 -24 48 48" width="20" height="20" fill="currentColor" set:html={workCrests[gameId]} />
+          {!hideOwner && <a href={url('/' + gameId + '/characters/' + owner.id + '/')}>{owner.name}</a>}
+        </div>
         <div class="set-nav" hidden>
           <button type="button" aria-label="上一张符卡">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -95,24 +101,45 @@ const rows = spellRows(gameId, cards);
     container: variants / inline-size;
     grid-column: 1 / -1;
     min-width: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 24px 0 28px;
+    padding: 20px 0 22px;
   }
   .set-heading {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
     color: var(--soft);
-    font: 13px/1.6 var(--ui);
+    font: 14px/1.6 var(--body);
   }
-  .set-heading a { color: var(--red); }
+  .set-title {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    letter-spacing: .09em;
+  }
+  .set-title::before, .set-title::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+  }
+  .set-title span { flex: none; }
+  .set-title svg { color: var(--red); flex: none; }
+  .set-title svg:last-child { order: -1; }
+  .set-title::before { order: -2; }
+  .set-title a {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .set-title a:hover { color: var(--red); }
   .set-nav {
     display: flex;
     flex-shrink: 0;
     align-items: center;
     margin: -8px 0 -8px auto;
     color: var(--red);
+    font: 12px/1.5 var(--ui);
   }
   .set-nav span {
     color: var(--soft);
@@ -129,7 +156,7 @@ const rows = spellRows(gameId, cards);
     cursor: default;
   }
   .set-track {
-    --gutter: clamp(22px, 2.5vw, 36px);
+    --gutter: clamp(22px, 4.8cqi, 46px);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -142,11 +169,7 @@ const rows = spellRows(gameId, cards);
     scrollbar-color: var(--line) transparent;
   }
   :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .spell-set[data-comparing] {
-    padding: 0 0 22px;
-  }
-  @media (max-width: 710px) {
-    .spell-set[data-comparing] { padding: 20px 0; }
-    .set-heading { font-size: 12px; }
+    padding: 0 0 8px;
   }
   /* Keep whole columns in view, including in the narrower archive sidebar layout. */
   @container variants (width < 700px) {
@@ -154,11 +177,21 @@ const rows = spellRows(gameId, cards);
   }
   @container variants (width < 590px) {
     .set-track { grid-auto-columns: minmax(calc((100% - var(--gutter)) / 2), 1fr); }
+    .set-heading { font-size: 13px; }
+    .set-title { gap: 7px; letter-spacing: .03em; }
+    .set-title svg { width: 16px; }
+    .set-heading:has(.set-nav:not([hidden])) .set-title::before { display: none; }
   }
   @container variants (width < 460px) {
     .set-track {
       --variants: 1;
       grid-auto-columns: 100%;
     }
+  }
+  @container variants (width < 340px) {
+    .set-heading { font-size: 12px; }
+    .set-title { gap: 5px; letter-spacing: 0; justify-content: start; }
+    .set-title::after { display: none; }
+    .set-nav button { width: 32px; }
   }
 </style>

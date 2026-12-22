@@ -20,13 +20,23 @@ def check(page):
     row(page, 35, 38)
     row(page, 42, 47)
     expect(page.locator('.spell-set #card-55')).to_have_count(0)
+    page.set_viewport_size({'width': 850, 'height': 900})
+    page.evaluate('document.fonts.ready')
+    assert page.locator('#card-20 .variant-rank b').evaluate(
+        'b => b.clientHeight <= Math.ceil(parseFloat(getComputedStyle(b).lineHeight))')
 
+    page.set_viewport_size({'width': 1024, 'height': 900})
     page.goto(site + '/th07/spellcards/#card-69', wait_until='domcontentloaded')
+    two = row(page, 77, 79)
+    expect(two.locator('.set-title span')).to_have_text('第五面')
+    expect(two.locator('.cbody .small:visible')).to_have_count(0)
+    expect(two.locator('.cbody:visible')).to_have_count(2)
     three = row(page, 69, 71, 72)
     expect(three.locator('.variant-rank b')).to_have_text(['Easy · Normal', 'Hard', 'Lunatic'])
     four = row(page, 101, 102, 103, 104)
     expect(four.locator('.variant-rank b')).to_have_text(['Easy', 'Normal', 'Hard', 'Lunatic'])
-    for group in [three, four]:
+    page.evaluate('document.fonts.ready')
+    for group in [two, three, four]:
         expect(group.locator('.set-nav')).to_be_hidden()
         for selector in ['.stamp', 'h3', '.cbody']:
             boxes = [item.bounding_box() for item in group.locator(selector).all()]
