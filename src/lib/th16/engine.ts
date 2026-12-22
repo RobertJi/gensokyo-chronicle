@@ -1,3 +1,6 @@
+import {april} from './april.ts';
+import {winter} from './winter.ts';
+import {autumn} from './autumn.ts';
 import {summer} from './summer.ts';
 import {halo} from './halo.ts';
 import {concert} from './concert.ts';
@@ -42,5 +45,8 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=70)return concert(no,data);
   if(no<=74)return halo(no,data);
   if(no<=78)return summer(no,data);
+  if(no<=82)return autumn(no,data);
+  if(no<=86)return winter(no,data);
+  if(no<=90)return april(no,data);
   throw Error('未知编号 '+no);
 }

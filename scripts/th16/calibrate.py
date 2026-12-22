@@ -25,6 +25,9 @@ from behind import both,back
 from concert import duet,concert
 from halo import shine,halos
 from summer import coal,furnace
+from autumn import frost,harvest
+from winter import snow,chill
+from april import bloomXY,blossom
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -52,6 +55,9 @@ def detect(n,im,i):
  if n<=70:return duet(n,im)
  if n<=74:return shine(n,im)
  if n<=78:return coal(n,im)
+ if n<=82:return frost(n,im)
+ if n<=86:return snow(n,im)
+ if n<=90:return bloomXY(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -72,6 +78,9 @@ def fit(n,images,t,folder=None):
  if n<=70:return concert(n,images,t)
  if n<=74:return halos(n,images,t)
  if n<=78:return furnace(n,images,t)
+ if n<=82:return harvest(n,images,t)
+ if n<=86:return chill(n,images,t)
+ if n<=90:return blossom(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

@@ -83,6 +83,11 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
           ctx.moveTo(2*x,2*y);ctx.lineTo(2*x-5*u*a,2*y-5*v*a);
         });ctx.stroke();
       }
+      if(no>=83&&no<=86){
+        ctx.save();ctx.fillStyle='#04030a';
+        ctx.beginPath();ctx.arc(192.5,128.5,56,0,tau);ctx.fill();
+        ctx.strokeStyle='#852d4a96';ctx.lineWidth=1.7;ctx.stroke();ctx.restore();
+      }
       const beams=no>=27&&no<=30?new Path2D():undefined;
       const fans=new Map<number,{path:Path2D,alpha:number,curved:boolean}>();
       let last=0;

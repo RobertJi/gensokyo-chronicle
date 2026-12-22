@@ -11,7 +11,29 @@ function stamp(id:number){
   const oval=(r:number,h:number,c:string)=>{
     g.fillStyle=c;g.beginPath();g.ellipse(0,0,r,h,0,0,2*Math.PI);g.fill();
   };
-  if(id===31){
+  if(id===35){
+    oval(7.1,4.2,'#bf51bd70');oval(6.3,3.65,'#fa8ee6');
+    oval(5.45,3.05,'#ffeafd');oval(4.85,2.65,'#fff');
+  }else if(id===36){
+    oval(7.6,7.6,'#dd36d93d');oval(6.5,6.5,'#db49cb');
+    oval(5.75,5.75,'#ffbcfa');oval(4.9,4.9,'#fff4ff');oval(4.35,4.35,'#fff');
+  }else if(id===33){
+    oval(14.7,14.7,'#24213992');
+    oval(13.9,13.9,'#161323');oval(13.36,13.36,'#03020a');
+  }else if(id===34){
+    oval(15,15,'#747cff21');oval(13.2,13.2,'#7971fa4f');
+    oval(11.8,11.8,'#8077fa80');oval(10.55,10.55,'#7874f4');
+    oval(9.85,9.85,'#c9cbff');oval(9.12,9.12,'#eeeaff');
+    oval(8.5,8.5,'#fff');
+  }else if(id===32){
+    const heat=g.createRadialGradient(0,0,0,0,0,14);
+    heat.addColorStop(0,'#fff');heat.addColorStop(.38,'#fff');
+    heat.addColorStop(.5,'#ffe68e');heat.addColorStop(.57,'#ed9a28');
+    heat.addColorStop(.74,'#d5701858');heat.addColorStop(1,'#e2a53100');
+    g.fillStyle=heat;g.fillRect(-14,-14,28,28);
+    g.fillStyle='#eeae42a5';g.fill(new Path2D('M-3 6L-12 4L-8 1L-15 0L-11 -4L-4 -6Z'));
+    oval(5.63,5.63,'#fff');
+  }else if(id===31){
     const heat=g.createRadialGradient(0,0,0,0,0,15);
     heat.addColorStop(0,'#fff');heat.addColorStop(.37,'#fffde5');heat.addColorStop(.44,'#ffcf9a');
     heat.addColorStop(.51,'#ff6854');heat.addColorStop(.61,'#fe2f24de');heat.addColorStop(.8,'#fa202966');
@@ -153,6 +175,7 @@ function stamp(id:number){
 export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number,k:number){
   ctx.save();ctx.translate(x,y);
   ctx.globalAlpha*=alpha;
+  if(id===33)ctx.scale(1.42,1.42);
   if(id===19)ctx.scale(4,4);
   if(id===25||id===28)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
   else if(id!==22&&id!==2&&id!==8&&id!==17&&!(id>=19&&id<=21))ctx.rotate(Math.atan2(v,u));
@@ -163,11 +186,11 @@ export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
     flash.addColorStop(0,'#fff5e2');flash.addColorStop(.43,'#ff472d');flash.addColorStop(1,'#ae072900');
     ctx.fillStyle=flash;ctx.fillRect(-24,-24,48,48);ctx.restore();
   }
-  if(id===13){
+  if(id===13||id===32||id===33||id===35){
     const color=Math.max(0,Math.min(1,Math.hypot(u,v)-1));
     if(color<1)ctx.drawImage(stamp(id),-16,-16,32,32);
     ctx.globalAlpha*=color;
-    if(color>0)ctx.drawImage(stamp(14),-16,-16,32,32);
+    if(color>0)ctx.drawImage(stamp(id===35?36:id===33?34:id===32?31:14),-16,-16,32,32);
   }else ctx.drawImage(stamp(id),-16,-16,32,32);
   ctx.restore();
 }
