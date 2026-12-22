@@ -32,6 +32,8 @@ from breeze import cherryXY,winders
 from crystals import crystalXY,crystals
 from maple import mapleXY,mapleRows
 from aurora import snowfield,iceRings
+from cheers import rounds,cheers
+from typhoon import paired,typhoon
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -66,6 +68,8 @@ def detect(n,im,i):
  if n<=98:return crystalXY(n,im)
  if n<=102:return mapleXY(n,im)
  if n<=106:return snowfield(n,im)
+ if n<=108:return rounds(n,im)
+ if n<=109:return paired(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -93,6 +97,8 @@ def fit(n,images,t,folder=None):
  if n<=98:return crystals(n,images,t)
  if n<=102:return mapleRows(n,images,t)
  if n<=106:return iceRings(n,images,t)
+ if n<=108:return cheers(n,images,t)
+ if n<=109:return typhoon(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

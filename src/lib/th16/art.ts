@@ -11,7 +11,20 @@ function stamp(id:number){
   const oval=(r:number,h:number,c:string)=>{
     g.fillStyle=c;g.beginPath();g.ellipse(0,0,r,h,0,0,2*Math.PI);g.fill();
   };
-  if(id===45||id===46||id===47){
+  if(id===49){
+    g.scale(.68,.68);
+    oval(14.5,14.5,'#ff636536');oval(10.5,10.5,'#47152a');
+    for(let i=0;i<5;i++){
+      g.rotate(2*Math.PI/5);
+      g.save();g.translate(10,0);
+      oval(5,3.9,'#b94c5f');oval(4.5,3.4,'#f69e9c');oval(3.9,2.82,'#fff3da');oval(2.9,2,'#fff');
+      g.restore();
+    }
+    oval(6.8,6.8,'#211220');
+    g.fillStyle='#fbaba1';g.fill(new Path2D('M0 -6A6 6 0 0 1 0 6A3 3 0 0 1 0 0A3 3 0 0 0 0 -6'));
+    g.translate(0,-3);oval(1.25,1.25,'#fff0cf');
+    g.translate(0,6);oval(1.25,1.25,'#290b18');
+  }else if(id===45||id===46||id===47){
     const blue=id===47;
     if(id===45)g.scale(.92,.92);
     oval(7,5.6,blue?'#5757f054':'#5ee3f44d');
@@ -220,11 +233,13 @@ function stamp(id:number){
 export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number,k:number){
   ctx.save();ctx.translate(x,y);
   ctx.globalAlpha*=alpha;
+  if(id===49)ctx.scale(1.8,1.8);
   if(id===48)ctx.scale(1.57,1.57);
   if(id===37)ctx.scale(1.65,1.65);
   if(id===33)ctx.scale(1.42,1.42);
   if(id===19)ctx.scale(4,4);
-  if(id===25||id===28)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
+  if(id===49)ctx.rotate(5.7*t+k*2.1);
+  else if(id===25||id===28)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
   else if(id!==22&&id!==2&&id!==8&&id!==17&&!(id>=19&&id<=21))ctx.rotate(Math.atan2(v,u));
   if(id===7&&alpha<1){
     const q=1-alpha;

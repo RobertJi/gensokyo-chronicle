@@ -1,3 +1,5 @@
+import {typhoon} from './typhoon.ts';
+import {cheers} from './cheers.ts';
 import {aurora} from './aurora.ts';
 import {maple} from './maple.ts';
 import {crystals} from './crystals.ts';
@@ -56,5 +58,7 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=98)return crystals(no,data);
   if(no<=102)return maple(no,data);
   if(no<=106)return aurora(no,data);
+  if(no<=108)return cheers(no,data);
+  if(no<=109)return typhoon(no,data);
   throw Error('未知编号 '+no);
 }

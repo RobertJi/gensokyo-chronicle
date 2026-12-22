@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 106 档、28052 帧。各档等权的同帧覆盖为 78.2%，错时对照为 16.3%。
+目前共 109 档、28972 帧。各档等权的同帧覆盖为 78.1%，错时对照为 16.1%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -165,3 +165,13 @@
 | 104 | Normal | [89.367 s](https://www.bilibili.com/video/BV1ia4y1t7WW/?p=1&t=89) | 216 | 85.0% | 6.2% |
 | 105 | Hard | [156.533 s](https://www.bilibili.com/video/BV1ia4y1t7WW/?p=1&t=156) | 216 | 92.3% | 6.5% |
 | 106 | Lunatic | [226.200 s](https://www.bilibili.com/video/BV1ia4y1t7WW/?p=1&t=226) | 216 | 94.4% | 6.0% |
+
+## Extra · 后户之国
+
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/EX) · 鼓舞和狂舞从两轮出弹观测红蓝弹起点与速度，修正首轮边界附近的断流。阴阳玉升降、转弯和被击破的时机按录像近似，瞄准方向沿用片中的自机位置，不随纸鹤重新瞄准。二者的台风按颜色分别拟合八轮二十四向的出弹、停顿和转角，复查修正绿札的圈间相位，每 125 个观测时刻反转一次。
+
+| 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 107 | Extra | [9.400 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=1&t=9) | 315 | 73.3% | 13.1% |
+| 108 | Extra | [9.700 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=2&t=9) | 355 | 79.4% | 7.4% |
+| 109 | Extra | [7.833 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=3&t=7) | 250 | 66.8% | 13.6% |
