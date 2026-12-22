@@ -22,7 +22,7 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   {playable && (
     <button type="button" class="watch" hidden aria-haspopup="dialog" aria-controls="ice-player"
       aria-label={'观看' + owner.name + '的' + s.zh + '弹幕演示'}
-      data-preview={s.preview} data-owner={owner.name} data-title={s.zh} data-origin={s.origin}
+      data-preview={s.preview} data-owner={owner.name} data-title={s.ja} data-origin={s.origin}
       data-ranks={s.diffs.join(',')} data-scene={scene ? url(scene) : undefined}>
       <span class="stamp" aria-hidden="true" style={{ '--scene': scene ? 'url("' + url(scene) + '")' : 'none' }}>
         <canvas width="432" height="504"></canvas>
