@@ -9,8 +9,10 @@ interface Props {
   owner: Character;
   gameId: string;
   hideOwner?: boolean;
+  variant?: boolean;
 }
-const { card: s, owner, gameId, hideOwner = false } = Astro.props;
+const { card: s, owner, gameId, hideOwner = false, variant = false } = Astro.props;
+const rankNames: Record<string, string> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic' };
 const svg = patternSvg(s.id + s.ja, s.motif, 'currentColor');
 const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')));
 const playable = hasPreview(s);
@@ -18,6 +20,12 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
 ---
 
 <article class="entry" id={'card-' + s.id} data-person={s.owner}>
+  {variant && (
+    <div class="variant-rank">
+      <b lang="en">{levels.map(level => rankNames[level]).join(' · ')}</b>
+      <span>{s.label}</span>
+    </div>
+  )}
   <div class="sigil" style={{ '--tone': s.hue ?? owner.color }} set:html={svg} />
   {playable && (
     <button type="button" class="watch" hidden aria-haspopup="dialog" aria-controls="ice-player"
@@ -37,7 +45,7 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
       </span>
     </button>
   )}
-  <div class:list={{ 'preview-heading': playable }}>
+  <div class:list={['spell-heading', { 'preview-heading': playable }]}>
     <div class="by">
       <b>{s.label}</b>
       {!hideOwner && <a href={url('/' + gameId + '/characters/' + owner.id + '/')}>{owner.name}</a>}
@@ -61,10 +69,10 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
 </article>
 
 <style>
-  .cover-title {
+  .cover-title, .variant-rank {
     display: none;
   }
-  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .entry {
+  :global(:where(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete)) .entry {
     display: block;
     padding: 0;
     border: 0;
@@ -72,7 +80,7 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
   :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .entry :is(.caption, .preview-heading, .cbody) {
     display: none;
   }
-  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .watch {
+  :global(:where(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete)) .watch {
     width: 100%;
     margin: 0;
     text-align: left;
@@ -195,5 +203,95 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
       line-height: 1.5;
       margin: 9px 0 8px;
     }
+  }
+
+  /* Each variant spans the same five tracks, even when a title wraps. */
+  :global(.spell-set[data-comparing]) .entry {
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    scroll-snap-align: start;
+    scroll-margin-block-start: 48px;
+  }
+  :global(.spell-set[data-comparing]) .entry:target {
+    outline: none;
+    background: transparent;
+  }
+  :global(.spell-set[data-comparing]) .entry:target .variant-rank { border-color: var(--red); }
+  :global(.spell-set[data-comparing]) .variant-rank {
+    grid-row: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 8px 0 14px;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+    font: 12px/1.5 var(--ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .variant-rank b {
+    color: var(--red);
+    font: 600 clamp(13px, 6cqi / var(--variants), 16px)/1.4 var(--ui);
+  }
+  :global(.spell-set[data-comparing]) .entry :is(.watch, .sigil) {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    width: clamp(148px, 56cqi / var(--variants), 184px);
+    margin: 0 0 12px;
+  }
+  :global(.spell-set[data-comparing]) .entry .sigil {
+    width: min(85%, 114px);
+  }
+  :global(.spell-set[data-comparing]) .entry :is(.caption, .by) {
+    display: none;
+  }
+  :global(.spell-set[data-comparing]) .spell-heading {
+    display: contents;
+  }
+  :global(.spell-set[data-comparing]) .entry h3 {
+    grid-row: 3;
+    font-size: clamp(17px, 7cqi / var(--variants), 22px);
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-align: center;
+    text-wrap: balance;
+    margin: 0 0 5px;
+  }
+  :global(.spell-set[data-comparing]) .entry h3 + div {
+    grid-row: 4;
+    font-size: 15px;
+    line-height: 1.55;
+    text-align: center;
+  }
+  :global(.spell-set[data-comparing]) .entry i {
+    display: block;
+    margin: 3px 0 0;
+    font-size: 17px;
+  }
+  :global(.spell-set[data-comparing]) .cbody {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  :global(.spell-set[data-comparing]) .entry .cbody p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  :global(.spell-set[data-comparing]) .entry .small {
+    font-size: 12px;
+    margin-right: 8px;
+  }
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete .spell-set[data-comparing]) .watch {
+    width: min(100%, 184px);
+    margin: 0;
+    text-align: center;
+  }
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete .spell-set[data-comparing]) .cover-title span {
+    display: none;
   }
 </style>

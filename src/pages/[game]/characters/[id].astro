@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import ImageSlot from '../../../components/ImageSlot.astro';
-import SpellCardItem from '../../../components/SpellCardItem.astro';
+import SpellCardRows from '../../../components/SpellCardRows.astro';
 import IcicleFall from '../../../components/IcicleFall.astro';
 import { hasPreview } from '../../../lib/spellPreview';
 import Tracks from '../../../components/Tracks.astro';
@@ -176,9 +176,7 @@ const notes = d.overview;
           <a class="info cross" href={path + 'spellcards/'}>
             《{game.name}》全部符卡 ↗
           </a>
-          {cards.map((card) => (
-            <SpellCardItem card={card} owner={c} gameId={game.id} hideOwner />
-          ))}
+          <SpellCardRows cards={cards} owners={{ [c.id]: c }} gameId={game.id} hideOwner />
         </>
       ) : (
         <p class="soft">

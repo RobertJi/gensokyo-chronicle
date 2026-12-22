@@ -1,0 +1,164 @@
+---
+import type { Character, SpellCard } from '../data/types';
+import { spellRows } from '../lib/spellRows';
+import { url } from '../lib/url';
+import SpellCardItem from './SpellCardItem.astro';
+
+interface Props {
+  cards: SpellCard[];
+  owners: Record<string, Character>;
+  gameId: string;
+  hideOwner?: boolean;
+}
+
+const { cards, owners, gameId, hideOwner } = Astro.props;
+const rows = spellRows(gameId, cards);
+---
+
+{rows.map(row => {
+  const first = row[0];
+  const owner = owners[first.owner];
+  if (row.length === 1) {
+    return <SpellCardItem card={first} owner={owner} gameId={gameId} hideOwner={hideOwner} />;
+  }
+  return (
+    <div class="spell-set" data-comparing style={{ '--variants': row.length }}>
+      <div class="set-heading">
+        {!hideOwner && <a href={url('/' + gameId + '/characters/' + owner.id + '/')}>{owner.name}</a>}
+        <span>{first.stage}</span>
+        <div class="set-nav" hidden>
+          <button type="button" aria-label="上一张符卡">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M11 3 5 9l6 6" />
+            </svg>
+          </button>
+          <span aria-live="polite" aria-atomic="true"></span>
+          <button type="button" aria-label="下一张符卡">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="m7 3 6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="set-track" role="group" aria-label={owner.name + ' ' + first.stage + ' 各难度符卡'}>
+        {row.map(card => <SpellCardItem card={card} owner={owner} gameId={gameId} hideOwner={hideOwner} variant />)}
+      </div>
+    </div>
+  );
+})}
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const track of document.querySelectorAll<HTMLElement>('.set-track')) {
+    const nav = track.parentElement!.querySelector<HTMLElement>('.set-nav')!;
+    const position = nav.querySelector('span')!;
+    const [prev, next] = nav.querySelectorAll('button');
+    const cards = Array.from(track.querySelectorAll<HTMLElement>('.entry'));
+    let step = 0;
+    function update() {
+      if (!step) return;
+      const end = track.scrollWidth - track.clientWidth;
+      prev.disabled = track.scrollLeft < 2;
+      next.disabled = track.scrollLeft >= end - 1;
+      const start = Math.round(track.scrollLeft / step) + 1;
+      const last = start + Math.round(track.clientWidth / step) - 1;
+      const range = start === last ? String(start) : start + '–' + last;
+      const label = range + ' / ' + cards.filter(card => !card.hidden).length;
+      if (position.textContent !== label) position.textContent = label;
+    }
+    const observer = new ResizeObserver(() => {
+      const [first, second] = cards.filter(card => !card.hidden);
+      nav.hidden = !second || track.scrollWidth <= track.clientWidth + 1;
+      step = nav.hidden ? 0 : second.offsetLeft - first.offsetLeft;
+      update();
+    });
+    observer.observe(track);
+    // Filtering can change the number of columns without resizing the track.
+    for (const card of cards) observer.observe(card);
+    track.addEventListener('scroll', update, { passive: true });
+    for (const button of [prev, next]) {
+      button.addEventListener('click', () => {
+        track.scrollBy({ left: button === next ? step : -step, behavior: reduced.matches ? 'instant' : 'smooth' });
+      });
+    }
+  }
+</script>
+
+<style>
+  /* A search can leave only one member. Let it use the single-card layout. */
+  .spell-set:not([data-comparing]),
+  .spell-set:not([data-comparing]) .set-track {
+    display: contents;
+  }
+  .spell-set:not([data-comparing]) .set-heading { display: none; }
+  .spell-set[data-comparing] {
+    container: variants / inline-size;
+    grid-column: 1 / -1;
+    min-width: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 24px 0 28px;
+  }
+  .set-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    color: var(--soft);
+    font: 13px/1.6 var(--ui);
+  }
+  .set-heading a { color: var(--red); }
+  .set-nav {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin: -8px 0 -8px auto;
+    color: var(--red);
+  }
+  .set-nav span {
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .set-nav button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 36px;
+  }
+  .set-nav button:disabled {
+    color: var(--line);
+    cursor: default;
+  }
+  .set-track {
+    --gutter: clamp(22px, 2.5vw, 36px);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto);
+    column-gap: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .spell-set[data-comparing] {
+    padding: 0 0 22px;
+  }
+  @media (max-width: 710px) {
+    .spell-set[data-comparing] { padding: 20px 0; }
+    .set-heading { font-size: 12px; }
+  }
+  /* Keep whole columns in view, including in the narrower archive sidebar layout. */
+  @container variants (width < 700px) {
+    .set-track { grid-auto-columns: minmax(calc((100% - 2 * var(--gutter)) / 3), 1fr); }
+  }
+  @container variants (width < 590px) {
+    .set-track { grid-auto-columns: minmax(calc((100% - var(--gutter)) / 2), 1fr); }
+  }
+  @container variants (width < 460px) {
+    .set-track {
+      --variants: 1;
+      grid-auto-columns: 100%;
+    }
+  }
+</style>

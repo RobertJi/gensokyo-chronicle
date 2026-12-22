@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import SpellCardItem from '../../components/SpellCardItem.astro';
+import SpellCardRows from '../../components/SpellCardRows.astro';
 import IcicleFall from '../../components/IcicleFall.astro';
 import { hasPreview } from '../../lib/spellPreview';
 import { games } from '../../data/games';
@@ -96,9 +96,7 @@ const notes = data.overview.groupNotes;
               <section data-group={i + 1} aria-label={g.label}>
                 <h2 class="group-title">{g.label}</h2>
                 {notes[g.label] && <p class="group-note">{notes[g.label]}</p>}
-                {g.cards.map((card) => (
-                  <SpellCardItem card={card} owner={byId[card.owner]} gameId={game.id} />
-                ))}
+                <SpellCardRows cards={g.cards} owners={byId} gameId={game.id} />
               </section>
             ))}
             <p hidden class="empty">
@@ -127,6 +125,7 @@ const notes = data.overview.groupNotes;
     const normalize = (v: string) => v.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
     const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'), (section) => ({
       section,
+      sets: section.querySelectorAll<HTMLElement>('.spell-set'),
       items: Array.from(section.querySelectorAll<HTMLElement>('.entry'), (el) => ({
         el,
         text: normalize(el.textContent ?? ''),
@@ -138,7 +137,7 @@ const notes = data.overview.groupNotes;
       const onlyDemos = demos?.ariaPressed === 'true';
       const counts = [0];
       let total = 0, playable = 0;
-      for (const { section, items } of groups) {
+      for (const { section, items, sets } of groups) {
         const selected = group.value === '0' || group.value === section.dataset.group;
         let visible = 0;
         for (const { el, text, demo } of items) {
@@ -148,6 +147,11 @@ const notes = data.overview.groupNotes;
           if (!el.hidden) visible++;
         }
         section.hidden = !visible || !selected;
+        for (const set of sets) {
+          const count = set.querySelectorAll('.entry:not([hidden])').length;
+          set.toggleAttribute('data-comparing', count > 1);
+          if (count > 1) set.style.setProperty('--variants', String(count));
+        }
         if (selected) total += visible;
         counts.push(visible);
         counts[0] += visible;
