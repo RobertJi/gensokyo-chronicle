@@ -5,8 +5,9 @@ const tiles=new Map<number,HTMLCanvasElement>();
 // Body sizes are in 384×448 field pixels. Transparent halos are separate.
 const sizes=[12,16,7.5,20,15,15,20,15,22,17,16,24,24,60];
 const oriented=new Set([1,4,5,7,8,9,10,12]);
-function body(id:number,lunar:boolean,seal:boolean,barrier:boolean){
-  const key=barrier?id+3000:seal?id+2000:lunar?id+1000:id;
+function body(id:number,lunar:boolean,seal:boolean,part:number){
+  const barrier=part===81,treasure=part===13 && id>=130 && id<140;
+  const key=treasure?id+4000:barrier?id+3000:seal?id+2000:lunar?id+1000:id;
   let image=tiles.get(key);
   if(image)return image;
   const type=Math.floor(id/10),h=colors[id%10];
@@ -93,6 +94,8 @@ function body(id:number,lunar:boolean,seal:boolean,barrier:boolean){
     path('M-9 -1H-5V-4H-3V-2L5 -2Q9 -1 10 0L4 2H-3V4H-5V1H-9Z',white,dark,1.8);
     p.fillStyle=h;p.fillRect(-10,-1,7,2);p.fillRect(-5,-4,1.4,8);
   }else if(type===13){
+    // 玉、镜的米弹从大玉背后穿过，暗心不透出后层的弹影。
+    if(treasure)circle(6.2,'#100a14');
     const g=p.createRadialGradient(0,0,0,0,0,12);
     for(const [at,color] of [[0,'#100a1499'],[.29,'#220412ce'],[.51,h],[.66,'#fff4fd'],[.78,white],[.93,white+'66'],[1,white+'00']] as const)g.addColorStop(at,color);
     circle(12,g);
@@ -112,7 +115,7 @@ export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=
     part===75&&type===7?20:part===75&&type===6?32:part===74&&type===5?20:part===76&&type===9?15:
     part===73&&type===13?39:part===69&&type===11?33:seal?(part===56?11:14):part===60&&type===11?15:part===55&&type===11?12:sizes[type];
   if(!r || x< -r || y< -r || x>384+r || y>448+r)return;
-  const bitmap=body(id,lunar&&(type===9||id===118),seal,part===81);
+  const bitmap=body(id,lunar&&(type===9||id===118),seal,part);
   ctx.save();ctx.translate(x,y);
   if((!seal||part===81)&&oriented.has(type)||lunar&&id===118)ctx.rotate(angle);
   ctx.globalAlpha*=opacity*(part===75?(type===6?.38:.72):part===80&&type===6?.82:1);

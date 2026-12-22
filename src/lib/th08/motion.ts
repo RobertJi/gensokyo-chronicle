@@ -5,7 +5,7 @@ import { wordField,wordPosition } from './words.ts';
 import { extraField,extraPosition } from './extra.ts';
 import { butterflyStorm } from './butterflyStorm.ts';
 import { bugField, wrigglePosition } from './wriggle.ts';
-import { keineField, keinePosition } from './keine.ts';
+import { jewelGlints, keineField, keinePosition } from './keine.ts';
 import { eirinField,eirinPosition } from './eirin.ts';
 import { kaguyaField,kaguyaPosition } from './kaguya.ts';
 import { watchField } from './nightWatches.ts';
@@ -281,8 +281,11 @@ export function unpack(bytes:Uint16Array){
     return {no,part,start,period,ms,sight,visit:stageTwo,emitter:(t:number)=>mystiaPosition(no,t),tracked:stageTwo};
   }
   if(no<=54){
-    const stageThree=(t:number,ink:Ink)=>keineField(no,t,coefficients,ink);
-    return {no,part,start,period,ms,sight,visit:stageThree,emitter:(t:number)=>keinePosition(no,t),tracked:stageThree};
+    const glints=jewelGlints(no,coefficients);
+    // 源片的亮点统计包含大玉的亮边。回放和碰撞只使用去重后的弹道。
+    const tracked=(t:number,ink:Ink)=>keineField(no,t,coefficients,ink);
+    const visit=glints ? (t:number,ink:Ink)=>keineField(no,t,coefficients,ink,glints) : tracked;
+    return {no,part,start,period,ms,sight,visit,emitter:(t:number)=>keinePosition(no,t),tracked};
   }
   if(no<=77){
     const shrine=(t:number,ink:Ink)=>reimuField(no,t,coefficients,ink);

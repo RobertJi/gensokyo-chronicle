@@ -145,7 +145,7 @@ function historyRays(n:number,f:number,ink?:Ink,light?:Light){
 // Coordinates are fixed point so an arbitrarily timed seek has the same
 // position and direction as uninterrupted playback.
 const clouds=[54,134,234,343,416,514],fastClouds=[44,114,204,289,361,434];
-function ballistic(no:number,f:number,data:Uint16Array,ink:Ink){
+function ballistic(no:number,f:number,data:Uint16Array,ink:Ink,glints?:Uint8Array){
   const cloud=no<=39;
   const loop=cloud?(no===39?480:570):360;
   for(let k=0;k*loop<=f;k++){
@@ -153,6 +153,7 @@ function ballistic(no:number,f:number,data:Uint16Array,ink:Ink){
     for(let i=0;i<data.length;i+=6){
       const age=local-data[i]/8;
       if(age<0)break;
+      if(glints?.[i/6])continue;
       const u=(data[i+4]-32768)/8192,v=(data[i+5]-32768)/8192;
       const x=data[i+2]/128-128+u*age,y=data[i+3]/128-128+v*age;
       if(x< -8||x>200||y< -8||y>232)continue;
@@ -175,6 +176,39 @@ const jewels=[
   [[96,64,90],[123,42,82],[112,24,90]],
   [[96,64,90],[131,57,89],[114,45,92]]
 ];
+// 玉和镜的大玉轨迹同时用于绘制和识别亮边，避免两处的发射时刻或角度不一致。
+const jewelFans=jewels.map((waves,n)=>waves.flatMap(([x,y,a],j)=>{
+  const count=n===0?3:7;
+  return Array.from({length:count},(_,i)=>{
+    const angle=deg*(a+(i-(count-1)/2)*(n===0?22.5:15));
+    return {x,y,start:94+85*j,u:1.2*Math.cos(angle),v:1.2*Math.sin(angle),key:j*8+i};
+  });
+}));
+
+// 录像中同一颗大玉的亮边会产生多个随行的亮点。只在解包时判定一次，
+// 按整条轨迹剔除。独立发射、途中穿过大玉的米弹仍然连续运动。
+export function jewelGlints(no:number,data:Uint16Array){
+  if(no!==45 && no!==46)return;
+  const fan=jewelFans[no-45],glints=new Uint8Array(data.length/6);
+  for(let i=0;i<data.length;i+=6){
+    const frame=data[i]/8,x=data[i+2]/128-128,y=data[i+3]/128-128;
+    const u=(data[i+4]-32768)/8192,v=(data[i+5]-32768)/8192;
+    for(const orb of fan){
+      const age=frame-orb.start;
+      if(age<0 || age>250)continue;
+      const dx=x-orb.x-age*orb.u,dy=y-orb.y-age*orb.v;
+      const du=15*(u-orb.u),dv=15*(v-orb.v);
+      // 192×224 网格上亮边半径约 18 格，留出 4 格拟合误差。
+      // 半秒内相对位移不超过 6 格，且仍贴着同一颗大玉。
+      if(dx*dx+dy*dy<=22**2 && du*du+dv*dv<=6**2 && (dx+du)**2+(dy+dv)**2<=22**2){
+        glints[i/6]=1;
+        break;
+      }
+    }
+  }
+  return glints;
+}
+
 function treasures(no:number,f:number,ink:Ink){
   for(let k=0;360*k<=f;k++){
     const now=f-360*k,key=12001+k*256;
@@ -193,12 +227,10 @@ function treasures(no:number,f:number,ink:Ink){
         }
       }
     }else{
-      for(let j=0;j<3;j++){
-        const [x,y,a]=jewels[no-45][j],t=now-94-85*j;
-        const count=no===45?3:7;
+      for(const {x,y,start,u,v,key:index} of jewelFans[no-45]){
+        const t=now-start;
         if(t<=0||t>250)continue;
-        for(let i=0;i<count;i++)ray(ink,no===45?135:132,key+j*8+i,x,y,
-          a+(i-(count-1)/2)*(no===45?22.5:15),1.2,t);
+        dot(ink,no===45?135:132,key+index,x+t*u,y+t*v,u,v,clamp(t/3));
       }
     }
   }
@@ -228,13 +260,13 @@ export function keinePosition(no:number,t:number){
   return {x:(x+s*(end[0]-x))*(1-tail)+h[0][0]*tail,y:(y+s*(end[1]-y))*(1-tail)+h[0][1]*tail};
 }
 
-export function keineField(no:number,t:number,data:Uint16Array,ink:Ink){
+export function keineField(no:number,t:number,data:Uint16Array,ink:Ink,glints?:Uint8Array){
   const f=t*30;
   if(no<=36)pyramid(no-33,f,ink);
   else if(no<=39)ballistic(no,f,data,ink);
   else if(no<=43)crisis(no-40,f,ink);
   else if(no<=47){
-    ballistic(no,f,data,ink);
+    ballistic(no,f,data,ink,glints);
     treasures(no,f,ink);
   }else{
     historyRings(no-48,f,ink);
