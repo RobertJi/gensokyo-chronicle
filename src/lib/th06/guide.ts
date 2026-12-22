@@ -10,6 +10,12 @@ import { phaseAt } from './measuredExtra.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th16-') && c.clip) {
+    const id=Number(c.id.slice(5));
+    const stage=id<9?1:id<21?2:id<35?3:id<47?4:id<71?5:id<107?6:'EX';
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E5%A4%A9/'+stage],
+      ['实机 '+(stage==='EX'?'EX':c.rank[0])+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th14-') && c.clip) {
     const id=Number(c.id.slice(5));
     const stage=id<11?1:id<27?2:id<41?3:id<53?'4A':id<65?'4B':id<85?5:id<109?6:'EX';
@@ -129,6 +135,7 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
+  if(id.startsWith('th16-'))return '';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';
@@ -238,7 +245,7 @@ export function badge(id: string, rank: Rank) {
 
 export function explain(c: Script, t: number, replay: boolean, note: string) {
   const n = c.no;
-  if (c.id.startsWith('th08-') || c.id.startsWith('th11-') || c.id.startsWith('th12-') || c.id.startsWith('th14-') || c.id.startsWith('th13-') || c.id.startsWith('th15-')) {
+  if (c.id.startsWith('th08-') || c.id.startsWith('th11-') || c.id.startsWith('th12-') || c.id.startsWith('th16-') || c.id.startsWith('th14-') || c.id.startsWith('th13-') || c.id.startsWith('th15-')) {
     if (c.bomb) return note;
     if (t >= c.clear) return c.survival?'耐久节选结束。完整流程请看同档实机。':'符卡收取。纸鹤路线和收取时刻由本站模拟。';
     if (!replay) return '短尾线标出弹体运动的方向。'+note;

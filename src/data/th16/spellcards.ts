@@ -163,4 +163,15 @@ const notes: Record<string, CardNote> = {
     meaning: 'Anarchy 是无政府、没有秩序。隐岐奈的最后一张符卡。' },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+const observation:Record<number,string>={
+  1:'先看两边向下收拢的米弹。每束三颗，越飞越分散。Easy 第七拍就停，Normal 一直收至正下方。蓝色小玉从不同位置垂直落下。',
+  3:'外侧米弹从斜上方扫到正下方，里侧的两列始终贴得更近。留意蓝色小玉，同一处会落下快慢两颗，Lunatic 的落点更密。',
+  5:'两边的黄米弹先减速，再转弯向下交叉。Easy 两侧各六拍，Normal 各十拍。红色椭圆弹先悬在一旁，随后朝自机加速。图解保留录像的诱导方向。',
+  7:'黄米弹分层转弯。Hard 每束两颗，Lunatic 三颗。看 Lunatic 开场，自机绕到上方后，后几拍米弹也翻向上方。图解沿用实机诱导，纸鹤另走一条路线。',
+};
+
+export const spellcards = buildCards(raw, ranges, notes).map(card => {
+  const guide=observation[card.id];
+  if(!guide)return card;
+  return {...card,preview:`th16-${card.id}` as const,pattern:guide,previewNote:guide};
+});
