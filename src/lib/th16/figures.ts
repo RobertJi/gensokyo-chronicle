@@ -6,6 +6,7 @@ type Pen=CanvasRenderingContext2D;
 const ink='#241734',white='#fff9ef',skin='#ffe1bf',gold='#ffd45b',red='#ee3449';
 const paths=new Map<string,Path2D>();
 const palette:Record<string,string[]>={
+  nemuno:['#e0dfec','#8789a3','#ffad3b','#962627'],
   larva:['#83dfcf','#2f8579','#4d912f','#267873'],
 };
 export function seasonFigure(ctx:Pen,owner:string,t:number,poster:boolean){
@@ -30,6 +31,10 @@ export function seasonFigure(ctx:Pen,owner:string,t:number,poster:boolean){
     for(const s of [-1,1]){ctx.save();ctx.scale(s,1);fn(s);ctx.restore()}
   }
   ctx.save();ctx.translate(0,1.12*wave);
+  if(owner==='nemuno')pair(()=>{
+    paint('M8 -10Q15 -8 13 -1Q19 3 14 5Q20 11 16 14L7 11L6 -4Z',shade,1);
+    paint('M9 -9Q15 -4 11 0Q17 2 12 6Q18 9 14 10L8 9Z',hair,.55);
+  });
   if(owner==='larva')pair(()=>{
     ctx.save();ctx.rotate(.12*lift);ctx.scale(.86+.12*wave,1);
     paint('M6 0Q12 -14 25 -12Q29 -7 19 1Q25 8 18 11L18 16L14 11Q6 10 6 0Z','#1b2532',1);
@@ -40,6 +45,10 @@ export function seasonFigure(ctx:Pen,owner:string,t:number,poster:boolean){
   });
   pair(()=>{oval(4.3,13,2.1,3.4,skin,.7);oval(4.6,15,2.1,1.45,skin,.5)});
   paint('M-7 4H7L13 13Q0 16 -13 13Z',dress,1);
+  if(owner==='nemuno'){
+    paint('M-8 4H8L13 13L9 12L7 15L3 13L0 15L-4 13L-9 15L-12 13Z','#ce3830',.9);
+    for(const x of [-7,-2,3,8])oval(x,11,1.1,1.2,'#ffc678');
+  }
   if(owner==='larva')paint('M-12 12L-6 6L-5 13L0 6L4 13L7 8L11 12L5 11L3 15L-3 12L-7 15Z','#c0da49',.6);
   paint('M-7 0H7L7 8L0 10L-8 9Z',dress,1);
   pair(side=>{
@@ -47,6 +56,13 @@ export function seasonFigure(ctx:Pen,owner:string,t:number,poster:boolean){
     paint('M0 0L7 -1L9 5L2 6Z',dress,.85);
     oval(9.3,1.8,2.65,2.45,skin,.75);ctx.restore();
   });
+  if(owner==='nemuno'){
+    ctx.save();ctx.translate(13,3);ctx.rotate(.34+.2*wave);
+    paint('M-1 4H1V-12H-1Z','#71423e',1);
+    paint('M-1 -6H5L9 -16L7 -24L-1 -22Z','#989bab',1);
+    paint('M4 -7L7 -19V-23L9 -16L5 -7Z',white,0);
+    ctx.restore();
+  }
   paint('M-5 2L0 4L5 1L3 5L0 5L-4 6Z',gold,.6);
   ctx.save();ctx.rotate(.045*lift);ctx.translate(0,-5);
   oval(0,-.2,12,10,shade,1.08);oval(0,1.3,9.7,7.35,skin,1);
@@ -62,6 +78,11 @@ export function seasonFigure(ctx:Pen,owner:string,t:number,poster:boolean){
     oval(7,4.6,1.5,.64,'#ee998c');
   });
   oval(0,5,.88,.54,'#a33247');
+  if(owner==='nemuno'){
+    paint('M-12 -5Q-5 -19 9 -10L14 -5L4 -10L-3 -7L-6 -10Z',hair,.85);
+    paint('M-8 -2L-3 1L-8 0ZM8 -2L3 1L8 0Z',shade,.45);
+    paint('M-9 2L-6 7L-5 7Z','#b03942',.35);
+  }
   if(owner==='larva'){
     pair(side=>{
       ctx.save();ctx.rotate(.05*wave*side);

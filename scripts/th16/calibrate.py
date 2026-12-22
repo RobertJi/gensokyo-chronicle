@@ -9,6 +9,9 @@ sys.path.extend(str(base/p)for p in ('th14','th13','th11','th08'))
 from measure import peaks
 from windows import windows
 from larva import pattern,study
+from shower import rainXY,wet
+from grind import grindXY,hone
+from cleaver import glint,knives
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -20,10 +23,16 @@ def sample(folder,n):
 
 def detect(n,im,i):
  if n<=8:return pattern(n,im)
+ if n<=12:return rainXY(n,im)
+ if n<=16:return grindXY(n,im)
+ if n<=20:return glint(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
  if n<=8:return study(n,images,t)
+ if n<=12:return wet(n,images,t)
+ if n<=16:return hone(n,images,t)
+ if n<=20:return knives(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

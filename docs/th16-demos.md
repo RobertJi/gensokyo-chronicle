@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 8 档、1569 帧。各档等权的同帧覆盖为 82.3%，错时对照为 8.0%。
+目前共 20 档、4611 帧。各档等权的同帧覆盖为 81.8%，错时对照为 8.2%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -25,3 +25,22 @@
 | 6 | Normal | [54.760 s](https://www.bilibili.com/video/BV1us411P7sY/?p=71&t=54) | 183 | 80.4% | 3.4% |
 | 7 | Hard | [167.400 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=167) | 209 | 77.6% | 16.2% |
 | 8 | Lunatic | [157.426 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=157) | 224 | 91.4% | 8.8% |
+
+## 二面 · 坂田合欢乃
+
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/2) · 秋雨按碰壁前的速度、碰壁后的重力和末段匀速拟合，折返处平滑衔接。磨刀的黄粒弹从运动中的弹列离开，重叠区域和消弹遮挡处用相近密度补点。Hard 换用琪露诺夏季录像中较清晰的后续一轮。尽符复查调整了刀列的发散角、减速和白玉弹源在停刀时的移动。
+
+| 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 9 | Easy | [769.720 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=769) | 290 | 90.1% | 3.2% |
+| 10 | Normal | [47.920 s](https://www.bilibili.com/video/BV1us411P7sY/?p=72&t=47) | 244 | 78.4% | 10.9% |
+| 11 | Hard | [367.967 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=367) | 161 | 90.8% | 4.3% |
+| 12 | Lunatic | [320.892 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=320) | 304 | 95.3% | 16.5% |
+| 13 | Easy | [807.591 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=807) | 263 | 73.6% | 7.1% |
+| 14 | Normal | [90.960 s](https://www.bilibili.com/video/BV1us411P7sY/?p=72&t=90) | 237 | 69.8% | 8.4% |
+| 15 | Hard | [340.007 s](https://www.bilibili.com/video/BV1pZ14z7EBW/?p=1&t=340) | 247 | 62.6% | 9.4% |
+| 16 | Lunatic | [353.292 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=353) | 282 | 80.3% | 12.8% |
+| 17 | Easy | [835.653 s](https://www.bilibili.com/video/BV1x7411w7Rn/?p=3&t=835) | 244 | 73.4% | 1.8% |
+| 18 | Normal | [395.856 s](https://www.bilibili.com/video/BV1oZ4y1e71E/?p=73&t=395) | 244 | 90.9% | 9.2% |
+| 19 | Hard | [442.500 s](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=11&t=442) | 282 | 76.2% | 5.2% |
+| 20 | Lunatic | [378.559 s](https://www.bilibili.com/video/BV1w7411c7yo/?p=1&t=378) | 244 | 96.7% | 11.4% |
