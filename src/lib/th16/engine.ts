@@ -1,3 +1,5 @@
+import {behind} from './behind.ts';
+import {tanabata} from './tanabata.ts';
 import {fans} from './fans.ts';
 import {salvation} from './salvation.ts';
 import {golem} from './golem.ts';
@@ -32,5 +34,7 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=42)return golem(no,data);
   if(no<=46)return salvation(no,data);
   if(no<=54)return fans(no,data);
+  if(no<=58)return tanabata(no,data);
+  if(no<=66)return behind(no,data);
   throw Error('未知编号 '+no);
 }
