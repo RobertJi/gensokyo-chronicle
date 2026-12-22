@@ -1,4 +1,6 @@
-import {crossings} from './mamizou.ts';
+import { sequence } from '../longplay/data.ts';
+import { complete } from '../longplay/model.ts';
+import {crossings,drumIndex} from './mamizou.ts';
 import {guest} from './clan.ts';
 import {vessel} from './futo.ts';
 import {overhead} from './tao.ts';
@@ -35,7 +37,7 @@ function moonlight(ctx:Pen,t:number,data:Uint16Array){
   crossings.forEach((at,g)=>{
     const h=t-at;
     if(h< -34||h>96)return;
-    const p=(g<7?g:g-4)*12,x=data[p+10]/128,y=data[p+11]/128;
+    const p=drumIndex(g)*12,x=data[p+10]/128,y=data[p+11]/128;
     const r=217*(1-clamp((70-h)/104)**2);
     const width=24+19*clamp((56-h)/84);
     const glow=ctx.createRadialGradient(x,y,Math.max(0,r-width),x,y,r+width);
@@ -72,18 +74,22 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
   const [video,part,origin,hash,cover]=(index as unknown as Record<number,[string,number,number,string,number]>)[no];
   const raw=await download(no,hash);
   const [,hz,count,n]=raw;
-  const path=Array.from({length:count},(_,i)=>[i/hz,raw[4+2*i]*.5625,raw[5+2*i]*.5625]);
+  const long=poster?undefined:await sequence('13-'+no);
+  const path=long?.path??Array.from({length:count},(_,i)=>[i/hz,raw[4+2*i]*.5625,raw[5+2*i]*.5625]);
   const offset=4+2*count;
   const stamps=raw.subarray(offset,offset+n);
   const data=raw.subarray(offset+n);
-  const m=field(no,data);
-  const c=timeline(id,rank,path);
+  const base=field(no,data);
+  const m=long?complete(13,no,base,long):base;
+  const c=timeline(id,rank,path,long);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(2*stamps[n-1]-stamps[n-2])/1000,frames:[n,0,1000/30],stamps};
   c.survival=no===118;
-  if(c.survival)c.clip.sourceOffset=t=>t+(t<8?0:t<16?440/30:28);
-  const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
-    const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
+  if(!long&&c.survival)c.clip.sourceOffset=t=>t+(t<8?0:t<16?440/30:28);
+  if(long){c.clip=long.clip;c.survival=long.survival;}
+  const volleys=long?Math.floor((c.clear-.7)/.15)+1:175;
+  const shots=poster||c.survival?[]:Array.from({length:volleys},(_,k)=>{
+    const hit=c.clear-(volleys-1-k)*.15,target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
   });
   function draw(ctx:Pen,time:number,replay:boolean){
@@ -129,11 +135,12 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
       }
     }
     if(no===118){
-      const stage=Math.min(2,Math.floor(t/8)),local=t-stage*8;
+      const localTime=t-(long?.lead??0);
+      const stage=localTime<680/30?0:localTime<44?1:2,local=localTime-[0,680/30,44][stage];
       for(const x of [24,168])for(const y of [112,24,200]){
         if(y!==112&&!stage)continue;
         ctx.save();ctx.translate(x*2,y*2);
-        ctx.scale(.87,.87);ctx.globalAlpha=clamp(1-4*after)*(y===112?1:clamp(local*3)*clamp(stage===2?1:(8-local)*3));
+        ctx.scale(.87,.87);ctx.globalAlpha=clamp(1-4*after)*(y===112?1:clamp(local*3)*clamp(stage===2?1:(44-localTime)*3));
         spiritFigure(ctx,owner,t,poster);ctx.restore();
       }
     }
@@ -185,7 +192,7 @@ export async function spiritStudy(id:string,rank:Rank,owner:string,poster=false)
       if(after<0&&c.survival){
         ctx.save();ctx.fillStyle='#09082ec7';ctx.fillRect(10,9,107,20);
         ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textBaseline='middle';
-        ctx.fillText('耐久节选  '+Math.ceil(-after)+' 秒',16,19);
+        ctx.fillText((long?'耐久  ':'耐久节选  ')+Math.ceil(-after)+' 秒',16,19);
         ctx.restore();
       }
     }

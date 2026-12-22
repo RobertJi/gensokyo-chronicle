@@ -212,11 +212,11 @@ function dream(f:number,ink:Ink){
 }
 
 function blazing(f:number,ink:Ink){
-  const targets=[[86,.245],[64,-.092],[107,.111],[75,-.075],[118,.087],[81,-.143]];
-  for(let k=0;k*94+22<f;k++){
-    const age=f-94.5*k-31;
+  const targets=[[86,.245],[64,-.092],[107,.111],[75,-.075],[118,.087],[81,-.143],[112,.146],[85,-.114],[108,.158],[86,-.119],[113,.138]];
+  for(let k=0;k*95+22<f;k++){
+    const age=f-95*k-31;
     if(age>208)continue;
-    const [x,slope]=targets[k%6],a=Math.PI/2-Math.atan(slope);
+    const [x,slope]=targets[k%targets.length],a=Math.PI/2-Math.atan(slope);
     const u=Math.cos(a),v=Math.sin(a),key=1+k*400;
     const alpha=clip(age/16)*clip((40-age)/8);
     const d=age*6.72;

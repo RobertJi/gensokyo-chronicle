@@ -37,7 +37,7 @@ export function braids(data:Uint16Array,f:number,period:number,ink:Ink,base=1){
 
 // One continuous field. Index only the tracks alive in each second so
 // seeking into the last wave costs as little as playing the first.
-export function barrierField(data:Uint16Array){
+export function barrierField(data:Uint16Array,follow=false){
   const bins:{offset:number,key:number,angle:number}[][]=[];
   for(let i=0,key=1;i<data.length;key++){
     const start=data[i]-90,count=data[i+2],last=i+3+count*2;
@@ -57,8 +57,9 @@ export function barrierField(data:Uint16Array){
     for(const {offset:i,key,angle} of bins[Math.floor(f/30)]??[]){
       const time=f+90-data[i],id=data[i+1],count=data[i+2],life=6*(count-1);
       if(time<=0||time>=life)continue;
-      const [x,y]=sample(data,i,count,time);
-      const a=id<50?angle:angle+Math.min(f,3585)*.046;
+      const [x,y,u,v]=sample(data,i,count,time);
+      const a=follow?(Math.hypot(u,v)>.24?Math.atan2(v,u):angle):
+        id<50?angle:angle+Math.min(f,3585)*.046;
       dot(ink,id,key,x,y,Math.cos(a),Math.sin(a),clip(time/8)*clip((life-time)/8));
     }
   };

@@ -1,3 +1,5 @@
+import { sequence } from '../longplay/data.ts';
+import { complete } from '../longplay/model.ts';
 import { type Rank, timeline, clamp } from '../th06/chart.ts';
 import { crane, gauge, feathers, finish } from '../icicleFall';
 import { url } from '../url';
@@ -151,8 +153,10 @@ function highlights(ctx:Pen,m:Motion,s:number,bx:number,by:number){
     const palette=['#957fff','#57edff','#77ef68','#f3d665','#ff5262','#e585ff'];
     const f=Math.max(0,(s*30-65)/100+1);
     const stage=Math.floor(f),mix=clamp((f-stage)*5);
-    light(ctx,bx,by,50,palette[Math.max(0,stage-1)%6],1-mix);
-    light(ctx,bx,by,50,palette[stage%6],mix);
+    const size=stage>=6?92:70;
+    light(ctx,bx,by,size,palette[Math.max(0,stage-1)%6],1-mix);
+    light(ctx,bx,by,size,palette[stage%6],mix);
+    if(s>18.5)light(ctx,bx,by,86,'#ffd680',.54*clamp(s-18.5));
   }
   if([54,55,71,79,80].includes(i)){
     const flame=i>=55?'#ff394a':color;
@@ -211,18 +215,22 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
   const [no,part,digest]=record(id,rank);
   const data=await download(no,digest);
   const hz=data[0],length=data[1];
-  const path=Array.from({length},(_,j)=>[j/hz,data[j*2+2]*.5625,data[j*2+3]*.5625]);
-  const m=unpack(data.subarray(2+length*2));
-  const c=timeline(id,rank,path,no===222?{duration:137,clear:134.4}:undefined);
+  const long=poster?undefined:await sequence('08-'+no);
+  const path=long?.path??Array.from({length},(_,j)=>[j/hz,data[j*2+2]*.5625,data[j*2+3]*.5625]);
+  const base=unpack(data.subarray(2+length*2));
+  const m=long?complete(8,no,base,long):base;
+  const c=timeline(id,rank,path,no===222?{duration:137,clear:134.4}:long);
   c.motion(t=>origin(m,t));
   c.survival=part===39 || part>=46 && part<=50 || [62,64,81].includes(part);
   c.clip={video:part<=50?'BV1QGbz6BEVz':'BV1Bp4y1X7o2',part,start:m.start,study:'trajectory',
     seconds:c.singlePass?c.clear:m.period,frames:[m.ms.length,0,1000/30],stamps:m.ms};
-  const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
-    const hit=c.clear-(174-k)*.15, target=c.boss(hit),start=hit-.39;
+  if(long){c.clip=long.clip;c.survival=long.survival;}
+  const volleys=long?Math.floor((c.clear-.7)/.15)+1:175;
+  const shots=poster||c.survival?[]:Array.from({length:volleys},(_,k)=>{
+    const hit=c.clear-(volleys-1-k)*.15, target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
   });
-  const draw=(ctx:Pen,time:number,replay:boolean)=>{
+  const draw=(ctx:Pen,time:number,replay:boolean,handover?:{x:number,y:number})=>{
     const t=Math.min(time,c.clear), s=t%m.period, after=time-c.clear;
     const boss=c.boss(t), player=c.point(t);
     ctx.setTransform(ctx.canvas.width/384,0,0,ctx.canvas.height/448,0,0);
@@ -233,7 +241,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     const lunar=m.no>=101&&m.no<=119?hypnosis(m.no,t):null;
     if(lunar)redEyes(ctx,lunar);
     if(!c.survival)crest(ctx,owner,boss.x/1.125,boss.y/1.125,t);
-    highlights(ctx,m,m.no>=55&&m.no<=222?t:s,boss.x/1.125,boss.y/1.125);
+    highlights(ctx,m,long?Math.max(0,t-long.lead):m.no>=55&&m.no<=222?t:s,boss.x/1.125,boss.y/1.125);
     if(m.no<=13)wriggleLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#bfaaff',a));
     else if(m.no<=32)mystiaLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#d6ccff',a));
     else if(m.no<=54)keineLights(m.no,t,(x,y,r,a)=>light(ctx,2*x,2*y,2*r,'#dcdcff',a));
@@ -287,6 +295,15 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
       ctx.scale(1/1.125,1/1.125);
       ctx.translate(boss.x,boss.y);
       ctx.globalAlpha=clamp(1-after*4);
+      if(long&&no===203){
+        ctx.save();ctx.globalCompositeOperation='lighter';
+        light(ctx,0,0,68,'#f44036',.68);
+        for(let side=-1;side<=1;side+=2)for(let j=0;j<7;j++){
+          const a=side*(.3+j*.162+.08*Math.sin(4*t));
+          light(ctx,106*Math.sin(a),-65*Math.cos(a)+24,46-2*j,'#fa372d',.36);
+        }
+        ctx.restore();
+      }
       nightFigure(ctx,owner,no,t,poster);
       ctx.restore();
     }
@@ -300,7 +317,9 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
     }
     ctx.scale(1/1.125,1/1.125);
     if(replay){
-      crane(ctx,t,player,c.point(Math.max(0,t-.05)),after);
+      const move=clamp(after/.45),q=move*move*(3-2*move);
+      const pos=handover&&after>0?{x:player.x+(handover.x-player.x)*q,y:player.y+(handover.y-player.y)*q}:player;
+      crane(ctx,t,pos,after>0?pos:c.point(Math.max(0,t-.05)),after);
       if(after<0){
         if(!c.survival)gauge(ctx,t,hp,c.clear);
         else {
@@ -311,7 +330,7 @@ export async function nightStudy(id:string,rank:Rank,owner:string,poster=false){
         }
       }
     }
-    if(after>=0)finish(ctx,after,rank,c.clear,boss);
+    if(after>=0&&!handover)finish(ctx,after,rank,c.clear,boss);
   };
   return {chart:c,draw,cover:posterTimes[part]??5.4};
 }

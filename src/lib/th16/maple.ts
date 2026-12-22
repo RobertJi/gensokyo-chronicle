@@ -5,7 +5,9 @@ export function maple(no:number,d:Uint16Array){
   const x=Array.from({length:d.length/2},(_,i)=>d[i*2]/100);
   const y=x.map((_,i)=>d[i*2+1]/100+16);
   const middle=no===100?96.4:97.5;
-  const period=165;
+  // The pennants return on the opposite side every 160 ticks. A five
+  // tick drift per crossing becomes a full excursion by the last phase.
+  const period=160;
   function center(f:number){
     const cycle=f<195?0:Math.floor((f-195)/period)+1;
     const j=(f-period*cycle)/7.5;
@@ -15,10 +17,11 @@ export function maple(no:number,d:Uint16Array){
   }
   function visit(t:number,ink:Ink){
     const f=30*t;
-    const stage=f<203?0:f<398?1:f<593?2:3;
-    const fade=stage===3?1:clip((203+195*stage-f)/6);
+    const ends=[[450,771,1269],[473,947,1768],[471,776,1273],[456,942,1254]][rank];
+    const stage=ends.filter(h=>f>=h).length;
+    const fade=stage===3?1:clip((ends[stage]-f)/6);
     const paint:Ink=(id,x,y,u,v,a,k)=>ink(id,x,y,u,v,a*fade,k);
-    const start=stage?203+195*(stage-1):0;
+    const start=stage?ends[stage-1]:0;
     for(let j=Math.max(0,Math.ceil((f-100)/7.5));j*7.5<=f;j++){
       const at=j*7.5,age=f-at;
       if(at<start)continue;

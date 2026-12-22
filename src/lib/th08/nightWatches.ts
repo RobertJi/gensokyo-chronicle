@@ -124,16 +124,35 @@ function fourth(n:number,f:number,ink:Ink){
 
 // A local straight flight through the coloured haze fixes the angle and
 // radial speed of a longer rotating stream, including its hidden launch.
-function last(f:number,data:Uint16Array,ink:Ink){
-  for(let wave=0;wave<2;wave++)for(let i=0;i<data.length;i+=5){
-    const age=f-(data[i]/16-90)-wave*552;
+function last(n:number,f:number,data:Uint16Array,ink:Ink){
+  for(let i=0;i<data.length;i+=5){
+    const age=f-(data[i]/16-90);
     if(age<=0)break;
     const r=age*data[i+1]/4096;
     if(r>191)continue;
     const w=(data[i+3]-32768)/1000000;
     const a=data[i+2]/10000+w*age;
     const u=Math.cos(a),v=Math.sin(a),dr=data[i+1]/4096;
-    dot(ink,data[i+4],1+wave*6000+i/5,96+u*r,72+v*r,u*dr-v*r*w,v*dr+u*r*w,clip(age/5));
+    dot(ink,data[i+4],1+i/5,96+u*r,72+v*r,u*dr-v*r*w,v*dr+u*r*w,clip(age/5));
+  }
+  // At 21.4 seconds the colour sequence resolves into a mixed release.
+  // Keep the purple seals in flight when the five new layers enter.
+  const kinds=[65,23,57,12,15,0],pulses=[9,6,9,7,6,6];
+  for(let i=0;i<kinds.length;i++){
+    const step=pulses[i],ways=(i===0?5:6)+n;
+    for(let j=0;j*step<f-562-1.8*i;j++){
+      const h=f-562-1.8*i-j*step;
+      const speed=[1.78,1.12,1.48,1.82,2.32,2.02][i]+.12*Math.sin(j*2.71+i);
+      const r=h*speed;
+      if(r>192)continue;
+      const omega=(i%2?1:-1)*.006;
+      for(let k=0;k<ways;k++){
+        const a=(k/ways+i*.071+j*.098)*Math.PI*2+h*omega+.03*Math.sin(j+k*.45);
+        const u=Math.cos(a),v=Math.sin(a);
+        dot(ink,kinds[i],12001+i*500+j*10+k,96+r*u,72+r*v,
+          speed*u-r*omega*v,speed*v+r*omega*u,clip(h/7));
+      }
+    }
   }
 }
 
@@ -143,5 +162,5 @@ export function watchField(no:number,t:number,data:Uint16Array,ink:Ink){
   else if(no<=179)second(n,f,data,ink);
   else if(no<=183)third(n,f,data,ink);
   else if(no<=187)fourth(n,f,ink);
-  else last(f,data,ink);
+  else last(n,f,data,ink);
 }

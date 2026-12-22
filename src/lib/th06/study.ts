@@ -1,3 +1,5 @@
+import { classic } from '../longplay/classic.ts';
+import type { Sequence } from '../longplay/data.ts';
 import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
 import { createIceFairy } from '../iceFairy';
@@ -184,7 +186,7 @@ function shots(c: Script) {
     return { x, y: y - 13, start, hit, endX, endY };
   }).sort((a, b) => a.start - b.start);
 }
-export function study(id: string, rank: Rank, owner: string, poster = false) {
+export function study(id: string, rank: Rank, owner: string, poster = false, long?: Sequence) {
   const paths: Record<string, Path> = id.startsWith('th07-') ? pcbRoutes : routes;
   const phantasm = owner === 'yukari';
   const bonus = phantasm || owner === 'ran';
@@ -196,7 +198,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false) {
   const trails = id.startsWith('th07-') ? lightTrails(id) : undefined;
   const path = paths[id + '-' + rank];
   if (!path && rank !== 'Bomb') throw new Error('缺少演示路径 ' + id + ' ' + rank);
-  const c = makeChart(id, rank, path ?? [[0, user.x, user.y]]);
+  const c = long ? classic(id,rank,long) : makeChart(id, rank, path ?? [[0, user.x, user.y]]);
   const { no, clear, bomb, survival } = c;
   const volleys = poster ? [] : shots(c);
   function draw(ctx: Pen, seconds: number, replay: boolean) {

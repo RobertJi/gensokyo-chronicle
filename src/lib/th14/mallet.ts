@@ -160,8 +160,11 @@ export function magnification(f:number){
 
 function giant(no:number,f:number,ink:Ink,d:Uint16Array){
   const width=no===97?0:1;
-  for(let j=0;j<d[1];j++){
-    const k=2+j*6,age=f-d[k]/50;
+  const observed=d[1],last=d[2+6*(observed-1)]/50;
+  for(let j=0;j<observed+68;j++){
+    const extra=j-observed;
+    const k=2+(extra<0?j:observed-11+extra%11)*6;
+    const age=f-(extra<0?d[k]/50:last+35+5*(extra%11)+85*Math.floor(extra/11));
     if(age<0)continue;
     if(age>64)continue;
     const v=d[k+1]/5000,aim=d[k+2]/300-90,base=(d[k+3]/300-90)*rad;
@@ -177,11 +180,11 @@ function giant(no:number,f:number,ink:Ink,d:Uint16Array){
       }
     }
   }
-  for(let k=2+6*d[1];k<d.length;k+=2){
-    const age=f-d[k]/50;
+  for(let k=2+6*d[1];k<d.length+30;k+=2){
+    const age=f-(k<d.length?d[k]/50:d[d.length-2]/50+30*(1+(k-d.length)/2));
     if(age<0)break;
     if(age>202)continue;
-    const angle=d[k+1]/300-180;
+    const angle=(k<d.length?d[k+1]/300:d[d.length-1]/300+10*(k-d.length+2))-180;
     for(let j=width?0:1;j<(width?16:15);j++){
       const a=(angle+360*(j-7.5)/17.5)*rad;
       const u=d[0]/10000*Math.cos(a),v=d[0]/10000*Math.sin(a);

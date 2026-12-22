@@ -43,7 +43,7 @@ export function gapSeal(ctx:Pen,t:number) {
 export function boundaryField(ctx:Pen,c:Script,t:number) {
   const p=c.boss(t);
   ctx.save();
-  const closing=c.id==='th07-141' ? clamp((t-26.47)*4) : 0;
+  const closing=c.id==='th07-141' ? clamp((t-c.clear+1.03)*4) : 0;
   ctx.fillStyle='#0e061e9a';
   ctx.fillRect(0,0,432,504);
   if(closing) {

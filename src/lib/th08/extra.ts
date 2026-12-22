@@ -285,7 +285,7 @@ function dolls(f:number,data:Uint16Array,ink:Ink){
   }
 }
 
-function shooting(f:number,ink:Ink){
+export function shooting(f:number,ink:Ink,full=false){
   // The first 160 grains are 2.25 degrees apart. On each of the ten
   // spokes the travel is zero at both ends and largest halfway along.
   const wave=(key:number,id:number,x:number,y:number,r:number,count:number,
@@ -314,7 +314,39 @@ function shooting(f:number,ink:Ink){
     const [x,y]=[[66.4,126.25],[126.4,126.25],[96.4,66.25]][i];
     wave(601+i*200,[14,18,10][i],x,y,63,128,429+15*i,497+15*i,672+i*15,i*.26,8);
   }
-  wave(1201,10,cx,96.25,79,160,709,758,907,.3,10);
+  if(!full)return wave(1201,10,cx,96.25,79,160,709,758,907,.3,10);
+  // The next five pairs climb from the bottom corners to the shoulders.
+  // Each fold begins while the previous pair is still expanding.
+  const pairs=[[24,212],[16,166],[14,121],[23,77],[48,49]];
+  for(const [i,[x,y]] of pairs.entries())for(let side=0;side<2;side++){
+    const at=681+60*i+27*side;
+    wave(1201+i*320+160*side,side?10:14,side?192-x:x,y,44,128,at,at+49,at+173,.23*i,8);
+  }
+  // The two concentric groups have opposite folds. Later, the grains
+  // travel on rotating arms whose inner ends have a larger angular speed.
+  for(let i=0;i<5;i++)wave(3001+i*200,i%2?14:10,cx,96,46+i*14,160,1132+i*7,1206+i*5,1272+i*3,.16*i,10);
+  for(let i=0;i<6;i++)wave(4101+i*200,i%2?14:10,cx,96,31+i*13,160,1308+i*13,1425-i*3,1579+i*4,.3*i,10);
+  const spiral=(key:number,id:number,onset:number,arms:number,steps:number,turns:number,rate:number)=>{
+    const age=f-onset;
+    if(age<=0||age>274)return;
+    const rise=turn(age-32,7)-turn(age-94,7);
+    for(let i=0;i<steps;i++){
+      const q=i/(steps-1),life=age-14*q;
+      if(life<=0)continue;
+      const r=12+q*104+Math.max(0,life-155)**2*.039;
+      const angle=q*turns+rate*rise*(1-q)+.009*age+(.013+.026*q)*Math.sin(i*1.63);
+      const a=clip(life/9)*clip((233-life)/8);
+      for(let j=0;j<arms;j++){
+        const h=angle+tau*j/arms,u=Math.cos(h),v=Math.sin(h);
+        dot(ink,id,key+j*steps+i,cx+r*u,96.25+r*v,u,v,a);
+      }
+    }
+  };
+  spiral(5501,12,1590,6,53,1.82,.082);
+  for(let i=0;i<3;i++)wave(6201+i*200,12,cx,96,72+10*i,160,1728+9*i,1783,1900+i*10,.06*i,6);
+  spiral(6901,10,1902,6,59,1.4,.059);
+  for(let i=0;i<5;i++)wave(7601+i*200,15,cx,96,18+9*i,160,1998+6*i,2021+6*i,2153+3*i,.053*i,4);
+  spiral(8701,15,2147,9,51,1.33,.063);
 }
 
 export function extraField(no:number,f:number,data:Uint16Array,ink:Ink){

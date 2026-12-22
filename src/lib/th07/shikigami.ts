@@ -255,9 +255,9 @@ function descent(c: Script) {
     for(let j=0;j<12;j++) for(const d of [-.069,.069])
       c.shoot(t,p,.32*i+j*tau/12+d,93*u,'red','ring',9);
   },12.35);
-  c.repeat(.15,(t,i,p) => c.ring(t,p,6,.16*i,129*u,'blue','arrow',3),16.6);
-  c.repeat(.23,(t,i,p) => c.ring(t,p,7,-.21*i,104*u,'gold','orb',5),20.22);
-  c.repeat(.2,(t,i,p) => c.ring(t,p,8,.24*i,112*u,'cyan','orb',5),23.59);
+  c.repeat(.15,(t,i,p) => c.ring(t,p,6,.16*i,129*u,'blue','arrow',3),c.singlePass?23.48:16.6);
+  c.repeat(.23,(t,i,p) => c.ring(t,p,7,-.21*i,104*u,'gold','orb',5),c.singlePass?36.2:20.22);
+  c.repeat(.2,(t,i,p) => c.ring(t,p,8,.24*i,112*u,'cyan','orb',5),c.singlePass?45.1:23.59);
 }
 
 function guardians(c: Script) {

@@ -279,6 +279,7 @@ function sakura(c:Script,s:Score) {
 function resurrection(c:Script,s:Score) {
   const d=c.d;
   c.repeat(207/30,(t,w)=>{
+    if(c.singlePass&&w>=10)return;
     const lasers=6+2*w;
     for(let i=0;i<lasers;i++){
       const a=tau*i/lasers, p=at(center,a,67);

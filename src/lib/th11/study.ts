@@ -1,3 +1,5 @@
+import { sequence } from '../longplay/data.ts';
+import { complete } from '../longplay/model.ts';
 import {fruitGlow} from './shrine.ts';
 import {dollLight} from './dolls.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
@@ -50,17 +52,21 @@ export async function earthStudy(id:string,rank:Rank,owner:string,poster=false){
   const [video,part,origin,hash,cover]=(index as unknown as Record<number,[string,number,number,string,number]>)[no];
   const raw=await download(no,hash);
   const [,hz,count,n]=raw;
-  const path=Array.from({length:count},(_,i)=>[i/hz,raw[4+2*i]*.5625,raw[5+2*i]*.5625]);
+  const long=poster?undefined:await sequence('11-'+no);
+  const path=long?.path??Array.from({length:count},(_,i)=>[i/hz,raw[4+2*i]*.5625,raw[5+2*i]*.5625]);
   const offset=4+2*count;
   const stamps=raw.subarray(offset,offset+n);
   const data=raw.subarray(offset+n);
-  const m=field(no,data);
-  const c=timeline(id,rank,path);
+  const base=field(no,data);
+  const m=long?complete(11,no,base,long):base;
+  const c=timeline(id,rank,path,long);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
   c.clip={video,part,start:origin,study:'sample',seconds:(stamps[n-1]+33.333)/1000,frames:[n,0,1000/30],stamps};
   c.survival=no===170||no===174;
-  const shots=poster||c.survival?[]:Array.from({length:175},(_,k)=>{
-    const hit=c.clear-(174-k)*.15,target=c.boss(hit),start=hit-.39;
+  if(long){c.clip=long.clip;c.survival=long.survival;}
+  const volleys=long?Math.floor((c.clear-.7)/.15)+1:175;
+  const shots=poster||c.survival?[]:Array.from({length:volleys},(_,k)=>{
+    const hit=c.clear-(volleys-1-k)*.15,target=c.boss(hit),start=hit-.39;
     return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
   });
   function draw(ctx:Pen,time:number,replay:boolean){

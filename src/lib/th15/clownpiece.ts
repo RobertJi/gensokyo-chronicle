@@ -205,7 +205,7 @@ function corona(no:number,i:number,start:number,data:Uint16Array){
   for(let j=0;j<3;j++){
     const p=disks[0][j];
     for(let k=0;k<count;k++){
-      const a=data[i+1+j]*rad/100+tau*k/count;
+      const a=data[i%data.length+1+j]*rad/100+tau*k/count;
       const u=speed*Math.cos(a),v=speed*Math.sin(a);
       const offset=(no<=76?36:35.5)/speed;
       const x=p.x+offset*u,y=p.y+offset*v;
@@ -220,8 +220,9 @@ function corona(no:number,i:number,start:number,data:Uint16Array){
   return paths;
 }
 function apollo(no:number,f:number,ink:Ink,data:Uint16Array){
-  for(let i=0;i<data.length;i+=4){
-    const start=data[i]/50,h=f-start;
+  const cadence=[30,15,12.5,12.5][no-75];
+  for(let i=0;i<data.length+96;i+=4){
+    const start=i<data.length?data[i]/50:data[data.length-4]/50+cadence*(1+(i-data.length)/4),h=f-start;
     if(h<=0)break;
     if(h>368)continue;
     for(const p of corona(no,i,start,data)){

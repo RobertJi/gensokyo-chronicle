@@ -22,10 +22,17 @@ export function sarugaku(no:number,d:Uint16Array){
         dot(ink,62,1+j*2+side,96.1+x*sign,y,dx*sign,dy,clip((h+7)/6));
       }
     }
-    for(let j=0;j<2;j++){
-      const h=f-(j?625:350);
-      const a=Math.min(180,Math.max(0,d[j*2]/300+h*(d[j*2+1]/30000-1)));
-      const alpha=clip((h+45)/23)*clip(((j?193:195)-h)/14);
+    // Start, last bright frame, y-intercept in degrees and signed
+    // angular velocity from a polar scan about the foot of the laser.
+    const sweeps=[
+      [322,539,-6.04,.5604],[595,814,187.65,-.6082],[869,1090,-9,.6544],
+      [1145,1362,189.94,-.7752],[1419,1619,-11.26,.801],[1676,1858,190.51,-.8956],
+      [1916,2083,-11.82,1.0076],[2140,2293,194.03,-1.1098],
+      [2350,2487,-16.15,1.2712],[2544,2650,201.83,-1.6471]
+    ];
+    for(const [j,[start,end,angle,speed]]of sweeps.entries()){
+      const a=Math.min(180,Math.max(0,angle+(f-start)*speed));
+      const alpha=clip((f-start+15)/20)*clip((end+6-f)/14);
       if(alpha>0)ink(146,96.1,224,256*Math.cos(a*rad),-256*Math.sin(a*rad),alpha,800+j);
     }
   }

@@ -11,8 +11,9 @@ export function breeze(no:number,d:Uint16Array){
     const f=t*30;
     for(let j=Math.max(0,Math.floor(f/period)-2);j*period<=f+2.5;j++){
       const h=f-j*period,spin=j%2?-1:1;
-      const stage=j<2?0:j<4?1:j===4?2:3;
-      const fade=stage===3?1:clip((period*[2,4,5][stage]-f)/6);
+      const ends=rank<2?[3,6,9]:[4,7,11];
+      const stage=ends.filter(end=>j>=end).length;
+      const fade=stage===3?1:clip((period*ends[stage]-f)/6);
       if(!fade)continue;
       const key=1+j*3000,base=j<2?(d[j]/1000-30)*rad:random(key)*tau;
       const cx=x[j%6],cy=y[j%6];

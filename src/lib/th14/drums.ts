@@ -21,9 +21,9 @@ export function raikoAt(no:number,f:number,d:Uint16Array){
   if(no===117)return {x:92.5+3.5*Math.cos(Math.PI*f/150),y:70};
   if(no===120){
     let i=0;
-    while(i+1<d.length/14&&downbeat(i+1)<=f)i++;
-    const j=Math.min(i+1,d.length/14-1);
-    const q=ease((f-downbeat(j)+20)/20);
+    while(downbeat(i+1)<=f)i++;
+    const q=ease((f-downbeat(i+1)+20)/20);
+    const j=beatIndex(i+1);i=beatIndex(i);
     return {x:(d[14*i]*(1-q)+d[14*j]*q)/100,y:(d[14*i+1]*(1-q)+d[14*j+1]*q)/100};
   }
   return {x:96,y:64};
@@ -258,18 +258,17 @@ function rockets(f:number,ink:Ink,d:Uint16Array){
 }
 
 function lady(f:number,ink:Ink,d:Uint16Array){
-  // Short study: the four entries of the opening canon, then excerpts
-  // of each faster movement. Notes already in flight keep their speed.
+  // Keep the four voices in flight while the next movement enters.
   for(let part=0;part<3;part++){
-    const now=f-[0,354,556][part];
+    const now=f-[0,701,1449][part];
     if(now<0)break;
     const speed=[2,2.5,2.3][part];
     for(let voice=0;voice<4;voice++){
       const right=voice%2,offset=part?[0,11.5,109,97.5][voice]:d[voice*2]/100;
       const theta=part?[0,3,28.6,25.6][voice]:d[voice*2+1]/100-45;
-      for(let j=0;j<17;j++){
+      for(let j=0;j<34;j++){
         const h=offset+j*23;
-        if(h>[351,201,274][part])break;
+        if(h>[698,745,720][part])break;
         const t=now-h;
         if(t<=0||t>166)continue;
         for(let corner=0;corner<2;corner++){
@@ -287,12 +286,12 @@ function lady(f:number,ink:Ink,d:Uint16Array){
     }
   }
   const angles=[14.3,1.8,.6,8.5,5.5,10.7,15.6,2.3,11.6,2.7];
-  for(let i=0;i<angles.length;i++){
+  for(let i=0;i<29;i++){
     for(let layer=0;layer<2;layer++){
-      const age=f-654-23*i-layer*3;
+      const age=f-1547-23*i-layer*3;
       if(age<=0)continue;
       for(let j=0;j<20;j++){
-        const a=angles[i]*rad+j*tau/20,c=Math.cos(a)*1.2,s=Math.sin(a)*1.2;
+        const a=angles[i%angles.length]*rad+j*tau/20,c=Math.cos(a)*1.2,s=Math.sin(a)*1.2;
         dot(ink,222,24000+50*i+layer*20+j,96+c*age,64+s*age,c,s,clip(age/6));
       }
     }
@@ -305,17 +304,18 @@ const accents=[
   [[0,0],[16,0],[-16,0],[32,-16],[-32,-16],[0,16]],
   [[0,0],[32,0],[-32,0],[16,-16],[-16,-16],[0,16]],
 ];
+const beatIndex=(i:number)=>i<15?i:9+(i-15)%6;
 function downbeat(i:number){
   return 9.3+Math.min(4,i)*90+Math.max(i-4,0)*45;
 }
 
 function pristine(f:number,ink:Ink,d:Uint16Array){
-  for(let i=0;i<d.length/14;i++){
+  for(let i=0;i<36;i++){
     const now=f-downbeat(i);
     if(now<0)break;
     if(now>201)continue;
     const part=i<2?0:i<4?1:i<8?2:3;
-    const origin=14*i,key=1+600*i;
+    const origin=14*beatIndex(i),key=1+600*i;
     for(let j=0;j<accents[part].length;j++){
       if(j===0&&part>=2&&i%2)continue;
       const p=origin+j*2+2;

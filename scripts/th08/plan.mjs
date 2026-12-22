@@ -90,7 +90,7 @@ export function solve(c){
     if(!best||r.hits<best.hits||r.hits===best.hits&&r.min>best.min)best={...r,path,hz,cost};
     if(r.min>=.06)break;
   }
-  if(c.no===222){
+  if(c.no===222||c.horizon){
     // Round the grid turns over a few frames, then recheck the exact
     // quarter-pixel positions written to the archive.
     const {path:raw,hz}=best;

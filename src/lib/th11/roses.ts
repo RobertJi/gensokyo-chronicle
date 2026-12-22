@@ -11,7 +11,7 @@ export function rosesAt(no:number,f:number,data:Uint16Array){
   return {x:at(0),y:at(1)};
 }
 
-function philosophy(f:number,ink:Ink,data:Uint16Array){
+export function philosophy(f:number,ink:Ink,data:Uint16Array,light?:{x:number,y:number}){
   if(f<115){
     const r=2*f-11.7;
     for(let i=0;i<32;i++){
@@ -21,7 +21,7 @@ function philosophy(f:number,ink:Ink,data:Uint16Array){
   }
   // Each point falls in a straight line. Only its size and colour
   // depend on the moving light, so the stem never jumps between rows.
-  const p=rosesAt(174,f<460?Math.min(445,f):Math.max(475,f),data);
+  const p=light??rosesAt(174,f<460?Math.min(445,f):Math.max(475,f),data);
   function point(id:number,key:number,x:number,y:number,alpha:number){
     const amount=ease((55-Math.hypot(p.x-x,p.y-y))/13)*ease((f-71)/10);
     dot(ink,id,key,x,y,amount,key*2.4,alpha);
@@ -36,26 +36,40 @@ function philosophy(f:number,ink:Ink,data:Uint16Array){
     }
   }
   if(f<460)return;
-  for(let i=0;i<56;i++){
+  if(f>=1196){
+    const t=f-1196;
+    // Two interleaved families of rectangles. The colour transition travels
+    // through the points with the moving light, independent of the drift.
+    for(let i=0;i<5;i++)for(let j=0;j<5;j++){
+      const x=(i*48+24+t*.5)%240-24,y=(j*48+24+t*.5)%240-12;
+      for(let k=0;k<4;k++){
+        const key=4000+i*64+j*8+2*k;
+        point(218,key,x+12*k,y,clip(t/10));
+        if(k)point(218,key+1,x,y+12*k,clip(t/10));
+      }
+    }
+    return;
+  }
+  for(let i=0;i<114;i++){
     if(i%6>=4)continue;
     for(let k=0;k<7;k++){
-      if(k<6)point(217,510+i*7+k,(272.55-4*i)%32+32*k,701.49+6.5*i-f,1);
-      point(217,950+i*7+k,666.1+6.5*i-f,(25.93+4*i)%32+32*k,1);
+      if(k<6)point(217,1200+i*7+k,(272.55-4*i)%32+32*k,701.49+6.5*i-f,clip((1196-f)/8));
+      point(217,2100+i*7+k,666.1+6.5*i-f,(25.93+4*i)%32+32*k,clip((1196-f)/8));
     }
   }
 }
 
 function underground(f:number,ink:Ink,data:Uint16Array){
-  for(let i=0;i<23;i++){
-    const fast=i>=11,age=f-(fast?520.05+27.5*(i-11):-36.45+50*i);
+  for(let i=0;i<106;i++){
+    const fast=i>=11,age=f-(i>=60?1630+15*(i-60):i>=31?1070+19.3*(i-31):fast?520.05+27.5*(i-11):-36.45+50*i);
     const r=age*(fast?1.5:1);
     if(r<0||r>245)continue;
-    const count=fast?48:64,blue=i%2===(fast?1:0);
-    const alpha=clip(age/5)*(fast?1:clip((520-f)/7));
+    const count=i>=60?36:fast?48:64,blue=i%2===(fast?1:0);
+    const alpha=clip(age/5)*clip(((i<11?520:i<31?1070:i<60?1630:2300)-f)/7);
     if(!alpha)continue;
     const angle=(blue?6*f+(fast?74:174):-6*f-(fast?77:177))*rad;
     const reach=31+Math.max(0,1-r/74)*10;
-    const phase=data[i]/10000;
+    const phase=data[i%data.length]/10000;
     for(let k=0;k<count;k++){
       const a=(tau*k+phase)/count;
       const diff=Math.acos(Math.min(1,Math.max(-1,Math.cos(a-angle))));

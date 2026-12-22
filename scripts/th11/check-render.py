@@ -20,7 +20,8 @@ cli.add_argument('numbers',nargs='*',type=int)
 args=cli.parse_args()
 targets=args.numbers or list(map(int,index))
 url=args.site+'/th11/spellcards/?demos=1'
-check=r"""async ({id,rank,no,meta,samples})=>{
+full_index=json.loads((repo/'src/lib/longplay/index.json').read_text('utf8'))
+check=r"""async ({id,rank,no,meta,full,samples})=>{
  const d=document.querySelector('#ice-player'),find=s=>d.querySelector(s);
  const wait=async fn=>{
    const start=performance.now();
@@ -44,7 +45,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  const link=new URL(d.querySelectorAll('.references a')[1].href);
  if(!link.pathname.includes(meta[0])||Number(link.searchParams.get('p'))!==meta[1]||
    Number(link.searchParams.get('t'))!==Math.floor(meta[2]))throw Error('source '+no+' '+link);
- if(seek.max!=='1800'||Math.abs(canvas.width/canvas.height-6/7)>.004)throw Error('field '+no);
+ if(Number(seek.max)!==(full?Math.ceil(full[5]+2.2)*60:1800)||Math.abs(canvas.width/canvas.height-6/7)>.004)throw Error('field '+no);
  if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+no);
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
@@ -57,10 +58,16 @@ check=r"""async ({id,rank,no,meta,samples})=>{
    if(no===174?face>0:face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
- move(1620);
- if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
- move(1710);
- if((no===170||no===174)&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
+ if(full){
+   move(Math.floor(full[5]*60)-1);
+   if(!label.textContent.includes('原片约'))throw Error('coverage '+no);
+   move(Number(seek.max));
+   if(label.textContent!=='演示收取')throw Error('ending '+no);
+ }else{
+   move(1620);
+   if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
+   move(1710);
+ }
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
  find('.close').click();await closed;
  return visible;
@@ -79,6 +86,8 @@ with sync_playwright() as pw:
         card=cards[n-1]
         group=next(c['no'] for c in cards if c['ja']==card['ja'] and c['stage']==card['stage'])
         meta=index[str(n)]
+        full=full_index.get('11-'+str(n))
+        if full:meta=[*full[1:4],*meta[3:]]
         source=args.site+'/danmaku/th11/'+str(n)+'.bin?v='+meta[3]
         times=[223]
         if args.frames:
@@ -90,7 +99,7 @@ with sync_playwright() as pw:
             length=int.from_bytes((repo/('public/danmaku/th11/%d.bin'%n)).read_bytes()[6:8],'little')
             which=[start+round(float(v)*(length-1)) for v in args.sample.split(',')]
             times=[round((ts[i]-ts[start])*60) for i in which]
-        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times))
+        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,full=full,samples=times))
         assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n
         if args.frames:
             def small(im):

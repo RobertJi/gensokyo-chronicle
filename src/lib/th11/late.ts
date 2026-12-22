@@ -20,13 +20,14 @@ const spin=(f:number)=>19.325-.20763*f-.00022833*f*f;
 function graph(f:number,ink:Ink,data:Uint16Array){
   const phase=spin(f);
   for(let j=0;j<8;j++)beam(ink,j%2?156:155,1+j,93,112,(phase+j*45)*rad,162,1);
-  for(let i=0;i<data.length/2;i++){
+  for(let i=Math.max(0,Math.floor((f-230)/4));i*4<f;i++){
     const birth=i*4+1;
     if(birth>f)break;
     const a=spin(birth),gap=a-phase;
     if(gap>=45)continue;
     const opacity=clip((f-birth)/4)*clip((45-gap)/2.5);
-    const distance=Math.hypot(data[i*2]/128-93,data[i*2+1]/128-112);
+    const j=i*2%data.length;
+    const distance=Math.hypot(data[j]/128-93,data[j+1]/128-112);
     for(let j=0;j<8;j++){
       const angle=(a+45*j)*rad,u=Math.cos(angle),v=Math.sin(angle);
       dot(ink,j%2?10:15,20+i*8+j,93+distance*u,112+distance*v,v,-u,opacity);

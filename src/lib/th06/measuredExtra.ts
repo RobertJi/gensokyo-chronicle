@@ -244,7 +244,36 @@ function ripples(c: Script, base: number) {
   const path = [[0,192,80],[2.55,192,80],[3.63,165.8,107.9],[5.65,165.8,107.9],
     [6.81,115.7,132],[8.66,115.7,132],[9.757,173,103],[11,173,103],[12.3,283,142]];
   if (!base) orbit(c,path);
-  for (const [t, speed, phase] of [[0,72.52,-.69],[3.6315,79.86,-.31],[6.8132,83.68,-.44],[9.7573,89.14,-.28]]) {
+  const waves=[[0,72.52,-.69],[3.6315,79.86,-.31],[6.8132,83.68,-.44],[9.7573,89.14,-.28]];
+  if(c.singlePass){
+    if(base)return;
+    // Initial radii and subsequent wall reflections are in 384 x 448 units.
+    // The two flash interruptions divide the measured series into three runs.
+    const launches=[
+      [0,192,80,72.52],[3.6315,165.8,107.9,79.86],[6.8132,115.7,132,83.68],
+      [9.7573,173,103,89.14],[12.38,283,142,91],[14.86,302,72,94],
+      [19.46,80,98,98],[21.51,226,138,101],[23.35,98,142,103],[25.01,296,116,104],
+      [26.51,78,64,108],[30.68,201,110,110],[32.02,118,92,111],[33.18,152,106,113],
+      [34.23,247,142,114],[35.23,335,74,117]
+    ];
+    c.motion(t=>{
+      const i=Math.max(0,launches.findLastIndex(([time])=>time<=t));
+      const [,x,y]=launches[i],[time,u,v]=launches[i+1]??launches[i];
+      const a=i+1<launches.length?clamp(1-(time-t)/.68):0;
+      return field(x+(u-x)*a,y+(v-y)*a);
+    });
+    for(const [i,[birth,x,y,speed]]of launches.entries()){
+      const start= c.effects.length;
+      for(let j=0;j<88;j++)reflected(c,birth,field(x,y),j*tau/88+(waves[i]?.[2]??-.4)*deg,speed,'grain',8,7.5);
+      const paths=c.effects.splice(start),stop=birth<17?16.62:birth<28?27.78:c.clear;
+      c.effects.push((t,paint)=>{
+        if(t<birth||t>=stop||t-birth>9)return;
+        for(const path of paths)path(t,paint);
+      });
+    }
+    return;
+  }
+  for (const [t, speed, phase] of waves) {
     for (let j=0; j<88; j++) reflected(c,base+t,c.boss(base+t),phase*deg + j*tau/88,speed,'grain',5.8,7.5);
   }
 }

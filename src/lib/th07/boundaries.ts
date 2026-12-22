@@ -238,10 +238,10 @@ function life(c:Script) {
   c.repeat(2.45,(t,j,p)=>{
     for(const shift of [-.068,.068]) c.ring(t,p,12,.26*j+shift,102*u,'red','ring',9);
   },11.82);
-  c.repeat(.15,(t,i,p)=>c.ring(t,p,6,.17*i,142*u,'blue','arrow',3),15.6);
-  c.repeat(.21,(t,i,p)=>c.ring(t,p,8,-.21*i,106*u,'gold','orb',5),18.62);
-  c.repeat(.22,(t,i,p)=>c.ring(t,p,8,.27*i,117*u,'cyan','orb',5),21.2);
-  c.repeat(.87,(t,i,p)=>c.ring(t,p,20,towards(p,c.target(t)),103*u,'blue','butterfly',3.5),23.95);
+  c.repeat(.15,(t,i,p)=>c.ring(t,p,6,.17*i,142*u,'blue','arrow',3),c.singlePass?22.35:15.6);
+  c.repeat(.21,(t,i,p)=>c.ring(t,p,8,-.21*i,106*u,'gold','orb',5),c.singlePass?32.4:18.62);
+  c.repeat(.22,(t,i,p)=>c.ring(t,p,8,.27*i,117*u,'cyan','orb',5),c.singlePass?41.6:21.2);
+  c.repeat(.87,(t,i,p)=>c.ring(t,p,20,towards(p,c.singlePass?{x:216,y:445}:c.target(t)),103*u,'blue','butterfly',3.5),c.singlePass?48.73:23.95);
 }
 
 // 前 13.65 秒沿用第一波的实机时间。其余四波各选一次展开、收拢和穿心。

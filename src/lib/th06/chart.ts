@@ -32,7 +32,13 @@ export const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 export const inField = (p: XY, pad = 0) => p.x >= -pad && p.x <= 432 + pad && p.y >= -pad && p.y <= 504 + pad;
 
 export function along(path: Path, t: number): XY {
-  const i = path.findIndex(([s]) => s >= t);
+  let lo=0, hi=path.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>>1;
+    if(path[mid][0]<t)lo=mid+1;
+    else hi=mid;
+  }
+  const i=lo===path.length?-1:lo;
   const [, x, y] = path[i < 0 ? path.length - 1 : i];
   if (i <= 0) return { x, y };
   const [s, a, b] = path[i - 1];
@@ -126,8 +132,8 @@ export function timeline(id: string, rank: Rank, path: Path, oneShot?: {duration
     random, spread, shoot, ring, fan, bounce, beam, repeat, visit };
 }
 
-export function makeChart(id: string, rank: Rank, path: Path) {
-  const chart = timeline(id, rank, path);
+export function makeChart(id: string, rank: Rank, path: Path, oneShot?: {duration:number,clear:number}) {
+  const chart = timeline(id, rank, path, oneShot);
   const n = chart.no;
   if (id.startsWith('th07-') && Number(id.slice(5)) >= 131) boundaries(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 119) shikigami(chart);

@@ -218,19 +218,28 @@ function purity(no:number,f:number,ink:Ink,data:Uint16Array){
 
 function hell(no:number,f:number,ink:Ink,data:Uint16Array){
   const rank=no-103;
-  for(let i=0;i<data.length;i+=5){
-    const group=data[i],age=f-data[i+1]/60;
-    if(age<=0)continue;
-    const speed=group===0?2:group===1?[1,1,1.4,1.9][rank]:[1.5,2,2.4,2.5][rank];
-    if(age*speed>270)continue;
-    const k=group===0?[15,22,24,28][rank]:group===1?(rank?10:7):(rank?52:40);
-    for(let j=0;j<k;j++){
-      ray(ink,[5,7,0][group],1+i*20+j,data[i+2]/100-10,data[i+3]/100,data[i+4]*rad/100+tau*j/k,speed,age);
+  const phases=[[2,[397,401,413,412][rank],[766,780,779,780][rank]],[rank===3?10:15,rank===3?15:20,[60,55,50,30][rank]]];
+  for(let group=0;group<3;group++){
+    const launches=[];
+    for(let i=0;i<data.length;i+=5)if(data[i]===group)launches.push(i);
+    const sides=group?2:1,period=phases[1][group];
+    const origin=phases[0][group];
+    for(let j=Math.max(0,Math.floor((f-origin-270)/period));j*period+origin<=f+2;j++)for(let side=0;side<sides;side++){
+      const row=j*sides+side,i=launches[row%launches.length];
+      const delta=data[i+1]/60-[2,200,410][group]-Math.floor(row%launches.length/sides)*period;
+      const age=f-origin-j*period-delta;
+      if(age<=0)continue;
+      const speed=group===0?2:group===1?[1,1,1.4,1.9][rank]:[1.5,2,2.4,2.5][rank];
+      if(age*speed>270)continue;
+      const k=group===0?[15,22,24,28][rank]:group===1?(rank?10:7):(rank?52:40);
+      for(let l=0;l<k;l++){
+        ray(ink,[5,7,0][group],1+group*16000+row*64+l,data[i+2]/100-10,data[i+3]/100,data[i+4]*rad/100+tau*l/k,speed,age);
+      }
     }
   }
   const p=pureAt(no,f,data);
-  for(let i=0;i<=42;i++){
-    const h=f-620-i*5;
+  for(let i=0;i<=70;i++){
+    const h=f-1132-i*5;
     if(h<=0||h>55)continue;
     for(let j=0;j<24;j++)ray(ink,19,50000+i*24+j,p.x,p.y,tau*(j+.5)/24,4,h);
   }

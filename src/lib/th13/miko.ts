@@ -187,10 +187,10 @@ export function pulse(n:number,f:number){
   }
   return a;
 }
-function souls(n:number,t:number,ink:Ink,data:Uint16Array){
+export function souls(n:number,t:number,ink:Ink,data:Uint16Array,scale=64){
   const speed=n<=104?2.49:3.19;
   for(let j=0;j<data.length;j+=6){
-    const birth=data[j]/64-12,h=t-birth;
+    const birth=data[j]/scale-12,h=t-birth;
     if(h< -10||h>310)continue;
     const x=data[j+1]/128,stop=data[j+2]/128,dt=h-stop/speed;
     const u=Math.max(0,dt-data[j+4]/256);

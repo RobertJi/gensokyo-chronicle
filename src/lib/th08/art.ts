@@ -106,9 +106,10 @@ function body(id:number,lunar:boolean,seal:boolean,barrier:boolean){
 export function bullet(ctx:Pen,id:number,x:number,y:number,angle:number,opacity=1,lunar=false,part=0){
   const type=Math.floor(id/10);
   const seal=(part===56||part===57||part===81)&&type===5;
-  const r=part===81?(seal?15:16):part===68&&type===6?21:part===67&&type===6?16:part===80&&type===6?14.5:
+  const r=part===21&&type===5?19:part===39&&type===1?20:part===62&&type===13?32:
+    part===64&&type===1?14:part===81?(seal?15:16):part===68&&type===6?21:part===67&&type===6?16:part===80&&type===6?14.5:
     part===77&&type===1?22:part===71&&type===6?14:
-    part===75&&type===7?20:part===75&&type===6?32:part===74&&type===5?17:part===76&&type===9?15:
+    part===75&&type===7?20:part===75&&type===6?32:part===74&&type===5?20:part===76&&type===9?15:
     part===73&&type===13?39:part===69&&type===11?33:seal?(part===56?11:14):part===60&&type===11?15:part===55&&type===11?12:sizes[type];
   if(!r || x< -r || y< -r || x>384+r || y>448+r)return;
   const bitmap=body(id,lunar&&(type===9||id===118),seal,part===81);

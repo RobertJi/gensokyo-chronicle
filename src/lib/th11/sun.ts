@@ -111,21 +111,21 @@ function gravity(no:number,f:number,ink:Ink,data:Uint16Array){
   const change=f-[740,741,739,747][idx];
   const pull=.48*Math.max(0,shift)+.004*Math.max(0,30-Math.abs(shift))**2
     +.24*Math.max(0,change)+.004*Math.max(0,15-Math.abs(change))**2;
-  const size=11+12*ease((f-111)/71)+8*ease((change+18)/46);
+  const size=11+12*ease((f-111)/71)+8*ease((change+18)/46)+12*ease((f-1002)/201);
   star(ink,1,96,112,size,size*.93,1);
-  for(let i=2;i<data.length;i++){
+  for(let i=2;i<152;i++){
     const target=i<20?8*i:i===20?162.4:168.4+7.2*(i-21);
     const r=target-pull;
     const alpha=clip((r-size+6)/7)*clip((f-4*i+10)/5);
     if(r>161||alpha<=0)continue;
     for(let j=0;j<ways;j++){
-      const a=rad*data[i]/100+tau*j/ways,u=Math.cos(a),v=Math.sin(a);
+      const a=rad*(data[i]??(data[data.length-1]+1781.8*(i-data.length+1)))/100+tau*j/ways,u=Math.cos(a),v=Math.sin(a);
       dot(ink,5,100+i*ways+j,96+r*u,112+r*v,-u,-v,alpha);
     }
   }
   // Opposing pinpoints travel out through the incoming rings.
   const speed=no===162?.9:.5,period=[3,2.5,2.5,2][idx],rate=[2.4,8/3,8/3,4][idx];
-  for(let i=0;i<252;i++){
+  for(let i=0;i<520;i++){
     const born=(no===162?344:315)+i*period;
     const r=(f-born)*speed;
     if(r<0)break;

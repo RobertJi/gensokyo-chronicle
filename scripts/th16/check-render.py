@@ -24,7 +24,8 @@ cli.add_argument('numbers',nargs='*',type=int)
 args=cli.parse_args()
 targets=args.numbers or list(map(int,index))
 url=args.site+'/th16/spellcards/?demos=1'
-check=r"""async ({id,rank,no,meta,samples,referenceMs})=>{
+full_index=json.loads((repo/'src/lib/longplay/index.json').read_text('utf8'))
+check=r"""async ({id,rank,no,meta,full,samples,referenceMs})=>{
  const d=document.querySelector('#ice-player'),find=s=>d.querySelector(s);
  const wait=async fn=>{
    const start=performance.now();
@@ -49,7 +50,7 @@ check=r"""async ({id,rank,no,meta,samples,referenceMs})=>{
  const link=new URL(d.querySelectorAll('.references a')[1].href);
  if(!link.pathname.includes(meta[0])||Number(link.searchParams.get('p'))!==meta[1]||
    Number(link.searchParams.get('t'))!==Math.floor(meta[2]))throw Error('source '+no+' '+link);
- if(seek.max!=='1800'||Math.abs(canvas.width/canvas.height-6/7)>.004)throw Error('field '+no);
+ if(Number(seek.max)!==(full?Math.ceil(full[5]+2.2)*60:1800)||Math.abs(canvas.width/canvas.height-6/7)>.004)throw Error('field '+no);
  if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+no);
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
@@ -62,15 +63,16 @@ check=r"""async ({id,rank,no,meta,samples,referenceMs})=>{
    if(f<1650&&face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
- move(1644);
- if(!label.textContent.includes(referenceMs>27400?'原片约':'延伸模拟'))throw Error('extension '+no+' '+label.textContent);
- if(no===118){
-   const ctx=canvas.getContext('2d'),write=ctx.fillText,text=[];
-   ctx.fillText=function(...args){text.push(args[0]);return write.apply(this,args)};
-   try{move(1710)}finally{delete ctx.fillText}
-   if(label.textContent!=='节选结束'||!text.includes('耐久节选结束')||text.some(s=>s.includes('收取')))
-     throw Error('survival '+no+' '+label.textContent+' '+text);
- }else move(1710);
+ if(full){
+   move(Math.floor(full[5]*60)-1);
+   if(!label.textContent.includes('原片约'))throw Error('coverage '+no);
+   move(Number(seek.max));
+   if(label.textContent!=='演示收取')throw Error('ending '+no);
+ }else{
+   move(1644);
+   if(!label.textContent.includes(referenceMs>27400?'原片约':'延伸模拟'))throw Error('extension '+no+' '+label.textContent);
+   move(1710);
+ }
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
  find('.close').click();await closed;
  return visible;
@@ -89,6 +91,8 @@ with sync_playwright() as pw:
         card=cards[n-1]
         group=next(c['no'] for c in cards if base(c)==base(card) and c['stage']==card['stage'])
         meta=index[str(n)]
+        full=full_index.get('16-'+str(n))
+        if full:meta=[*full[1:4],*meta[3:]]
         source=args.site+'/danmaku/th16/'+str(n)+'.bin?v='+meta[3]
         times=[223]
         if args.frames:
@@ -114,7 +118,7 @@ with sync_playwright() as pw:
         raw=(repo/('public/danmaku/th16/%d.bin'%n)).read_bytes()
         end=8+4*int.from_bytes(raw[4:6],'little')+2*int.from_bytes(raw[6:8],'little')
         duration=2*int.from_bytes(raw[end-2:end],'little')-int.from_bytes(raw[end-4:end-2],'little')
-        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times,referenceMs=duration))
+        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,full=full,samples=times,referenceMs=duration))
         assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n
         if args.frames:
             def small(im):

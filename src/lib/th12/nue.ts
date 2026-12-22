@@ -23,7 +23,7 @@ export function nueAt(n:number,f:number){
   if(n===109||n===111||n===113){
     const interval=n===109?190:n===111?120:156;
     const xs=n===109?[96,47,95,56,100,59]:n===111?[96,56,124,85,39,75,136,101]:[96,96,96,96,96,96,96];
-    const j=Math.floor(f/interval),s=ease((f/interval-j-.68)/.3);
+    const j=Math.floor(f/interval)%xs.length,s=ease((f/interval%1-.68)/.3);
     return {x:xs[j]+((xs[j+1]??96)-xs[j])*s,y:n===113?54:61};
   }
   if(n===104)return {x:96,y:64};
@@ -299,7 +299,7 @@ function nightmare(f:number,ink:Ink){
 
 function bow(f:number,ink:Ink,data:Uint16Array){
   braids(data,f,768,ink);
-  for(let w=0;w<6;w++){
+  for(let w=0;w<9;w++){
     const t=f-w*160,k=50001+w*3000;
     if(t<0||t>329)continue;
     // Twin emitters sweep out from above Nue. Each ray keeps its own

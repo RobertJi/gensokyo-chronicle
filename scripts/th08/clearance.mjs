@@ -20,7 +20,7 @@ export function obstacles(c,t,fn) {
     }else fn(x,y,type===15?2.35:1.72,dx,dy);
   });
 }
-export const horizonFor=c=>c.no===222?Math.round(c.period*100)/100:27.5;
+export const horizonFor=c=>c.horizon??(c.no===222?Math.round(c.period*100)/100:27.5);
 export function verify(c,{hz,path}) {
   let min=Infinity,at=0,hits=0;
   for(let i=0;i<horizonFor(c)*120;i++){

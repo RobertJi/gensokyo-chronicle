@@ -1,7 +1,6 @@
 import {type Ink,clip,dot,rad,tau} from '../th12/field.ts';
 
-// Continuous orbit in source ticks. Later phases start one and four full
-// orbits earlier respectively, without speeding up either the boss or shots.
+// Preserve the intermediate orbits. Source angles repeat after 360 ticks.
 function orbit(h:number){
   const t=Math.max(0,h+3.75);
   const a=rad*(.0025*Math.min(200,t)**2+Math.max(0,t-200));
@@ -31,37 +30,37 @@ export function anarchy(no:number,d:Uint16Array){
       }
     }
     for(let j=0;j<2;j++){
-      tips((j?298.25:-3.75)+d[j*3]/10000-2,j?575:294,9+d[j*3+1]/60000,d[j*3+2]/10000-3,1+600*j);
+      tips((j?298.25:-3.75)+d[j*3]/10000-2,j?935:294,9+d[j*3+1]/60000,d[j*3+2]/10000-3,1+600*j);
     }
-    tips(579.5,696,9.45,0,1201);
-    tips(700.45,900,9.45,0,1801);
-    tips(700.75,900,15.45,0,2401,true);
+    tips(939.5,2136,9.45,0,1201);
+    tips(2140.45,2560,9.45,0,1801);
+    tips(2140.75,2560,15.45,0,2401,true);
     for(let p=0;p<2;p++){
-      const fade=p?1:clip((702-f)/6);
+      const fade=p?1:clip((2142-f)/6);
       if(fade<=0)continue;
-      for(let j=0;j<spokes[p].length;j++){
-        const h=(p?730:580)+30*j,age=f-h;
+      for(let j=0;j<(p?14:40);j++){
+        const h=(p?2170:940)+30*j,age=f-h;
         if(age<0)break;
         const c=orbit(h-.25);
         for(let k=0;k<32;k++){
-          const a=spokes[p][j]*rad+k*tau/32,x=Math.cos(a),y=Math.sin(a);
-          dot(ink,65,3000+p*500+j*32+k,c.x+x*age,c.y+y*age,x,y,fade*clip(age/5));
+          const a=spokes[p][j%spokes[p].length]*rad+k*tau/32,x=Math.cos(a),y=Math.sin(a);
+          dot(ink,65,5000+p*1500+j*32+k,c.x+x*age,c.y+y*age,x,y,fade*clip(age/5));
         }
       }
     }
     for(let p=0;p<3;p++){
-      const fade=p===2?1:clip(((p?702:581)-f)/6);
+      const fade=p===2?1:clip(((p?2142:941)-f)/6);
       if(fade<=0)continue;
-      for(let j=0;j<rings[p].length;j++){
-        const h=[296,596,716][p]+20*j,age=f-h;
+      for(let j=0;j<[32,60,21][p];j++){
+        const h=[296,956,2156][p]+20*j,age=f-h;
         if(age< -2)break;
-        const c=orbit(h+1.75),a=rings[p][j]*rad;
+        const c=orbit(h+1.75),a=rings[p][j%rings[p].length]*rad;
         const acc=Math.max(0,age-59.7),v=.075*Math.min(acc,40);
         const r=.0375*Math.min(acc,40)**2+3*Math.max(0,acc-40);
         const x=c.x+r*Math.cos(a),y=c.y+r*Math.sin(a);
         for(let k=0;k<24;k++){
           const b=k*tau/24;
-          dot(ink,64,4000+p*500+j*24+k,x+12.1*Math.cos(b),y+12.1*Math.sin(b),
+          dot(ink,64,8000+p*1600+j*24+k,x+12.1*Math.cos(b),y+12.1*Math.sin(b),
             v*Math.cos(a),v*Math.sin(a),clip((age+2)/4)*fade);
         }
       }

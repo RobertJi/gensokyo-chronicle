@@ -7,8 +7,7 @@ import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {strict as assert} from 'node:assert';
 
-export function layout(no,data){
-  const m=field(no,data);
+export function layout(no,data,m=field(no,data)){
   function obstacles(t,fn){
     if(no>=67&&no<=70){const p=m.emitter(t);fn(p.x,p.y,24,0,0)}
     if(no===173){const p=m.emitter(t);fn(p.x,p.y,10,0,0)}

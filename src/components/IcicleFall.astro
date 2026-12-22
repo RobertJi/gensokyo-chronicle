@@ -27,6 +27,7 @@ const lake = findImage('th06/scenes/misty-lake');
           <button type="button" aria-pressed="false">Hard <span>起手八向</span></button>
           <button type="button" aria-pressed="false">Lunatic <span>起手十三向</span></button>
         </div>
+        <button class="watches" type="button" hidden aria-pressed="false">永夜返 · 五段连播</button>
         <div class="references">
           <span></span>
           {Array.from({ length: 4 }, () =>
@@ -67,6 +68,7 @@ const lake = findImage('th06/scenes/misty-lake');
 </dialog>
 
 <script>
+  import { classicKey, sequence } from '../lib/longplay/data';
   import { replayClear } from '../lib/replayTiming';
   import { createIceScene } from '../lib/icicleFall';
   import { cover, study } from '../lib/th06/study';
@@ -122,7 +124,11 @@ const lake = findImage('th06/scenes/misty-lake');
     const entries = new Map<Preview, { button: HTMLButtonElement, drawBoss: (time: number, section: Section, level: IceLevel) => void }>();
     const hashes = new Map<string, { section: Section, level: IceLevel }>();
     const cards = new Map<string, { entry: Entry, rank: Rank }>();
-    let active: { entry: Entry, scene: ReturnType<typeof study> } | undefined;
+    type Part = { entry: Entry, scene: ReturnType<typeof study>, start: number };
+    let active: Part | undefined;
+    let relay: Part[] = [];
+    const watches = dialog.querySelector<HTMLButtonElement>('.watches')!;
+    const order = [172,176,180,184,188].map(n=>'th08-'+n);
     const field = dialog.querySelector<HTMLElement>('.field')!;
     const title = dialog.querySelector<HTMLElement>('#ice-title')!;
     const english = dialog.querySelector<HTMLElement>('.title i')!;
@@ -191,7 +197,16 @@ const lake = findImage('th06/scenes/misty-lake');
 
     const stamp = (s: number) => Math.floor(s / 60) + ':' + Math.floor(s % 60).toString().padStart(2, '0');
     function render() {
-      if (active) active.scene.draw(ctx!, seconds, true);
+      if (relay.length) {
+        const part = relay.findLast(p=>p.start<=seconds)!;
+        if (part !== active) {
+          active = part;
+          describe(part.entry,part.scene.chart);
+          if (cards.has(location.hash)) history.replaceState(null,'',part.entry.hash(part.scene.chart.rank));
+        }
+      }
+      const local = seconds - (active?.start ?? 0);
+      if (active) active.scene.draw(ctx!, local, true);
       else draw(seconds, level, true, entryFor(level)!.drawBoss, section);
       progress.valueAsNumber = Math.round(seconds * fps);
       const label = stamp(seconds) + ' / ' + stamp(duration);
@@ -200,14 +215,15 @@ const lake = findImage('th06/scenes/misty-lake');
       const clip = chart ? chart.clip : iceClip(section, level);
       let detail = '';
       if (clip) {
-        const within = seconds < clip.seconds;
-        const offset = clip.sourceOffset?.(seconds) ?? seconds;
+        const within = local < clip.seconds;
+        const offset = clip.sourceOffset?.(local) ?? local;
         const ms = Math.round((clip.start + offset) * 1000);
         const [scope, explanation] = scopes[clip.study ?? 'layer'];
         const tag = clip.period && clip.study !== 'sample' ? scope + ' · ' + clip.period.toFixed(2) + ' 秒' : scope;
-        const excerpt = chart && lazyStudy(chart.id) ? chart.survival && !chart.singlePass : chart?.id === 'th07-127' || chart?.id === 'th07-139';
-        const ending = chart?.bomb ? '发动结束' : excerpt ? '节选结束' : '演示收取';
-        detail = seconds >= (chart?.clear ?? replayClear) ? ending : !within ? (chart?.bomb ? '效果示意' : '延伸模拟') : playing ? tag :
+        const excerpt = chart?.survival && !chart.singlePass;
+        const transition = relay.length && active !== relay.at(-1);
+        const ending = transition ? '换段' : chart?.bomb ? '发动结束' : excerpt ? '节选结束' : '演示收取';
+        detail = local >= (chart?.clear ?? replayClear) ? ending : !within ? (chart?.bomb ? '效果示意' : '延伸模拟') : playing ? tag :
           '原片约 ' + stamp(ms / 1000) + '.' + String(ms % 1000).padStart(3, '0');
         const coverage = '对照片段 ' + clip.seconds.toFixed(2) + ' 秒。' + explanation;
         if (referenceLabel.title !== coverage) referenceLabel.title = coverage;
@@ -252,9 +268,9 @@ const lake = findImage('th06/scenes/misty-lake');
       render();
     }
 
-    function heading(card: HTMLButtonElement, bomb = false) {
+    function heading(card: HTMLButtonElement, bomb = false, original?: string) {
       field.style.setProperty('--lake', card.dataset.scene ? 'url("' + card.dataset.scene + '")' : 'none');
-      const name = card.dataset.title!;
+      const name = original ?? card.dataset.title!;
       title.textContent = name;
       english.textContent = card.dataset.origin ?? '';
       dialog.classList.toggle('long-title', name.length > 6);
@@ -264,13 +280,30 @@ const lake = findImage('th06/scenes/misty-lake');
     }
 
     let revision = 0;
-    async function showStudy(entry: Entry, rank: Rank) {
+    async function showStudy(entry: Entry, rank: Rank, all=false) {
       const token = ++revision;
       let scene: ReturnType<typeof study>;
-      if (lazyStudy(entry.id)) {
+      const key = classicKey(entry.id,rank);
+      const parts: Part[] = [];
+      let length = 0;
+      if (lazyStudy(entry.id) || key) {
         entry.button.setAttribute('aria-busy','true');
         try {
-          scene = await loadStudy(entry, rank);
+          if (all) {
+            const list = await Promise.all(order.map(async id=>{
+              const next = cards.get('#'+id)!.entry;
+              const loaded = await loadStudy(next,rank);
+              return {entry:next, scene:loaded};
+            }));
+            for (const [i,{entry:next,scene:loaded}] of list.entries()) {
+              const last = i === list.length-1;
+              const draw = loaded.draw as (ctx: CanvasRenderingContext2D, t:number, replay:boolean, handover?:{x:number,y:number})=>void;
+              const handover=list[i+1]?.scene.chart.point(0);
+              parts.push({entry:next,start:length,scene:{chart:loaded.chart,draw:(ctx,t,replay)=>draw(ctx,t,replay,handover)}});
+              length += last ? loaded.chart.duration : Math.ceil((loaded.chart.clear+.45)*fps)/fps;
+            }
+            scene = parts[0].scene;
+          } else scene = key ? study(entry.id,rank,entry.owner,false,await sequence(key)) : await loadStudy(entry,rank);
         } catch (error) {
           if (token === revision) {
             entry.button.querySelector('.caption')!.textContent='载入失败，点击重试';
@@ -285,15 +318,27 @@ const lake = findImage('th06/scenes/misty-lake');
         entry.button.querySelector('.caption')!.textContent='弹幕演示';
         entry.button.removeAttribute('title');
       } else scene = study(entry.id, rank, entry.owner);
-      if (entry !== active?.entry || !dialog.open) seconds = 0;
+      const switching = !!relay.length !== all;
+      if (switching) seconds = all || !dialog.open ? 0 : seconds - (active?.start ?? 0);
+      else if ((!all && entry !== active?.entry) || !dialog.open) seconds = 0;
       previous = 0;
-      active = { entry, scene };
-      const c = scene.chart;
-      duration = c.duration;
-      if (seconds >= c.duration) seconds = 0;
-      step.title = c.clip ? '下一帧（按原片时间步进）' : '下一帧';
+      relay = parts;
+      duration = all ? Math.ceil(length) : scene.chart.duration;
+      if (seconds >= duration) seconds = 0;
+      active = relay.findLast(p=>p.start<=seconds) ?? {entry,scene,start:0};
+      step.title = active.scene.chart.clip ? '下一帧（按原片时间步进）' : '下一帧';
       progress.max = String(duration * fps);
-      heading(entry.button, c.bomb);
+      describe(active.entry,active.scene.chart);
+      if (all && cards.has(location.hash)) history.replaceState(null,'',active.entry.hash(rank));
+      present();
+    }
+
+    function describe(entry: Entry, c: ReturnType<typeof study>['chart']) {
+      const rank = c.rank;
+      watches.hidden = !order.includes(entry.id);
+      watches.setAttribute('aria-pressed', String(!!relay.length));
+      watches.textContent = relay.length ? '连播中　'+(order.indexOf(entry.id)+1)+' / 5　·　切回单张' : '永夜返 · 五段连播';
+      heading(entry.button, c.bomb, c.clip?.title);
       const single = entry.ranks.length === 1;
       buttons.forEach((button, i) => {
         const value = entry.ranks[i];
@@ -306,7 +351,7 @@ const lake = findImage('th06/scenes/misty-lake');
         button.setAttribute('aria-pressed', String(value === rank));
       });
       referenceLabel.removeAttribute('title');
-      referenceLabel.textContent = c.bomb ? '效果示意' : c.singlePass ? '耐久符卡' : c.survival ? '耐久节选 · 模拟' : c.rank === 'Phantom' ? '模拟 · 固定样本' : '同档录像待补';
+      referenceLabel.textContent = c.bomb ? '效果示意' : c.singlePass ? '完整演示' : c.survival ? '耐久节选 · 模拟' : c.rank === 'Phantom' ? '模拟 · 固定样本' : '同档录像待补';
       const refs = sources(c);
       references.forEach((link, i) => {
         link.hidden = !refs[i];
@@ -319,8 +364,11 @@ const lake = findImage('th06/scenes/misty-lake');
         link.textContent = label;
         link.ariaLabel = '查看' + entry.button.dataset.title + '的' + label.replace(' ↗', '');
       });
-      present();
     }
+
+    watches.addEventListener('click',()=>{
+      if (active) showStudy(active.entry,active.scene.chart.rank,!relay.length);
+    });
 
     function setLevel(next: IceLevel) {
       level = next;
@@ -354,6 +402,8 @@ const lake = findImage('th06/scenes/misty-lake');
       if (!ctx || !entryFor(next, group)) return;
       draw ??= createIceScene(canvas, ctx);
       if (!dialog.open || group !== section || active) seconds = 0;
+      relay = [];
+      watches.hidden = true;
       active = undefined;
       step.title = '下一帧';
       section = group;
@@ -380,7 +430,7 @@ const lake = findImage('th06/scenes/misty-lake');
             if (cards.has(location.hash)) history.replaceState(null, '', entry.hash(rank));
             return;
           }
-          showStudy(entry, rank);
+          showStudy(entry, rank, !!relay.length);
           if (cards.has(location.hash)) history.replaceState(null, '', entry.hash(rank));
           return;
         }
@@ -416,7 +466,8 @@ const lake = findImage('th06/scenes/misty-lake');
     progress.addEventListener('input', () => seek(progress.valueAsNumber / fps));
     step.addEventListener('click', () => {
       const clip = active ? active.scene.chart.clip : iceClip(section, level);
-      if (clip && seconds < clip.seconds) seek(nextFrame(clip, seconds));
+      const start = active?.start ?? 0;
+      if (clip && seconds - start < clip.seconds - 1e-7) seek(start + nextFrame(clip, clip.stamps ? Math.round((seconds - start)*1000)/1000 : seconds-start));
       else if (active?.scene.chart.singlePass) seek(Math.min(duration, (progress.valueAsNumber + 1) / fps));
       else seek((progress.valueAsNumber + 1) % (duration * fps) / fps);
     });
@@ -440,7 +491,8 @@ const lake = findImage('th06/scenes/misty-lake');
       const target = hashes.get(location.hash);
       const other = cards.get(location.hash);
       if (target) open(target.section, target.level);
-      else if (other) showStudy(other.entry, other.rank);
+      else if (other) showStudy(other.entry, other.rank,
+        order.includes(other.entry.id) && new URLSearchParams(location.search).get('relay') === '1');
       else if (dialog.open) dialog.close();
     }
     window.addEventListener('hashchange', followLink);
@@ -583,6 +635,19 @@ const lake = findImage('th06/scenes/misty-lake');
     display: inline;
     margin-left: 8px;
     color: var(--soft);
+  }
+  .watches {
+    margin-top: 10px;
+    width: 100%;
+    min-height: 34px;
+    color: var(--red);
+    border: 1px solid var(--line);
+    font: 14px/1.45 var(--ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .watches:is(:hover,[aria-pressed="true"]) {
+    background: var(--red);
+    color: white;
   }
   .references {
     margin-top: 16px;

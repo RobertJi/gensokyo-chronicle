@@ -253,8 +253,8 @@ function murder(f:number,ink:Ink,data:Uint16Array){
 // The next green mark is placed when its triangle first appears.
 export function trianglePath(f:number,data:Uint16Array){
   const t=f+34;
-  if(t<255)return null;
-  let prev=[255,94,186];
+  if(t<255||data.length>320&&t<762)return null;
+  let prev=[data.length>320?762:255,94,186];
   for(let i=0;i<data.length;i+=5){
     if(data[i]!==1)continue;
     const end=data[i+1]/10,x=data[i+2]/100,y=data[i+3]/100;
@@ -330,21 +330,22 @@ function trinity(f:number,ink:Ink,data:Uint16Array){
 }
 
 function duet(f:number,ink:Ink,data:Uint16Array){
-  // The discarded seven ring intervals are precisely seven full turns
-  // of the fivefold pattern, so the left emitter keeps its own phase.
+  // The two sources run independently through both changes in cadence.
   for(let i=Math.max(0,Math.floor((f-90)/2.5));i*2.5<f;i++){
     const t=f-.52-i*2.5;
     if(t<=0)continue;
     for(let k=0;k<5;k++)ray(ink,97,i*5+k+1,64.15,64.25,(57.35-i*4+72*k)*rad,2.5,t);
   }
-  for(let j=0;j<data.length;j+=2){
-    const t=f-data[j]/50;
+  for(let j=0;j<74;j+=2){
+    const ix=j<26?j:j<40?20+(j-26)%6:j<54?j-14:28+(j-54)%12;
+    const start=j<26?data[j]/50:j<40?619+45*(j-26)/2:j<54?data[ix]/50+315:1184+30*(j-54)/2;
+    const t=f-start;
     if(t<=0||t>152)continue;
-    const layer=j<20?0:j<28?1:2;
+    const layer=j<20?0:j<42?1:2;
     const v=[2.305,2.18,2.145][layer],a=[.00792,.00503,.00381][layer];
     const r=v*t-a*(t*t-Math.max(0,t-(v-1)/(2*a))**2),speed=Math.max(1,v-2*a*t);
     for(let k=0;k<90;k++){
-      const angle=(data[j+1]/100+4*k)*rad,c=Math.cos(angle),s=Math.sin(angle);
+      const angle=(data[ix+1]/100+4*k)*rad,c=Math.cos(angle),s=Math.sin(angle);
       dot(ink,0,2000+j*45+k,128.15+r*c,64.25+r*s,speed*c,speed*s,clip(t/6));
     }
   }

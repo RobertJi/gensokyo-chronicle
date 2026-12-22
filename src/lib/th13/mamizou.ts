@@ -170,17 +170,16 @@ function decoy(t:number,ink:Ink,data:Uint16Array){
   }
 }
 
-// The endurance excerpt keeps local time in each phase, including the pause
-// before a row changes form. End the previous row before switching sources.
+// Do not advance the second or third group into the opening phase.
 function contest(f:number,ink:Ink,data:Uint16Array){
-  const phase=Math.min(2,Math.floor(f/240)),t=f-240*phase;
-  const fade=phase===2?1:clip((240-t)/12);
+  const phase=f<680?0:f<1320?1:2,t=f-[0,680,1320][phase];
+  const fade=phase===2?1:clip(((phase?640:680)-t)/12);
   const emit:Ink=(id,x,y,u,v,a,k)=>ink(id,x,y,u,v,a*fade,k+phase*10000);
-  for(let g=0;g<(phase<2?2:4);g++){
-    const time=t-(phase<2?g*120:[10,130,230,310][g]);
+  for(let g=0;g<(phase<2?6:9);g++){
+    const time=t-(phase<2?g*120:g<3?10+g*115:310+80*(g-3));
     if(time<0||time>196)continue;
     for(let i=0;i<36;i++){
-      const ix=((phase*2+Math.min(g,2))*36+i)*3;
+      const ix=((phase*2+(phase<2?g%2:g%3))*36+i)*3;
       const side=i<18?1:-1,j=i%9,sign=Math.floor(i/9)%2?1:-1;
       const wait=18+j*5+data[ix+2]/1000-5,h=time-wait;
       const launch=h+4+j*3.5;
@@ -192,12 +191,12 @@ function contest(f:number,ink:Ink,data:Uint16Array){
     }
   }
   if(!phase)return;
-  for(let g=0;g<(phase===1?2:4);g++){
+  for(let g=0;g<(phase===1?8:11);g++){
     const h=t-(phase===1?23:8)-80*g;
     if(h<=0||h>208)continue;
     for(let corner=0;corner<4;corner++){
       const x=corner%2?168:24,y=corner<2?24:200;
-      const ix=756+((phase===1?0:8)+4*g+corner)*13;
+      const ix=756+((phase===1?0:8)+4*(g%(phase===1?2:4))+corner)*13;
       for(let i=0;i<6;i++){
         const a=data[ix]/10000+rad*19.5*(i-2.5),b=data[ix+i*2+1]/10000;
         const r=34.5*(1-clip(1-h/35)**2),d=data[ix+i*2+2]/1e6*Math.max(0,h-35)**2;
@@ -207,7 +206,7 @@ function contest(f:number,ink:Ink,data:Uint16Array){
     }
   }
   if(phase<2)return;
-  for(let j=0;j<12;j++){
+  for(let j=0;j<28;j++){
     const h=t-28-j*30;
     if(h<=0||h>280)continue;
     const reach=Math.min(h,120),d=reach*(h-reach/2)/120;
@@ -219,16 +218,18 @@ function contest(f:number,ink:Ink,data:Uint16Array){
   }
 }
 export const crossings=[34,187,339,456,554,639,706,773,840];
+for(let t=907;t<2500;t+=t<1410?67:t<1930?60:52)crossings.push(t);
+export const drumIndex=(i:number)=>i<7?i:3+(i-7)%4;
 function drumAt(t:number,data:Uint16Array){
-  const j=Math.min(7,crossings.filter(c=>t>c-34).length-1);
+  const j=Math.min(crossings.length-2,crossings.filter(c=>t>c-34).length-1);
   const i=Math.max(0,j);
   const u=ease((t-crossings[i]-8)/(crossings[i+1]-crossings[i]-42));
-  const a=(i<7?i:i-4)*12,b=(i<6?i+1:i-3)*12;
+  const a=drumIndex(i)*12,b=drumIndex(i+1)*12;
   return {x:(data[a+10]*(1-u)+data[b+10]*u)/256,y:(data[a+11]*(1-u)+data[b+11]*u)/256};
 }
 function drum(t:number,ink:Ink,data:Uint16Array){
   for(let g=0;g<crossings.length;g++){
-    const age=t-crossings[g],p=(g<7?g:g-4)*12,base=g*200+1;
+    const age=t-crossings[g],p=drumIndex(g)*12,base=g*200+1;
     if(age< -42||age>370)continue;
     const turn=g%2?-1:1;
     const cx=data[p+10]/256,cy=data[p+11]/256;
