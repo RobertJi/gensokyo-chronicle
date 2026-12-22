@@ -9,7 +9,7 @@
 - `node scripts/th16/check.mjs` 检查发布数据、时间戳和纸鹤净空，以 120 Hz 采样收取前的全部运动，包括延伸段。另用 `python scripts/th16/check-render.py --site https://gensokyo.robertji.com` 检查线上两种播放模式、逐帧、图像、链接、数据摘要和手机画幅。
 - 本地工具依赖 Python、NumPy、SciPy、OpenCV、Playwright 和 Node 24。按 `scripts/th16/windows.py` 准备覆盖取样时段的 `field编号.npy` 与 `ts编号.npy`，分别存 192 × 224 的 BGR 数组和原片秒数。依次执行同目录下的 `calibrate.py`、`build.mjs`、`check.mjs` 和 `score.py`，参数均为观测目录和编号列表。
 
-目前共 109 档、28972 帧。各档等权的同帧覆盖为 78.1%，错时对照为 16.1%。
+目前共 114 档、31069 帧。各档等权的同帧覆盖为 78.6%，错时对照为 16.2%。
 
 ## 一面 · 爱塔妮缇拉尔瓦
 
@@ -168,10 +168,15 @@
 
 ## Extra · 后户之国
 
-[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/EX) · 鼓舞和狂舞从两轮出弹观测红蓝弹起点与速度，修正首轮边界附近的断流。阴阳玉升降、转弯和被击破的时机按录像近似，瞄准方向沿用片中的自机位置，不随纸鹤重新瞄准。二者的台风按颜色分别拟合八轮二十四向的出弹、停顿和转角，复查修正绿札的圈间相位，每 125 个观测时刻反转一次。
+[本关攻略](https://wikiwiki.jp/thk/%E5%A4%A9/EX) · 鼓舞和狂舞从两轮出弹观测红蓝弹起点与速度，修正首轮边界附近的断流。阴阳玉升降、转弯和被击破的时机按录像近似，瞄准方向沿用片中的自机位置，不随纸鹤重新瞄准。二者的台风按颜色分别拟合八轮二十四向的出弹、停顿和转角，复查修正绿札的圈间相位，每 125 帧反转一次。 #110 逐组拟合四边反射与减速，仅蓝弹参与避让。#111 回转的阴阳玉及米弹依据录像，实机在约 11 秒击破，延伸段的六十四向星弹按攻略补入，时间与角度暂估。#112 按每帧两度反向对齐两串绿弹，追踪独立黄玉。#113 分开拟合抛物线与竖直或瞄准的上升段，复查修正二次加速时间。#114 由黄金角展开各弹的往返路径，采到换向后两层米弹交叠。
 
 | 编号 | 难度 | 实机起点 | 帧 | 同帧 | 错时 |
 | ---: | --- | --- | ---: | ---: | ---: |
 | 107 | Extra | [9.400 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=1&t=9) | 315 | 73.3% | 13.1% |
 | 108 | Extra | [9.700 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=2&t=9) | 355 | 79.4% | 7.4% |
 | 109 | Extra | [7.833 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=3&t=7) | 250 | 66.8% | 13.6% |
+| 110 | Extra | [9.400 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=4&t=9) | 255 | 97.8% | 8.1% |
+| 111 | Extra | [9.333 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=5&t=9) | 331 | 75.6% | 27.7% |
+| 112 | Extra | [8.667 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=6&t=8) | 366 | 95.8% | 21.1% |
+| 113 | Extra | [9.800 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=7&t=9) | 448 | 82.4% | 12.3% |
+| 114 | Extra | [8.100 s](https://www.bilibili.com/video/BV1hP4y1E7hR/?p=8&t=8) | 697 | 92.0% | 17.1% |

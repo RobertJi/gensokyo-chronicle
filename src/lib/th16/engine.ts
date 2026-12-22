@@ -1,3 +1,8 @@
+import {theatre} from './theatre.ts';
+import {flares} from './flares.ts';
+import {cocoon} from './cocoon.ts';
+import {rear} from './rear.ts';
+import {reverse} from './reverse.ts';
 import {typhoon} from './typhoon.ts';
 import {cheers} from './cheers.ts';
 import {aurora} from './aurora.ts';
@@ -60,5 +65,10 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=106)return aurora(no,data);
   if(no<=108)return cheers(no,data);
   if(no<=109)return typhoon(no,data);
+  if(no<=110)return reverse(no,data);
+  if(no<=111)return rear(no,data);
+  if(no<=112)return cocoon(no,data);
+  if(no<=113)return flares(no,data);
+  if(no<=114)return theatre(no,data);
   throw Error('未知编号 '+no);
 }

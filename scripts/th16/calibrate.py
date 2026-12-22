@@ -34,6 +34,11 @@ from maple import mapleXY,mapleRows
 from aurora import snowfield,iceRings
 from cheers import rounds,cheers
 from typhoon import paired,typhoon
+from reverse import outside,reflection
+from rear import crosses,volleys
+from cocoon import jadeWall,cocoon
+from flares import firepoints,flares
+from theatre import spiral,theatre
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -70,6 +75,11 @@ def detect(n,im,i):
  if n<=106:return snowfield(n,im)
  if n<=108:return rounds(n,im)
  if n<=109:return paired(n,im)
+ if n<=110:return outside(n,im)
+ if n<=111:return crosses(n,im)
+ if n<=112:return jadeWall(n,im)
+ if n<=113:return firepoints(n,im)
+ if n<=114:return spiral(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -99,6 +109,11 @@ def fit(n,images,t,folder=None):
  if n<=106:return iceRings(n,images,t)
  if n<=108:return cheers(n,images,t)
  if n<=109:return typhoon(n,images,t)
+ if n<=110:return reflection(n,images,t)
+ if n<=111:return volleys(n,images,t)
+ if n<=112:return cocoon(n,images,t)
+ if n<=113:return flares(n,images,t)
+ if n<=114:return theatre(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

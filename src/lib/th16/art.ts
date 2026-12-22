@@ -11,7 +11,31 @@ function stamp(id:number){
   const oval=(r:number,h:number,c:string)=>{
     g.fillStyle=c;g.beginPath();g.ellipse(0,0,r,h,0,0,2*Math.PI);g.fill();
   };
-  if(id===49){
+  if(id===57){
+    oval(8,5.6,'#ff405942');oval(6,4.3,'#f97680');oval(5.5,3.65,'#ffcebb');
+    oval(4.8,3.22,'#fff7e1');
+  }else if(id===56){
+    const flame=g.createRadialGradient(0,0,0,0,0,14);
+    flame.addColorStop(0,'#fff');flame.addColorStop(.46,'#fff9f5');flame.addColorStop(.58,'#ff8581');
+    flame.addColorStop(.7,'#ff30488c');flame.addColorStop(1,'#ff1c4600');
+    g.fillStyle='#ff23387b';g.fill(new Path2D('M7 0Q6 -9 -14 -5L-12 0L-15 5Q6 10 7 0Z'));
+    g.fillStyle=flame;g.fillRect(-14,-14,28,28);
+  }else if(id===54){
+    oval(7.6,7.6,'#8bee9357');oval(6.4,6.4,'#86d483');oval(5.68,5.68,'#cdfbb6');
+    oval(4.83,4.83,'#e5ffda');oval(3.6,3.6,'#f9fff8');
+  }else if(id===55){
+    oval(9,9,'#edc53d3e');oval(8,8,'#f5cd4c');oval(7,7,'#ffe799');oval(5.5,5.5,'#fffde0');
+  }else if(id===52||id===53){
+    const red=id===52;
+    oval(6.9,4.6,red?'#e5253a6a':'#476afa6a');
+    oval(5.96,3.9,red?'#ff5c4e':'#5276ef');oval(5.44,3.4,red?'#ffcead':'#b9cdff');
+    oval(4.85,2.95,'#fff');
+  }else if(id===50){
+    oval(7.4,6,'#7748909c');oval(6.7,4.9,'#1b0c1c');oval(5.9,4.5,'#07000b');
+  }else if(id===51){
+    oval(8.6,8.6,'#584afe28');oval(6.9,6.9,'#7365ff99');oval(5.9,5.9,'#b1baff');
+    oval(5.25,5.25,'#ebefff');oval(4.42,4.42,'#fff');
+  }else if(id===49){
     g.scale(.68,.68);
     oval(14.5,14.5,'#ff636536');oval(10.5,10.5,'#47152a');
     for(let i=0;i<5;i++){
@@ -241,6 +265,12 @@ export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
   if(id===49)ctx.rotate(5.7*t+k*2.1);
   else if(id===25||id===28)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
   else if(id!==22&&id!==2&&id!==8&&id!==17&&!(id>=19&&id<=21))ctx.rotate(Math.atan2(v,u));
+  if(id===57&&Math.hypot(u,v)<.118){
+    ctx.save();ctx.globalAlpha*=Math.min(1,(.118-Math.hypot(u,v))/.047);
+    const bloom=ctx.createRadialGradient(0,0,1,0,0,24);
+    bloom.addColorStop(0,'#ffb399');bloom.addColorStop(.46,'#ff3033b5');bloom.addColorStop(1,'#ff1a2400');
+    ctx.fillStyle=bloom;ctx.fillRect(-24,-24,48,48);ctx.restore();
+  }
   if(id===7&&alpha<1){
     const q=1-alpha;
     ctx.save();ctx.globalAlpha*=q;
@@ -248,11 +278,11 @@ export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
     flash.addColorStop(0,'#fff5e2');flash.addColorStop(.43,'#ff472d');flash.addColorStop(1,'#ae072900');
     ctx.fillStyle=flash;ctx.fillRect(-24,-24,48,48);ctx.restore();
   }
-  if(id===13||id===32||id===33||id===35){
+  if(id===13||id===32||id===33||id===35||id===50){
     const color=Math.max(0,Math.min(1,Math.hypot(u,v)-1));
     if(color<1)ctx.drawImage(stamp(id),-16,-16,32,32);
     ctx.globalAlpha*=color;
-    if(color>0)ctx.drawImage(stamp(id===35?36:id===33?34:id===32?31:14),-16,-16,32,32);
+    if(color>0)ctx.drawImage(stamp(id===50?51:id===35?36:id===33?34:id===32?31:14),-16,-16,32,32);
   }else ctx.drawImage(stamp(id),-16,-16,32,32);
   ctx.restore();
 }
