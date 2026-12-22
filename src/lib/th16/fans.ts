@@ -35,29 +35,32 @@ export function sealRing(ink:Ink,key:number,p:Origin,h:number,count:number,angle
   }
 }
 
-export function stems(ink:Ink,key:number,p:Origin,h:number,count:number,angle:number,start:number,park:number){
+export function stems(ink:Ink,key:number,p:Origin,h:number,count:number,angle:number,start:number,park:number,release=146){
   if(h<=0||h>=213)return;
   const travel=park-start;
   // The tail follows the front, then both ends hang across the field.
-  const head=start+Math.min(park*2-start,3.2*h)+onset(h-146)**2*.042;
-  const tail=start+travel*ease(h/59)+onset(h-146)**2*.042;
+  const head=start+Math.min(park*2-start,3.2*h)+onset(h-release)**2*.042;
+  const slow=release<110?.24*ease(h/23)+.76*ease((h-27)/33):ease(h/59);
+  const tail=start+travel*slow+onset(h-release)**2*.042;
   if(tail>235)return;
   for(let i=0;i<count;i++){
     const a=angle*rad+tau*i/count,u=Math.cos(a),v=Math.sin(a);
     ink(141,p.x+tail*u,p.y+tail*v,(head-tail)*u,(head-tail)*v,clip(h/5),key+i);
   }
 }
-export function curves(ink:Ink,key:number,p:Origin,h:number,count:number,angle:number,sign:number,speed:number){
+export function curves(ink:Ink,key:number,p:Origin,h:number,count:number,angle:number,sign:number,speed:number,curve?:number[]){
   if(h<=0||h>=142)return;
   const head=Math.min(231,1+speed*h);
-  const tail=Math.min(head,3+speed*onset(h-35)*.87+onset(h-85)**2*.009);
+  const base=curve?(count===18?14:26)*ease(h/17):3;
+  const tail=Math.min(head,base+speed*onset(h-(curve?50:35))*(curve?1.06:.87)+onset(h-85)**2*.009);
   if(tail>=head)return;
   const pieces=14;
   for(let i=0;i<count;i++){
     let x=0,y=0;
     for(let j=0;j<=pieces;j++){
       const r=tail+(head-tail)*j/pieces;
-      const a=(angle+sign*r*(count<25?.133+.000076*r:.101+.000103*r))*rad+tau*i/count;
+      const slope=curve?curve[0]+curve[1]*r:count<25?.133+.000076*r:.101+.000103*r;
+      const a=(angle+sign*r*slope)*rad+tau*i/count;
       const xx=p.x+r*Math.cos(a),yy=p.y+r*Math.sin(a);
       if(j)ink(142,x,y,xx-x,yy-y,clip((head-tail)/15),key+i*1000+j);
       x=xx;y=yy;

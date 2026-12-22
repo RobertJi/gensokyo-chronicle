@@ -100,7 +100,7 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
           beams.lineTo(2*(x+u),2*(y+v));last=group;
         }else mark(ctx,id,2*x,2*y,u,v,a,t,k);
       });
-      for(const {path,alpha,curved} of fans.values())blades(ctx,path,curved,alpha);
+      for(const {path,alpha,curved} of fans.values())blades(ctx,path,curved,alpha,no>=67&&no<=70);
       if(beams)ribbons(ctx,beams);
       ctx.restore();
     }

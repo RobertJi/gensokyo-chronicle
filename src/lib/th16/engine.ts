@@ -1,3 +1,4 @@
+import {concert} from './concert.ts';
 import {behind} from './behind.ts';
 import {tanabata} from './tanabata.ts';
 import {fans} from './fans.ts';
@@ -36,5 +37,6 @@ export function field(no:number,data:Uint16Array):Field{
   if(no<=54)return fans(no,data);
   if(no<=58)return tanabata(no,data);
   if(no<=66)return behind(no,data);
+  if(no<=70)return concert(no,data);
   throw Error('未知编号 '+no);
 }

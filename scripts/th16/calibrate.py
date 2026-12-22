@@ -22,6 +22,7 @@ from salvation import fireXY,flames
 from fans import markers,seals
 from tanabata import lights,sky
 from behind import both,back
+from concert import duet,concert
 
 def sample(folder,n):
  video,part,start,count,cover=windows[n]
@@ -46,6 +47,7 @@ def detect(n,im,i):
  if n<=54:return markers(n,im)
  if n<=58:return lights(n,im)
  if n<=66:return both(n,im)
+ if n<=70:return duet(n,im)
  raise ValueError(n)
 
 def fit(n,images,t,folder=None):
@@ -63,6 +65,7 @@ def fit(n,images,t,folder=None):
  if n<=54:return seals(n,images,t)
  if n<=58:return sky(n,images,t)
  if n<=66:return back(n,images,t)
+ if n<=70:return concert(n,images,t)
  raise ValueError(n)
 
 if __name__=='__main__':

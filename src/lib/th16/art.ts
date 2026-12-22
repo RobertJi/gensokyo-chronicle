@@ -168,15 +168,20 @@ export function ribbons(ctx:Pen,lines:Path2D){
   light(7,'#ff75899f');light(5.5,'#ffadb8');light(4.1,'#ffdee0');light(3.4,'#fff');
   ctx.restore();
 }
-export function blades(ctx:Pen,path:Path2D,curved:boolean,alpha:number){
+export function blades(ctx:Pen,path:Path2D,curved:boolean,alpha:number,paired=false){
   ctx.save();ctx.globalAlpha*=alpha;
   ctx.lineJoin='round';ctx.lineCap='round';
   const light=(width:number,color:string)=>{
     ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(path);
   };
+  if(paired){
+    light(25,curved?'#fe6bf635':'#9dffad33');
+    light(12,curved?'#ffbeff4a':'#afffbc58');
+    light(8.3,curved?'#ff9dfa8e':'#adffa3a6');
+  }
   if(curved){
     light(18,'#ff42df1c');light(12,'#ff32e13b');light(9.3,'#ed22ec68');light(7.5,'#ed28ea');
-    light(6.2,'#ff75fb');light(4.45,'#ffd7ff');light(2.7,'#fff');
+    light(6.2,'#ff75fb');light(4.45,'#ffd7ff');light(paired?3.7:2.7,'#fff');
   }else{
     light(15,'#86ffbc25');light(9.5,'#86ffbc43');light(7.7,'#73ff8696');light(6.2,'#afffcd');
     light(4.35,'#fff');light(2.4,'#ffefff');
