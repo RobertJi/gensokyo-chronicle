@@ -47,12 +47,24 @@ check=r"""async ([id,rank,part,no,offset])=>{
     throw Error('activation '+id);
   }
   const canvas=find('canvas');
+  const ctx=canvas.getContext('2d');
+  const pixels=()=>ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  const masked=(no>=22&&no<=32)||no===207;
+  let underMask;
+  if(masked){
+    // These cards obscure the boss with a full-field radial gradient.
+    // Inspect the canvas just before the mask is painted, keeping it enabled.
+    const fill=ctx.fillRect;
+    ctx.fillRect=function(x,y,w,h){
+      if(!x&&!y&&w===384&&h===448&&this.fillStyle instanceof CanvasGradient)underMask=pixels();
+      return fill.call(this,x,y,w,h);
+    };
+  }
+  try{move(part?279:68)}finally{if(masked)delete ctx.fillRect}
   const bright=()=>{
-    const {width:w,height:h}=canvas;
-    const a=canvas.getContext('2d').getImageData(0,0,w,h).data;
-    // The PCB and IN figure sets share a skin colour. The observation
-    // layer has no crane or HUD, and the blindness mask is disabled here.
+    const frame=pixels();
     if(part){
+      const a=underMask??frame;
       let face=0;
       for(let i=0;i<a.length && face<12;i+=4){
         if(a[i]===255 && a[i+1]===225 && a[i+2]===191 && a[i+3]===255)face++;
@@ -60,19 +72,16 @@ check=r"""async ([id,rank,part,no,offset])=>{
       if(face<12)throw Error('missing boss sprite '+no);
     }
     let n=0;
-    for(let i=0;i<a.length;i+=68)if(Math.max(a[i],a[i+1],a[i+2])>143)n++;
+    for(let i=0;i<frame.length;i+=68)if(Math.max(frame[i],frame[i+1],frame[i+2])>143)n++;
     return n;
   };
-  move(part?279:68);
-  find('.modes button:nth-child(2)').click();
   const visible=bright();
-  find('.modes button:first-child').click();
   if(part){
     move(1575);
     if(!label.textContent.includes('延伸'))throw Error('extension '+id+' '+label.textContent);
     move(1710);
   }
-  if(!find('#ice-note').textContent.trim())throw Error('description '+id);
+  if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+id);
   find('.close').click();
   // Wait for the close event before requesting the next async scene.
   await new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));
@@ -95,7 +104,7 @@ with sync_playwright() as pw:
         counts[key]=page.evaluate(check,[group,rank,part,no,0])
     for j,clip in enumerate(players,1):
         counts['P'+str(j)]=page.evaluate(check,['P'+str(j),'Bomb',0,0,clip[0][0]//1000])
-    print(len(counts),'ranks and activations, dim observations',[(k,v) for k,v in counts.items() if v<5],flush=True)
+    print(len(counts),'ranks and activations, dim replays',[(k,v) for k,v in counts.items() if v<5],flush=True)
     page.set_viewport_size({'width':390,'height':844})
     for key,rank in [('3-lunatic','Lunatic'),('p1','Bomb'),('184-hard','Hard'),('199','Extra'),('222','LastWord')]:
         page.goto(url+'#th08-'+key,wait_until='domcontentloaded')

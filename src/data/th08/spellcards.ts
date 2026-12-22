@@ -588,7 +588,7 @@ export const spellcards: SpellCard[] = buildCards(raw, ranges, notes, extras)
     const player = card.id.startsWith('P');
     const part = player ? 0 : record(preview,raw[Number(card.id)-1].lv[0])[1];
     const guide = player ? playerPatterns[Number(card.id.slice(1))-1] : patterns[part-1];
-    if (!guide) throw new Error('缺少弹幕观察说明 ' + preview);
+    if (!guide) throw new Error('缺少弹幕说明 ' + preview);
     const pattern = part >= 46 && part <= 50 ? guide : card.pattern ?? guide;
-    return { ...card, preview, pattern, previewNote: pattern === guide ? undefined : guide };
+    return { ...card, preview, pattern };
   });

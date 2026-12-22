@@ -5,7 +5,7 @@ import { url } from '../lib/url';
 const lake = findImage('th06/scenes/misty-lake');
 ---
 
-<dialog id="ice-player" aria-labelledby="ice-title" aria-describedby="ice-note">
+<dialog id="ice-player" aria-labelledby="ice-title">
   <div class="plate">
     <div class="field" style={{ '--lake': lake ? 'url("' + url(lake) + '")' : 'none' }}>
       <canvas width="432" height="504" role="img" aria-label="弹幕演示"></canvas>
@@ -16,10 +16,6 @@ const lake = findImage('th06/scenes/misty-lake');
           <path d="m3 3 14 14M17 3 3 17" />
         </svg>
       </button>
-      <div class="options modes" role="group" aria-label="演示模式">
-        <button type="button" aria-pressed="true">通关演示</button>
-        <button type="button" aria-pressed="false">弹幕观察</button>
-      </div>
       <div class="title">
         <h2 id="ice-title"></h2>
         <i lang="en"></i>
@@ -31,7 +27,6 @@ const lake = findImage('th06/scenes/misty-lake');
           <button type="button" aria-pressed="false">Hard <span>起手八向</span></button>
           <button type="button" aria-pressed="false">Lunatic <span>起手十三向</span></button>
         </div>
-        <p id="ice-note" aria-live="polite"></p>
         <div class="references">
           <span></span>
           {Array.from({ length: 4 }, () =>
@@ -76,13 +71,10 @@ const lake = findImage('th06/scenes/misty-lake');
   import { createIceScene } from '../lib/icicleFall';
   import { cover, study } from '../lib/th06/study';
   import { nextFrame, reference, sourceURL } from '../lib/th06/reference';
-  import { registration, badge, explain as describeStudy, sources, type Entry } from '../lib/th06/guide';
+  import { registration, badge, sources, type Entry } from '../lib/th06/guide';
   import type { Rank } from '../lib/th06/chart';
   import { bossSprites, drawPoster, isChart, previews, previewFor, type Preview } from '../lib/spellPreview';
-  import { freezeBeat, freezePhase, freezeTime } from '../lib/cirnoPatterns';
-  import {
-    dodgeStart, durationFor, flight, hailWaveAt, iceBeat, openingTime, isHail, levels, type IceLevel, type Section,
-  } from '../lib/iceTimeline';
+  import { durationFor, isHail, levels, type IceLevel, type Section } from '../lib/iceTimeline';
 
   function iceClip(section: Section, level: IceLevel) {
     const id = section === 'opening' ? (isHail(level) ? '5' : '4') : (section === 'freeze' ? '6' : '7');
@@ -131,7 +123,6 @@ const lake = findImage('th06/scenes/misty-lake');
     const hashes = new Map<string, { section: Section, level: IceLevel }>();
     const cards = new Map<string, { entry: Entry, rank: Rank }>();
     let active: { entry: Entry, scene: ReturnType<typeof study> } | undefined;
-    const modes = dialog.querySelectorAll<HTMLButtonElement>('.modes button');
     const field = dialog.querySelector<HTMLElement>('.field')!;
     const title = dialog.querySelector<HTMLElement>('#ice-title')!;
     const english = dialog.querySelector<HTMLElement>('.title i')!;
@@ -189,10 +180,8 @@ const lake = findImage('th06/scenes/misty-lake');
     const step = dialog.querySelector<HTMLButtonElement>('.step')!;
     const progress = dialog.querySelector('input')!;
     const time = dialog.querySelector<HTMLElement>('.time')!;
-    const note = dialog.querySelector('#ice-note')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const fps = 60;
-    let replay = true;
     let section: Section = 'opening';
     let duration = durationFor(section);
     let draw: ReturnType<typeof createIceScene>;
@@ -201,63 +190,9 @@ const lake = findImage('th06/scenes/misty-lake');
     let request = 0, previous = 0;
 
     const stamp = (s: number) => Math.floor(s / 60) + ':' + Math.floor(s % 60).toString().padStart(2, '0');
-    function explain() {
-      if (seconds >= flight(level, section).clear) return replay
-        ? '弹幕消散，纸鹤无伤收取' + title.textContent + '。'
-        : '符卡收取，弹幕消散。拖动进度条可以逐帧对照。';
-      if (section === 'freeze') {
-        const phase = freezePhase(seconds, level);
-        if (phase < freezeBeat.stop) {
-          if (freezeTime(seconds, level) > freezeBeat.interval) return '新一轮彩弹飞出时，上一轮的白弹还在场上。留意两种弹路的交点。';
-          return replay ? '琪露诺边移动边撒出彩弹。纸鹤在下方找一处空隙，准备迎接冻结。'
-            : '彩弹向四周散开，浅蓝尾迹越长，弹速越快。切换难度可以比较彩弹密度。';
-        }
-        if (phase < freezeBeat.fan) return '彩弹同时变白，停在原地。留意琪露诺接下来射出的蓝弹。';
-        if (phase < 7.9) return replay
-          ? '这一组蓝弹的扇面中央留有空隙。纸鹤稳住不动，让蓝弹从两侧穿过。'
-          : '白弹仍然静止。琪露诺移动时连发五波蓝弹，每波都朝发射时的自机位置展开。';
-        if (phase < freezeBeat.thaw) return '蓝弹已经飞过。白弹即将解冻，原来的空隙也会随之移动。';
-        return '白弹解冻，各自换了速度和方向。有些向上飞，有些重新落向下方。';
-      }
-      if (section === 'blizzard') {
-        if (!replay) return '浅蓝尾迹标出冰针的飞行方向。尾迹越长，冰针越快。试试逐帧看快针追上慢针。';
-        if (seconds < 3) return '琪露诺向四周撒出快慢不一的冰针。快针先到达纸鹤所在的下半场。';
-        if (seconds < 7) return '琪露诺换了位置，先前射出的慢针还在飞。纸鹤沿下方的空隙移动。';
-        return '留意纸鹤身前的空隙。后发的快针陆续穿过慢针，弹路也在不断交错。';
-      }
-      const opening = openingTime(seconds,level);
-      if (isHail(level)) {
-        const { angles, index, start } = hailWaveAt(seconds, level);
-        const moving = index === 7 && opening - openingTime(start,level) >= 0.3;
-        if (!replay) return moving
-          ? '八波已出，琪露诺正在换位。上一轮的冰雹仍沿各自的方向落下。'
-          : `第 ${index + 1} 波 · ${angles.length} 向。浅蓝虚线标出发射方向，每束三颗冰雹。`;
-        if (opening < 2.75) return level === 'Hard'
-          ? '八束冰雹向四周展开。纸鹤退到下方，等斜落的冰雹穿过中线。'
-          : '十三束冰雹同时展开。纸鹤沿中线后退，给两侧交叉的冰雹留出空间。';
-        if (moving) return '琪露诺换位，旧弹仍在下落。纸鹤从空隙中移向下一个发射点下方。';
-        if (seconds < 8) return level === 'Hard'
-          ? '这一轮增至九向。纸鹤先上移，再退到右下方，避开交错的弹列。'
-          : '这一轮增至十四向。纸鹤在右下方小幅折返，穿过先后落下的弹列。';
-        return `这一轮增至 ${angles.length} 向。留意新旧两轮冰雹在画面下方交错的位置。`;
-      }
-      if (!replay) return level === 'Normal'
-        ? '蓝弹向两侧散开，分批折向下方。金色虚线标出五路黄弹的方向。'
-        : '蓝弹在两侧分批拐弯，在中线交叉。青圈标出这条路线的安全位置。';
-      if (level === 'Easy') return seconds < 2
-        ? '趁蓝弹还在向外散开，纸鹤沿中线向上飞。'
-        : '纸鹤停在琪露诺正下方。两侧蓝弹从身旁掠过，在身后交叉。';
-      if (opening < dodgeStart) return '五路黄弹瞄准发射时的自机位置。纸鹤先向左移，再往上穿。';
-      const phase = (opening - dodgeStart) % iceBeat.interval;
-      if (phase < 1.6) return '这两波黄弹隔得更近。趁它们飞向左侧，纸鹤向右回到中线。';
-      if (phase < 3.25) return '蓝弹在下方交叉。纸鹤先向左移，再沿着两列之间的空隙上穿。';
-      return '纸鹤退回中下方，引开下一轮黄弹。';
-    }
     function render() {
-      if (active) active.scene.draw(ctx!, seconds, replay);
-      else draw(seconds, level, replay, entryFor(level)!.drawBoss, section);
-      const hint = active ? describeStudy(active.scene.chart, seconds, replay, active.entry.note) : explain();
-      if (note.textContent !== hint) note.textContent = hint;
+      if (active) active.scene.draw(ctx!, seconds, true);
+      else draw(seconds, level, true, entryFor(level)!.drawBoss, section);
       progress.valueAsNumber = Math.round(seconds * fps);
       const label = stamp(seconds) + ' / ' + stamp(duration);
       if (time.textContent !== label) time.textContent = label;
@@ -320,10 +255,8 @@ const lake = findImage('th06/scenes/misty-lake');
       english.textContent = card.dataset.origin ?? '';
       dialog.classList.toggle('long-title', name.length > 6);
       dialog.classList.toggle('wide-title', name.length > 9);
-      modes[0].textContent = bomb ? '发动演示' : '通关演示';
-      modes[1].textContent = bomb ? '轨迹观察' : '弹幕观察';
       const boss = card.dataset.owner!;
-      canvas.ariaLabel = replay && !bomb ? '纸鹤躲开' + boss + '的弹幕，收取' + name : boss + '的' + name + '轨迹示意';
+      canvas.ariaLabel = boss + '的' + name + (bomb ? '发动演示' : '弹幕演示');
     }
 
     let revision = 0;
@@ -432,13 +365,6 @@ const lake = findImage('th06/scenes/misty-lake');
       sync();
     }
 
-    function options(selector: string, change: (choice: HTMLButtonElement, index: number) => void) {
-      const buttons = dialog.querySelectorAll<HTMLButtonElement>(selector);
-      buttons.forEach((button, index) => button.addEventListener('click', () => {
-        buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-        change(button, index);
-      }));
-    }
     buttons.forEach((button, i) => {
       button.addEventListener('click', () => {
         if (active) {
@@ -460,15 +386,11 @@ const lake = findImage('th06/scenes/misty-lake');
         if (hashes.has(location.hash)) history.replaceState(null, '', hashFor(id, level));
       });
     });
-    options('.modes button', (_, index) => {
-      if (replay === (index === 0)) return;
-      replay = index === 0;
-      if (active) {
-        heading(active.entry.button, active.scene.chart.bomb);
-        render();
-      } else setLevel(level);
-    });
-    options('.speed button', (button) => speed = Number(button.value));
+    const speeds = dialog.querySelectorAll<HTMLButtonElement>('.speed button');
+    speeds.forEach(button => button.addEventListener('click', () => {
+      speed = Number(button.value);
+      speeds.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
     toggle.addEventListener('click', () => {
       playing = !playing;
       sync();
@@ -571,7 +493,7 @@ const lake = findImage('th06/scenes/misty-lake');
     display: flex;
     flex-direction: column;
     background: var(--bg);
-    padding: clamp(22px, 5dvh, 44px) 32px 28px;
+    padding: 54px 32px 28px;
     gap: 22px;
   }
   .close {
@@ -584,7 +506,7 @@ const lake = findImage('th06/scenes/misty-lake');
     place-items: center;
   }
   .title {
-    margin-block: auto;
+    margin-top: auto;
   }
   .title h2 {
     font-size: 36px;
@@ -625,20 +547,6 @@ const lake = findImage('th06/scenes/misty-lake');
     flex: 1;
     height: 40px;
   }
-  .modes {
-    gap: 22px;
-    align-self: flex-start;
-    color: var(--soft);
-  }
-  .modes button {
-    flex: none;
-    height: 34px;
-  }
-  .modes [aria-pressed='true'] {
-    color: var(--red);
-    font-weight: 600;
-    box-shadow: 0 1px var(--red);
-  }
   .levels {
     border: 1px solid var(--line);
   }
@@ -670,13 +578,8 @@ const lake = findImage('th06/scenes/misty-lake');
     margin-left: 8px;
     color: var(--soft);
   }
-  .compare p {
-    margin-top: 18px;
-    font-size: 16px;
-    min-height: 5.55em;
-    line-height: 1.85;
-  }
   .references {
+    margin-top: 16px;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -751,17 +654,11 @@ const lake = findImage('th06/scenes/misty-lake');
       font-size: 11px;
     }
     .notes {
-      padding: 20px 24px;
+      padding: 46px 24px 20px;
       gap: 14px;
     }
     .compare {
       padding-top: 16px;
-    }
-    .compare p {
-      margin-top: 10px;
-      font-size: 15px;
-      line-height: 1.65;
-      min-height: 3.3em;
     }
     .title h2 {
       font-size: 28px;
@@ -792,19 +689,11 @@ const lake = findImage('th06/scenes/misty-lake');
     .notes {
       padding: 14px 18px;
       gap: 8px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-    }
-    .compare, .player {
-      grid-column: 1 / -1;
     }
     .close {
       color: white;
       background: #081126a6;
       border-radius: 50%;
-    }
-    .title {
-      grid-area: 1 / 1;
     }
     .title h2 {
       font-size: 22px;
@@ -812,19 +701,12 @@ const lake = findImage('th06/scenes/misty-lake');
     .title i {
       display: none;
     }
-    .modes {
-      grid-area: 1 / 2;
-      gap: 14px;
-      font-size: 13px;
-    }
     .compare {
       padding: 0;
       border: 0;
     }
-    .compare p {
-      font-size: 14px;
-    }
     .references {
+      margin-top: 8px;
       font-size: 11px;
     }
     .levels button {
@@ -845,23 +727,11 @@ const lake = findImage('th06/scenes/misty-lake');
       padding: 8px 12px;
       gap: 4px;
     }
-    .modes {
-      gap: 10px;
-      font-size: 12px;
-    }
-    .modes button {
-      height: 30px;
-    }
     .title h2 {
       font-size: 20px;
     }
     .long-title .title h2 {
       font-size: 15px;
-    }
-    .compare p {
-      margin-top: 4px;
-      line-height: 1.5;
-      min-height: 3em;
     }
     .timeline input {
       height: 28px;
@@ -872,8 +742,8 @@ const lake = findImage('th06/scenes/misty-lake');
       padding: 10px 16px;
       gap: 8px;
     }
-    .modes button {
-      height: 26px;
+    .title {
+      padding-right: 24px;
     }
     .close {
       top: 0;
@@ -882,10 +752,6 @@ const lake = findImage('th06/scenes/misty-lake');
     .compare {
       padding-top: 0;
       border: 0;
-    }
-    .compare p {
-      margin-top: 6px;
-      font-size: 14px;
     }
   }
 </style>

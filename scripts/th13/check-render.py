@@ -49,10 +49,9 @@ check=r"""async ({id,rank,no,meta,samples})=>{
  if(!link.pathname.includes(meta[0])||Number(link.searchParams.get('p'))!==meta[1]||
    Number(link.searchParams.get('t'))!==Math.floor(meta[2]))throw Error('source '+no+' '+link);
  if(seek.max!=='1800'||Math.abs(canvas.width/canvas.height-6/7)>.004)throw Error('field '+no);
- if(!find('#ice-note').textContent.trim())throw Error('note '+no);
+ if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+no);
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
- find('.modes button:nth-child(2)').click();
  if(no===118){
    for(const [f,sec] of [[540,919],[1020,941]]){
      move(f);
@@ -71,7 +70,7 @@ check=r"""async ({id,rank,no,meta,samples})=>{
    if(face<7&&!boat||boat&&f===6&&face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
- find('.modes button:first-child').click();move(1644);
+ move(1644);
  if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
  move(1710);
  if(no===118&&label.textContent!=='节选结束')throw Error('survival '+no+' '+label.textContent);
@@ -157,5 +156,5 @@ with sync_playwright() as pw:
             links+=1
         print('Verified',links,'mobile links, ranks and aspect ratios')
     assert not errors,errors[:3]
-    print('Verified',len(targets),'ranks, source links, binary digests, both modes, stepping, figures and field aspect')
+    print('Verified',len(targets),'ranks, source links, binary digests, replay controls, stepping, figures and field aspect')
     browser.close()

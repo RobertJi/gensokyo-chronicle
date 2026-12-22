@@ -18,14 +18,13 @@ cards=json.loads((repo/'src/data/cards/th16.json').read_text('utf8'))
 cli=argparse.ArgumentParser()
 cli.add_argument('--site',default='http://127.0.0.1:4321')
 cli.add_argument('--frames',type=Path)
-cli.add_argument('--replay',action='store_true')
 cli.add_argument('--sample',default='.5')
 cli.add_argument('--width',type=int,default=126)
 cli.add_argument('numbers',nargs='*',type=int)
 args=cli.parse_args()
 targets=args.numbers or list(map(int,index))
 url=args.site+'/th16/spellcards/?demos=1'
-check=r"""async ({id,rank,no,meta,samples,replay,referenceMs})=>{
+check=r"""async ({id,rank,no,meta,samples,referenceMs})=>{
  const d=document.querySelector('#ice-player'),find=s=>d.querySelector(s);
  const wait=async fn=>{
    const start=performance.now();
@@ -51,12 +50,9 @@ check=r"""async ({id,rank,no,meta,samples,replay,referenceMs})=>{
  if(!link.pathname.includes(meta[0])||Number(link.searchParams.get('p'))!==meta[1]||
    Number(link.searchParams.get('t'))!==Math.floor(meta[2]))throw Error('source '+no+' '+link);
  if(seek.max!=='1800'||Math.abs(canvas.width/canvas.height-6/7)>.004)throw Error('field '+no);
- if(!find('#ice-note').textContent.trim())throw Error('note '+no);
+ if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+no);
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
- find('.modes button:nth-child(2)').click();
- if(!find('.modes button:nth-child(2)[aria-pressed=true]'))throw Error('observe '+no);
- if(replay)find('.modes button:first-child').click();
  const visible=[];
  for(const f of samples){
    move(f);
@@ -66,8 +62,7 @@ check=r"""async ({id,rank,no,meta,samples,replay,referenceMs})=>{
    if(f<1650&&face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
- find('.modes button:first-child').click();move(1644);
- if(!find('.modes button:first-child[aria-pressed=true]'))throw Error('replay '+no);
+ move(1644);
  if(!label.textContent.includes(referenceMs>27400?'原片约':'延伸模拟'))throw Error('extension '+no+' '+label.textContent);
  if(no===118){
    const ctx=canvas.getContext('2d'),write=ctx.fillText,text=[];
@@ -119,7 +114,7 @@ with sync_playwright() as pw:
         raw=(repo/('public/danmaku/th16/%d.bin'%n)).read_bytes()
         end=8+4*int.from_bytes(raw[4:6],'little')+2*int.from_bytes(raw[6:8],'little')
         duration=2*int.from_bytes(raw[end-2:end],'little')-int.from_bytes(raw[end-4:end-2],'little')
-        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times,replay=args.replay,referenceMs=duration))
+        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,samples=times,referenceMs=duration))
         assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n
         if args.frames:
             def small(im):
@@ -158,5 +153,5 @@ with sync_playwright() as pw:
             links+=1
         print('Verified',links,'mobile links, ranks and aspect ratios')
     assert not errors,errors[:3]
-    print('Verified',len(targets),'ranks, source links, binary digests, both modes, stepping, figures and field aspect')
+    print('Verified',len(targets),'ranks, source links, binary digests, replay controls, stepping, figures and field aspect')
     browser.close()

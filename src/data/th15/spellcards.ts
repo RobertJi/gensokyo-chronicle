@@ -230,5 +230,5 @@ const observation:Record<number,string>={
 export const spellcards = buildCards(raw, ranges, notes).map(card => {
   const guide=observation[card.id];
   if(!guide)return card;
-  return {...card,preview:`th15-${card.id}` as const,pattern:card.pattern??guide,previewNote:guide};
+  return {...card,preview:`th15-${card.id}` as const,pattern:card.pattern??guide};
 });

@@ -53,8 +53,6 @@ export interface CardNote {
   meaning: string;
   /** 弹幕是什么样（有把握才写） */
   pattern?: string;
-  /** 演示中要观察的动作，缺省时沿用图鉴里的说明。 */
-  previewNote?: string;
   /** 有独立演示的符卡才显示播放入口 */
   preview?: 'icicle-fall' | 'hailstorm' | 'perfect-freeze' | 'diamond-blizzard' | `${'th06' | 'th07' | 'th08' | 'th11' | 'th12' | 'th13' | 'th14' | 'th15' | 'th16'}-${string}`;
   motif: Motif;
