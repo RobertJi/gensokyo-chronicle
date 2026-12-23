@@ -358,6 +358,17 @@ function verifyBlossoms(c) {
     assert.equal(shots(1.57,'guide').length,8);
     assert.ok(shots(3,'arrow').length>160);
     assert.ok(swordCue(c,3.6).slow && !swordCue(c,4.3).slow);
+    // 四档分别为 2、3、3、4 股。右侧竖直剑痕的弹全朝右散开，闪白时也不减速。
+    const ways=[2,3,3,4][d], right=shots(2.68,'arrow').filter(b=>{
+      const s=b.x-305; return s>=0 && s<50 && Math.abs(Math.cos(b.a))>.8 && Math.cos(b.a)>0 && b.y>60 && b.y<300;
+    });
+    assert.ok(new Set(right.map(b=>b.a.toFixed(3))).size>=ways);
+    assert.equal(new Set(shots(3.6,'arrow').map(b=>b.v.toFixed(1))).size,1);
+    const first=shots(3.4,'arrow').find(b=>Math.hypot(b.x-192,b.y-200)<70);
+    assert.ok(shots(3.9,'arrow').some(b=>Math.hypot(b.x-first.x-first.v/2.25*Math.cos(first.a),b.y-first.y-first.v/2.25*Math.sin(first.a))<1e-6));
+    // 弹道固定，相隔一轮（13.4 秒）的同一波完全相同。
+    const early=shots(2.6,'arrow'), again=shots(16,'arrow');
+    assert.ok(early.length>40 && early.every(b=>again.some(q=>Math.hypot(b.x-q.x,b.y-q.y)<1e-6)));
   }else if(no===93){
     const a=shots(6.9,'beam','red'), b=shots(14.4,'beam','rose');
     assert.equal(a.length,5);

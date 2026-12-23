@@ -335,7 +335,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
       ctx.beginPath();
       c.visit(t, (_, color, r, x, y, angle, speed) => {
         if (!speed) return;
-        if (cue?.slow) speed *= .25;
+        if (cue?.slow && id !== 'th07-89') speed *= .25;
         ctx.moveTo(x, y);
         ctx.lineTo(x - Math.cos(angle) * speed * 0.14, y - Math.sin(angle) * speed * 0.14);
       });

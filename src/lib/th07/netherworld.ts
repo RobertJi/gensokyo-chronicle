@@ -19,14 +19,14 @@ export function swordCue(c:Script,t:number) {
     flares:data.flares.filter(o=>f>=o.frame && f<o.frame+10)};
 }
 type Emit = (time:number,paint:Brush)=>void;
-function timeline(c:Script,slows:Span[]) {
+function timeline(c:Script,slows:Span[],rate=.25) {
   const motion:Motion={slows,cuts:[],flares:[]};
   motions.set(c,motion);
   function seconds(frame:number) {
     let elapsed=frame;
     for (const [a,b] of slows) {
       if (frame<=a) break;
-      elapsed-=.75*(Math.min(b,frame)-a);
+      elapsed-=(1-rate)*(Math.min(b,frame)-a);
     }
     return elapsed/30;
   }
@@ -80,10 +80,10 @@ export function swordplay(c:Script) {
   else if(no<85) slows.push([0,49]);
   else if(no<89) repeat(0,138.2,70);
   else {
-    slows.push([0,25],[97,122],[193,219]);
-    repeat(295,101,25);
+    // 六面道中的闪白只改变画面，弹速不变。
+    for(const {first} of strikes(c.duration)) slows.push([Math.max(4,30*(first-2.17)),30*(first-1.33)]);
   }
-  const score=timeline(c,slows);
+  const score=timeline(c,slows,no<89 ? .25 : 1);
   if(no<73) fasting(c,score);
   else if(no<77) crossing(c,score);
   else if(no===77) punishment(c,score);
@@ -392,42 +392,28 @@ function heavens(c:Script,s:Score) {
 
 // 六道剑。两组相差四十五度的方形剑痕先后出现。竖直两边的鳞弹排成整列一起右移，
 // 其余各边的向四面散开，下一次慢镜中变白。
+// 六道剑「一念无量劫」。四波一循环，剑痕都切在同一个圆上，依次画出 8、8、12、14 道，再依次亮起。
+// 每道剑痕有十一个出弹点，从一端逐个推到另一端。每点放一次扇形，难度越高股数越多、越快，相邻两股差 22.5 度。
+// 扇形的朝向等于出弹点离这道剑痕中点的横向距离，按弧度计。竖直剑痕的横向距离是零，所以每点都朝正右散开，
+// 别的剑痕上相邻两点的朝向差得很远，看上去像乱射，其实每一轮都一样。
+const points=[-113.9,-97.8,-77,-53.4,-27.1,0,27.1,53.4,77,97.8,113.9];
+const cuts=[{first:2.183,n:8,step:45},{first:5.423,n:8,step:-45},{first:8.597,n:12,step:54},{first:12.014,n:14,step:360*11/14}];
+const loop=13.4;
+const strikes=(end:number)=>Array.from({length:12},(_,w)=>({...cuts[w%4],first:cuts[w%4].first+loop*Math.floor(w/4)})).filter(w=>w.first-2.2<end);
 function realms(c:Script,s:Score) {
-  const d=c.d;
-  function height(w:number){return Math.max(96,168-12*w)}
-  c.motion(t=>{
-    const u=t*30/98;
-    return xy(192,height(Math.floor(u))-12*ease((u%1-.74)/.24)*(u<6?1:0));
-  });
-  s.motion.slows.forEach(([first],w)=>{
-    const p=xy(192,height(w));
-    s.motion.cuts.push(first+38);
-    for(let k=0;k<8;k++) {
-      const a=k*pi/4+(w>1&&w%2===0?pi/8:0), start=at(p,a,158);
-      const end=at(p,a+pi/2,158);
-      const length=158*Math.SQRT2;
-      const dir=towards(start,end);
-      s.mark(first+33+k,first+58+k,start,dir,length);
-      const n=[31,38,44,53][d];
-      for(let j=0;j<n;j++) {
-        const m=j/(n-1);
-        const q=mix(start,end,m);
-        const f=first+63+14*m+k*.91;
-        if(j%5===0)s.flash(f-6,q,'rose');
-        const upright=Math.abs(Math.cos(dir))<.05;
-        const angle=upright ? c.spread(.05) : c.spread(tau);
-        const speed=upright ? [88,98,112,126][d] : 36+92*c.random()+d*8;
-        // 竖边先整列排好再一起起步，所以一直是一条直线。
-        const birth=s.seconds(f), hold=.43+(upright ? s.seconds(first+77+k*.91)-birth : 0);
-        const wait=hold-.43, glide=(age:number)=>{const u=clamp((age-wait)/.43);return .43*speed*(upright ? .5*u*u : u*(.22+.26*u*u));};
-        s.span(birth,birth+hold,(t,paint)=>{
-          const age=t-birth;
-          if(age<0||age>=hold)return;
-          const x=at(q,angle,glide(age));
-          paint('arrow','rose',2.9,x.x,x.y,angle,speed*unit*clamp((age-wait)/.43),0,.92);
-        });
-        s.bullet(birth+hold,at(q,angle,glide(hold)),angle,speed,'rose','arrow',6,.92);
-      }
+  const ways=[2,3,3,4][c.d], speed=[60,72,89,108][c.d];
+  const p=xy(192,180);
+  c.motion(()=>xy(192,176));
+  for(const {first,n,step} of strikes(c.duration)) {
+    s.motion.cuts.push(30*(first-1.3));
+    for(let k=0;k<n;k++) {
+      const normal=k*step*deg, along=normal-pi/2, foot=at(p,normal,113), start=first+.05*k;
+      s.mark(30*(start-1.25),30*(start-.45),at(foot,along,-123),along,246);
+      points.forEach((h,j)=>{
+        const q=at(foot,along,h), birth=start+.05*j;
+        s.flash(30*birth-6.5,q,'red');
+        for(let i=0;i<ways;i++) s.bullet(birth,q,h*Math.cos(along)+(i-(ways-1)/2)*pi/8,speed,'rose','arrow',9,.92);
+      });
     }
-  });
+  }
 }
