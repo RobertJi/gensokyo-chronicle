@@ -67,6 +67,8 @@ function goal(id, t, boss, rank) {
     const period = id === 'th07-121' ? 7.6 : 6.8;
     return { x: 216 + (id === 'th07-121' ? -153 : 164) * Math.cos(t * 2 * Math.PI / period), y: id === 'th07-121' ? 428 : 323 };
   }
+  // 橙满场飞，纸鹤守在场地中部，跟着弹流的空隙移动。
+  if (id === 'th07-118') return { x: 216, y: 270 };
   if (id === 'th07-122') return { x: boss.x, y: 373 };
   if (id === 'th07-132') return {x: 216+143*Math.sin(1.24*t), y:365+58*Math.cos(1.24*t)};
   if (id === 'th07-133') return t<.86 ? {x:390,y:78} : {x:209,y:412};
@@ -112,7 +114,7 @@ function check(c, hz = 240) {
 const W = 55, H = 64, size = W * H;
 const X = i => (i % W) * 8, Y = i => Math.floor(i / W) * 8;
 function solve(c, margin, prefix, fixed, penalties, hz) {
-  const special = ['th07-122', 'th07-123', 'th07-124', 'th07-127', 'th07-130', 'th07-132', 'th07-133', 'th07-135', 'th07-136', 'th07-139', 'th07-141'].includes(c.id);
+  const special = ['th07-118', 'th07-122', 'th07-123', 'th07-124', 'th07-127', 'th07-130', 'th07-132', 'th07-133', 'th07-135', 'th07-136', 'th07-139', 'th07-141'].includes(c.id);
   const top = special ? 4 : 28, bottom = 60;
   const history = [];
   const moves = [];
@@ -259,7 +261,7 @@ console.log(passed, '条纸鹤路线通过，最小净距', min.toFixed(2), 'px'
 if (imagined) {
   assert.equal(passed, 1);
 } else if (!only.length && pcb) {
-  assert.equal(cases.length, 139);
+  assert.equal(cases.length, 141);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
   assert.equal(cases.length, 3);

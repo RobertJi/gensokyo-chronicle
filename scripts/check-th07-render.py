@@ -249,7 +249,13 @@ def fox(page):
             x = np.rint(192 + np.cos(theta)*68).astype(int)
             light = img[y, x].min(axis=1) > 210
             assert np.count_nonzero(light & ~np.roll(light, 1)) >= 4
-    print('八云蓝 12 张弹幕、四臂光束与黄绿分色通过')
+    # Chen: a blue and a red large ball fly apart, then blue scales trail her.
+    b, g, r = cv.split(capture(page, 117, 'Extra', 90)[32:410])
+    assert np.count_nonzero((b > 150) & (b > r + 60)) > 300
+    assert np.count_nonzero((r > 150) & (r > b + 60)) > 300
+    b, g, r = cv.split(capture(page, 118, 'Extra', 300)[32:410])
+    assert np.count_nonzero((b > 150) & (b > r + 40)) > 2500
+    print('橙 2 张与八云蓝 12 张弹幕、四臂光束与黄绿分色通过')
 
 
 def boundary(page):

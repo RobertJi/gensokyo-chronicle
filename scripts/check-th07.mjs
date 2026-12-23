@@ -15,7 +15,7 @@ const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const samples = Object.assign({}, ...Array.from({length:8}, (_,i) => read('scripts/th07-stage'+(i+1)+'.json')));
 const paths = read('src/lib/th07/routes.json');
 const keys = pcbCases().map(({ no, lv }) => no + '-' + lv[0]);
-assert.equal(new Set(keys).size, 139);
+assert.equal(new Set(keys).size, 141);
 assert.deepEqual(Object.keys(samples), keys);
 assert.deepEqual(Object.keys(paths), keys);
 
@@ -91,7 +91,8 @@ function foxFrame(c,t) {
       return;
     }
     if (n===140 && k!=='grain') return;
-    if ((n===123 || n===131 || n===132 || n===135) && k==='ring') return;
+    if ((n===117 || n===123 || n===131 || n===132 || n===135) && k==='ring') return;
+    if(n===118 && k==='orb') return;
     if(k==='ring') disk(x,y,14,8);
     else if(k==='butterfly') disk(x,y,n===123?4.65:n===137?2.38:n>=131?2.1:3.2);
     else if(k==='dart') disk(x,y,2);
@@ -118,7 +119,7 @@ function foxFrame(c,t) {
 }
 
 function frame(c, t) {
-  if (Number(c.id.slice(5)) >= 119) return foxFrame(c,t);
+  if (Number(c.id.slice(5)) >= 117) return foxFrame(c,t);
   if (Number(c.id.slice(5)) >= 89) return blossomFrame(c,t);
   const row = [0, 0, 0, 0, 0];
   const arrows = [], blue = [];
@@ -410,7 +411,7 @@ function extraItems(c) {
   const items=(t,kind,color) => {
     const result=[];
     c.visit(t,(k,h,r,x,y,a,v,l)=>{
-      if(k===kind && (!color || h===color)) result.push({x,y,a,v,l});
+      if(k===kind && (!color || h===color)) result.push({x,y,a,v,l,h});
     });
     return result;
   };
@@ -420,6 +421,29 @@ function extraItems(c) {
     return result;
   };
   return {items,marks};
+}
+
+// 橙的两张道中符卡。大玉竖直下落，小弹分成慢飘和追人两种，鳞弹朝前进方向两侧撒开。
+function verifyChen(c) {
+  const no=Number(c.id.slice(5)), {items}=extraItems(c);
+  assert.equal(c.rank,'Extra');
+  assert.equal(c.clip.video,'BV1Pt411z78R');
+  if(no===117) {
+    assert.deepEqual(items(1.5,'ring').map(b=>[b.h,Math.sign(b.x-c.boss(1.5).x)]).sort(),[['blue',1],['red',-1]]);
+    const [p]=items(2,'ring','blue').filter(b=>b.v>200), [q]=items(2.4,'ring','blue').filter(b=>b.v>200);
+    assert.ok(Math.abs(p.x-q.x)<1e-6 && Math.abs(q.y-p.y-108)<9);
+    // 第一颗青球的小弹在 3.5 秒掉头，掉头后都对着那一刻的纸鹤。
+    const chase=items(3.9,'orb','blue').filter(b=>b.v>100), prey=c.point(3.5);
+    assert.equal(chase.length,20);
+    for(const b of chase) assert.ok(Math.abs(Math.sin(b.a-Math.atan2(prey.y-b.y,prey.x-b.x)))<1e-6);
+    assert.ok(items(3.9,'orb','blue').filter(b=>b.v<60).length>40);
+  } else {
+    assert.ok(items(5,'arrow','blue').length>200);
+    assert.equal(items(5,'orb').length,0);
+    assert.equal(items(11,'orb','rose').length,12);
+    const a=c.boss(3), b=c.boss(19);
+    assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-6);
+  }
 }
 
 function verifyFox(c) {
@@ -829,7 +853,7 @@ for (const key of keys) {
   assert.ok(clip?.period > 0 && clip.seconds > clip.period);
   assert.equal(sources(c)[1][1], sourceURL(clip));
   const no = Number(c.id.slice(5));
-  const stage = no >= 129 ? 'PH' : no >= 119 ? 'EX' : no >= 89 ? 6 : no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1;
+  const stage = no >= 129 ? 'PH' : no >= 117 ? 'EX' : no >= 89 ? 6 : no >= 69 ? 5 : no >= 45 ? 4 : no >= 27 ? 3 : no >= 11 ? 2 : 1;
   assert.ok(sources(c)[0][1].endsWith('%E5%A6%96/' + stage));
   assert.equal(samples[key].length, clip.frames[0]);
   let t = 0;
@@ -851,6 +875,7 @@ for (const key of keys) {
   if (Number(c.id.slice(5)) >= 69 && Number(c.id.slice(5)) < 89) verifySwords(c, recorded);
   if (no>=131) verifyBoundary(c);
   else if (no>=119) verifyFox(c);
+  else if (no>=117) verifyChen(c);
   else if (Number(c.id.slice(5)) >= 89) verifyBlossoms(c);
   distinctions(c);
   console.log(key, recorded.length, '帧，首轮全场 / 中下场', first, '全部取样', all);

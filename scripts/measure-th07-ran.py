@@ -1,6 +1,6 @@
 """Measure single-playfield Ran and Yukari recordings, in original PTS order.
 
-python scripts/measure-th07-ran.py EX.mp4 PH.mp4 > scripts/th07-stage7.json
+python scripts/measure-th07-ran.py CHEN.mp4 EX.mp4 PH.mp4 > scripts/th07-stage7.json
 python scripts/measure-th07-ran.py --yukari PH.mp4 butterflies.mp4 > scripts/th07-stage8.json
 Input videos start at the original timestamps. Only numerical samples are kept.
 """
@@ -25,7 +25,11 @@ def measure(number, image):
     b, g, r = cv.split(image.astype(np.int16))
     # Restrict the mask to the colours under study to suppress red stage
     # backgrounds, item counters, the character portrait and player shots.
-    if number == 131:
+    if number == 117:
+        mask = ((b > 150) & (b > r+50)) | ((r > 170) & (r > g+60) & (r > b+40))
+    elif number == 118:
+        mask = (b > 157) & (b > r+30) & (g > 70)
+    elif number == 131:
         mask = (g > 143) & (g > r+13)
     elif number == 132:
         mask = (b > 162) & (b > r+57) & (b > g+50) & (g > 66)
@@ -72,6 +76,9 @@ def measure(number, image):
         size = boxes[:, 4]
         good = (size >= 3) & (size <= (85 if number==123 else 50)) & (boxes[:, 2] <= 12) & (boxes[:, 3] <= 12)
         mask = good[labels]
+    if number == 117:  # Drop the large balls and their light trails.
+        _, labels, boxes, _ = cv.connectedComponentsWithStats(mask.astype(np.uint8))
+        mask = ((boxes[:, 4] >= 3) & (boxes[:, 4] <= 120))[labels] & mask
     return [int(mask[y:z].sum()) for y, z in [(20, 80), (80, 120), (120, 160), (160, 204)]]
 
 
@@ -86,7 +93,7 @@ def extract(paths, yukari=False):
     windows = json.loads(Path('src/lib/th07/windows.json').read_text())
     result = {}
     groups = [(131, 141, 'BV1S14y1j7uQ'), (137, 137, 'BV1Fs411N7dG')] if yukari else [
-        (119, 128, 'BV1FA4m1w7DT'), (129, 130, 'BV1S14y1j7uQ')]
+        (117, 118, 'BV1Pt411z78R'), (119, 128, 'BV1FA4m1w7DT'), (129, 130, 'BV1S14y1j7uQ')]
     for path, (first, last, video) in zip(paths, groups, strict=True):
         clips = [(k, w) for k, w in windows.items()
                  if first <= int(k.split('-')[1]) <= last and w['video'] == video]
@@ -114,6 +121,6 @@ if __name__ == '__main__':
     from argparse import ArgumentParser
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--yukari', action='store_true')
-    parser.add_argument('videos', nargs=2)
+    parser.add_argument('videos', nargs='+')
     args = parser.parse_args()
     output(extract(args.videos, args.yukari))

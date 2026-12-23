@@ -4,6 +4,7 @@ import { extra } from './extra.ts';
 import { player } from './player.ts';
 import { boundaries } from '../th07/boundaries.ts';
 import { shikigami } from '../th07/shikigami.ts';
+import { familiar } from '../th07/familiar.ts';
 import { blossoming } from '../th07/blossoming.ts';
 import { swordplay } from '../th07/netherworld.ts';
 import { ensemble } from '../th07/ensemble.ts';
@@ -133,6 +134,7 @@ export function makeChart(id: string, rank: Rank, path: Path, oneShot?: {duratio
   const chart = timeline(id, rank, path, oneShot);
   if (id.startsWith('th07-') && Number(id.slice(5)) >= 131) boundaries(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 119) shikigami(chart);
+  else if (id === 'th07-117' || id === 'th07-118') familiar(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 93) blossoming(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 69) swordplay(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 45) ensemble(chart);

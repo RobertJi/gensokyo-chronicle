@@ -195,7 +195,7 @@ type StudyOptions = { poster?: boolean; bulletScale?: Partial<Record<Hue, number
 export function studyChart(c: Script, owner: string, { poster, bulletScale, rankLabel = c.rank }: StudyOptions = {}) {
   const { id, rank, clear, bomb, survival } = c;
   const phantasm = owner === 'yukari';
-  const bonus = phantasm || owner === 'ran';
+  const bonus = phantasm || owner === 'ran' || id === 'th07-117' || id === 'th07-118';
   const elbows = id==='th07-124' || id==='th07-136';
   const enclosure = id==='th07-127' || id==='th07-139';
   const finale = owner === 'prismriver' && Number(id.slice(5)) >= 65;
@@ -489,7 +489,7 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
     'th07-131': 1.75, 'th07-132': 7.18, 'th07-133': 8.6, 'th07-134': 5.4,
     'th07-135': 1.38, 'th07-136': 8.9, 'th07-137': 1.68, 'th07-138': 6.62,
     'th07-139': 10.2, 'th07-140': 18.2, 'th07-141': 11.9,
-    'th07-119': 1.9, 'th07-120': 5.6, 'th07-121': 2.88, 'th07-122': 6,
+    'th07-117': 13, 'th07-118': 14.3, 'th07-119': 1.9, 'th07-120': 5.6, 'th07-121': 2.88, 'th07-122': 6,
     'th07-123': 1.51, 'th07-124': 8.9, 'th07-125': 1.59, 'th07-126': 8.43,
     'th07-127': 9.58, 'th07-128': 18.4, 'th07-129': 3.03, 'th07-130': 5.4,
     'th07-89': 3, 'th07-93': 6.2, 'th07-97': 6.6, 'th07-101': 4.1,

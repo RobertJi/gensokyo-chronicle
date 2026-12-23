@@ -88,8 +88,11 @@ export function registration(button: HTMLButtonElement, owner: string) {
   const preview = button.dataset.preview!;
   const id = preview.replace(/^th06-/, '');
   const ranks: Rank[] = button.dataset.ranks ? button.dataset.ranks.split(',').map(v => v === 'PH' && id.startsWith('th07-') ? 'Phantasm' : short[v]) : ['Bomb'];
-  const initial = ranks.includes('Normal') ? 'Normal' : ranks[0];
-  const hash = (rank: Rank) => '#' + preview.toLowerCase() + (rank === initial ? '' : '-' + rank.toLowerCase());
+  // 封面和打开时都用这张符卡的最高难度。
+  const initial = ranks.reduce((a, b) => names.indexOf(b) > names.indexOf(a) ? b : a);
+  // 链接写法不变：不带后缀的旧链接仍指 Normal，没有 Normal 的指最低一档。
+  const base = ranks.includes('Normal') ? 'Normal' : ranks[0];
+  const hash = (rank: Rank) => '#' + preview.toLowerCase() + (rank === base ? '' : '-' + rank.toLowerCase());
   return { button, owner, id, ranks, initial, hash };
 }
 export type Entry = ReturnType<typeof registration>;
