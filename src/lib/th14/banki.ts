@@ -1,4 +1,4 @@
-import {type Ink,clip,dot,spline,tau,rad,ease,beam} from '../th12/field.ts';
+import {type Ink,random,clip,dot,spline,tau,rad,ease,beam} from '../th12/field.ts';
 
 // Lateral offsets of the bright leading edge at 20 tick intervals.
 // The luminous tail follows the same path at a delay.
@@ -100,6 +100,21 @@ function pursuit(no:number,f:number,ink:Ink,d:Uint16Array){
   dot(ink,270,8000,h.x,h.y,0,0,1);
 }
 
+// 红针瞄准的位置，由各个头射出的方向交汇反推。
+const marks=[
+  [[98,188],[97,194],[97,194],[96,194]],[[27,192],[90,209],[159,179],[66,196]],
+  [[98,215],[65,217],[97,217],[133,215]],[[71,204],[121,210],[79,210],[118,217]],
+];
+const nightMarks=[[92,139,103,105,113,92,68,93,102],[85,62,50,79,91,74,60,85,108],
+  [96,92,70,96,101,72,45,60,90],[90,86,76,97,110,86,76,66,89]];
+export function bankiSight(no:number,f:number,d:Uint16Array){
+  const knight=no>=23;
+  const t=knight?(f-d[0]/100-(no<25?39:28))/60:(f-d[0])/50.5;
+  const i=Math.floor(t),q=ease((t-i-.35)/.5);
+  const at=(j:number)=>knight?[nightMarks[no-23][(j+9)%9],208]:marks[no-19][(j+4)%4];
+  const a=at(i),b=at(i+1);
+  return {x:a[0]+(b[0]-a[0])*q,y:a[1]+(b[1]-a[1])*q};
+}
 function twin(ink:Ink,key:number,x:number,y:number,a:number,t:number,length=57,speed=3){
   if(t<=0||t*speed>length+315)return;
   const c=Math.cos(a),s=Math.sin(a),distance=t*speed,back=Math.max(0,distance-length);
@@ -115,15 +130,20 @@ function clones(no:number,f:number,ink:Ink,d:Uint16Array){
   for(let i=0;i<n;i++){
     const k=1+66*i,x=d[k],y=d[k+1];
     dot(ink,270,5000+i,96+(x-96)*rise,52+(y-52)*rise,0,0,i===0?1:clip(f/6));
-    for(let w=0;w*step+start-3<f;w++){
-      const age=f-w*step-start;
-      twin(ink,1+w*40+i*4,x,y,d[k+2+w%4]/10000,age+.7);
-      if(w%4||age<=9)continue;
-      const t=age-9,b=Math.min(t,60)**2/120+Math.max(0,t-60),a=t-b,r=clip(t/60);
-      for(let j=0;j<15;j++){
-        const l=k+6+4*j;
-        const u=d[l]/10000-2,v=d[l+1]/10000-2,m=d[l+2]/10000-2,h=d[l+3]/10000-2;
-        dot(ink,206,8000+w*150+i*15+j,x+a*u+b*m,y+a*v+b*h,u+r*(m-u),v+r*(h-v),clip(t/4));
+    for(let w=0;w*step+start-3<f;w++)
+      twin(ink,1+w*40+i*4,x,y,d[k+2+w%4]/10000,f-w*step-start+.7);
+    // 小弹每 177 帧洒一次，和红针不同拍：先朝上慢慢散开，再转头落下。
+    const extra=[0,3,6,7][no-19];
+    for(let w=0;w*177+start+9<f;w++){
+      const t=f-w*177-start-9;
+      if(t>480)continue;
+      const b0=Math.min(t,60)**2/120+Math.max(0,t-60),a=t-b0,r=clip(t/60);
+      for(let j=0;j<15+extra;j++){
+        // 录像里叠在一起数不清的几颗，取两颗已测弹的中间值。
+        const l=k+6+4*(j%15),q=k+6+4*((j+4)%15),mix=j<15?0:.5;
+        const at=(n:number)=>(d[l+n]*(1-mix)+d[q+n]*mix)/10000-2;
+        const pace=.7+.55*random(i*31+j*7+w),b=b0*pace,u=at(0),v=at(1),m=at(2),h=at(3);
+        dot(ink,206,8000+w*250+i*25+j,x+a*u+b*m,y+a*v+b*h,u+r*(m*pace-u),v+r*(h*pace-v),clip(t/4)*clip((480-t)/10));
       }
     }
   }
@@ -146,8 +166,7 @@ function knight(no:number,f:number,ink:Ink,d:Uint16Array){
   dot(ink,270,80000,pos.x,pos.y,0,0,1);
   for(let i=0;i*60<h;i++){
     const birth=(no<25?39:28)+60*i;
-    const X=[[92,139,103,105,113,92,68,93,102],[85,62,50,79,91,74,60,85,108],
-      [96,92,70,96,101,72,45,60,90],[90,86,76,97,110,86,76,66,89]][rank][i%9];
+    const X=nightMarks[rank][i%9];
     for(let m=0;m<(no===23?1:3);m++){
       const t=birth+m*12.5,age=h-t;
       if(age<0||age>100)continue;
@@ -164,14 +183,11 @@ function knight(no:number,f:number,ink:Ink,d:Uint16Array){
     const k=12+(j%count)*22,age=f-start-j*step;
     const a=(22.5*(j%count)-3.6)*rad,c=Math.cos(a),s=Math.sin(a);
     const x=d[k]/128,y=d[k+1]/128;
-    const leading=age*speed,trailing=Math.max(0,(age-60)*speed);
+    const leading=age*speed,trailing=Math.max(0,leading-60);
     if(trailing>=228)continue;
-    const value=(i:number)=>d[k+2+Math.min(19,Math.max(0,i))]/10-80;
-    const lateral=(r:number)=>{
-      const i=Math.floor(r/12),u=r/12-i,l=value(i),m=value(i+1);
-      const b=(m-value(i-1))/2,e=(value(i+2)-l)/2;
-      return l+u*(b+u*(3*(m-l)-2*b-e+u*(2*(l-m)+b+e)));
-    };
+    // 实机的光线弯得很匀，只取已测偏移的总量，按抛物线弯过去。
+    const swing=Math.max(-34,Math.min(34,d[k+11]/10-80))/12100;
+    const lateral=(r:number)=>swing*r*r;
     const key=1+j*64;
     for(let i=Math.floor(trailing/6);6*i<Math.min(228,leading);i++){
       const l=Math.max(trailing,i*6),r=Math.min(leading,(i+1)*6);
@@ -184,6 +200,6 @@ function knight(no:number,f:number,ink:Ink,d:Uint16Array){
       dot(ink,id,key+m,x+(16+r)*c-s*b,y+(16+r)*s+c*b,c*speed,s*speed,alpha);
     };
     if(leading<228)tip(leading,271,40,clip(age/4));
-    if(trailing>0)tip(trailing,273,41,clip((age-60)/6));
+    if(trailing>0)tip(trailing,273,41,clip((leading-60)/6));
   }
 }

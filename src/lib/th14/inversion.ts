@@ -1,4 +1,4 @@
-import {type Ink,dot,clip,ease,rad,spline,tau} from '../th12/field.ts';
+import {type Ink,random,dot,clip,ease,rad,spline,tau} from '../th12/field.ts';
 
 export function seijaAt(no:number,f:number,d:Uint16Array){
   if(no<=68){
@@ -12,7 +12,7 @@ export function seijaAt(no:number,f:number,d:Uint16Array){
 }
 
 export function seija(no:number,f:number,ink:Ink,d:Uint16Array){
-  if(no<=68)return falseNeedles(f,ink,d);
+  if(no<=68)return falseNeedles(no,f,ink,d);
   if(no<=72)return mirrorRain(f,ink,d);
   if(no<=76)return overturn(no,f,ink,d);
   if(no<=80)return rainbowBow(f,ink,d);
@@ -20,7 +20,7 @@ export function seija(no:number,f:number,ink:Ink,d:Uint16Array){
   throw Error('Missing inversion '+no);
 }
 
-function falseNeedles(f:number,ink:Ink,d:Uint16Array){
+function falseNeedles(no:number,f:number,ink:Ink,d:Uint16Array){
   const speed=d[0]/10000,step=d[1]/1000,wraps=d[2],count=d[3];
   const stride=3+count*2,period=(d[4+stride]-d[4])/100;
   for(let w=0;w*period+d[4]/100<f;w++){
@@ -43,6 +43,8 @@ function falseNeedles(f:number,ink:Ink,d:Uint16Array){
       note(2*i,i*step,a);note(2*i+1,i*step,-a);
     }
     for(let j=0;j<count;j++)note(44+j,d[k+3+2*j]/100,(d[k+4+2*j]/1000-32)*(w%4<2?1:-1));
+    // 重叠处漏数的散弹，在同一段时间、同一张角里随机补上。
+    for(let j=0;j<[4,16,18,22][no-65];j++)note(44+count+j,69+28*random(j*3+w),59*random(j*5+w*7+1)-29.5);
   }
 }
 

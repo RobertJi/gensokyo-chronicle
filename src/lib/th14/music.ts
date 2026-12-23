@@ -98,7 +98,7 @@ function orchestra(no:number,f:number,ink:Ink,d:Uint16Array){
     const offset=barCenter(no,w,d),x=offset.x,y=offset.y;
     for(let r=0;r<sides&&h<164;r++){
       const sign=r?-1:1,id=no<=50?142:r?144:143;
-      const life=[54,48,41,44][no-49];
+      const life=[54,50,50,54][no-49];
       // Extend each chord from its leading end, then retract the tail.
       // Keep the same coordinates at the shared endpoints.
       function chord(k:number,sx:number,sy:number,ex:number,ey:number,age:number,dt:number){
@@ -134,7 +134,7 @@ function orchestra(no:number,f:number,ink:Ink,d:Uint16Array){
       for(let j=0;j<count;j++,i+=4){
         const b=d[i]/100,age=h-b;
         if(age<=0)continue;
-        const cap=72-.54*(b-22);
+        const cap=67-.54*(b-22);
         const r=age-(Math.max(0,age-cap+16)**2-Math.max(0,age-cap-16)**2)/64;
         const falling=Math.max(0,age-cap-16),down=d[i+3]/10000;
         const angle=d[i+1]/10000+(w?.11*Math.sin(w*7.1+j*23.6):0);

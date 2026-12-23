@@ -44,8 +44,10 @@ function pluck(no:number,f:number,ink:Ink,d:Uint16Array){
     const u=(axis(d,k+3,q+.05)-x)/.3,v=(axis(d,k+4,q+.05)-y)/.3;
     const drift=no===53?-161*w:0;
     const turn=w?Math.sin(w*3.98+j*.13)*9:0;
+    // Lunatic 的扇面先朝下停一秒，之后匀速逆时针转，86.3 帧一圈。
+    const heading=no===56?94-Math.max(0,5*j-27)*360/86.3:d[k+2]/100+turn+drift;
     for(let l=0;l<ways;l++){
-      const a=(d[k+2]/100+turn+drift+(l-(ways-1)*.5)*gap)*rad;
+      const a=(heading+(l-(ways-1)*.5)*gap)*rad;
       const c=Math.cos(a),s=Math.sin(a);
       dot(ink,214,1+j*16+l,origin.x+(x*c-y*s),origin.y+x*s+y*c,(u*c-v*s),u*s+v*c,alpha);
     }

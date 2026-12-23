@@ -116,8 +116,8 @@ function stamp(id:number){
     for(const [d,color]of [
       [0,'#ffffff'],[.49,'#ffffff'],[.535,blue?'#cedcff':'#ffe6de'],
       [.59,blue?'#4744e4':'#ef4745'],[.63,blue?'#201869':'#64112b'],
-      [.684,blue?'#ff9ab2':'#8f8dff'],[.762,blue?'#ffd8dd':'#d8cfff'],
-      [.86,blue?'#ff527592':'#9e5fff84'],[1,'#ffc1fa00']
+      [.684,blue?'#ffb9cae0':'#b4b2ffe0'],[.762,blue?'#ffe0ebb0':'#e2dcffb0'],
+      [.86,blue?'#ff8fb050':'#b48cff50'],[1,'#ffc1fa00']
     ]as const)halo.addColorStop(d,color);
     g.fillStyle=halo;g.fillRect(-12,-12,24,24);
   }else if(id===236){

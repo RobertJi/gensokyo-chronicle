@@ -5,7 +5,7 @@ import {seija,seijaAt} from './inversion.ts';
 import {strings,stringsAt} from './strings.ts';
 import {music,musicAt} from './music.ts';
 import {wolf,wolfAt} from './wolf.ts';
-import {banki,bankiAt} from './banki.ts';
+import {banki,bankiAt,bankiSight} from './banki.ts';
 import {lake,lakeAt} from './lake.ts';
 import type {Ink} from '../th12/field.ts';
 import {blizzard,fairyAt} from './blizzard.ts';
@@ -39,6 +39,9 @@ export function field(no:number,data:Uint16Array){
     if(no<=120)return raiko(no,f,ink,data);
     throw Error('No pattern '+no);
   }
-  function sight(time:number){return null}
+  function sight(time:number){
+    if(no>=19&&no<=26)return bankiSight(no,time*30,data);
+    return null;
+  }
   return {no,emitter,visit,sight};
 }
