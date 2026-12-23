@@ -19,6 +19,7 @@ for(const {no} of cards){
   const hash=createHash('sha256').update(buf).digest('hex').slice(0,12);
   const cover=index[no][4];
   assert.equal(actual,no);
+  if(no===17||no===18)checkAmulet(model,no);
   assert.deepEqual(index[no],[entry.video,entry.part,entry.start,hash,cover,fit.seconds,fit.full]);
   assert.equal(fit.seconds,entry.seconds);
   assert.equal(fit.full,entry.full);
@@ -56,3 +57,31 @@ for(const {no} of cards){
   if(spline.length||fit.profiles.length)measured++;
 }
 console.log({cards:cards.length,frames,measured,full,checks,bytes,gaps});
+
+function checkAmulet(model,no){
+  const first=no===17?70:72,arms=no===17?10:12;
+  function frame(f,id=18){
+    const items=[];
+    model.visit(f/30,(kind,x,y,u,v,a)=>{
+      if(kind===id&&a>.35)items.push({x,y,u,v});
+    });
+    return items;
+  }
+  assert.equal(frame(first+2).length,arms*5);
+  assert.equal(frame(first+7).length,arms*10);
+  assert.equal(frame(first+8,82).length,arms);
+  assert.ok(frame(first+40,81).length>=arms);
+  assert.equal(frame(first+70,81).length,0);
+  const before=frame(first+26),after=frame(first+42);
+  // Follow the outward grain of each of the first two bursts.
+  for(const [i,sign] of [[0,1],[arms*5,-1]]){
+    const a=before[i],b=after[i];
+    assert.ok(Math.abs(a.u*b.v-a.v*b.u-sign)<1e-5);
+  }
+  for(let wave=1;wave<=4;wave++){
+    const f=first+180*wave;
+    const {x,y}=model.emitter(f/30);
+    assert.ok(frame(f-4).some(p=>p.y>120),'Old wave cut short');
+    assert.ok(frame(f+2).filter(p=>Math.hypot(p.x-x,p.y-y)<14).length>=arms*5);
+  }
+}

@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'th08'))
 import braids
 book=json.loads(Path(__file__).with_name('windows.json').read_text())
-custom={39,40,41,62,63,64,65,94,95,96,97,103,110}
+custom={17,18,39,40,41,62,63,64,65,94,95,96,97,103,110}
 
 def samples(root,n):
     entry=book[str(n)]
@@ -29,7 +29,7 @@ def classify(n,p):
     if n<=2:return pick(core&(r>b+14)&(g>b+3)&(d>36),np.where(g>b+19,15,10))
     if n<=6:return pick(core&(h>163)&(d>30),np.where((c>143)&(w>209)&(g>b-4),55,np.where((d>68)&(g<r-9)&(g<b-4),1,11)))
     if n<=10:return pick(core&(r>b+9)&(g<b+25)&(d>39),10)
-    if n<=18:return pick(core&(r>g+9)&(r>b+5)&(d>29),10)
+    if n<=18:return pick(core&(r>g+9)&(r>b+5)&(d>29),18 if n>=17 else 10)
     if n<=20:return pick(core&(b>g+10)&(r>g+2),14)
     if n<=22:return pick(bright&(r>g+12)&(r>b+9),90)
     if n<=26:return pick(core&(r>g+9)&(d>29),100)

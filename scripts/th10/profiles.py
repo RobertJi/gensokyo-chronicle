@@ -224,6 +224,10 @@ def fire(p):
     return np.rint(np.stack([z.real,z.imag],2).reshape(len(z),-1)/50).astype(int).tolist()
 
 def profiles(root,n):
+    # Broken Amulet. Centres and phase (radians) from the 10/12-fold
+    # symmetry of the measured grains, before and after each relocation.
+    if n==17:return [[96,64,.528684],[120.2,62.4,.03905],[115.4,38.2,.509885]]
+    if n==18:return [[96,64,.045183],[85.5,41.6,.443798]]
     if n in [86,87]:return fire(images(root,n))
     if n in (101,102):return arms(images(root,n),n)
     if n==106:return stakes(images(root,n))

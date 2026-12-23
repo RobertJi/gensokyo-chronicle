@@ -11,9 +11,11 @@
 
 ## 校准和复核
 
-以 384 × 448 场地的半分辨率按解码时间戳量取 65,170 帧。对 102 档拟合弹心或环心的连续轨迹，其余 8 档拟合光线方向、扇面相位或绿环半径等参数。按整段录像逐帧比较，在各档实测时间的 27%、47%、65% 和 85% 处并排复看浏览器画面，另查关键变化。自动检查覆盖每个时码，人工检查针对选帧。No. 11 的第一份录像在出弹后很快清屏，改用了表中另一份 Easy 录像。
+以 384 × 448 场地的半分辨率按解码时间戳量取 65,170 帧。对 100 档拟合弹心或环心的连续轨迹，其余 10 档拟合发射位置与角度、光线方向、扇面相位或绿环半径等参数。按整段录像逐帧比较，在各档实测时间的 27%、47%、65% 和 85% 处并排复看浏览器画面，另查关键变化。自动检查覆盖每个时码，人工检查针对选帧。No. 11 的第一份录像在出弹后很快清屏，改用了表中另一份 Easy 录像。
 
 「同帧」为录像候选点中，距模拟弹心或光线采样点小于 6 个场地像素的比例。「错时」为相差前后 21 帧两次比较中较高的比例。各档等权平均为 70.0% 和 28.5%。多个候选点可能匹配同一颗弹。光墙和密集弹列会提高重合率，尤其是 No. 66–69。No. 82–84 的双环和 No. 95 的多层御札较易互相遮蔽，需结合实机画面判断。这些数值不能当作还原度。
+
+No. 17、18「壊されたお守り」按 30 Hz 对照 Hard 的 477 帧和 Lunatic 的 415 帧。将首轮米弹按雏的位置折叠到同一扇区，Hard 每隔 36° 重复，Lunatic 每隔 30° 重复。每条射线上有 11 组五向米弹，间隔约 5 帧。米弹先快速散开，减速后分组向左右折转或直行。约 180 帧后，雏已换位，旧弹继续飞行。两档另查发射红光、蓝紫色拖尾和交叉处，表中的同帧数据只统计弹心。Hard 第二轮录像有灵击，图解保留未被消除的完整弹列。原片结束后沿用测得的位置，改变每轮的起始角度。角度变化也可参照[二面攻略](https://wikiwiki.jp/thk/%E9%A2%A8/2#k691c1d0)。
 
 纸鹤使用单独演算的路线，瞄准方向沿用实机样本。未复现玩家使用灵击、失误或收取时的全部消弹效果，相关时段、快速冲刺、分身和重叠弹列为近似。120 Hz 的路线复核仅针对站内判定模型。
 
@@ -47,8 +49,8 @@
 | 14 | [厄符「厄神様のバイオリズム」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-13-lunatic) | Lunatic | [BV16q4y1o7KW P1](https://www.bilibili.com/video/BV16q4y1o7KW/?p=1&t=172) | 172.366 | 336 | 78.9% | 18.9% | 30 |
 | 15 | [疵符「ブロークンアミュレット」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-15-easy) | Easy | [BV1D64y1d7Dm P1](https://www.bilibili.com/video/BV1D64y1d7Dm/?p=1&t=293) | 293.633 | 482 | 74.5% | 14.9% | 30 |
 | 16 | [疵符「ブロークンアミュレット」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-15) | Normal | [BV1bG4y1g7L1 P1](https://www.bilibili.com/video/BV1bG4y1g7L1/?p=1&t=284) | 284.590 | 689 | 84.5% | 18.4% | 30 |
-| 17 | [疵痕「壊されたお守り」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-17) | Hard | [BV1qo4y1U7Nd P4](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=4&t=251) | 251.700 | 477 | 79.7% | 20.1% | 30 |
-| 18 | [疵痕「壊されたお守り」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-17-lunatic) | Lunatic | [BV16q4y1o7KW P1](https://www.bilibili.com/video/BV16q4y1o7KW/?p=1&t=237) | 237.600 | 415 | 80.3% | 24.0% | 30 |
+| 17 | [疵痕「壊されたお守り」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-17) | Hard | [BV1qo4y1U7Nd P4](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=4&t=251) | 251.700 | 477 | 82.2% | 23.0% | 30 |
+| 18 | [疵痕「壊されたお守り」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-17-lunatic) | Lunatic | [BV16q4y1o7KW P1](https://www.bilibili.com/video/BV16q4y1o7KW/?p=1&t=237) | 237.600 | 415 | 82.8% | 24.9% | 30 |
 | 19 | [悪霊「ミスフォーチュンズホイール」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-19-easy) | Easy | [BV1D64y1d7Dm P1](https://www.bilibili.com/video/BV1D64y1d7Dm/?p=1&t=337) | 337.033 | 427 | 70.4% | 8.9% | 30 |
 | 20 | [悪霊「ミスフォーチュンズホイール」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-19) | Normal | [BV1bG4y1g7L1 P1](https://www.bilibili.com/video/BV1bG4y1g7L1/?p=1&t=320) | 320.656 | 624 | 87.1% | 16.6% | 30 |
 | 21 | [悲運「大鐘婆の火」](https://gensokyo.robertji.com/th10/spellcards/?demos=1#th10-21) | Hard | [BV1qo4y1U7Nd P4](https://www.bilibili.com/video/BV1qo4y1U7Nd/?p=4&t=276) | 276.833 | 446 | 64.0% | 8.5% | 30 |

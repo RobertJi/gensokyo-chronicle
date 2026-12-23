@@ -9,6 +9,7 @@ from tracks import book,samples,classify
 from profiles import profiles
 from shrine import images
 def emitter(root,n):
+    if n in [17,18]:return []  # Each wave has its own measured origin in profiles.
     if n in [74,75,76,77,103,108,109]:return [[96,112]]*2
     if 94<=n<=97:return [[96,80]]*2
     if 78<=n<=81:return [[96,40]]*2

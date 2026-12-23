@@ -62,6 +62,9 @@ for(const no of (keys.length?keys.map(Number):Object.keys(book).map(Number))){
     const s=cells.size-.13*t;
     if(s>best){best=s;cover=t}
   }
+  // The highest cell count is in the dispersed tail. Show the five-way
+  // bursts just as the leading pairs cross and the violet trails are lit.
+  if(no===17||no===18)cover=ms[no===17?114:121]/1000;
   const summary={cover,bytes:buf.length,hz,...result};
   console.log(no,buf.length,hz,result.hits,result.min.toFixed(2),result.at.toFixed(2),cover);
   writeFileSync(join(root,no+'.summary'),JSON.stringify(summary));

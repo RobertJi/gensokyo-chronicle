@@ -134,7 +134,7 @@ with sync_playwright() as pw:
     if not args.frames:
         page.set_viewport_size({'width':390,'height':844})
         links=0
-        for n in (1,2,3,6,9,11,13,20,25,31,36,42,43,49,51,52,53,58,63,65,68,72,75,81,86,88,90,91,93,94,96,97,98,100,101,103,108,109,110):
+        for n in (1,2,3,6,9,11,13,17,18,20,25,31,36,42,43,49,51,52,53,58,63,65,68,72,75,81,86,88,90,91,93,94,96,97,98,100,101,103,108,109,110):
             if n not in targets:continue
             card=cards[n-1]
             ranks=[c for c in cards if base(c)==base(card) and c['stage']==card['stage']]

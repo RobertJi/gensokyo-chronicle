@@ -23,12 +23,27 @@ function stamp(id:number){
     oval(0,0,r,r,bloom);
   }
   const dark='#240f32';
-  if(id===117){
+  if(id===18){
+    // Warm rice with a soft red edge. Leave the ends visible when two
+    // adjacent grains point in opposite directions at a turn.
+    g.scale(.9,.45);
+    const rice=g.createRadialGradient(.42,0,0,0,0,5);
+    rice.addColorStop(0,'#fff1e9');rice.addColorStop(.42,'#ffe1d9');
+    rice.addColorStop(.59,'#ffb3b0');rice.addColorStop(.72,'#ff757de8');
+    rice.addColorStop(.87,'#ff415853');rice.addColorStop(1,'#e8274100');
+    oval(0,0,5,5,rice);
+  }else if(id===117){
     const pearl=g.createRadialGradient(0,0,0,0,0,16);
     pearl.addColorStop(0,'#36156098');pearl.addColorStop(.45,'#7a2bbeae');
     pearl.addColorStop(.63,'#d789ff');pearl.addColorStop(.8,'#fff');
     pearl.addColorStop(.89,'#fffaff');pearl.addColorStop(1,'#bc86ff00');
     oval(0,0,16,16,pearl);
+  }else if(id===81||id===82){
+    const bloom=g.createRadialGradient(0,0,0,0,0,15);
+    const stops=id===81?['#633affed','#4522ffdc','#4017f575','#2819e600']
+      :['#ffebeb','#ffbcc2','#fc405abf','#ff193600'];
+    [0,.29,.63,1].forEach((s,i)=>bloom.addColorStop(s,stops[i]));
+    oval(0,0,15,15,bloom);
   }else if(kind===8){
     glow(15.5);oval(0,0,7.5,7.5,'#ff203878');oval(0,0,4,4,'#ff8a9fbd');
   }else if(kind===1){

@@ -1,3 +1,4 @@
+import {amulet} from './amulet.ts';
 import {barrierField} from '../th08/braids.ts';
 import {clip,cs,sn,ring,type Ink} from './field.ts';
 import {lights} from './light.ts';
@@ -8,6 +9,7 @@ const radius=[1.94,1.57,1.74,2.15,1.83,3.38,2.35,1.47,1.7,2.16,1.68,4.8];
 export function field(no:number,fit:Fit,spline:Uint16Array){
   const {seconds,full,knots,profiles}=fit;
   const horizon=full?seconds:27.5;
+  const broken=no===17||no===18?amulet(no,profiles,horizon):undefined;
   const tracks=spline.length?barrierField(spline,true):undefined;
   // Red Frog leaves stationary grains. Store each chain's own lifetime
   // so colour changes remain stable when stepping backwards.
@@ -29,12 +31,14 @@ export function field(no:number,fit:Fit,spline:Uint16Array){
     return {x:knots[i][0]*(1-s)+knots[i+1][0]*s,y:knots[i][1]*(1-s)+knots[i+1][1]*s};
   }
   function emitter(t:number){
+    if(broken)return broken.emitter(t);
     if(full||t<period)return centre(t);
     const q=t%period;
     const a=centre(q+period),b=centre(q),s=clip(q/overlap);
     return {x:a.x*(1-s)+b.x*s,y:a.y*(1-s)+b.y*s};
   }
   function visit(t:number,draw:Ink){
+    if(broken)return broken.visit(t,draw);
     for(let cycle=full?0:Math.max(0,Math.ceil((t-sourceEnd)/period));cycle*period<=t;cycle++){
       const s=t-period*cycle,f=s*30;
       const fade=(full?1:clip((sourceEnd-s)*1.55))*(cycle?clip(s-.67):1);
@@ -94,7 +98,7 @@ export function field(no:number,fit:Fit,spline:Uint16Array){
     const p=emitter(t);
     stamp(p.x,p.y,8,0,0);
     visit(t,(id,x,y,u,v,a,size)=>{
-      if(a<.35||id===80)return;
+      if(a<.35||id>=80&&id<=82)return;
       if(id>=140){if(size>=.33)stamp(x,y,.74+size*1.18,u,v)}
       else stamp(x,y,radius[Math.floor(id/10)]*size,0,0);
     });
