@@ -53,13 +53,6 @@ check=r"""async ({id,rank,no,meta,full,samples,referenceMs})=>{
  if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+no);
  find('.step').click();
  if(![1,2,3].includes(Number(seek.value)))throw Error('step '+no+' '+seek.value);
- const clipped={11:9.4,15:12.7,19:17.35,23:8.25,39:10.6,47:7.72,59:10.12}[no];
- if(clipped){
-   move(Math.floor((clipped-.15)*60));
-   if(!label.textContent.includes('原片约'))throw Error('clipped source '+no);
-   move(Math.ceil((clipped+.15)*60));
-   if(label.textContent!=='延伸模拟')throw Error('clipped extension '+no);
- }
  const visible=[];
  for(const f of samples){
    move(f);

@@ -13,7 +13,7 @@ export type Step={
   keep?:boolean,     // carry the current velocity over instead of v
 };
 type Leg={t:number,x:number,y:number,vx:number,vy:number,ax:number,ay:number,dir:number};
-type Shot={s:number,e:number,id:number,size:number,legs:Leg[],pop:number,show:number,still?:number};
+type Shot={s:number,e:number,id:number,size:number,legs:Leg[],pop:number,show:number,still?:number,grow?:(age:number)=>number};
 type Span={s:number,e:number,draw:(f:number,ink:Ink)=>void};
 export type Card={visit(f:number,ink:Ink):void,boss(f:number):Point,hidden?:(f:number)=>boolean,aim?:(f:number)=>Point};
 
@@ -52,15 +52,16 @@ export function roam(seed:number,stops:number[][],every:number,end:number,box=[6
   }
   return out;
 }
-const wide=14;
-const inside=(x:number,y:number)=>x> -wide&&x<192+wide&&y> -wide&&y<224+wide;
 
 export class Barrage{
   shots:Shot[]=[];
   spans:Span[]=[];
   private slots:Shot[][]=[];
   private readonly limit:number;
-  constructor(limit:number){this.limit=limit}
+  private readonly wide:number;
+  /** wide is how far bullets may leave the field before they are dropped */
+  constructor(limit:number,wide=14){this.limit=limit;this.wide=wide}
+  private inside(x:number,y:number){const w=this.wide;return x> -w&&x<192+w&&y> -w&&y<224+w}
 
   /** Launch one bullet. Headings are in radians, clockwise on screen. */
   fire(t:number,x:number,y:number,angle:number,id:number,steps:Step[]|number,size=1,pop=3,life=1e9){
@@ -84,7 +85,7 @@ export class Barrage{
     const settled=legs[legs.length-1].t;
     for(let f=t;f<e;f+=3){
       const p=place(legs,f);
-      if(inside(p.x,p.y))been=true;
+      if(this.inside(p.x,p.y))been=true;
       else if(f>=settled&&(been||f>settled+240)){e=f+1;break}
     }
     const shot:Shot={s:t,e,id,size,legs,pop,show:t};
@@ -109,7 +110,7 @@ export class Barrage{
     for(const s of this.slots[Math.floor(f/16)]??[]){
       if(f<s.show||f>=s.e)continue;
       const p=place(s.legs,f,s.still),born=s.pop?clip((f-s.s+.5)/s.pop):1;
-      ink(s.id,p.x,p.y,p.u,p.v,born,s.size*(1.5-.5*born));
+      ink(s.id,p.x,p.y,p.u,p.v,born,s.size*(1.5-.5*born)*(s.grow?.(f-s.s)??1));
     }
   }
 }

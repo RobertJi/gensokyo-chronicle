@@ -48,14 +48,11 @@ export async function beastStudy(id:string,rank:Rank,owner:string,poster=false){
   const no=card.no;
   const [video,part,origin,hash,cover]=(index as unknown as Record<number,[string,number,number,string,number,number,boolean]>)[no];
   const raw=await download(no,hash);
-  const {fit,path,model:m,stamps,spline}=decode(raw);
-  const cutoff=stamps.findIndex(ms=>ms>m.sourceEnd*1000);
-  const reference=cutoff<0?stamps:stamps.subarray(0,cutoff);
-  const long=fit.full?{duration:Math.ceil(fit.seconds+2.2),clear:fit.seconds}:undefined;
+  const {seconds,full,path,model:m,stamps}=decode(raw);
+  const long=full?{duration:Math.ceil(seconds+2.2),clear:seconds}:undefined;
   const c=timeline(id,rank,path,long);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
-  c.clip={title:card.ja,video,part,start:origin,study:spline.length||fit.rings||fit.mesh?'trajectory':'cadence',
-    seconds:m.sourceEnd,frames:[reference.length,0,1000/30],stamps:reference};
+  c.clip={title:card.ja,video,part,start:origin,study:'rule',seconds,frames:[stamps.length,0,1000/30],stamps};
   c.survival=no===100;
   const volleys=long?Math.floor((c.clear-.7)/.15)+1:175;
   const shots=poster||c.survival?[]:Array.from({length:volleys},(_,k)=>{
