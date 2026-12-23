@@ -3,8 +3,7 @@ import raw from '../cards/th17.json';
 import { buildCards } from '../../lib/cards';
 
 // 编号、原名、关卡、难度来自 src/data/cards/th17.json。
-// 道中 Boss 与关底 Boss 的划分对过日文攻略 wiki 的各关页面（Extra 除外）：正篇的道中 Boss 都没有符卡。
-// Extra 道中的三张是润美和久侘歌的，其中第三张两人合用，登记在久侘歌名下。
+// Extra 道中三张血战符均为庭渡久侘歌。
 
 const ranges: OwnerRange[] = [
   { from: 1, to: 8, owner: 'eika', stage: '1 面' },
@@ -13,8 +12,7 @@ const ranges: OwnerRange[] = [
   { from: 33, to: 44, owner: 'yachie', stage: '4 面' },
   { from: 45, to: 60, owner: 'mayumi', stage: '5 面' },
   { from: 61, to: 88, owner: 'keiki', stage: '6 面' },
-  { from: 89, to: 89, owner: 'urumi', stage: 'Extra 道中' },
-  { from: 90, to: 91, owner: 'kutaka', stage: 'Extra 道中' },
+  { from: 89, to: 91, owner: 'kutaka', stage: 'Extra 道中' },
   { from: 92, to: 101, owner: 'saki', stage: 'Extra' },
 ];
 
@@ -144,4 +142,6 @@ const notes: Record<string, CardNote> = {
     meaning: '「鬼畜生」是日语里斥责人残忍无情的词，「所业」即所作所为。用在畜生界的首领早鬼身上，「畜生」也有了字面上的含义。' },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+export const spellcards = buildCards(raw, ranges, notes).map(card => ({
+  ...card, preview: `th17-${card.id}` as const,
+}));
