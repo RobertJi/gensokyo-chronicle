@@ -77,6 +77,18 @@ function march(no:number,f:number,ink:Ink,data:Uint16Array){
       if(age<=0||age*s>246)return;
       for(let k=0;k<ways;k++)ray(ink,id,key+lane*32+k,x,y,a+tau*k/ways,s,age);
     }
+    for(let i=0;i<110;i++){
+      const speed=i<55?1:2,born=2+i%55*12,age=t-born;
+      if(age<0||age*speed>247)continue;
+      const {x,y}=procession(data,born);
+      for(let j=0;j<3;j++){
+        const a=data[195+i]/10000+tau*j/3;
+        for(let k=0;k<3;k++){
+          const phase=a+tau*k/3+i,offset=2.6+random(i+j*k)*2;
+          ray(ink,i<55?69:68,key+5100+i*9+3*j+k,x+offset*Math.cos(phase),y+offset*Math.sin(phase),a,speed,age);
+        }
+      }
+    }
     for(let i=0;i<44;i++){
       const p=i*3;
       ring(28,i,t-2-i*15,data[p]/16,data[p+1]/16,no===63?0:Math.PI/32,2);
@@ -94,44 +106,23 @@ function march(no:number,f:number,ink:Ink,data:Uint16Array){
       ring(60,110+i,t-born,x,y,a,1);
       if(no===66)ring(65,131+i,t-born-15,x,y,a,1.5);
     }
-    for(let i=0;i<110;i++){
-      const speed=i<55?1:2,born=2+i%55*12,age=t-born;
-      if(age<0||age*speed>247)continue;
-      const {x,y}=procession(data,born);
-      for(let j=0;j<3;j++){
-        const a=data[195+i]/10000+tau*j/3;
-        for(let k=0;k<3;k++){
-          const phase=a+tau*k/3+i,offset=4+random(i+j*k)*2;
-          ray(ink,i<55?69:68,key+5100+i*9+3*j+k,x+offset*Math.cos(phase),y+offset*Math.sin(phase),a,speed,age);
-        }
-      }
-    }
   }
 }
 
-function mist(f:number,ink:Ink,data:Uint16Array){
-  if(f>640){
-    for(let i=0;i<72;i++){
-      const age=f-640-i*1.72;
-      if(age<=0)continue;
-      const start=oniAt(68,f-age,data),a=tau*random(i+9),v=.13;
-      const u=Math.cos(a),w=Math.sin(a);
-      dot(ink,10,9100+i,start.x+u*(13+v*age),start.y+w*(13+v*age),u*v,w*v,clip(age/14)*clip((172-age)/17));
-    }
-  }
-  for(let cycle=0;cycle*762<=f;cycle++){
-    const t=f-cycle*762;
-    for(let i=222;i<data.length;i+=6){
-      const age=t-data[i],left=data[i+1]-t;
-      if(age<=0||left<=0)continue;
-      const u=data[i+4]/20000-1,v=data[i+5]/20000-1;
-      dot(ink,10,1+i+cycle*4000,data[i+2]/64-32+age*u,data[i+3]/64-32+age*v,u,v,clip(age/12)*clip(left/13));
-    }
+// 觉化成一团雾追着自机跑，每两帧（1/15 秒）在雾里留下一颗米弹。
+// 米弹朝随机方向极慢地漂开，所以一路都是她走过的痕迹。
+function mist(no:number,f:number,ink:Ink,data:Uint16Array){
+  const speed=no<=68?.05:.2,life=[180,400,360,420][no-67];
+  for(let i=Math.max(0,Math.ceil((f-4-life)/2));2*i<f-4;i++){
+    const age=f-4-2*i,at=oniAt(no,2*i+4,data);
+    const a=tau*random(i*3+1),b=tau*random(i*5+2),r=4+12*random(i*7+3);
+    dot(ink,10,1+i,at.x+r*Math.cos(b)+speed*age*Math.cos(a),at.y+r*Math.sin(b)+speed*age*Math.sin(a),
+      speed*Math.cos(a),speed*Math.sin(a),clip(age/12)*clip((life-age)/13));
   }
 }
 
 export function oni(no:number,f:number,ink:Ink,data:Uint16Array){
   if(no<=62)return mountain(no,f,ink,data);
   if(no<=66)return march(no,f,ink,data);
-  mist(f,ink,data);
+  mist(no,f,ink,data);
 }

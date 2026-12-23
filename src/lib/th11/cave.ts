@@ -13,7 +13,7 @@ function ramp(t:number,d:number){
   const a=Math.max(0,t);
   return a<d?.5*a*a/d:a-.5*d;
 }
-function well(no:number,f:number,ink:Ink,data:Uint16Array){
+function well(no:number,f:number,ink:Ink){
   const w=no-1;
   for(let j=0;j<=f/30;j++){
     const t=f-30*j-1;
@@ -23,42 +23,43 @@ function well(no:number,f:number,ink:Ink,data:Uint16Array){
       ink(200,drops[w][j]+u*d,40+v*d,u,v,clip(t/7)*clip((64-t)/4),1+3*j+k+w);
     }
   }
-  for(let i=0;i<data.length;i+=4){
-    for(let j=0;j<=f/480;j++){
-      const t=f-j*480-data[i];
-      if(t<0||t>169)continue;
-      const h=Math.max(0,t-90),g=data[i+3]/1000;
-      dot(ink,61,1000+j*1000+i,data[i+1]/4,data[i+2]/4+g*h*h,0,g*Math.min(128,2*h),clip(t/6));
-    }
+  // 桶走到哪里，水泡就在四周冒出来，停两秒后一颗颗加速落下。
+  for(let i=Math.max(0,Math.floor((f-190)/2.4));i<=(f-6)/2.4;i++){
+    const born=6+2.4*i,t=f-born;
+    if(t<0)continue;
+    const p=caveAt(no,born),a=random(i*3+no)*tau,r=6+25*Math.sqrt(random(i*3+1));
+    const h=Math.max(0,t-116-6*random(i*3+2)),fall=h<34?.095*h*h:109.8+6.46*(h-34);
+    dot(ink,61,1000+i,clip((p.x+r*Math.cos(a))/192)*192,Math.max(5,p.y+4+r*Math.sin(a))+fall,0,Math.min(128,2*h)*.095,clip(t/6));
   }
 }
 
-// Velocity and position constraints at the end of the pull come from
-// the free flight of the same knot. The cubic starts at rest on the web.
-function web(no:number,f:number,ink:Ink,data:Uint16Array){
-  const speed=no===6?1.5:1;
-  let offset=0;
-  for(let w=0;w<4;w++){
-    const size=data[offset++],end=offset+5*size;
-    for(let wave=w;wave<=f/120;wave+=4){
-      const t=f-120*wave;
-      if(t<3||t>416)continue;
-      for(let i=offset;i<end;i+=5){
-        const jitter=(random(i)-.5)*.072;
-        const x=data[i]/64-256-(data[i+1]/64-256)*jitter,y=data[i+1]/64-256+x*jitter;
-        const r=Math.hypot(x,y),age=t-4-r/9;
-        if(age<=0)continue;
-        const a=data[i+4]/10000-Math.PI,dx=speed*Math.cos(a),dy=speed*Math.sin(a);
-        const ex=data[i+2]/64-256,ey=data[i+3]/64-256;
-        const b=54+.014*r,h=90-b,z=clip((t-b)/h),s=ease(z);
-        const k=6*z*(1-z)/h,g=z*z*(z-1)*h+Math.max(t-90,0),dg=3*z*z-2*z;
-        const u=dx*dg+(ex-x)*k,v=dy*dg+(ey-y)*k;
-        dot(ink,wave%2?12:15,10000+wave*1000+(i-offset)/5,
-          100+x+(ex-x)*s+dx*g,56+y+(ey-y)*s+dy*g,
-          u+.0006*x*(1-s),v+.0006*y*(1-s),clip(age/6)*clip((416-t)/12));
+// 蛛网。每根丝由等距的弹连成，丝向外铺开后停住，再整根斜着往回收，从中心旁边擦过。
+// 收势用尽时各弹偏转一个角度，匀速飞散。每根丝的弯折和偏转完全相同，所以始终保持旋转对称。
+const webs=[[100,56],[97,62],[99,67.5],[102,68],[95,67],[100,68],[96,68],[101,67]];
+function web(no:number,f:number,ink:Ink){
+  const arms=[6,8,12,16][no-3],speed=no===6?1.5:1,step=3.85;
+  for(let w=0;w<=f/120;w++){
+    const t=f-120*w;
+    if(t<3||t>380)continue;
+    const [cx,cy]=webs[w%8],turn=w%2?-1:1,axis=random(w*7+no)*tau/arms;
+    const lift=t<47.5?0:t<52.5?.37*(t-47.5)**2:3.7*(t-50);
+    const pull=t<73?lift:85.1+3.7*(Math.min(t,85)-73)*(1-(Math.min(t,85)-73)/24);
+    const q=clip((t-73)/12),go=speed*(t<73?0:t<85?6*q*q:6+t-85);
+    for(let j=0;j<43;j++){
+      const r=step*(j+1),age=t-3-r/8.5;
+      if(age<=0)break;
+      const k=w*100+j,bend=(random(k*5+no)-.5)*.11*r;
+      const a=-.15+.75*random(k*5+3)+(j>24?.5*random(k*5+4):0);
+      const slope=.5*Math.sin(2.1*j+w);
+      const v0=t<50?.04:3.7*(1-q)*clip((t-47.5)/5);
+      // 沿丝方向与垂直方向的位移、速度，先算一根，再转到每根丝上。
+      const x=r-pull-go*Math.cos(a),y=bend+turn*(.1*pull+go*Math.sin(a));
+      const u=(t<50?v0:-v0)-speed*q*Math.cos(a),v=t<50?v0*slope:turn*(.1*v0+speed*q*Math.sin(a));
+      for(let i=0;i<arms;i++){
+        const b=axis+i*tau/arms,c=Math.cos(b),s=Math.sin(b);
+        dot(ink,w%2?12:15,10000+w*1000+i*50+j,cx+x*c-y*s,cy+x*s+y*c,u*c-v*s,u*s+v*c,clip(age/6)*clip((380-t)/12));
       }
     }
-    offset=end;
   }
 }
 
@@ -81,21 +82,20 @@ function fever(no:number,f:number,ink:Ink){
         const a=direction*((side?1:no===7&&!flip?.02:1.91)-r*tau/pitch)+(j===2?Math.PI:0);
         const u=Math.cos(a),v=Math.sin(a);
         const b=t+4-(side?151:no===7?155.8:153.5)+r*(side?2.1:no===7?1.78:1.73);
-        // The fixed front and the delayed needles share the lift. Only
-        // the latter coast to a stop, forming a second, much larger coil.
+        // 一部分一直往外飞。其余的飞出四十多个单位就停下，稍后掉头冲向涡心，再从另一侧穿出。
         const held=random(key*3)>(side?.5:.39);
         const speed=side?1.45:1.56;
         const wait=b-82-random(key)*11;
-        const d=r+speed*(ramp(b,30)-(held?ramp(b-30,30):0))+(held?3*ramp(wait,6):0);
-        const velocity=speed*(clip(b/30)-(held?clip((b-30)/30):0))+(held?3*clip(wait/6):0);
+        const d=r+speed*(ramp(b,30)-(held?ramp(b-30,30):0))-(held?3*ramp(wait,5):0);
+        const velocity=speed*(clip(b/30)-(held?clip((b-30)/30):0))-(held?3*clip(wait/5):0);
         dot(ink,flip?17:15,key,x+u*d,y+v*d,u*(.06+velocity),v*(.06+velocity),
           clip(age/5)*clip((359-t)/10));
       }
     }
   }
 }
-export function cave(no:number,f:number,ink:Ink,data:Uint16Array){
-  if(no<=2)return well(no,f,ink,data);
-  if(no<=6)return web(no,f,ink,data);
+export function cave(no:number,f:number,ink:Ink){
+  if(no<=2)return well(no,f,ink);
+  if(no<=6)return web(no,f,ink);
   fever(no,f,ink);
 }

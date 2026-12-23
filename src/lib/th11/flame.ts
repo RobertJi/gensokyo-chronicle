@@ -1,4 +1,4 @@
-import {clip,dot,ease,spline,rad,tau,type Ink} from '../th12/field.ts';
+import {clip,random,dot,ease,spline,rad,tau,type Ink} from '../th12/field.ts';
 
 export function flameAt(no:number,f:number,data:Uint16Array){
   if(no<=134)return {x:96,y:64};
@@ -48,23 +48,42 @@ const flutter=[
   [[96,96,95,69,42,23,30,61,113,155,164,136,105,93,72,65],[86,85,190,122,49,24,14,24,60,96,143,185,207,186,140,108]],
   [[96,96,95,80,55,39,50,78,133,172,170,142,105,104,76,61],[86,85,187,140,80,47,20,23,64,119,166,197,199,191,140,107]]
 ];
+// 小妖精从左右两边各七只出发，追着自机挤成一团。每隔一秒半放下一颗弹，
+// 弹停在原地一阵再裂开。自机绕着版面走，它们的队形就把走过的地方填满。
+export function ashPrey(no:number,f:number){
+  const p=(f+26)/52;
+  return {x:spline(flutter[no-135][0],p),y:spline(flutter[no-135][1],p)};
+}
+function fairy(no:number,i:number,f:number){
+  const left=i%2===0,row=(i-i%2)/2,x0=left?9:183,y0=14+32*row;
+  const p=(f-8)/52-.42*(1-ease((f-150)/70)),q=ease((f-44-row%3*5)/104)**.8;
+  const a=2.4*i+.01*f,r=5+17*random(i*3+1);
+  const x=spline(flutter[no-135][0],p)+r*Math.cos(a),y=spline(flutter[no-135][1],p)+r*Math.sin(a);
+  return {x:x0+(x-x0)*q,y:y0+(y-y0)*q};
+}
 function ashes(no:number,f:number,ink:Ink,data:Uint16Array){
-  const [xs,ys]=flutter[no-135],count=12+(no-135)*2;
-  for(let i=0;i<count;i++){
-    const a=tau*i/count+.006*f,q=ease((f-63-i%4*7)/86);
-    const r=86-76*q;
-    const phase=(f-8-i%4*4)/52;
-    const follow=phase+.65*ease((phase-.85)/1.75)*ease((8-phase)/3);
-    const x=spline(xs,follow)+Math.cos(a)*r,y=spline(ys,follow)+Math.sin(a)*r;
-    dot(ink,203,1+i,x,y,0,0,clip((f-8)/10));
+  for(let i=0;i<14;i++){
+    const p=fairy(no,i,f);
+    dot(ink,203,1+i,p.x,p.y,0,0,clip((f-14)/12));
+    for(let j=0;54+46*j<f;j++){
+      const t=f-54-46*j;
+      if(t>300)continue;
+      const p=fairy(no,i,54+46*j),ways=no-134,speed=[.32,.45,.7,1.06][ways-1]*(j?.65+.7*random(i*13+j):1),s=Math.max(0,t-37),h=Math.min(s,10);
+      const d=speed*(s-h+h*h/20);
+      for(let k=0;k<ways;k++){
+        const a=(j?360*random(i*7+j*3):no===135?90:0)*rad+tau*k/ways,u=Math.cos(a),v=Math.sin(a);
+        dot(ink,j%5>2?5:0,100+j%8*80+i*5+k,p.x+u*d,p.y+v*d,u*speed*h/10,v*speed*h/10,clip(t/7)*clip((300-t)/10));
+      }
+    }
   }
   for(let i=0;i<data.length;i+=6){
-    const id=data[i+1],u=data[i+4]/4096-5,v=data[i+5]/4096-5;
+    const u=data[i+4]/4096-5,v=data[i+5]/4096-5;
+    if(data[i+1]!==135)continue;
     for(let rep=0;rep<2;rep++){
       if(rep&&data[i]<345)continue;
       const age=f-data[i]-rep*365;
       if(age<=0)continue;
-      dot(ink,id,100+i+rep*5000,data[i+2]/64-40+age*u,data[i+3]/64-40+age*v,u,v,clip(age/7));
+      dot(ink,135,1000+i+rep*5000,data[i+2]/64-40+age*u,data[i+3]/64-40+age*v,u,v,clip(age/7));
     }
   }
 }

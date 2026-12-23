@@ -1,4 +1,4 @@
-import {type Ink,clip,ease,spline,ray,dot,tau,rad} from '../th12/field.ts';
+import {type Ink,edge,random,clip,ease,spline,ray,dot,tau,rad} from '../th12/field.ts';
 
 function swap(f:number,period:number,d:number){
   const k=Math.floor(f/period);
@@ -18,12 +18,29 @@ export function bridgeAt(no:number,f:number,data:Uint16Array){
   if(no<=22)return {x:96+48*swap(f,no===22?121:196,16),y:64};
   return {x:96,y:96};
 }
+// 怪物停下的位置来自录像。它追着自机走，所以自机应当在它前面约二十格的地方。
+export function prey(f:number,data:Uint16Array){
+  const wave=Math.floor(f/240)%3,t=f%240+(f%240<200?24:24*(240-f%240)/40);
+  let x=0,y=0,n=0;
+  for(let i=0;i<data.length;i+=3){
+    if(Math.floor(data[i]/240)!==wave)continue;
+    const w=Math.exp(-(((data[i]%240-t)/9)**2)/2)+1e-9;
+    x+=w*data[i+1]/4;y+=w*data[i+2]/4;n+=w;
+  }
+  return {x:x/n,y:y/n};
+}
 function green(f:number,ink:Ink,data:Uint16Array){
   const wave=Math.floor(f/240),t=f%240;
   for(let i=0;i<data.length;i+=3){
     if(Math.floor(data[i]/240)!==wave%3)continue;
-    const age=t-data[i]%240;
-    dot(ink,62,1+i+wave*2000,data[i+1]/4,data[i+2]/4,0,0,clip(Math.min(t,age+5)/6)*clip((240-t)/9));
+    const born=data[i]%240,age=t-born;
+    const show=(lag:number)=>clip(Math.min(t,age+5-lag)/6)*clip((240-t)/9);
+    dot(ink,62,1+i+wave*2000,data[i+1]/4,data[i+2]/4,0,0,show(0));
+    // 大珠之间夹着差不多同样多的小珠，散得更开一些。
+    const j=i+3<data.length&&Math.floor(data[i+3]/240)===wave%3?i+3:i;
+    const mix=random(i*7+3),x=data[i+1]+(data[j+1]-data[i+1])*mix,y=data[i+2]+(data[j+2]-data[i+2])*mix;
+    if(Math.hypot(data[j+1]-data[i+1],data[j+2]-data[i+2])<140)
+      dot(ink,63,2+i+wave*2000,x/4+24*(random(i*5+1)-.5),y/4+24*(random(i*3+2)-.5),0,0,show(2+2*mix));
   }
 }
 function blossom(no:number,f:number,ink:Ink,data:Uint16Array){
@@ -74,37 +91,33 @@ function sparrow(no:number,f:number,ink:Ink,data:Uint16Array){
     }
   }
 }
-// Recorded aim samples, one per two seconds. Seven-way fans are
-// unwrapped modulo one spoke to avoid spurious turns.
+// 钉子的朝向，每两秒一个取样，取自录像里自机相对帕露西的方位。
 const nailAngles=[
   [127,127,117,114,110,105,98,91,91,85,86,70,66,84,112],
   [130,131,118,117,108,101,84,69,57,57,67,73,92,108,125],
   [127,129,121,118,112,109,108,99,92,85,76,62,57,61,70],
   [124,124,114,106,100,90,78,59,56,64,77,88,88,92,111],
 ];
-function nails(no:number,f:number,ink:Ink,data:Uint16Array){
-  for(let cycle=0;cycle<=f/561;cycle++){
-    const dt=f-561*cycle;
-    for(let i=0;i<data.length;i+=5){
-      const t=dt-data[i];
-      if(t<=0||t>490)continue;
-      const u=data[i+3]/10000-2,v=data[i+4]/10000-2;
-      dot(ink,119,30000+cycle*10000+i/5,data[i+1]/128-8+u*t,data[i+2]/128-8+v*t,
-        u,v,clip(t/6)*clip((490-t)/8));
+export const nailAim=(no:number,f:number)=>spline(nailAngles[no-23],f/60)*rad;
+// 每根钉子以 4 的速度直飞，撞上版边就变成一团蓝火，朝来路左右三十度以内弹回。
+function nails(no:number,f:number,ink:Ink){
+  const ways=no>=25?7:1,gap=no===24||no===26?2.5:5,speed=no===26?1.2:.8;
+  for(let j=0;j*gap+8<f;j++){
+    const t=f-j*gap-8;
+    if(t>60+300/speed)continue;
+    const aim=nailAim(no,j*gap)+Math.sin(j*.31)*.027;
+    for(let k=0;k<ways;k++){
+      const a=aim+tau*k/ways,key=1+j*7+k,far=edge(96,96,a),hit=far/4;
+      if(t<hit+2)ray(ink,95,key,96,96,a,4,t);
+      if(t<=hit)continue;
+      const back=a+Math.PI+(random(key*3)*2-1)*.52;
+      ray(ink,119,100000+key,96+far*Math.cos(a),96+far*Math.sin(a),back,speed,t-hit);
     }
-  }
-  const ways=no>=25?7:1;
-  const times=no===24||no===26?2.5:5;
-  for(let j=Math.max(0,Math.floor((f-60)/times));j*times+8<f;j++){
-    const t=f-j*times-8;
-    const target=spline(nailAngles[no-23],j*times/60);
-    const a=target*rad+Math.sin(j*.31)*.027;
-    for(let k=0;k<ways;k++)ray(ink,95,1+j*7+k,96,96,a+tau*k/ways,4,t);
   }
 }
 export function bridge(no:number,f:number,ink:Ink,data:Uint16Array){
   if(no<=14)return green(f,ink,data);
   if(no<=18)return blossom(no,f,ink,data);
   if(no<=22)return sparrow(no,f,ink,data);
-  nails(no,f,ink,data);
+  nails(no,f,ink);
 }

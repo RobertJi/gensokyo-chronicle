@@ -1,14 +1,57 @@
-import {type Ink,clip,ease,dot,tau,rad,random} from '../th12/field.ts';
+import {type Ink,spline,clip,ease,dot,tau,rad,random} from '../th12/field.ts';
 
-function source(data:Uint16Array,j:number){
-  let i=0;
-  for(let k=0;k<j%4;k++)i+=data[i+2]*4+3;
-  return {x:data[i],y:data[i+1],count:data[i+2],offset:i+3};
+// 「怪力乱神」的锁链：几个看不见的发射点从勇仪身边同时走出去，一边走一边撒弹。
+// 走法是匀速前进叠加匀速转圈，所以每隔六十格就绕出一个密实的结。
+// 下面是沿前进方向量出的一条链（单位 0.1 格），后面的结按六十格一个重复。
+// 奇数轮左右翻转，而且从结的位置起步。
+const strands=[
+  {head:[0,0,86,24,138,51,212,56,279,50,335,26,375,-22,400,-96,401,-151,358,-106,373,-45,400,-2,430,38,480,89,534,119,617,138,692,145,765,130,838,96,905,52],
+   steps:[2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1],
+   loop:[50,-71,94,-170,100,-256,48,-263,12,-189,25,-103,64,-40,118,-8,167,33,229,64,305,73,387,72,462,53,535,26,600,-21]},
+  {head:[0,0,83,29,148,58,208,49,223,-19,278,-65,346,-93,462,-87,557,-41,607,24],
+   steps:[3,3,3,2,2,1,1,1,1],
+   loop:[37,79,64,183,55,269,2,268,-20,188,7,106,57,51,115,27,170,-4,237,-25,313,-21,393,-5,465,26,532,65,588,122]},
+].map(({head,steps,loop},side)=>{
+  const points=[...head],m=[...steps];
+  for(let k=0;k<3;k++){
+    const x=points[points.length-2],y=points[points.length-1];
+    for(let i=0;i<loop.length;i+=2){points.push(x+loop[i],y+loop[i+1]);m.push(i<14?2:1)}
+  }
+  const beads:{x:number,y:number,a:number}[]=[];
+  const xs=points.filter((_,i)=>i%2===0),ys=points.filter((_,i)=>i%2===1);
+  for(let i=0;i<m.length;i++)for(let k=0;k<m[i];k++){
+    const p=i+k/m[i],x=spline(xs,p)/10,y=spline(ys,p)/10;
+    // 弹的朝向匀速旋转，每绕一个结刚好转一圈，方向和发射点转圈的方向相反。
+    const n=beads.length,turn=tau/22;
+    beads.push({x,y,a:side?-.79-turn*(n-17):-1.43+turn*(n<22?(n-22)*.82:n-22)});
+  }
+  return beads;
+});
+const homes=[
+  [[104,52],[88,56],[94,73],[110,58]],[[104,52],[112,69],[122,53],[115,70]],
+  [[104,52],[122,48],[139,49],[121,51]],[[104,52],[88,61],[100,73],[112,59]],
+];
+const oddTurn=[.48,.63,.42,.07];
+const linkGap=.96;
+function wave(no:number,j:number){
+  const side=j%2,[x,y]=homes[no-27][j%4];
+  return {x,y,side,arms:side&&no===27?4:[6,8,10,12][no-27],turn:side?oddTurn[no-27]:2.13};
+}
+// 每条链的头部此刻在哪里，用来画走在前面的光团。
+export function chainHeads(no:number,f:number,visit:(x:number,y:number,k:number)=>void){
+  const w=wave(no,Math.floor(f/168)),beads=strands[w.side],t=f%168-2,i=t/linkGap;
+  if(i<0||i>=beads.length-1)return;
+  const p=beads[Math.floor(i)],q=beads[Math.floor(i)+1],s=i%1;
+  const x=p.x+(q.x-p.x)*s,y=p.y+(q.y-p.y)*s;
+  for(let k=0;k<w.arms;k++){
+    const a=w.turn+tau*k/w.arms,u=Math.cos(a),v=Math.sin(a);
+    visit(w.x+x*u-y*v,w.y+x*v+y*u,clip(t/8));
+  }
 }
 export function capitalAt(no:number,f:number,data:Uint16Array){
   if(no<=30){
     const i=Math.floor(f/168),s=ease((f%168-98)/62);
-    const a=source(data,i),b=source(data,i+1);
+    const a=wave(no,i),b=wave(no,i+1);
     return {x:a.x+(b.x-a.x)*s-8,y:a.y+(b.y-a.y)*s+16};
   }
   if(no<=34){
@@ -18,18 +61,23 @@ export function capitalAt(no:number,f:number,data:Uint16Array){
   }
   return {x:96,y:no<=38?96:112};
 }
-function force(f:number,ink:Ink,data:Uint16Array){
+function force(no:number,f:number,ink:Ink){
   for(let j=0;j*168<=f;j++){
     const t=f-j*168;
-    if(t>383)continue;
-    const {count,offset}=source(data,j);
-    for(let i=0;i<count;i++){
-      const k=offset+i*4;
-      const age=t-data[k+2]/32,phase=clip((age+9)/12);
-      const fade=clip(Math.min(t,age+56)/7)*clip((383-t)/8);
-      if(!fade)continue;
-      const r=.005*Math.max(age,0)**2,a=data[k+3]/10000-Math.PI;
-      dot(ink,202,j*1000+i+1,data[k]/16+r*Math.cos(a),data[k+1]/16+r*Math.sin(a),a,phase,fade);
+    if(t>420)continue;
+    const w=wave(no,j),beads=strands[w.side];
+    for(let k=0;k<w.arms;k++){
+      const turn=w.turn+tau*k/w.arms,u=Math.cos(turn),v=Math.sin(turn);
+      for(let i=0;i<beads.length;i++){
+        // 先是紫色停在原地，一秒半以后变红，再从静止加速飞走。
+        const born=2+linkGap*i,age=t-born-53;
+        if(t<=born)break;
+        const {x,y,a}=beads[i],r=.005*Math.max(age,0)**2;
+        const px=w.x+x*u-y*v,py=w.y+x*v+y*u;
+        if(px< -40||px>232||py< -40||py>264)continue;
+        dot(ink,202,j%4*4000+k*300+i+1,px+r*Math.cos(a+turn),py+r*Math.sin(a+turn),a+turn,clip((age+9)/12),
+          clip((t-born)/6)*clip((420-t)/8));
+      }
     }
   }
 }
@@ -106,7 +154,7 @@ function steps(no:number,f:number,ink:Ink,data:Uint16Array){
       }
     }
     const offset=2+2*data[0]+2*data[1+2*data[0]];
-    const age=t-118,q=Math.max(0,t-(even?211:179)),d=.014*q*q;
+    const age=t-121,q=Math.max(0,t-(even?211:179)),d=.014*q*q;
     if(age<=0)continue;
     if(!even){
       for(let j=offset;j<data.length;j+=2){
@@ -126,7 +174,7 @@ function steps(no:number,f:number,ink:Ink,data:Uint16Array){
   }
 }
 export function capital(no:number,f:number,ink:Ink,data:Uint16Array){
-  if(no<=30)return force(f,ink,data);
+  if(no<=30)return force(no,f,ink);
   if(no<=34)return shackles(no,f,ink,data);
   if(no<=38)return storm(f,ink,data);
   steps(no,f,ink,data);

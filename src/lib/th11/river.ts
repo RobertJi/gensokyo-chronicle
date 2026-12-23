@@ -40,17 +40,19 @@ function ramp(t:number,r:number){
   return t<=-r?0:t>=r?t:(t+r)*(t+r)/(4*r);
 }
 function reach(no:number,f:number,ink:Ink,data:Uint16Array,key:number){
-  const count=arms[no-107],speed=[3,3,3.65,5][no-107],duration=[34,35,51,32][no-107];
-  for(let j=0;j<count;j++){
-    const p=4*j,t=f-data[p]/4;
+  const count=arms[no-107],speed=[3.1,3.1,3.65,5.3][no-107],duration=[56,72,77,52][no-107];
+  // Easy 的发射点会转满一圈，后半圈和下一轮重叠；其余难度只转半圈。
+  for(let j=0;j<(no===107?count*2:count);j++){
+    const late=j>=count,p=4*(j%count),born=data[p]/4+(late?81:0),t=f+3-born;
     if(t<=0||t>=duration+330/speed)continue;
-    const a=data[p+3]/10000-Math.PI,c=Math.cos(a),s=Math.sin(a);
+    const at=late?riverAt(no,born,data):{x:data[p+1]/64-90,y:data[p+2]/64-90};
+    const a=data[p+3]/10000-(late?0:Math.PI),c=Math.cos(a),s=Math.sin(a);
     const tail=speed*ramp(t-duration,3),len=speed*t-tail;
     const alpha=clip(t/4)*clip((duration+330/speed-t)/5);
     for(const d of [-32,32]){
-      const x=data[p+1]/64-90+d*c-tail*s,y=data[p+2]/64-90+d*s+tail*c;
-      dot(ink,119,key+1300+2*j+(d>0?1:0),x+tail*s,y-tail*c,0,0,alpha*clip((duration-t)/6));
-      ink(142,x,y,-len*s,len*c,alpha,key+2*j+(d>0?1:0));
+      const x=at.x+d*c-tail*s,y=at.y+d*s+tail*c,n=2*j+(d>0?1:0);
+      dot(ink,119,key+1300+n,x+tail*s,y-tail*c,0,0,alpha*clip((duration-t)/6));
+      ink(142,x,y,-len*s,len*c,alpha,key+2000+n);
     }
   }
   const ways=no===107?16:32;

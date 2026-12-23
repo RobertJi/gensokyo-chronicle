@@ -13,6 +13,7 @@ export function layout(no,data,m=field(no,data)){
     if(no===173){const p=m.emitter(t);fn(p.x,p.y,10,0,0)}
     m.visit(t,(id,x,y,u,v,a)=>{
       if(a<.35)return;
+      if(id===63)return fn(x,y,2.4,0,0);
       if(id>=216&&id<=218)return fn(x,y,2.28+7*u,0,0);
       if(id===215)return fn(x,y,2.45,0,0);
       if(id>=211&&id<=214)return fn(x,y,3.05,0,0);

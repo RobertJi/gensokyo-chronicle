@@ -1,4 +1,4 @@
-import {beam,clip,dot,ease,rad,ray,tau,type Ink} from '../th12/field.ts';
+import {beam,edge,random,clip,dot,ease,rad,ray,tau,type Ink} from '../th12/field.ts';
 
 export function shrineAt(no:number,f:number,data:Uint16Array){
   if(no!==164)return {x:93,y:64};
@@ -11,11 +11,11 @@ function weave(f:number,ink:Ink,data:Uint16Array){
     const base=loop*1000+1,t=f-loop;
     for(let wave=0;wave<2;wave++){
       const age=t-wave*210;
-      if(age<0||age>155)continue;
+      if(age<0||age>162)continue;
       for(let i=0;i<15;i++){
-        const tail=6*(age-9-4*i)-144;
-        beam(ink,150,base+wave*40+i,wave?192-tail:tail,16*i,wave*Math.PI,144,1);
-        if(i<12)beam(ink,150,base+wave*40+i+20,wave?180-16*i:4+16*i,tail-30,Math.PI/2,144,1);
+        const tail=6*(age-9-4*i)-184;
+        beam(ink,150,base+wave*40+i,wave?192-tail:tail,16*i,wave*Math.PI,184,1);
+        if(i<12)beam(ink,150,base+wave*40+i+20,wave?180-16*i:4+16*i,tail-30,Math.PI/2,184,1);
       }
     }
     let p=0;
@@ -47,7 +47,7 @@ function fruits(f:number,ink:Ink,data:Uint16Array){
       for(let k=0;k<32;k++){
         const a=phase+k*tau/32;
         for(let h=0;h<6;h++){
-          const age=t-23.26-2.5*h;
+          const age=t-19-2.5*h;
           if(age>0)ray(ink,95,1+i*2000+o*200+k*6+h,x,y,a,2,age);
         }
       }
@@ -56,24 +56,35 @@ function fruits(f:number,ink:Ink,data:Uint16Array){
 }
 
 function rice(f:number,ink:Ink,data:Uint16Array){
-  for(let i=0;i<80;i++){
+  for(let i=0;i<110;i++){
     const age=f+20.55-11*i;
     if(age<0)break;
     if(age>64)continue;
     for(let j=0;j<5;j++){
-      const a=data[1+i%data[0]]*rad/100+j*tau/5;
+      const a=riceAim(data,i)*rad+j*tau/5;
       for(let k=0;k<5;k++)ray(ink,95,1+i*25+j*5+k,93,64,a,4,age-k*1.5);
     }
   }
-  for(let cycle=0;cycle<900&&cycle<=f+40;cycle+=451){
-    for(let i=1+data[0];i<data.length;i+=8){
-      const age=f-cycle-data[i]/32,alpha=clip((age+data[i+6]/32)/6)*clip((data[i+7]/32-age)/6);
-      if(alpha<=0)continue;
-      const u=data[i+3]/4096-4,v=data[i+4]/4096,g=data[i+5]/1000000;
-      dot(ink,data[i+1]<96*128?11:13,3000+cycle*100+i,data[i+1]/128+age*u,
-        data[i+2]/128+age*(v+g*age),u,v+2*g*age,alpha);
+  // 每颗撞上左、右、上边的弹都溅出一粒米，向场内弹起，再被重力拉下去。
+  const first=Math.max(0,Math.floor((f-275)/11));
+  for(let i=first;11*i<f+21;i++)for(let j=0;j<5;j++){
+    const a=riceAim(data,i)*rad+j*tau/5,far=edge(93,64,a);
+    const x=93+far*Math.cos(a),y=64+far*Math.sin(a);
+    if(y>222)continue;
+    for(let k=0;k<5;k++){
+      const t=f+20.55-11*i-k*1.5-far/4,q=i*31+j*7+k;
+      if(t<=0||t>230)continue;
+      const r=random(q),h=random(q+401),top=y<1;
+      const u=top?(r-.5)*1.7:(x<93?1:-1)*(.08+.8*r),v=top?.15+.6*h:-1.05+1.6*h;
+      dot(ink,x+u*9<96?11:13,3000+i*25+j*5+k,x+u*t,y+v*t+.0082*t*t,u,v+.0164*t,clip(t/6)*clip((230-t)/10));
     }
   }
+}
+function riceAim(data:Uint16Array,i:number){return data[1+i%data[0]]/100}
+// 五路里有一路始终指着自机。
+export function riceSight(f:number,data:Uint16Array){
+  const i=Math.max(0,(f+20)/11),k=Math.floor(i),a=(riceAim(data,k)*(1-i+k)+riceAim(data,k+1)*(i-k)+72)*rad;
+  return {x:93+122*Math.cos(a),y:64+122*Math.sin(a)};
 }
 
 export function shrine(no:number,f:number,ink:Ink,data:Uint16Array){

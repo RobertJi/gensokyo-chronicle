@@ -210,7 +210,7 @@ export function badge(id: string, rank: Rank) {
     return '';
   }
   if(id.startsWith('th08-'))return nightLabel(id,rank);
-  if (id === 'th07-89') return ['疏列鳞弹', '增密鳞弹', '交错鳞弹', '密集鳞弹'][names.indexOf(rank)];
+  if (id === 'th07-89') return ['每点两股', '每点三股', '三股加速', '每点四股'][names.indexOf(rank)];
   if (id === 'th07-93') return ['彷徨的魂', '宿罪', '无路之路', '自尽'][names.indexOf(rank)];
   if (id === 'th07-97') return ['眩惑', '死蝶', '毒蛾', '魔境'][names.indexOf(rank)];
   if (id === 'th07-105') return ['伪灵', '亡灵', '幻灵', '神灵'][names.indexOf(rank)];

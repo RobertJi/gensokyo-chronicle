@@ -1,5 +1,4 @@
-import {type Ink,clip,dot,ease,rad,ray,spline,tau} from '../th12/field.ts';
-import {braids} from '../th08/braids.ts';
+import {type Ink,random,clip,dot,ease,rad,ray,spline,tau} from '../th12/field.ts';
 
 export function elementsAt(no:number,f:number,data:Uint16Array){
   if(no<=98){
@@ -127,7 +126,42 @@ function stone(no:number,f:number,ink:Ink,data:Uint16Array){
         Math.cos(heading),Math.sin(heading),clip(t/4)*clip((215-t)/8));
     }
   }
-  braids(data.subarray(1+data[0]*4),f,570,ink,4000);
+  metal(no,f,ink);
+  wood(no,f,ink);
+}
+export function stoneAim(f:number){
+  return {x:97+17*Math.sin(f*.013),y:184+5*Math.sin(f*.021)};
+}
+// 土：每轮连打五次，每次两颗大弹，分在自机左右四十度。
+// 它们减速停下，再慢慢朝那时的自机落过去。
+function metal(no:number,f:number,ink:Ink){
+  const period=[250,200,175,160][no-103],first=no===103?66:26;
+  for(let wave=0;first+wave*period<f;wave++)for(let j=0;j<5;j++){
+    const born=first+wave*period+20*j,t=f-born;
+    if(t<=0||t>400)continue;
+    const p=stoneAim(born),aim=Math.atan2(p.y-38,p.x-65),key=5000+wave%8*20+j*2;
+    for(let k=0;k<2;k++){
+      const a=aim+(k?-1:1)*(.73+.12*(random(wave*9+j)-.5)),h=Math.min(t,70),r=3.2*h*(1-h/140);
+      const x=65+r*Math.cos(a),y=38+r*Math.sin(a),s=Math.max(0,t-70),v=3.2*Math.max(0,1-t/70);
+      if(!s){dot(ink,63,key+k,x,y,v*Math.cos(a),v*Math.sin(a),clip(t/6));continue}
+      const q=stoneAim(born+70),b=Math.atan2(q.y-y,q.x-x),d=.0035*s*s;
+      dot(ink,63,key+k,x+d*Math.cos(b),y+d*Math.sin(b),.007*s*Math.cos(b),.007*s*Math.sin(b),clip((400-t)/10));
+    }
+  }
+}
+// 木：八个方向各放出一小排并行的绿叶，每排偏向同一侧，合起来像风车。
+function wood(no:number,f:number,ink:Ink){
+  const period=[134,96,80,80][no-103],row=no-101;
+  for(let wave=0;6+wave*period<f;wave++){
+    const t=f-6-wave*period;
+    if(t>210)continue;
+    for(let k=0;k<8;k++)for(let j=0;j<row;j++){
+      const q=k*17+j*3+wave*5,speed=1.35*(.8+.42*random(q));
+      const a=(43+45*k+11*Math.sin(wave*2.3)+16*(random(q+1)-.5))*rad,u=Math.cos(a),v=Math.sin(a);
+      const side=(-6+32*(j+.6*random(q+2))/Math.max(1,row-1))*ease(t/16),far=speed*t+14*ease(t/12);
+      dot(ink,12,6000+wave%8*50+k*5+j,128+far*u+side*v,40+far*v-side*u,speed*u,speed*v,clip(t/6));
+    }
+  }
 }
 export function elements(no:number,f:number,ink:Ink,data:Uint16Array){
   if(no<=98)return poison(no,f,ink,data);

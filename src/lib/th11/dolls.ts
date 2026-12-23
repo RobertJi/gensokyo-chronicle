@@ -1,4 +1,4 @@
-import {type Ink,clip,dot,ease,rad,ray,spline,tau} from '../th12/field.ts';
+import {type Ink,random,clip,dot,ease,rad,ray,spline,tau} from '../th12/field.ts';
 
 function kyotoAt(data:Uint16Array,f:number){
   const wave=Math.floor(f/120),t=f-wave*120;
@@ -21,14 +21,34 @@ function offset(data:Uint16Array,wave:number){
 export function dollsAt(no:number,f:number,data:Uint16Array){
   if(no<=86)return kyotoAt(data,f);
   if(no<=90){
-    const t=f/[170,65,40,35][no-87];
-    return {x:96+30*Math.cos(Math.PI*(t-.22)),y:64+8*Math.sin(t*1.7)};
+    // 一边朝左或朝右撒出人偶，一边自己移到另一侧。
+    let k=0;while(toss(no,k+1)<=f)k++;
+    const side=k%2?-1:1;
+    return {x:92+32*side*(k?2*ease((f-toss(no,k))/22)-1:1),y:64+4*Math.sin(f*.05)};
   }
   const step=no===94?75:80,wave=Math.floor(f/step),t=f-wave*step;
   const p=offset(data,wave),next=offset(data,wave+1),h=ease((t-32)/(step-32));
   return {x:data[p]+h*(data[next]-data[p]),y:data[p+1]+h*(data[next+1]-data[p+1])};
 }
 
+// 「ストロードールカミカゼ」：第 k 次撒人偶的时刻。Easy 是一长一短，其余等间隔。
+function toss(no:number,k:number){
+  if(no===87)return k%2?122+175*(k-1)/2:9+175*k/2;
+  return [5,2,5][no-88]+[58.7,40,35][no-88]*k;
+}
+export function strawTarget(f:number){
+  return {x:96-64*Math.cos(f*.0081),y:211+4*Math.sin(f*.031)};
+}
+// 人偶先散成一道弧，二十帧后一起冲向当时自机所在的位置。
+function straw(no:number,wave:number,i:number){
+  const start=toss(no,wave),go=start+20,side=wave%2?1:-1,key=wave*31+i;
+  const h=(i+.5*random(key))/strands;
+  const a=(125-122*h)*rad,r=70+48*h*h;
+  const x=96+side*(r*Math.cos(a)-16),y=62-r*Math.sin(a);
+  const q=strawTarget(go),dx=q.x+18*(random(key+7)-.5)-x,dy=q.y-y,d=Math.hypot(dx,dy);
+  return {start,go,x,y,u:dx/d,v:dy/d};
+}
+const strawSpeed=3.7,strands=8;
 function spring(no:number,f:number,ink:Ink,data:Uint16Array){
   const ways=[4,12,14,16][no-83],speed=[1,1,1.2,1.5][no-83];
   for(let wave=0;wave*120<=f;wave++){
@@ -46,17 +66,21 @@ function spring(no:number,f:number,ink:Ink,data:Uint16Array){
     }
   }
 }
-function trail(f:number,ink:Ink,data:Uint16Array){
-  for(let cycle=0;cycle*680<=f;cycle++){
-    const t=f-cycle*680;
-    for(let p=0;p<data.length;p+=5){
-      const age=t-data[p+2];
-      if(age<0)break;
-      const s=Math.max(0,t-data[p+3]);
-      if(s>185)continue;
-      const a=data[p+4]*.0001,u=Math.cos(a),v=Math.sin(a);
-      const h=Math.min(60,s),d=.02*h*(2*s-h);
-      dot(ink,3,1+cycle*20000+p,data[p]/64+u*d,data[p+1]/64+v*d,u*.04*h,v*.04*h,clip(age/5)*clip((185-s)/10));
+function trail(no:number,f:number,ink:Ink){
+  // 人偶身后隔一帧半留下一颗弹，左右交错；停二十一帧以后沿同一方向加速追上来。
+  const gap=no<=88?1.35:1.55,wobble=no<=88?2.3:1.5;
+  for(let wave=0;toss(no,wave)+20<f;wave++){
+    if(f-toss(no,wave)>265)continue;
+    for(let i=0;i<=strands;i++){
+      const p=straw(no,wave,i);
+      for(let j=0;j*gap<78;j++){
+        const age=f-p.go-j*gap;
+        if(age<=0)break;
+        const r=j*gap*strawSpeed,w=wobble*(Math.sin(j*2.1+i)*.6+random(i*97+j)-.5),s=Math.max(0,age-21);
+        const h=Math.min(60,s),d=r+.02*h*(2*s-h),x=p.x+p.u*d-p.v*w,y=p.y+p.v*d+p.u*w;
+        if(x< -14||x>206||y< -14||y>238)continue;
+        dot(ink,3,1+wave*1000+i*80+j,x,y,p.u*.04*h,p.v*.04*h,clip(age/5));
+      }
     }
   }
 }
@@ -76,7 +100,7 @@ function flares(no:number,f:number,ink:Ink,data:Uint16Array){
 }
 export function dolls(no:number,f:number,ink:Ink,data:Uint16Array){
   if(no<=86)return spring(no,f,ink,data);
-  if(no<=90)return trail(f,ink,data);
+  if(no<=90)return trail(no,f,ink);
   flares(no,f,ink,data);
 }
 
@@ -101,14 +125,24 @@ export function dollLight(ctx:Pen,no:number,f:number,data:Uint16Array){
     return;
   }
   if(no<=90){
-    for(let i=0;i<data.length;i+=5){
-      const h=f%680-data[i+2];
-      if(h< -9||h>1)continue;
-      const x=data[i]/32,y=data[i+1]/32;
-      const g=ctx.createRadialGradient(x,y,0,x,y,21);
-      g.addColorStop(0,'#fff');g.addColorStop(.52,'#daf7ff7c');g.addColorStop(1,'#8dd6fb00');
-      ctx.save();ctx.globalAlpha*=.64*Math.sin(Math.PI*(h+9)/10);
-      ctx.fillStyle=g;ctx.fillRect(x-21,y-21,42,42);ctx.restore();
+    for(let wave=0;toss(no,wave)<f;wave++){
+      const t=f-toss(no,wave);
+      if(t>100)continue;
+      for(let i=0;i<=strands;i++){
+        const p=straw(no,wave,i);
+        if(t<20){
+          const h=Math.sin(Math.min(1,t/20)*Math.PI/2),q=dollsAt(no,p.start,data);
+          doll(ctx,q.x+(p.x-q.x)*h,q.y+(p.y-q.y)*h,clip(t/5));continue;
+        }
+        for(const [lag,size] of [[0,17],[2,15],[4,12],[6,9]]){
+          const r=(t-20-lag)*strawSpeed;
+          if(r<0)continue;
+          const x=2*(p.x+p.u*r),y=2*(p.y+p.v*r);
+          const g=ctx.createRadialGradient(x,y,0,x,y,size);
+          g.addColorStop(0,'#f4ffffb8');g.addColorStop(.55,'#d2f1ee72');g.addColorStop(1,'#a9dfe200');
+          ctx.fillStyle=g;ctx.fillRect(x-size,y-size,2*size,2*size);
+        }
+      }
     }
     return;
   }
