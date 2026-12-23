@@ -73,10 +73,8 @@ function goal(id, t, boss, rank) {
   if (id === 'th07-135') return {x: 216-139*Math.sin((t-1)*Math.PI/3.95), y: 344};
   if (id === 'th07-136') return polar({x:216,y:252},templeAngle(t)+.97,103);
   if (id === 'th07-139') return humanCage(t);
-  if (id === 'th07-141') {
-    const a=t*1.05;
-    return t>=23.85 ? polar({x:216,y:252}, a, Math.min(81,(t-23.85)*24)) : {x:216,y:252};
-  }
+  // 布阵时待在圈心，收拢前从弧间的缺口退到底边，散开后再回来。
+  if (id === 'th07-141') return (t>5.2 && t<12.4) || t>18.6 ? {x:216,y:446} : {x:216,y:252};
   if (id === 'th07-127') return cage(t);
   if (id === 'th07-124') return polar({x:216,y:252}, wheel(t) + 1.01, 105);
   if (id === 'th07-130') return { x: 230+72*Math.sin(t*1.13), y: 244-66*Math.cos(t*1.24) };
@@ -202,6 +200,7 @@ function search(id, rank) {
   // 鳞弹交叉处很窄，额外尝试更细的时间步。仍按 240 Hz 复查整条折线。
   if (id==='th07-122') settings.push([20,1.7],[20,1.45],[24,2],[24,1.7],[24,1.45],[24,1.25],[24,1.1]);
   if (id==='th07-141') settings.unshift([24,2.8]);
+  if (id==='th07-47') settings.push([24,3],[24,2],[24,1.5],[24,1.1],[30,2],[30,1.4],[30,1]);
   for (const [hz,margin] of settings) {
     if (hz === 20 && margin === 5) penalties.length = 0;
     let path = [origin], fixed = 0;

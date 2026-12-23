@@ -1,4 +1,4 @@
-import { along, clamp, pi, polar, tau, towards, type Hue, type Path, type Script, type XY } from '../th06/chart.ts';
+import { along, clamp, inField, pi, polar, tau, towards, type Hue, type Path, type Script, type XY } from '../th06/chart.ts';
 
 const unit = 432 / 384;
 const at = (x: number, y: number) => ({ x: x * unit, y: y * unit });
@@ -58,7 +58,7 @@ function phoenix(c: Script) {
         const q = polar(p, a, radius);
         for (let k = 0; k < layers; k++) {
           const angle = wing ? a + sign * pi / 2 : a + c.spread(1.94);
-          const speed = wing ? (c.d === 2 ? 72 : 96) + k * 6 : 39 + c.d * 7 + c.random() * 38;
+          const speed = wing ? (c.d === 2 ? 57 + k * 11 : 60 + k * 14) : 39 + c.d * 7 + c.random() * 38;
           c.shoot(t + 1, q, angle, speed * unit, color, 'arrow', size);
         }
       }
@@ -97,6 +97,16 @@ function flight(c: Script, period: number, path: Path) {
 const starPath = [[0,192,112],[.08,192,112],[.24,135,205],[.44,284,98],[.64,100,98],
   [.84,249,205],[1.04,192,32],[1.21,192,112]];
 
+const orbitAt = (t: number) => -.44 + 3.45*(t-3.55);
+// 晴明大纹末段绕场的两团白光。
+export function seimeiLights(c: Script, time: number, draw: (p: XY, alpha: number) => void) {
+  if (c.id !== 'th07-17' && c.id !== 'th07-18') return;
+  const t = time % c.clip!.period!, wrapped = time >= c.clip!.period! && t < .3;
+  const f = wrapped ? t + c.clip!.period! : t, alpha = clamp((f-2.95)/.3)*clamp((4.85-f)/.2);
+  if (alpha > 0) for (const side of [0,pi]) for (let k = 0; k < 5; k++)
+    draw(polar(origin,orbitAt(f)+side-k*.075,112*unit),alpha*(1-k/5.5));
+}
+
 function seimei(c: Script) {
   const period = c.clip!.period!;
   flight(c, period, starPath);
@@ -130,26 +140,37 @@ function seimei(c: Script) {
         layer(0,6,.75);
         continue;
       }
-      // 高难度下，五个星角的弹列同时折向。L 的加速更慢，前一轮会留在场内。
-      const turn = start + 1.72;
-      const ramp = c.d === 2 ? .92 : 3.96;
+      // 高难度下，五个星角的弹先一起停下，再朝同一侧画弧，边转边加速。
+      // 两趟转向相反。L 加速更慢、弧更长，前一轮会留在场内。
+      const turn = start + 1.7, brake = .24;
+      const [low,gain,ramp] = c.d === 2 ? [40,40,1] : [20,19,3];
       const color = reverse ? 'rose' : 'cyan';
+      const w = (reverse ? -1 : 1) * 49 * pi / 180;
       const layer = (initial: number, n: number, count: number, offset: number) => {
         for (let j = 0; j < count; j++) {
           const a = phase + tau * (j - (count - 1) / 2 + offset) / n;
-          const v = initial * unit;
-          c.shoot(t,p,a,v,color,'arrow',size,turn-t);
-          const q = polar(p,a,(turn-t)*v);
-          const b = a + (reverse ? -1 : 1) * (i % 2 ? 1 : -1) * (initial < 70 ? .77 : 1.51);
-          const dx = Math.cos(b), dy = Math.sin(b);
-          const speed = 78 * unit;
+          c.shoot(t,p,a,initial * unit,color,'arrow',size,turn-t);
+          const q = polar(p,a,(turn-t)*initial*unit);
+          const stop = polar(q,a,(initial+low)/2*brake*unit);
+          // 速度线性增加、方向匀速转动时的位移，在弹自身的坐标里积分。
+          const arc = (u: number) => {
+            const v = low+gain*u, x = Math.cos(w*u), y = Math.sin(w*u);
+            const f = v*y/w + gain*(x-1)/(w*w), g = (low-v*x)/w + gain*y/(w*w);
+            return { x: stop.x + unit*(f*Math.cos(a)-g*Math.sin(a)), y: stop.y + unit*(f*Math.sin(a)+g*Math.cos(a)) };
+          };
           c.effects.push((now,paint) => {
             const u = now - turn;
-            if (u < 0 || u >= ramp) return;
-            const s = speed * u * u / (2 * ramp);
-            paint('arrow',color,size,q.x + s * dx,q.y + s * dy,b,speed * u / ramp,0,1);
+            if (u < 0 || u >= brake+ramp) return;
+            if (u < brake) {
+              const r = polar(q,a,(initial*u+(low-initial)*u*u/(2*brake))*unit);
+              paint('arrow',color,size,r.x,r.y,a,(initial+(low-initial)*u/brake)*unit,0,1);
+              return;
+            }
+            const s = u-brake, r = arc(s);
+            if (inField(r,9)) paint('arrow',color,size,r.x,r.y,a+w*s,(low+gain*s)*unit,0,1);
           });
-          c.shoot(turn+ramp,polar(q,b,speed*ramp/2),b,speed,color,'arrow',size);
+          const end = arc(ramp);
+          if (inField(end,9)) c.shoot(turn+brake+ramp,end,a+w*ramp,(low+gain*ramp)*unit,color,'arrow',size);
         }
       };
       // 两圈均匀鳞弹之上，星角外侧的扇面逐层缩窄。
@@ -158,13 +179,13 @@ function seimei(c: Script) {
       [16,12,10,7,4,3].forEach((count,k) => layer(27 + k * 18,16,count,k % 2 ? 0 : .5));
     }
     if (c.d < 2) return;
-    // 圆弹先绕橙排成两道弧，再沿切线穿过下一颗星。
-    for (let j = 0; j < 42; j++) {
-      const t = start + 3.22 + j * .024;
-      for (const sign of [1,-1]) {
-        const a = j * .166 + (sign > 0 ? 0 : pi);
-        const p = polar(origin,a,(26 + j * 1.52) * unit);
-        c.shoot(t,p,a - 1.03,72 * unit,'blue','orb',4.25);
+    // 两团白光隔着橙对转，沿途不断留下圆弹，圆弹各自向圈内外漂开。
+    for (let j = 0; j < 44; j++) {
+      const t = start + 3.42 + j * .03;
+      for (const side of [0,pi]) {
+        const a = orbitAt(t-start) + side;
+        const p = polar(origin,a,112 * unit);
+        for (const out of [1,-1]) c.shoot(t,p,a + pi/2 + out*(1.05+c.spread(.5)),(66+c.spread(22)) * unit,'blue','orb',4.25);
       }
     }
   }, 0);

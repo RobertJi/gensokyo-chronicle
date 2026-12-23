@@ -272,24 +272,24 @@ function turning(c: Script) {
           c.ring(t + s, q, 5, a + i * .25, (i % 2 ? 90 : 108) * unit, 'blue', 'arrow', 5.4);
         }
       }
-      // 光弧在第二秒转出内圈，沿途再放出五瓣小花。
-      for (const side of [-1, 1]) {
-        const tip = (s: number) => polar(p, down + side * (s - 4.86) * 1.31, unit * (8 + 39 * (s - 1.56)));
-        for (let j = 0; j < 22; j++) {
-          const s = 1.63 + j * .15;
+      // 一条长光弧从蕾蒂身边甩出，绕着她转一圈半，越转越大，沿途不断放出五瓣小花。
+      {
+        const tip = (s: number) => polar(p, down + sign * (.17 + 3.2 * (s - 1.56)), unit * (28 + 50 * (s - 1.56)));
+        for (let j = 0; j < 44; j++) {
+          const s = 1.63 + j * .075;
           const q = tip(s);
-          c.ring(t + s, q, 5, side * j * .29 + down, (j % 2 ? 90 : 108) * unit, 'blue', 'arrow', 5.4);
+          c.ring(t + s, q, 5, sign * j * .29 + down, (j % 2 ? 90 : 108) * unit, 'blue', 'arrow', 5.4);
         }
         c.effects.push((now, paint) => {
           const s = now - t;
           if (s < 1.65 || s > 5.37) return;
-          const from = Math.max(1.65, s - .7);
+          const from = Math.max(1.65, s - .62);
           const to = Math.min(s, 4.87);
           if (from >= to) return;
           let q = tip(from);
-          for (let j = 1; j <= 16; j++) {
-            const r = tip(from + (to - from) * j / 16);
-            paint('beam', 'silver', 2 * Math.sin((j - .5) * pi / 16), q.x, q.y,
+          for (let j = 1; j <= 24; j++) {
+            const r = tip(from + (to - from) * j / 24);
+            paint('beam', 'silver', 2.6 * Math.sin((j - .5) * pi / 24), q.x, q.y,
               towards(q,r), 0, Math.hypot(r.x-q.x,r.y-q.y), 1);
             q = r;
           }

@@ -97,7 +97,7 @@ def kyoto(page):
 
 def ensemble(page):
     # Sample the horizontal beam before the next wave crosses the same height.
-    width = profile(capture(page, 61, 'Easy', 135), (90,320), (155,320), 10)
+    width = profile(capture(page, 61, 'Easy', 290), (90,320), (155,320), 10)
     dims = sizes(capture(page, 68, 'Lunatic', 480), 245, lambda b,g,r: r-g > 12 and b-g > 6)
     assert np.allclose(dims[2:], (15,7), atol=1.25), dims
     # Check the number of loops and spokes in the visible arc, independently of starting angle.
@@ -213,11 +213,11 @@ def rays55(annulus, r0):
 def blossoms(page):
     # P47 and P55. Measure the continuous bright band away from the emitter.
     red = profile(capture(page, 93, 'Normal', 414), (214,246), (215,398), 20)
-    light = profile(capture(page, 113, 'Lunatic', 141), (305,292), (368,401), 11)
-    # At 2.1 s the leading blue annulus is clear of the staggered violet row.
+    light = profile(capture(page, 113, 'Lunatic', 319), (305,292), (368,401), 11)
+    # The complete version opens three seconds early. At 2.1 s after that the leading blue annulus is clear of the staggered violet row.
     counts = []
     for rank in ['Easy','Normal','Hard','Lunatic']:
-        annulus = capture(page,113,rank,126)
+        annulus = capture(page,113,rank,304)
         counts.append(rays55(annulus,147))
         easy = rank=='Easy'
         stamp = wing_samples(annulus,20 if easy else 28,np.deg2rad(6 if easy else 2.35))
@@ -261,14 +261,15 @@ def boundary(page):
         if card in (133, 137, 141):
             assert np.count_nonzero((b > 170) & (b > r+48)) > 300, card
             assert np.count_nonzero((r > 170) & (r > b+30)) > 300, card
-    # White tips move towards the centre in the fifth wave.
-    def white_radius(frame):
+    # All rings of the first wave close on the centre together.
+    def crowd(frame):
         image = capture(page, 141, 'Phantasm', frame)
-        y, x = np.where(image[36:410].min(axis=2) > 210)
-        return np.median(np.hypot(y+36-224, x-192))
-    before, after = white_radius(1604), white_radius(1625)
-    assert before > after+35, (before, after)
-    print('八云紫 11 张弹幕、网目分色与末波收缩通过', before, after)
+        y, x = np.where(image[36:410].max(axis=2) > 200)
+        return np.sum(np.hypot(y+36-224, x-192) < 62)
+    # The page loads the complete five-wave version, which opens 5.9 s before the first shot.
+    before, after = crowd(900), crowd(1002)
+    assert after > 500 and after > before*3, (before, after)
+    print('八云紫 11 张弹幕、网目分色与首波收拢通过', before, after)
 
 
 def check(page):
@@ -290,7 +291,7 @@ def check(page):
         assert np.allclose(dims, target, atol=1.25), (dims, target)
     thin = profile(ray, (290,253), (294,289), 6)
     star = profile(capture(page, 17, 'Hard', 42), (150,98), (230,98), 11)
-    puppet = profile(capture(page, 27, 'Hard', 112), (158,266), (157,370), 7)
+    puppet = profile(capture(page, 27, 'Hard', 130), (156,300), (155,385), 7)
     spell = capture(page, 41, 'Normal', 199)
     rings = (spell.min(axis=2) > 198).astype('uint8')
     contours = cv.findContours(rings, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE)[0]

@@ -1,5 +1,5 @@
 import { type Script, type XY, type Hue, clamp, ease, pi, tau, polar, towards } from '../th06/chart.ts';
-import { layer, flash } from './shikigami.ts';
+import { arm, bent, lattice, layer, flash } from './shikigami.ts';
 
 // PH 单画幅，所有速度和尺寸由 384 × 448 的场地换算。计时零点见 windows.json。
 const u=9/8;
@@ -8,28 +8,39 @@ const middle=point(192,224);
 const between=(p:XY,q:XY,f:number) => ({x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f});
 const arc=(i:number,n:number)=>tau*i/n;
 
-// 左右两枚母玉同时炸开，一边由八个节点放出鳞弹，另一边向发射时的自机位置撒米弹。
+// 两枚母玉岔开九十度飞出，同时炸开。一枚铺成菱形格的鳞花，另一枚先向四面喷出米弹，
+// 米弹停在半径六十左右，再整团调头射向当时的纸鹤。左右两边每轮对调，间隔越来越短。
 function dream(c: Script) {
-  c.motion(t=>point(192+100*Math.sin(pi/2*(Math.floor(t/2.2)+ease((t%2.2-1.07)/.79))),96));
-  c.repeat(2.2,(t,i,p)=>{
-    const q=c.target(t);
+  const bursts=[.93,3.2,5.15,7.12,9.05,10.68,12.3];
+  while(bursts[bursts.length-1]<c.clear) bursts.push(bursts[bursts.length-1]+1.6);
+  const xs=[192,312,222,316,250,150,205,120,142,250], lean=[0,.43,-.44,.25,0,-.3,.12,.38,-.2,.05];
+  const spot=(i:number)=>point(xs[i%10],i%3?92:102);
+  c.motion(t=>{
+    const i=bursts.findIndex(b=>t<b+1.25), j=i<0?bursts.length:i;
+    return j ? between(spot(j-1),spot(j),ease((t-bursts[j-1]-.6)/.65)) : spot(0);
+  });
+  bursts.forEach((t,i)=>{
+    const p=c.boss(t-.45), axis=pi/2+lean[i%10];
     for(const dir of [-1,1]) {
-      const angle=pi/2+dir*.76+i*.18;
-      const core=polar(p,angle,160*u);
-      c.shoot(t,p,angle,320*u,'violet','ring',10,.5);
-      flash(c,t+.5,core,'orange',152,.7);
-      for(let j=0;j<8;j++) {
-        const a=arc(j,8)+i*.22, node=polar(core,a,61*u);
-        const green=dir===(i%2?-1:1);
-        c.shoot(t+.5,core,a,183*u,green?'green':'cyan','orb',5,1/3);
-        if (green) {
-          c.ring(t+5/6,node,10,a,88*u,'green','arrow',3.1);
-        } else {
-          for(let k=0;k<5;k++) c.shoot(t+5/6+.053*k,node,towards(node,q),159*u,'cyan','grain',2.85);
-        }
+      const angle=axis+dir*pi/4, core=polar(p,angle,168*u);
+      c.shoot(t-.45,p,angle,373*u,'violet','ring',10,.45);
+      if(dir===(i%2?-1:1)) { lattice(c,t,core,angle); continue; }
+      flash(c,t,core,'orange',150,.6);
+      const aim=towards(core,c.target(t+.5));
+      for(let k=0;k<58;k++) {
+        const start=t+.12+.5*c.random(), a=c.random()*tau, reach=(26+44*c.random())*u;
+        const from=polar(core,a,reach), b=aim+c.spread(.16), speed=(82+58*c.random())*u;
+        c.effects.push((s,paint)=>{
+          const w=s-start;
+          if(w<0||w>7)return;
+          const v=w-.5, out=1-(1-clamp(w/.5))**2;
+          const q=v<0 ? polar(core,a,reach*out) : polar(from,b,speed*(v<.5 ? v*v : v-.25));
+          if(q.x<-10||q.x>442||q.y<-10||q.y>514)return;
+          paint('grain','cyan',2.85,q.x,q.y,a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*clamp((w-.4)/.35),v<0?4*reach*(1-w/.5):speed*clamp(v*2),0,1,w);
+        });
       }
     }
-  },.37);
+  });
 }
 
 // 三枚大玉成扇面掠过，停住的阵眼不随敌机横移。新阵眼接替旧阵眼发出螺旋。
@@ -73,20 +84,30 @@ function mesh(c: Script) {
   },.55);
 }
 
+// 青色米弹折向下方。红色大玉一口气冲出去再减速，两圈几乎重叠，越往后错得越开。
 function straightCurve(c: Script) {
-  c.motion(t=>point(175+78*Math.sin(1.42*t)+18*Math.sin(t*3.4),52+10*Math.cos(1.74*t)));
-  c.repeat(.077,(t,j,p)=>{
-    for(const dir of [-1,1]) c.ring(t,p,8,pi/2+dir*(.42+.32*Math.sin(1.8*t)),182*u,'cyan','arrow',3);
-  },.21);
-  c.repeat(1.78,(t,j,p)=>{
-    const aim=towards(p,c.target(t));
-    for(const side of [-1,1]) {
-      const source=polar(p,aim+side*pi/2,43*u);
-      c.fan(t,source,6,aim-side*.27,.326,134*u,'red','ring',9);
-      const a=aim+side*.83;
-      c.effects.push((s,paint)=>c.beam(s,t+.6,t+2.78,p,a,634,'violet',2.25,paint,.87));
+  c.motion(t=>point(175+25*Math.sin(tau*(t-2.2)/3),50+5*Math.sin(1.7*t)));
+  bent(c);
+  const starts=[1.55,3.15,4.75,6.25,7.7,8.95,10.2,11.5];
+  while(starts[starts.length-1]<c.clear) starts.push(starts[starts.length-1]+1.25);
+  starts.forEach((t,j)=>{
+    const p=c.boss(t), aim=towards(p,c.target(t));
+    for(const dir of [-1,1]) for(let i=0;i<15;i++) {
+      const a=aim+pi/15+i*tau/15+dir*Math.min(.12,.02+.02*j);
+      c.effects.push((s,paint)=>{
+        const w=s-t;
+        if(w<0||w>6)return;
+        const e=Math.exp(-4.5*w), q=polar(p,a,(82*w+100*(1-e))*u);
+        if(q.x<-30||q.x>462||q.y<-30||q.y>534)return;
+        paint('ring','red',11,q.x,q.y,a,(82+450*e)*u,0,1,w);
+      });
     }
-  },1.49);
+    // 第二轮起，两道紫光从身侧斜劈下来，把纸鹤夹在中间。
+    if(j) for(const side of [-1,1]) {
+      const a=aim+side*(j%2 ? .72 : .3);
+      c.effects.push((s,paint)=>c.beam(s,t+.55,t+1.5,p,a,634,'violet',2.6,paint,.87));
+    }
+  });
 }
 
 // 三个弹团相隔 120°，其中一束瞄准纸鹤。六束细光与四层蝶环的中心重合。
@@ -129,23 +150,27 @@ function temple(c:Script) {
     }
   });
   c.repeat(templePeriod,start=>{
-    // 离开画面后仍计算位置，回程穿过边沿时再绘制。
-    c.repeat(.52,(t,i)=>{
-      const a=1.4-i*.28;
+    // 蓝蝶单颗单颗朝任意方向飞出，停在半路，再慢慢往回飘，越积越多。
+    c.repeat(.062,t=>{
+      const a=c.random()*tau, reach=(95+165*c.random())*u;
       c.effects.push((s,paint)=>{
-        const dt=s-t;
-        if(dt<0 || dt>5.5) return;
-        const f=dt/5.5, r=336*u*4*f*(1-f);
-        for(let j=0;j<14;j++){
-          const b=a+arc(j,14), q=polar(middle,b,r);
-          if(q.x<-18 || q.x>450 || q.y<-18 || q.y>522)continue;
-          paint('butterfly','blue',3.4,q.x,q.y,b+(f>.5?pi:0),Math.abs(275*(1-2*f)),0,1);
-        }
+        const w=s-t;
+        if(w<0||w>6||s>start+7.3) return;
+        const back=Math.max(0,w-1.3), e=Math.exp(-2*w), f=reach*(1-e)-(back<3 ? 5*back*back : 45+30*(back-3))*u;
+        const q=polar(middle,a,f);
+        if(f<20||q.x<-18||q.x>450||q.y<-18||q.y>522) return;
+        const rate=2*reach*e-(back<3 ? 10*back : 30)*u;
+        paint('butterfly','blue',3.4,q.x,q.y,a+(rate<0?pi:0),Math.abs(rate),0,clamp((start+7.3-s)*3),w);
       });
-    },start+.63,start+5.34);
-    c.repeat(.131,(t,i)=>{
-      c.ring(t,middle,4,templeAngle(t)-.43,145*u,'red','butterfly',3.5);
-    },start+7.09,start+16.5);
+    },start+.8,start+6.5);
+    // 红蝶从光球边缘五路飞出，每一路两颗、三颗交替并排，跟着光轮一起转。
+    c.repeat(.163,(t,i)=>{
+      const n=i%2 ? 3 : 2;
+      for(let j=0;j<5;j++) for(let k=0;k<n;k++) {
+        const a=templeAngle(t)+.42+arc(j,5)+(k-(n-1)/2)*.14;
+        c.shoot(t,polar(middle,a,55*u),a,216*u,'red','butterfly',3.5);
+      }
+    },start+8,start+16.5);
     flash(c,start+7,middle,'red',145,1.2);
   },0);
 }
@@ -176,7 +201,7 @@ function death(c:Script) {
         const b=polar(p,angle,r*scale);
         if(b.x<-15 || b.x>447 || b.y<-15 || b.y>519)continue;
         const h=knife?(dir>0?'cyan':'rose'):(dir>0?'red':'blue');
-        paint(knife?'dart':'butterfly',h,knife?2.85:3.45,b.x,b.y,angle+dir*heading,r*rate,0,1);
+        paint(knife?'dart':'butterfly',h,knife?3.6:3.45,b.x,b.y,angle+dir*heading,r*rate,0,1);
       }
     });
   },.47);
@@ -229,79 +254,108 @@ function border(c:Script) {
 
 function life(c:Script) {
   c.motion(t=>point(192-35*Math.sin(.84*t)*ease(t/2.3),148-26*Math.sin(.78*t)));
-  // 前三轮保持原速，之后将后半段新出现的弹种依次排入演示。
+  // 和蓝的「飯綱権現降臨」一样，米弹之外的几层各只有一条臂，绕着紫转圈甩弹。
+  // 30 秒图解把后三层提前，完整版按实机时间加入。
   c.repeat(.192,(t,j,p)=>{
     const k=j%16;
     if(k<13) c.ring(t,p,16,.38*Math.floor(j/16)+.012*k,124*u,'silver','grain',2.8);
-    if(t>8.28 && k<9) c.ring(t,p,21,-.05*k,95*u,'violet','butterfly',3.5);
   },.25);
-  c.repeat(2.45,(t,j,p)=>{
-    for(const shift of [-.068,.068]) c.ring(t,p,12,.26*j+shift,102*u,'red','ring',9);
-  },11.82);
-  c.repeat(.15,(t,i,p)=>c.ring(t,p,6,.17*i,142*u,'blue','arrow',3),c.singlePass?22.35:15.6);
-  c.repeat(.21,(t,i,p)=>c.ring(t,p,8,-.21*i,106*u,'gold','orb',5),c.singlePass?32.4:18.62);
-  c.repeat(.22,(t,i,p)=>c.ring(t,p,8,.27*i,117*u,'cyan','orb',5),c.singlePass?41.6:21.2);
-  c.repeat(.87,(t,i,p)=>c.ring(t,p,20,towards(p,c.singlePass?{x:216,y:445}:c.target(t)),103*u,'blue','butterfly',3.5),c.singlePass?48.73:23.95);
+  arm(c,8.75,.073,pi*1.15,-2.75,[112,125,138],'violet','butterfly',3.4);
+  c.repeat(2.4,(t,j,p)=>{
+    for(const shift of [-.11,.11]) c.ring(t,p,12,.26*j+shift,79*u,'red','ring',9);
+  },c.singlePass?16.4:13.4);
+  arm(c,c.singlePass?30.6:17.4,.045,-pi/2,2.2,[64,82,100,118],'blue','arrow',3,.62);
+  arm(c,c.singlePass?34.7:20.4,.085,pi,-2.4,[90,114],'gold','orb',8,.12);
+  arm(c,c.singlePass?43.1:23.4,.09,-pi/2,2.75,[90,114],'cyan','orb',8,.12);
+  // 最后再加几圈对准纸鹤的淡蓝小蝶。
+  c.repeat(.87,(t,i,p)=>c.ring(t,p,20,towards(p,c.target(t)),103*u,'blue','butterfly',3.5),c.singlePass?46.2:25.4);
 }
 
-// 前 13.65 秒沿用第一波的实机时间。其余四波各选一次展开、收拢和穿心。
-export const barrierTimes=[0,13.65,17.05,20.45,23.85,27.5];
+// 每一波都由贴着场地边沿绕行的法阵布下。法阵一路留下两份楔弹：一份缩进去停在固定半径，
+// 一圈比一圈小；另一份慢慢往外飘。布完以后，所有圈同时收向中心，穿过去再从另一侧散开。
+// 时间照实机。30 秒图解走完前两波，完整版走完五波，最后一波收成漩涡，定格变白。
+export const barrierTimes=[0,13.6,26.9,40.4,55];
 export function barrierPhase(t:number) {
-  const index=Math.max(0,barrierTimes.findLastIndex(s=>s<=t));
-  return Math.min(4,index);
+  return Math.max(0,barrierTimes.findLastIndex(s=>s<=t));
 }
+const orbit=206, spiralEnd=67.2;
+type Wedge={a:number,r:number,born:number,h:Hue,meet:number};
+type Wave={seals:number,first:number,turn:number,speed:number,until:number,
+  // 每枚法阵布弹的时刻、停留半径（负数表示不留内圈）、收到中心的时刻。
+  drops:{at:number,r:number,meet:number}[],drift:number[]};
+function arcs(zero:number,step:number,sweep:number,count:number,radii:number[],outer:number,meet:number):Pick<Wave,'drops'|'drift'|'until'> {
+  const drops=[], drift:number[]=[];
+  for(let j=0;j<outer;j++) for(let i=0;i<count;i++) {
+    const at=zero+j*step+i*sweep/(count-1);
+    drift.push(at);
+    if(j<radii.length) drops.push({at,r:radii[j],meet:meet+.055*j});
+  }
+  return {drops,drift,until:zero+outer*step+.4};
+}
+function clusters(zero:number,groups:number,step:number,count:number,gap:number,radius:(s:number)=>number,meet:number,end:number,beat:number) {
+  const drops=[], drift:number[]=[];
+  for(let j=0;j<groups;j++) for(let i=0;i<count;i++) drops.push({at:zero+j*step+i*gap,r:radius(j*step),meet:meet+.02*(j%9)});
+  for(let t=zero;t<end;t+=beat) drift.push(t);
+  return {drops,drift,until:end+.3};
+}
+const barrierWaves:Wave[]=[
+  {seals:2,first:-150,turn:89,speed:145,...arcs(.35,.95,58/89,9,[185,168,150,132,108,88,66,48],10,10.88)},
+  {seals:2,first:228,turn:-56,speed:190,...arcs(13.95,1.55,58/56,17,[176,158,136,117,100,85],6,24.35)},
+  {seals:2,first:207,turn:88,speed:215,...clusters(27.25,25,.32,3,.036,s=>166-13*s,37.5,36.2,.075)},
+  {seals:4,first:140,turn:-114,speed:170,...clusters(41.1,24,.3,4,.03,s=>178-15.2*s,52.6,49.8,.08)},
+  {seals:2,first:122,turn:-105,speed:150,...clusters(56.4,186,.045,1,0,s=>s<4.8 ? 190-22*s : 190-22*(s-4.8),0,65.4,.07)},
+];
 
 function barrier(c:Script) {
   c.motion(()=>middle);
-  const waves=Array.from({length:5},(_,wave)=>{
-    const marks:{a:number,r:number,h:Hue}[]=[];
-    const groups=[4,4,10,14,3][wave];
-    const bands=[5,4,5,6,2][wave];
-
-    for(let j=0;j<bands;j++) for(let k=0;k<groups;k++){
-      const dir=(j+k)%2?1:-1, count=[10+2*j,20,7,6,92][wave];
-      for(let i=0;i<count;i++){
-        const f=i/(count-1)-.5;
-        const start=arc(k,groups)+.49*j;
-        let a=start+f*[1.07,1.05,.34,.237,4.8][wave];
-        let r=42+j*[46,62,48,38,114][wave];
-        if(wave===1)r+=dir*28*f;
-        if(wave===2)r+=17*Math.abs(f);
-        if(wave===3)r+=dir*52*f;
-        if(wave===4) {
-          a=arc(k,groups)+j*1.03+f*5.9;
-          r=141+f*158;
+  barrierWaves.forEach((w,wave)=>{
+    const zero=w.drops[0].at, spiral=wave===4;
+    if(zero>c.clear) return;
+    const seat=(k:number,t:number)=>(w.first+k*360/w.seals+w.turn*(t-zero))*pi/180;
+    const hue=(k:number):Hue=>k%2?'rose':'blue';
+    const marks:Wedge[]=[], loose:{a:number,born:number,h:Hue}[]=[];
+    for(let k=0;k<w.seals;k++) {
+      for(const {at,r,meet} of w.drops) marks.push({a:seat(k,at),r,born:at,h:hue(k),meet});
+      for(const at of w.drift) loose.push({a:seat(k,at)+.06,born:at,h:hue(k)});
+    }
+    layer(c,(t,draw)=>{
+      if(t<zero-.35 || t>w.until) return;
+      for(let k=0;k<w.seals;k++)
+        draw('seal',polar(middle,seat(k,t),orbit*u),hue(k),31,.72*clamp((t-zero+.35)*3)*clamp((w.until-t)*2));
+    });
+    const last=spiral ? spiralEnd+4 : Math.max(...w.drops.map(d=>d.meet))+3;
+    c.effects.push((now,paint)=>{
+      if(now<zero || now>last) return;
+      // 末波收到一半定格，全场变白。
+      const frozen=spiral && now>spiralEnd, t=frozen ? spiralEnd : now;
+      const put=(h:Hue,a:number,r:number,speed:number,heading:number)=>{
+        const p=polar(middle,a,r*u);
+        if(p.x<-10||p.x>442||p.y<-10||p.y>514) return;
+        paint('arrow',frozen?'silver':h,2.7,p.x,p.y,heading,frozen?0:Math.abs(speed)*u,0,.95);
+      };
+      for(const {a,r,born,h,meet} of marks) {
+        if(t<born) continue;
+        const f=clamp((t-born)/.4), hold=orbit+(r-orbit)*ease(f);
+        if(spiral) {
+          // 小圈先走，大圈后走，收成两条漩涡臂。
+          const go=Math.max(0,t-65.8-.0115*(r-80));
+          if(r-50*go*go>2) put(h,a,go ? r-50*go*go : hold,100*go,a+pi);
+          continue;
         }
-        marks.push({a,r,h:(wave===4?j:dir<0)?'rose':'blue'});
+        // 先用 0.8 秒加速，再匀速穿过中心。小圈离得近，出发得晚。
+        const ramp=.8, gain=w.speed/ramp, need=r<gain*ramp*ramp/2 ? Math.sqrt(2*r/gain) : ramp/2+r/w.speed;
+        const go=t-meet+need;
+        if(go<=0) put(h,a,hold,0,a+pi);
+        else {
+          const v=Math.min(w.speed,gain*go), far=go<ramp ? gain*go*go/2 : w.speed*(go-ramp/2);
+          put(h,a,r-far,v,a+pi);
+        }
       }
-    }
-    return marks;
-  });
-  c.effects.push((t,paint)=>{
-    const wave=barrierPhase(t), elapsed=t-barrierTimes[wave];
-    const tempo=barrierTimes[1]/(barrierTimes[wave+1]-barrierTimes[wave]);
-    const s=elapsed*tempo;
-    const leave=clamp((s-10.35)/3.1);
-    // 延伸段缩短摆阵，给穿心和向外散开留出时间。
-    const travel=wave===0?leave*leave*720:wave===4?0:clamp((s-7.6)/6.05)*548;
-    const twist=.024*Math.min(10.55,s)+leave*.41;
-    const f=wave===4?clamp((s-10.58)/2.72):0;
-    const contraction=1-ease(f), pull=6*f*(1-f)/2.72;
-    const travelRate=wave===0?(leave<1?leave*1440/3.1:0):wave!==4&&s>7.6?548/6.05:0;
-    const twistRate=(s<10.55 ? .024:0)+(leave>0&&leave<1 ? .41/3.1:0);
-    for(const {a,r,h} of waves[wave]) {
-      const shift=Math.max(0,230-(wave ? 39 : 23)*s-r*.26);
-      const radius=(r+shift)*contraction-travel;
-      if(Math.abs(radius)>322)continue;
-      const angle=a+(wave===4 ? .17*s : (h==='rose'?1:-1)*twist);
-      const p=polar(middle,angle,radius*u);
-      if(p.x< -10 || p.x>442 || p.y< -10 || p.y>514)continue;
-      const inward=(shift>0?(wave?39:23)*contraction:0)+(r+shift)*pull+travelRate;
-      const tangent=radius*(wave===4 ? .17 : (h==='rose'?1:-1)*twistRate);
-      const speed=Math.hypot(inward,tangent)*u*tempo;
-      const heading=angle+(speed?Math.atan2(tangent,-inward):pi);
-      paint('arrow',wave===4&&s>10.4?'silver':h,2.7,p.x,p.y,heading,speed,0,.95);
-    }
+      for(const {a,born,h} of loose) {
+        const age=t-born;
+        if(age>0 && age<4) put(h,a,orbit+58*age,58,a);
+      }
+    });
   });
 }
 

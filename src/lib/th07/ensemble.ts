@@ -60,21 +60,22 @@ function opening(c: Script) {
       }
     }
   },0);
-  c.repeat(4,(start,row) => {
-    const fire=start+2.15;
-    const aim=c.target(fire);
-    for (let i=0;i<32;i++) {
-      const a=(i+.5)*tau/32;
-      const p=at(center,a,151);
-      const origin=cast[Math.cos(a)<0 ? 0 : 2];
-      const t=start+(i%16)*.059;
-      note(c,t,fire,'red',s=>mix(origin,p,ease(s/(fire-t))));
-      if (hard) {
-        for (let j=0;j<(d===2 ? 7 : 9);j++)
-          shot(c,fire,p,j*tau/(d===2 ? 7 : 9)+row*.32+c.spread(.56),60+c.spread(9),'red','orb');
-      } else {
-        const dir=towards(p,aim);
-        for (let j=-d-1;j<=d+1;j++) shot(c,fire,p,dir+j*.046,104+Math.abs(j)*7,'red','arrow');
+  // 两翼每 4.5 秒各撒三把音符，八个一把，落在自己身边的圆上再一起转成弹。
+  c.repeat(4.5,(start,row) => {
+    for (let k=0;k<3;k++) for (const from of [cast[0],cast[2]]) {
+      const fire=start+(hard ? 2.3 : 3.1)+k*1.06, begin=fire-1.75;
+      const phase=c.random()*tau, aim=c.target(fire);
+      for (let i=0;i<8;i++) {
+        const a=phase+i*tau/8, p=at(from,a,72+c.spread(20)), t=begin+i*.05;
+        note(c,t,fire,'red',s=>mix(from,p,ease(s/.9)));
+        if (!inField(p,8)) continue;
+        if (hard) {
+          const n=d===2 ? 7 : 9, turn=c.random()*tau;
+          for (let j=0;j<n;j++) shot(c,fire,p,turn+j*tau/n,58+c.spread(16),'red','orb');
+        } else {
+          const dir=towards(p,aim);
+          for (let j=-d;j<=d;j++) shot(c,fire,p,dir+j*.1,118-Math.abs(j)*9,'red','arrow');
+        }
       }
     }
   },2.4);
@@ -150,33 +151,47 @@ function brass(c: Script) {
         }
       }
     });
-    const head=(age: number,j: number) =>
-      xy(192+flip*(age*103-178),220+j*29-18*age);
-    const fire=start+(d===3?2.67:2.76);
+    // 五条平行的短光从场边斜着推进，上面的领先，越往里走越快。
+    const head=(age: number,j: number) => {
+      const lead=age<0 ? 64+90*age : 64+38*age+33*age*age;
+      return xy(192+flip*(lead-192-(j+2)*Math.min(28,16*Math.max(0,age-.2))),212+j*29-9*Math.max(0,age));
+    };
+    const enter=start+2.5;
     for (let j=-2;j<=2;j++) {
       c.effects.push((now,paint)=>{
-        const age=now-fire;
-        if (age<=0 || age>4.55) return;
-        const p=head(age,j), q=head(Math.max(0,age-.98),j);
+        const age=now-enter;
+        if (age<=-.72 || age>3.4) return;
+        const p=head(age,j), q=head(Math.max(-.75,age-.7),j);
         paint('beam','silver',1.52,p.x,p.y,towards(p,q),0,Math.hypot(q.x-p.x,q.y-p.y),1);
       });
     }
-    for (let i=0;i<(d===3?8:10);i++) {
-      const s=i*(d===3?1/3:.35), t=fire+s;
-      const target=c.target(t);
-      for (let j=-2;j<=2;j++) {
-        const p=head(s,j), aim=towards(p,target);
-        if (!hard) {
-          const a=aim+flip*(i*.54+j*.12)+c.spread(2.2);
-          const n=d===0 ? 3 : 6;
-          c.fan(t,p,n,a,.38,70+c.spread(32),'red','arrow',3);
-        } else {
-          const hue=d===2 ? 'blue' : 'red';
-          for (let k=0;k<4;k++) {
-            shot(c,t,p,aim,115+21*k,hue,d===2 ? 'grain':'arrow');
-          }
-          if (j===0 && i%2===0) c.ring(t,p,24,aim,83*u,'red','arrow',3);
-        }
+    if (!hard) {
+      for (let i=0;i<11;i++) for (let j=-2;j<=2;j++) {
+        const s=i*.26+(j+2)*.05, t=enter+s, p=head(s,j);
+        const a=towards(p,c.target(t))+flip*(i*.54+j*.12)+c.spread(2.2);
+        c.fan(t,p,d===0 ? 3 : 5,a,.27,70+c.spread(32),'red','arrow',3);
+      }
+      return;
+    }
+    // 高难度的五个端点逐个闪光，上下往复。第一趟放红圈，之后各放一小朵，停住后一齐转向自机。
+    for (let i=0;i<5;i++) for (let k=0;k<5;k++) {
+      const j=(i%2 ? 2-k : k-2), s=i*.55+k*.11, t=enter+s, p=head(s,j);
+      if (!inField(p,20)) continue;
+      if (i===0) { c.ring(t,p,16,pi/2,55*u,'red','arrow',3,14); continue; }
+      const release=enter+(i<3 ? 2.1 : 3.15)+k*.02, hue=d===2 ? 'blue' : 'red', kind=d===2 ? 'grain' : 'arrow';
+      const target=c.target(release), n=d===2 ? 6 : 7;
+      for (let m=0;m<n;m++) {
+        const a=pi/2+m*tau/n, spread=.42;
+        const pos=(age:number)=>at(p,a,23*(1-(1-clamp(age/spread))**2));
+        const q=pos(spread), aim=towards(q,target), v=(at:number)=>42+62*clamp(at/.8);
+        c.effects.push((now,paint)=>{
+          const age=now-t, r=kind==='arrow' ? 3 : 2.25;
+          if (age<0 || now>=release+.8) return;
+          if (now<release) { const o=pos(age); paint(kind,hue,r,o.x,o.y,a,110*u*(1-clamp(age/spread)),0,1); return; }
+          const w=now-release, o=at(q,aim,42*w+62*w*w/1.6);
+          paint(kind,hue,r,o.x,o.y,aim,v(w)*u,0,1);
+        });
+        shot(c,release+.8,at(q,aim,42*.8+62*.4),aim,104,hue,kind);
       }
     }
   },0);
@@ -260,10 +275,10 @@ function keys(c: Script) {
 
 
 // 用同一组线段绘制光束、计算弹道交点和检查纸鹤路线。外侧光柱可以让长弹再次转向。
-type Bar = { from: XY, to: XY, hue: Hue, outer?: boolean };
+type Bar = { from: XY, to: XY, hue: Hue, outer?: boolean, inert?: boolean };
 const triangleStart=188/30, outerStart=338/30;
 function refraction(c: Script, bars: (t: number) => Bar[], final: boolean) {
-  const frames = Array.from({length:Math.ceil(c.clear*60)+1},(_,i) => bars(i/60).map(({from,to,hue,outer})=>{
+  const frames = Array.from({length:Math.ceil(c.clear*60)+1},(_,i) => bars(i/60).filter(b=>!b.inert).map(({from,to,hue,outer})=>{
     const dx=to.x-from.x, dy=to.y-from.y, length=Math.hypot(dx,dy);
     return {from,dx:dx/length,dy:dy/length,length,hue,outer};
   }));
@@ -307,12 +322,8 @@ function refraction(c: Script, bars: (t: number) => Bar[], final: boolean) {
       const reverse=k%4===0;
       needle(time,point,a+(reverse ? .49:-.74),v,reverse?tint:'rose');
       if (c.d<2 || k%3===0) needle(time,point,a-.31,v*1.2,tint);
-    } else if (c.d<2) {
-      const exit=a-sign*pi/4, speed=48+9*(k%4);
-      shot(c,time,point,exit+k*.012,speed,'blue','orb');
-      shot(c,time,point,exit-.45*sign,speed*1.14,'violet','orb');
     } else {
-      shot(c,time,point,a+sign*.69,93+9*(k%4),color,'needle');
+      shot(c,time,point,a+sign*.69,93+9*(k%4),color,'grain');
     }
   };
 }
@@ -320,54 +331,63 @@ function refraction(c: Script, bars: (t: number) => Bar[], final: boolean) {
 function concerto(c: Script) {
   const hard=c.d>=2;
   const lead=xy(192,96);
+  // 骚葬的两人轮流横穿场地，光束以每秒 125° 匀速转动。
+  const pass=(t:number, sign:number) => {
+    const n=Math.floor((t-1.35)/2.7), k=(n-(sign>0?0:1))%2===0 ? n : n-1;
+    return {k,age:t-1.35-2.7*k};
+  };
   // 合葬的两翼先降到同一高度，换边交叉后才旋转上行。
   const wing=(t:number, sign:number) => {
     const s=t%20;
     if (hard) {
-      const h=(t-1)*tau/8;
-      return mix(xy(192+sign*130,104),xy(192+sign*142*Math.cos(h),185+sign*85*Math.sin(2*h)),ease(t/1.45));
+      const side=sign>0 ? -1 : 1, {k,age}=pass(t,sign);
+      if (k<0) return xy(192+side*127,135+77*ease((t-(sign>0 ? .5 : 2))/(sign>0 ? .85 : 2)));
+      const dir=[1,-1,-1,1][k%4];
+      return xy(192-dir*127*Math.cos(pi*clamp(age/4.5)),212-50*ease((age-.9)/1.9)+50*ease((age-4.5)/.9));
     }
     const start=xy(192+sign*128,112);
     const low=xy(192+sign*126,320), swap=xy(192-sign*126,296);
     const high=xy(192-sign*60,246);
-    if (s<6.3) return mix(start,low,ease(s/1.43));
-    if (s<8.36) return mix(low,swap,ease((s-6.3)/2.06));
+    if (s<6.75) return mix(start,low,ease((s-.7)/1.9));
+    if (s<8.36) return mix(low,swap,ease((s-6.75)/1.61));
     if (s<13.5) return swap;
     if (s<15.5) return mix(swap,high,ease((s-13.5)/2));
     const q=mix(high,xy(192-sign*116,81),ease((s-15.5)/3));
     return mix(q,start,ease((s-18.5)/1.5));
   };
   const cast=(t:number) => {
-    const h=hard ? ease((t-(c.d===3 ? 4:1))/1.6) : 0;
-    const p=xy(192+h*(c.d===2 ? -64:33)*Math.sin((t+.5)*pi/4),96+h*17*Math.sin(t*1.67));
+    const p=xy(192-(c.d===2 ? 28:14)*Math.sin(pi*Math.max(0,t-3.9)/7)**2,96);
     return [hard ? p:lead,wing(t,1),wing(t,-1)];
   };
   trio(c,cast,0);
-  const send=refraction(c,t=>{
+  const light=(t:number, sign:number) => {
     const s=t%20;
+    if (hard) {
+      const {k,age}=pass(t,sign);
+      return k<0 ? {length:0,a:0} : {length:140*ease((age-.1)/.6)*ease((4.4-age)/.35),a:(57+125*(age-.95))*deg};
+    }
+    if (s<6.75) return {length:126*ease((s-2.7)/.6)*ease((6.75-s)/.4),a:sign>0 ? pi:0};
+    if (s<13.5) return {length:214*ease((s-8.1)/.66)*ease((13.5-s)/.5),a:(sign>0 ? 0:pi)-sign*clamp((13.45-s)/5.25)*.93};
+    return {length:146*ease((s-14.95)/.53)*ease((19-s)/.56),a:(sign>0 ? 0:pi)+sign*3.2*(1-Math.exp(-1.05*Math.max(0,s-15)))};
+  };
+  const bent=refraction(c,t=>{
     const bars: Bar[]=[];
     for (const sign of [1,-1]) {
-      const from=wing(t,sign);
-      const hue=sign>0?'blue':'violet';
-      let length=0, a=0;
-      if (hard) {
-        const age=(t+3.46)%4;
-        length=138*ease((t-1.1)/.32)*ease(age/.32)*ease((3.34-age)/.4);
-        a=age*2.47+(sign>0?pi:0)+.15;
-      } else if (s<6.3) {
-        length=126*ease((s-1.64)/.55)*ease((6.3-s)/.4);
-        a=sign>0 ? pi:0;
-      } else if (s<13.5) {
-        length=214*ease((s-8)/.66)*ease((13.5-s)/.5);
-        a=(sign>0 ? 0:pi)-sign*clamp((13.45-s)/5.25)*.93;
-      } else {
-        length=146*ease((s-14.95)/.53)*ease((19-s)/.56);
-        a=(sign>0 ? 0:pi)+sign*((s-15.15)*1.61-.37);
-      }
-      if (length>.1) bars.push({from,to:at(from,a,length),hue});
+      const from=wing(t,sign), {length,a}=light(t,sign);
+      if (length>.1) bars.push({from,to:at(from,a,length),hue:sign>0?'blue':'violet',inert:!hard && t%20<14.9});
     }
     return bars;
   },false);
+  // 合葬前两次亮起的光束不碰米弹，第三次旋转时才把它们打散。骚葬的一直会偏折。
+  const send=bent;
+  if (!hard) c.repeat(1.08,t=>{
+    // 两翼背着光束的方向各放三排蓝弹。
+    for (const sign of [1,-1]) {
+      const {length,a}=light(t,sign);
+      if (length<100 || t%20>13.5) continue;
+      for (let j=-3;j<=3;j++) for (const v of [72,84,96]) shot(c,t,wing(t,sign),a+pi+j*.17,v,'blue','orb');
+    }
+  },3.65);
   if (!hard) {
     c.repeat(5/3,(t,row)=>{
       for (let j=0;j<16;j++) for (let m=-2;m<=2;m++) {

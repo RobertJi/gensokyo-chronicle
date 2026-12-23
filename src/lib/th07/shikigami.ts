@@ -25,52 +25,93 @@ export function flash(c: Script, start: number, p: XY, hue: Hue, size: number, d
   });
 }
 
-// 先锁定发射瞬间的目标。母玉停在半途，向四方分裂两次，第三响从菱形格点放出鳞弹。
-function thoughts(c: Script) {
-  c.motion(t => point(192-82*Math.sin(pi/2*(Math.floor(t/2.43)+ease((t%2.43-1.6)/.78))),96));
-  c.repeat(2.43,(t,i,p) => {
-    const q=c.target(t), a=towards(p,q), core=polar(p,a,171*u);
-    c.shoot(t,p,a,342*u,'violet','ring',11,.5);
-    flash(c,t+.5,core,'orange',132,.62);
-    for (let j=0;j<4;j++) {
-      const b=a+j*pi/2, seed=polar(core,b,64*u);
-      c.shoot(t+.5,core,b,310*u,'green','orb',7,.207);
-      for (let k=0;k<4;k++) {
-        const d=b+k*pi/2, bud=polar(seed,d,32*u);
-        c.shoot(t+.707,seed,d,180*u,'green','orb',6,.178);
-        flash(c,t+.885,bud,'green',26);
-        for (let l=0;l<10;l++) {
-          const angle=towards(bud,q)+l*tau/10;
-          c.shoot(t+.885,bud,angle,(78+13*(k%2))*u,l%2?'green':'gold','arrow',3.25);
-        }
+// 母玉炸开后的菱形格：先朝四方分裂两次，十六处同时开出八瓣鳞弹。紫的「夢と現の呪」也用这一套。
+export function lattice(c: Script,t: number,core: XY,a: number) {
+  flash(c,t,core,'orange',150,.6);
+  for (let j=0;j<4;j++) {
+    const b=a+j*pi/2, seed=polar(core,b,73*u);
+    c.shoot(t,core,b,304*u,'green','orb',7,.24);
+    for (let k=0;k<4;k++) {
+      const d=b+k*pi/2, bud=polar(seed,d,36.5*u);
+      c.shoot(t+.24,seed,d,152*u,'green','orb',6,.24);
+      flash(c,t+.42,bud,'green',26);
+      for (let l=0;l<8;l++) {
+        const angle=a+l*tau/8, start=t+.48, hue=(l+k)%2 ? 'green' : 'gold';
+        c.effects.push((now,paint)=>{
+          const w=now-start;
+          if(w<0||w>6)return;
+          const far=(w<1.1 ? 28*w+36*w*w : 74.4+107*(w-1.1))*u, p=polar(bud,angle,far+4);
+          if(p.x<-12||p.x>444||p.y<-12||p.y>516)return;
+          paint('arrow',hue,3.25,p.x,p.y,angle,(w<1.1 ? 28+72*w : 107)*u,0,1,w);
+        });
       }
     }
-  },.24);
+  }
 }
 
-// 十二个发射阵按内、中、外三对在上下两侧展开。每组有一小段相位差。
+// 先锁定发射瞬间的目标。母玉停在半途，向四方分裂两次，十六处菱形格点同时开出鳞弹，先慢后快。
+// 出手一次比一次密，后面几轮的弹花叠在一起。
+function thoughts(c: Script) {
+  const bursts=[.8,3.3,5.45,7.3,8.85,10.15,11.35];
+  while(bursts[bursts.length-1]<c.clear) bursts.push(bursts[bursts.length-1]+1.2);
+  const xs=[192,92,200,84,188,256,184,250,136];
+  const spot=(i: number) => point(xs[i<xs.length ? i : 1+(i-1)%8],88);
+  c.motion(t => {
+    const i=bursts.findIndex(b=>t<b+.3), j=i<0 ? bursts.length : i;
+    return j ? mix(spot(j-1),spot(j),ease((t-bursts[j-1]-.3)/.6)) : spot(0);
+  });
+  bursts.forEach(t => {
+    const from=c.boss(t-.46), q=c.target(t-.46), a=towards(from,q), core=polar(from,a,171*u);
+    c.shoot(t-.46,from,a,372*u,'violet','ring',11,.46);
+    lattice(c,t,core,a);
+  });
+}
+
+// 十二神将之宴。十二个法阵一左一右从蓝身边飞出，一路撒下鳞弹。鳞弹不追人，只是笔直往下落。
+// 到位以后，最外四个甩出青色弧臂，红光四个向上下左右开火，蓝光四个朝斜向开火。
 function generals(c: Script) {
-  const arms: Hue[]=['violet','blue','cyan','rose','blue','cyan'];
-  c.repeat(15.4,(start,i,p) => {
-    for (let j=0;j<12;j++) {
-      const dir=j%2?1:-1, pair=j>>1;
-      const q=point(192+dir*[60,129,176,46,116,162][pair]+c.spread(12),
-        [157,185,235,92,284,292][pair]+c.spread(15));
-      const birth=start+.12+.21*(5-pair);
-      const begin=start+2.19+.39*pair;
+  type Kind='cyan'|'violet'|'blue';
+  const posts: [number,number,number,Kind][]=[
+    [.09,27,384,'cyan'],[.3,378,335,'cyan'],[.8,-4,256,'cyan'],[1.1,388,200,'cyan'],
+    [1.95,46,225,'blue'],[2.35,337,225,'blue'],[2.2,131,159,'violet'],[2.5,252,159,'violet'],
+    [2.75,58,350,'violet'],[3.1,366,350,'violet'],[3.45,152,95,'blue'],[3.75,268,95,'blue'],
+  ];
+  const cycle=15.7, home=point(192,107);
+  c.motion(t => {
+    const s=t%cycle, stops: [number,number][]=[[0,192],[5.2,226],[6.9,262],[8.9,300],[9.8,246],[11.6,318],[12.7,262],[14.5,190]];
+    let x=192;
+    for(let i=1;i<stops.length;i++) x+=(stops[i][1]-stops[i-1][1])*ease((s-stops[i][0]+.7)/.7);
+    return point(x,107);
+  });
+  c.repeat(cycle,start => {
+    posts.forEach(([delay,x,y,kind],n) => {
+      const t0=start+delay, rest=point(x,y), left=x<192;
+      const at=(s: number) => mix(home,rest,1-Math.exp(-1.9*Math.max(0,s-t0)));
+      const trail: Hue=n<4 ? 'red' : kind==='violet' ? 'violet' : 'blue';
+      const glow: Hue=kind==='violet' ? 'rose' : kind;
+      const open=t0+(n===6||n===7 ? 1.4 : 2.3), close=start+13;
       layer(c,(t,draw) => {
-        if (t<birth || t>start+16) return;
-        const f=ease((t-birth)/1.75);
-        draw('seal',mix(p,q,f),arms[pair],33,(.48+.4*alpha((t-begin+.4)/.8))*clamp((start+16-t)/1.1));
+        if(t<t0 || t>close+.7) return;
+        draw('seal',at(t),t<open?'silver':glow,31,(t<open?.55:.88)*clamp((t-t0)*4)*clamp((close+.7-t)/.7));
       });
-      c.repeat(.086,(t,k) => {
-        const a=pi/2+dir*(1.13-2.12*Math.cos(k*.076+pair*.43));
-        c.shoot(t,q,a,(80+5*(pair%3))*u,arms[pair],'arrow',3);
-      },begin,start+12.6+.17*pair);
+      c.repeat(.115,s => c.shoot(s,at(s),pi/2,62*u,trail,'arrow',3,8),t0+.02,t0+2.1);
+      if(kind==='cyan') c.repeat(.062,(s,k) => {
+        const a=pi/2+(left?-1:1)*2*(s-open);
+        c.shoot(s,polar(rest,a,8),a,72*u,'cyan','arrow',3,7);
+      },open,close);
+      else c.repeat(kind==='violet' ? .15 : .3,s => {
+        for(let j=0;j<4;j++) c.shoot(s,rest,j*pi/2+(kind==='blue'?pi/4:0),(kind==='violet'?112:82)*u,trail,'arrow',3,6);
+      },open,close);
+    });
+    // 蓝蓄力后朝纸鹤推出两排错开的蓝色小玉。
+    for(const v of [7.15,9,10.55,12.35]) {
+      const t=start+v, p=c.boss(t), aim=towards(p,c.target(t));
+      flash(c,t-.55,p,'violet',92,.6);
+      for(let row=0;row<3;row++) for(let j=0;j<17;j++) {
+        const a=aim+(j-8+row%2*.5)*.155;
+        c.shoot(t+row*.14,p,a,112*u,'blue','orb',4.2,6);
+      }
     }
-    c.repeat(1.54,(t,j,b) => {
-      c.ring(t,b,16,towards(b,c.target(t)),119*u,j%2?'rose':'red','butterfly',3.6);
-    },start+.21,start+13.2);
   },0);
 }
 
@@ -101,17 +142,48 @@ function lasers(c: Script) {
   },.51);
 }
 
+// 两侧各九条辐线。米粒先加速飞出，停一下，再各自折向下方：低处的几乎垂直落下，
+// 高处的折得更斜，左右两边在下方交叉成菱形。紫的「直と曲の夢郷」用同一套米弹。
+export function bent(c: Script) {
+  for(let t=-.4;t<c.clear;t+=.17) for(const side of [0,1]) for(let j=0;j<9;j++) {
+    const lift=(38-11*j)*pi/180, a=side ? pi-lift : lift;
+    const down=(100*pi/180-.6*lift), b=side ? pi-down : down;
+    const p=c.boss(Math.max(0,t)), stop=polar(p,a,(70*1.15+80*1.15**2)*u);
+    c.effects.push((now,paint) => {
+      const w=now-t;
+      if(w<0||w>6.5) return;
+      const v=w-1.32, turning=w>=1.15;
+      const q=turning ? polar(stop,b,v<0 ? 0 : 125*u*(v<.3 ? v*v/.6 : v-.15)) : polar(p,a,(70*w+80*w*w)*u);
+      if(q.x<-10||q.x>442||q.y<-10||q.y>514) return;
+      const swing=clamp((w-1.02)/.26), face=a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*swing;
+      paint('grain','cyan',3,q.x,q.y,face,(turning ? 125*clamp(v/.3) : 70+160*w)*u,0,1.1,w);
+    });
+  }
+}
+
 function charming(c: Script) {
-  c.motion(t => point(169-52*Math.sin(2*t)+23*Math.sin(4.17*t),53+12*Math.sin(1.6*t)));
-  // 各圈共用移动中的发射点。两组鳞弹的旋向相反，向下留下交叉的菱形空隙。
-  c.repeat(0.078,(t,j,p) => {
-    for(const dir of [-1,1])
-      c.ring(t,p,10,pi/2+dir*(.18+0.32*t),176*u,'cyan','arrow',3);
-  },.36);
-  for (let t=1.43,j=0;t<c.clear;t+=Math.max(1.83,3.03-.112*j++)) {
+  // 蓝在屏幕上半左右飘。每秒一个落点，五秒以后按十秒一轮。
+  const xs=[180,146,141,205,172,130,86,120,168,180,130,86,116,163,109];
+  c.motion(t => {
+    const at=(i: number) => xs[i<15 ? i : 5+(i-5)%10];
+    const i=Math.floor(t), a=at(i), b=at(i+1);
+    return point(a+(b-a)*ease(t-i),53+9*Math.sin(1.3*t));
+  });
+  bent(c);
+  // 红色大玉先张成一小圈停住，一秒半后才加速散开。每轮两圈，方位差一点，散开后成对。
+  for (let t=2.05,j=0;t<c.clear;t+=1.45,j++) {
     const p=c.boss(t);
-    for(const dir of [-1,1])
-      c.ring(t,polar(p,.1*j+dir*pi/2,30*u),12,.1*j+dir*.19,65*u,'red','ring',9);
+    for(const dir of [-1,1]) for(let i=0;i<10;i++) {
+      const a=i*tau/10+.37*j+dir*(.08+.055*(j*3%4));
+      c.effects.push((now,paint) => {
+        const w=now-t;
+        if(w<0||w>7) return;
+        const v=w-1.4, f=(45*(1-Math.exp(-4*w))+(v<0 ? 0 : v<.6 ? 75*v*v : 90*(v-.3)))*u;
+        const q=polar(p,a,f);
+        if(q.x<-30||q.x>462||q.y<-30||q.y>534) return;
+        paint('ring','red',11,q.x,q.y,a,(v<0 ? 180*Math.exp(-4*w) : 90*clamp(v/.6))*u,0,1,w);
+      });
+    }
   }
 }
 
@@ -153,11 +225,15 @@ function buddhist(c: Script) {
     }
   });
   c.repeat(wheelCycle,start => {
-    c.repeat(.38,(t,k,p) => c.ring(t,p,6,1.28-.19*k,112*u,'blue','orb',4.3),start+.55,start+6.76);
-    c.repeat(.75,(t,k,p) => {
-      const a=towards(p,c.target(t));
-      for(let j=0;j<3;j++) c.ring(t+.083*j,p,4,a,134*u,'red','orb',6);
-    },start+7.36,start+16.3);
+    // 蓝轮期间，小玉从中心朝任意方向乱撒。
+    c.repeat(.056,(t,k,p) => c.shoot(t,p,c.random()*tau,100*u,'blue','orb',4.3),start+.5,start+6.4);
+    // 红轮期间，五列红玉从光球边缘飞出，旋转速度和光轮一致。
+    c.repeat(.163,(t,k,p) => {
+      for(let j=0;j<5;j++) {
+        const a=wheel(t)+.37+j*tau/5;
+        c.shoot(t,polar(p,a,50*u),a,216*u,'red','orb',6);
+      }
+    },start+8,start+16.3);
     flash(c,start+6.83,middle,'rose',124,.87);
   },0);
 }
@@ -239,25 +315,35 @@ function contract(c: Script) {
       const p=polar(middle,a,340);
       c.shoot(t,p,a+pi+.29*Math.sin(i*.72+j*2.27),72*u,'blue','orb',4.3);
     }
+    if(t>12) for(const [x,y,a] of [[128,-6,pi/2],[256,454,-pi/2],[-6,320,0],[390,128,pi]] as const)
+      c.shoot(t+.2,point(x,y),a,72*u,'blue','orb',4.3);
   },1.86);
+}
+
+// 单臂旋转的弹流。每一下朝同一方向并排放出几颗，速度各差一点，飞远以后拉成一小列。
+export function arm(c: Script,start: number,period: number,phase: number,turn: number,speeds: number[],h: Hue,
+  shape: 'butterfly'|'orb'|'arrow',r: number,wide=0) {
+  c.repeat(period,(t,i,p) => {
+    for(const v of speeds) c.shoot(t,p,phase+turn*(t-start)+c.spread(wide),v*u,h,shape,r,7);
+  },start);
 }
 
 function descent(c: Script) {
   c.motion(t => point(192-88*Math.sin(t*.76)*ease(t/3),116+26*Math.sin(t*.81)));
-  // 发射方位一边转动一边出弹，每一颗离开时已确定飞行方向。
+  // 米粒十六列，停一停再换方位。
   c.repeat(.178,(t,j,p) => {
     const k=j%17;
     if(k<15) c.ring(t,p,16,.008*k+.24*Math.floor(j/17),86*u,'silver','grain',2.8);
-    if(t>9.6 && k<8) c.ring(t,p,20,-.044*k,92*u,'violet','butterfly',3.4);
   },.5);
-  // 30 秒图解将后段依次叠加的四类弹提前，首轮观测窗口不变速。
-  c.repeat(2.35,(t,i,p) => {
-    for(let j=0;j<12;j++) for(const d of [-.069,.069])
-      c.shoot(t,p,.32*i+j*tau/12+d,93*u,'red','ring',9);
-  },12.35);
-  c.repeat(.15,(t,i,p) => c.ring(t,p,6,.16*i,129*u,'blue','arrow',3),c.singlePass?23.48:16.6);
-  c.repeat(.23,(t,i,p) => c.ring(t,p,7,-.21*i,104*u,'gold','orb',5),c.singlePass?36.2:20.22);
-  c.repeat(.2,(t,i,p) => c.ring(t,p,8,.24*i,112*u,'cyan','orb',5),c.singlePass?45.1:23.59);
+  // 后加入的几层都只有一条臂。30 秒图解把红玉以后的几层提前，完整版按实机时间加入。
+  arm(c,9.5,.073,pi/3,-2.75,[112,125,138],'violet','butterfly',3.4);
+  c.repeat(2.4,(t,i,p) => {
+    for(let j=0;j<12;j++) for(const d of [-.11,.11])
+      c.shoot(t,p,.32*i+j*tau/12+d,79*u,'red','ring',9);
+  },c.singlePass?19.6:13.4);
+  arm(c,c.singlePass?36.3:17.4,.045,pi/2,2.2,[64,82,100,118],'blue','arrow',3,.62);
+  arm(c,c.singlePass?42.3:20.4,.085,0,-2.4,[86,102,118],'gold','orb',8,.12);
+  arm(c,c.singlePass?49.5:23.4,.085,pi,2.6,[86,102,118],'cyan','orb',8,.12);
 }
 
 function guardians(c: Script) {
@@ -304,9 +390,9 @@ function possession(c: Script) {
   c.repeat(.081,(t,j,p) => {
     const a=towards(p,c.boss(t+.05));
     for(let k=0;k<4;k++) {
-      c.shoot(t,p,a+2.55+.205*k,145+18*k,'red','arrow',2.95,1.85);
-      c.shoot(t,p,a+3.77+.2*k,98+12*k,'blue','arrow',2.95,1.85);
+      c.shoot(t,p,a+3.77+.2*k,98+12*k,'blue','arrow',2.95,4.5);
     }
+    for(let k=0;k<6;k++) c.shoot(t,p,a+2.42+.19*k,88+9*k,'red','arrow',2.95,5);
     if(t>11.91 && j%3===0) c.ring(t,p,5,.36*j,97*u,'rose','orb',4.1);
   },.66);
 }

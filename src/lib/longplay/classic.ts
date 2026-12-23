@@ -11,7 +11,7 @@ export function classic(id:string,rank:Rank,long:Sequence){
   if(!fit.length){
     const base=makeChart(id,rank,path,long);
     const bloom=id==='th07-113';
-    const time=(t:number)=>bloom?t-lead+.006*Math.min(t,65)-.62*Math.max(0,t-67.1):t;
+    const time=(t:number)=>bloom?t-lead+.006*Math.min(t,65)-.62*Math.max(0,t-67.1):id==='th07-141'?t-lead:t;
     c.motion(t=>base.boss(time(t)));
     c.effects.push((t,paint)=>base.visit(time(t),paint));
     return c;

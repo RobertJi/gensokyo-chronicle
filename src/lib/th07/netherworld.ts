@@ -115,6 +115,22 @@ function fasting(c:Script,s:Score) {
       const release=[2.22,2.22,1.9,1.7][d];
       const radius=[47,37,66,66][d];
       s.flash(f,p,'blue');
+      if(d===3) {
+        // 饿鬼十王的报应分两圈。内圈张到半径 75 左右就停下慢慢漂，外圈继续散开，场上会越积越满。
+        for(let i=0;i<28;i++) {
+          const inner=i<20, angle=i*tau/(inner?20:8)+(j%2)*pi/20;
+          const open=inner?1.75:1.95, reach=inner?75:112, spin=.5;
+          s.span(start,start+open,(t,paint)=>{
+            const k=(t-start)/open;
+            if(k<0||k>=1)return;
+            const a=angle+spin*k, q=at(p,a,reach*k*(1.35-.35*k));
+            paint('arrow','blue',2.9,q.x,q.y,a,reach*unit*(1.35-.7*k)/open,0,.93);
+          });
+          const a=angle+spin;
+          s.bullet(start+open,at(p,a,reach),a+c.spread(inner?2.6:1.4),inner?7+14*c.random():26+34*c.random(),'blue','arrow',9,.96);
+        }
+        continue;
+      }
       for(let i=0;i<n;i++) {
         const angle=i*tau/n+(j%2)*pi/n;
         const v=[114,141,156,115][d]+c.spread(hard?102:62);
@@ -374,7 +390,8 @@ function heavens(c:Script,s:Score) {
   });
 }
 
-// 六道剑。两组相差四十五度的方形剑痕先后出现，鳞弹从边缘聚拢，下一次慢镜中变白。
+// 六道剑。两组相差四十五度的方形剑痕先后出现。竖直两边的鳞弹排成整列一起右移，
+// 其余各边的向四面散开，下一次慢镜中变白。
 function realms(c:Script,s:Score) {
   const d=c.d;
   function height(w:number){return Math.max(96,168-12*w)}
@@ -386,7 +403,7 @@ function realms(c:Script,s:Score) {
     const p=xy(192,height(w));
     s.motion.cuts.push(first+38);
     for(let k=0;k<8;k++) {
-      const a=k*pi/4+(w%2)*pi/8, start=at(p,a,158);
+      const a=k*pi/4+(w>1&&w%2===0?pi/8:0), start=at(p,a,158);
       const end=at(p,a+pi/2,158);
       const length=158*Math.SQRT2;
       const dir=towards(start,end);
@@ -397,17 +414,19 @@ function realms(c:Script,s:Score) {
         const q=mix(start,end,m);
         const f=first+63+14*m+k*.91;
         if(j%5===0)s.flash(f-6,q,'rose');
-        const angle=towards(q,p)+c.spread(2.56);
-        const speed=98+176*c.random()+d*12;
-        const birth=s.seconds(f), hold=.43;
+        const upright=Math.abs(Math.cos(dir))<.05;
+        const angle=upright ? c.spread(.05) : c.spread(tau);
+        const speed=upright ? [88,98,112,126][d] : 36+92*c.random()+d*8;
+        // 竖边先整列排好再一起起步，所以一直是一条直线。
+        const birth=s.seconds(f), hold=.43+(upright ? s.seconds(first+77+k*.91)-birth : 0);
+        const wait=hold-.43, glide=(age:number)=>{const u=clamp((age-wait)/.43);return .43*speed*(upright ? .5*u*u : u*(.22+.26*u*u));};
         s.span(birth,birth+hold,(t,paint)=>{
           const age=t-birth;
           if(age<0||age>=hold)return;
-          const k=age/hold;
-          const x=at(q,angle,age*speed*(.22+.26*k*k));
-          paint('arrow','rose',2.9,x.x,x.y,angle,speed*unit*(.22+.78*k*k),0,.92);
+          const x=at(q,angle,glide(age));
+          paint('arrow','rose',2.9,x.x,x.y,angle,speed*unit*clamp((age-wait)/.43),0,.92);
         });
-        s.bullet(birth+hold,at(q,angle,hold*speed*.48),angle,speed,'rose','arrow',6,.92);
+        s.bullet(birth+hold,at(q,angle,glide(hold)),angle,speed,'rose','arrow',6,.92);
       }
     }
   });

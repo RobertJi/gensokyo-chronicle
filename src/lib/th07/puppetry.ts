@@ -27,44 +27,67 @@ export function puppetry(c: Script, green?: GreenShot) {
     case 'th07-27': return bunraku(c);
     case 'th07-29': case 'th07-32': return split(c, green);
     case 'th07-33': case 'th07-35': return clusters(c);
-    case 'th07-37': case 'th07-39': return colors(c);
-    case 'th07-40': return kyoto(c);
+    case 'th07-37': case 'th07-39': case 'th07-40': return carousel(c);
     case 'th07-41': case 'th07-44': return curse(c);
+  }
+}
+
+// 文乐先朝自机抛出一颗大玉，大玉在半途炸开，人偶从爆点向四周散去。
+const blast = .34;
+const blasts = new WeakMap<Script, { t: number, p: XY }[]>();
+export function visitBlasts(c: Script, t: number, draw: (p: XY, radius: number, alpha: number) => void) {
+  for (const b of blasts.get(c) ?? []) {
+    const age = t-b.t;
+    if (age >= 0 && age < .62) draw(b.p, (72+age*270)*u, Math.min(1,age*12)*(1-(age/.62)**2));
   }
 }
 
 // 预告线锁定后方向不再跟随纸鹤。红色散弹在离开人偶时较慢，随后逐渐加速。
 function bunraku(c: Script) {
   const extra = c.d === 3;
+  blasts.set(c, []);
   c.repeat(c.clip!.period!, (t, round) => {
-    const fire = t + (extra ? .91 : .63);
+    const fire = t + (extra ? .8 : .75);
+    const throwing = Math.max(0,t-.36), hand = c.boss(throwing), burst = t+blast;
+    const core = at(hand, towards(hand,c.target(throwing)), 128);
+    blasts.get(c)!.push({ t: burst, p: core });
+    c.effects.push((now, paint) => {
+      const k = (now-throwing)/(burst-throwing);
+      if (k < 0 || k >= 1) return;
+      const q = mix(hand,core,1-(1-k)**2);
+      paint('ring','violet',16,q.x,q.y,towards(hand,core),2*(1-k)*128*u/(burst-throwing),0,1);
+    });
     const count = extra ? 12 : 10;
     for (let j = 0; j < count; j++) {
       const a = j*tau/count + c.spread(.58);
-      const p = at(home, a, 72 + c.spread(71));
-      const move = (s: number) => mix(home, p, ease((s+.57)/.57));
-      doll(c, fire, 2.25, 'blue', move, .6);
-      const direction = pi/2 - (p.x-home.x)/205 + c.spread(.5);
-      const from = fire + .95;
-      const beam = (j + round) % (extra ? 3 : 2) === 0;
+      // 爆点在下，人偶大多向上方和两侧散得更远。
+      const q = at(core, a, 88 + c.spread(104));
+      const p = { x: Math.max(20*u,Math.min(364*u,q.x)), y: Math.max(14*u,q.y - (q.y < core.y ? 34*u : 0)) };
+      const move = (s: number) => mix(core, p, 1-(1-clamp((s+fire-burst)/.75))**2);
+      doll(c, fire, 2.25, 'blue', move, fire-burst);
+      const direction = pi/2 - (p.x-core.x)/205 + c.spread(.5);
+      const from = fire + (extra ? 1.05 : .95);
+      const beam = (j + round) % 2 === 0;
       c.effects.push((now, paint) => {
-        if (beam) c.beam(now, from, from+.86, p, direction, 660, 'red', 4.5, paint, .98);
+        if (beam) c.beam(now, from, from+.86, p, direction, 660, 'red', 4.5, paint, from-burst);
       });
       for (let k = 0; k < (extra ? 4 : 1); k++) {
         const heading = direction + k*pi/2;
+        // 一列十颗几乎同时离手，前面的快、后面的慢，飞远后间隔才拉开。
         for (let n = 0; n < 10; n++) {
-          c.shoot(fire + n/(extra ? 20 : 30), p, heading, (extra ? 209 : 273)*u, 'blue', 'orb', 3.45);
+          const s = fire + n*.012;
+          c.shoot(s, move(s-fire), heading, (196-10*n)*u, 'blue', 'orb', 3.45);
         }
       }
       for (let n = 0; n < (extra ? 25 : 29); n++) {
-        const birth = fire + .39 + c.random()*.34;
+        const birth = fire + .14 + c.random()*.42;
         const heading = c.random()*tau;
         const v = (37 + c.random()*39)*u;
         const acc = (15+c.random()*19)*u;
         c.effects.push((now, paint) => {
           const age = now-birth;
           if (age < 0 || age > 6) return;
-          const q = polar(p, heading, age*(v+.5*acc*age));
+          const q = polar(move(birth-fire), heading, age*(v+.5*acc*age));
           if (inField(q, 8)) paint('orb','red',3.4,q.x,q.y,heading,v+age*acc,0,1);
         });
       }
@@ -168,8 +191,9 @@ function clusters(c: Script) {
   }, 0);
 }
 
-// 春之京人偶。时间以 60 Hz 的演示帧表示。绿、蓝每九帧一轮，黄、青每七帧一轮。
-// 人偶在齐射前发亮，光留在弹源，飞出的米弹保持发射时的速度与方向。
+// 伦敦、西藏、京人偶同出一源：人偶绕圈展收，每次齐射向两三个方向放弹，方向逐次转动。
+// 时间以 60 Hz 的演示帧表示。绿、蓝每九帧一轮，黄、青更密。
+// 人偶在齐射前发亮，光留在弹源，飞出的弹保持发射时的速度与方向。
 type Pulse = { frame: number, hue: Hue, sources: XY[] };
 const kyotoPulses = new WeakMap<Script, Pulse[]>();
 
@@ -181,7 +205,8 @@ export function visitPulses(c: Script, t: number, draw: (sources: XY[], hue: Hue
   }
 }
 
-function kyoto(c: Script) {
+function carousel(c: Script) {
+  const spring = c.id === 'th07-40', count = spring ? 14 : [4,7,6][c.d], scales = c.id === 'th07-39';
   const pulses: Pulse[] = [];
   kyotoPulses.set(c, pulses);
   const period = Math.round(c.clip!.period! * 60);
@@ -201,23 +226,29 @@ function kyoto(c: Script) {
     const base = 34.5 - .375*(f-126);
     if (f < period) return { r: 48, a: base };
     const phase = f % period;
+    if (!spring) return { r: 48, a: base };
     const open = clamp((phase-25)/60), close = clamp((phase-276)/60);
     const arc = (x: number, frames: number) => x*(frames-30*x);
     const turn = (Math.floor(f/period)-1)*251 + arc(open,phase-25) - arc(close,phase-276);
     return { r: 48*(1+open*(2-open)-close*(2-close)), a: base+1.125*turn };
   };
-  c.motion(t => ({ x: home.x, y: home.y + 16*u*ease(t-3) }));
-  const moves = Array.from({length:14}, (_,j) => {
+  if (spring) c.motion(t => ({ x: home.x, y: home.y + 16*u*ease(t-3) }));
+  else if (c.d < 2) c.motion(t => {
+    // 换蓝弹前后向旁边滑出一段，再回到中间。左右轮流。
+    const phase = t%c.clip!.period!, side = Math.floor(t/c.clip!.period!)%2 ? -1 : 1;
+    return { x: home.x + side*108*u*ease((phase-2.3)/.65)*ease((4.05-phase)/1.05), y: home.y };
+  });
+  const moves = Array.from({length:count}, (_,j) => {
     const move = (t: number) => {
       const {r,a} = orbit(t);
-      return at(c.boss(t),j*tau/14+a*deg,r);
+      return at(c.boss(t),j*tau/count+a*deg,r);
     };
     doll(c,0,c.clear+.3,'silver',move,.3);
     return move;
   });
-  const phases: [Hue, number, number, number][] = [
+  const phases: [Hue, number, number, number][] = spring ? [
     ['green',4,9,2], ['blue',184,9,3], ['gold',394,7,2], ['cyan',534,7,3],
-  ];
+  ] : [['green',4,9,2], ['blue',184,9,3], ['gold',366,5,2], ['cyan',467,5,3]];
   c.repeat(period/60, (_,round) => {
     for (const [hue,start,interval,ways] of phases) {
       for (let i=0;i<20;i++) {
@@ -233,73 +264,10 @@ function kyoto(c: Script) {
           : hue === 'blue' ? (radial ? 75 : 69.5)-18*i
           : (hue === 'gold' ? 18 : -18)*i;
         sources.forEach((p,j) => {
-          c.ring(t,p,ways,angle*deg+(radial ? j*tau/14 : 0),speed*u,hue,'grain',2.25);
+          c.ring(t,p,ways,angle*deg+(radial ? j*tau/count : 0),speed*u,hue,scales ? 'arrow' : 'grain',scales ? 3 : 2.25);
         });
       }
     }
-  },0);
-}
-
-// 伦敦人偶随主体换位，西藏人偶以固定圆心展收。
-function colors(c: Script) {
-  const count = [4,7,6][c.d];
-  const period = c.clip!.period!;
-  const colors: Hue[] = ['green','blue','gold','cyan'];
-  const steps = [0,3.05,6.1,7.78,period];
-  // 起手阵型只展开一次。换色后弹源留在内圈，继续绕同一个圆心运行。
-  const orbit = (t: number) => {
-    const a = Math.min(1,t/1.5);
-    const arc = (c.d === 2 ? 2.65 : 1.12) * ease(a);
-    const drift = (c.d === 2 ? 1.53 : .53) * Math.max(0,t-1.5);
-    const radius = 48*ease((t+.17)/.42) + 48*Math.sin(pi*clamp((t-.03)/1.83))**2;
-    return { angle: arc-drift, radius };
-  };
-  const moves = Array.from({ length:count }, (_, j) => {
-    const move = (t: number) => {
-      const p = orbit(t);
-      return at(c.boss(t), j*tau/count+p.angle, p.radius);
-    };
-    doll(c,0,c.clear+.3,'silver',move,.3);
-    return move;
-  });
-  const sweep = [3.8,3.8,-3.7][c.d];
-  const offset = 2.3;
-  if (c.d < 2) c.motion(t => {
-    const a = t*tau/period;
-    return { x: home.x + u*55*Math.sin(a*2.32)*Math.sin(a/2), y: home.y-u*24*Math.sin(1.57*a)**2 };
-  });
-  c.repeat(period, t => {
-    colors.forEach((hue, k) => {
-      const start = t+steps[k], span = Math.min(2.5,steps[k+1]-steps[k]);
-      const sign = k%2 ? -1 : 1;
-      const speed = [90,80,80][c.d] * [1,1.13,1.06,.93][k];
-      const shots = [26,27,28][c.d] - (k === 1 ? 5 : 0);
-      for (let j=0;j<count;j++) {
-        const a = j*tau/count + orbit(start).angle;
-        const move = moves[j];
-        for (let l=0;l<shots;l++) {
-          const f = l/shots, age = span*f;
-          const p = move(start+age);
-          const dir = a + sign*(f*sweep + offset - .32*Math.sin(tau*f));
-          const v = speed*(1+.1*Math.cos(tau*f))*u;
-          if (c.d !== 2) {
-            c.shoot(start+age,p,dir,v,hue,'grain',2.25);
-          } else {
-            // 西藏人偶的鳞弹先略向侧面偏移，弹头沿切线转动。
-            const normal = dir+pi/2;
-            c.effects.push((now, paint) => {
-              const s = now-start-age;
-              if (s < 0 || s > 8) return;
-              const bend = 4.3*s+f*tau;
-              const q = at(polar(p,dir,v*s),normal,sign*6*(Math.sin(bend)-Math.sin(f*tau)));
-              if (!inField(q,9)) return;
-              const w = sign*25.8*u*Math.cos(bend);
-              paint('arrow',hue,3,q.x,q.y,dir+Math.atan2(w,v),Math.hypot(v,w),0,1);
-            });
-          }
-        }
-      }
-    });
   },0);
 }
 

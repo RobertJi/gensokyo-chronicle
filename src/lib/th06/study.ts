@@ -9,9 +9,9 @@ import { blossomField } from '../th07/blossomArt.ts';
 import { swordCue } from '../th07/netherworld.ts';
 import { swordField, swordTrace } from '../th07/paint.ts';
 import { musicians } from '../th07/ensemble.ts';
-import { visitDolls, visitPulses } from '../th07/puppetry.ts';
+import { visitBlasts, visitDolls, visitPulses } from '../th07/puppetry.ts';
 import { paintBullet, lightTrails, redRay, prismBeam, noteFlash, marionette, pulseLight } from '../th07/paint.ts';
-import { phoenixLights } from '../th07/mayohiga.ts';
+import { phoenixLights, seimeiLights } from '../th07/mayohiga.ts';
 import { snowLights } from '../th07/snowfield.ts';
 import { type XY, type Path, type Hue, type Rank, type Shape, type Script, type Brush, makeChart, tau, clamp } from './chart.ts';
 import { figure } from './figures.ts';
@@ -281,6 +281,14 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
       glow(ctx, radius, '#cfe5ffef');
       ctx.restore();
     });
+    seimeiLights(c, t, (p, alpha) => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha *= alpha * .8;
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, 25, '#dfeaffef');
+      ctx.restore();
+    });
     if (id === 'th07-11' || id === 'th07-13') phoenixLights(c, t, (p,r,hue,alpha) => {
       ctx.save();
       ctx.globalAlpha *= alpha * .58;
@@ -295,6 +303,16 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
       ctx.arc(0, 0, r - 2, 3.6, 4.35);
       ctx.strokeStyle = '#fff';
       ctx.stroke();
+      ctx.restore();
+    });
+    if (id === 'th07-27') visitBlasts(c, t, (p, r, alpha) => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha *= alpha * .95;
+      const g = ctx.createRadialGradient(0,0,0,0,0,r);
+      g.addColorStop(0,'#ff8a1a55');g.addColorStop(.72,'#ff7a108c');g.addColorStop(.93,'#ff9a30d8');g.addColorStop(1,'#ff7a1000');
+      ctx.fillStyle = g;
+      ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fill();
       ctx.restore();
     });
     if (owner === 'alice') visitDolls(c,t,(p,hue,age,fade) =>
@@ -323,7 +341,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
       });
       ctx.stroke();
     }
-    const kyoto = id === 'th07-40';
+    const kyoto = ['th07-37','th07-39','th07-40'].includes(id);
     // 花心会从爱丽丝身前穿过。新弹先在光中显形，较早射出的弹仍可横穿下一轮闪光。
     const light = (front: boolean) => {
       if (kyoto && after < 0) visitPulses(c,t,(sources,hue,age) => pulseLight(ctx,sources,hue,age,front));
@@ -468,22 +486,22 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const sample: Record<string, number> = {
-    'th07-131': 1.93, 'th07-132': 7.18, 'th07-133': 8.6, 'th07-134': 5.38,
-    'th07-135': 1.38, 'th07-136': 5.71, 'th07-137': 1.68, 'th07-138': 6.62,
-    'th07-139': 10.2, 'th07-140': 15.35, 'th07-141': 26.14,
-    'th07-119': 1.83, 'th07-120': 7.05, 'th07-121': 2.88, 'th07-122': 5.94,
-    'th07-123': 1.51, 'th07-124': 5.23, 'th07-125': 1.59, 'th07-126': 8.43,
-    'th07-127': 9.58, 'th07-128': 15.4, 'th07-129': 3.03, 'th07-130': 5.44,
-    'th07-89': 4.76, 'th07-93': 5.62, 'th07-97': 6.83, 'th07-101': 3.8,
-    'th07-102': 4.67, 'th07-103': 4.93, 'th07-104': 5.26, 'th07-105': 2.74,
-    'th07-109': 11.4, 'th07-113': 2.86,
+    'th07-131': 1.75, 'th07-132': 7.18, 'th07-133': 8.6, 'th07-134': 5.4,
+    'th07-135': 1.38, 'th07-136': 8.9, 'th07-137': 1.68, 'th07-138': 6.62,
+    'th07-139': 10.2, 'th07-140': 18.2, 'th07-141': 11.9,
+    'th07-119': 1.9, 'th07-120': 5.6, 'th07-121': 2.88, 'th07-122': 6,
+    'th07-123': 1.51, 'th07-124': 8.9, 'th07-125': 1.59, 'th07-126': 8.43,
+    'th07-127': 9.58, 'th07-128': 18.4, 'th07-129': 3.03, 'th07-130': 5.4,
+    'th07-89': 3, 'th07-93': 6.2, 'th07-97': 6.6, 'th07-101': 4.1,
+    'th07-102': 4.1, 'th07-103': 4.1, 'th07-104': 4.1, 'th07-105': 3.1,
+    'th07-109': 11.4, 'th07-113': 3.3,
     'th07-69': 4.35, 'th07-71': 5.16, 'th07-72': 5.12, 'th07-73': 7.94, 'th07-75': 8.88,
     'th07-76': 8.92, 'th07-77': 6.08, 'th07-79': 6.36, 'th07-81': 7.96, 'th07-83': 7.76,
     'th07-84': 9.88, 'th07-85': 3.55, 'th07-87': 3.72, 'th07-88': 3.62,
-    'th07-45': 5.51, 'th07-47': 5.8, 'th07-49': 4.17, 'th07-51': 2.89, 'th07-52': 4.46,
+    'th07-45': 6.1, 'th07-47': 6.1, 'th07-49': 4.17, 'th07-51': 2.89, 'th07-52': 4.46,
     'th07-53': 5.04, 'th07-55': 5.2, 'th07-56': 5.05, 'th07-57': 2.85, 'th07-59': 2.3,
-    'th07-61': 9.62, 'th07-63': 5.1, 'th07-65': 7.82, 'th07-67': 12.6, 'th07-68': 12.6,
-    'th07-1': 3.24, 'th07-3': 3.48, 'th07-7': 3.03, 'th07-9': 2.04, 'th07-10': 2.46,
+    'th07-61': 6, 'th07-63': 5.1, 'th07-65': 7.82, 'th07-67': 12.6, 'th07-68': 12.6,
+    'th07-1': 3.24, 'th07-3': 3.48, 'th07-7': 3.03, 'th07-9': 2.04, 'th07-10': 3.3,
     'th07-11': 4.38, 'th07-13': 4.18, 'th07-15': 1.15, 'th07-17': 1.56, 'th07-18': 5.91,
     'th07-19': 2.73, 'th07-21': 3.51, 'th07-22': 3.91, 'th07-23': 2.19, 'th07-25': 4.29, 'th07-26': 3.29,
     'th07-27': 1.81, 'th07-29': 3.36, 'th07-32': 4.71, 'th07-33': 2.09, 'th07-35': 2.44,
