@@ -11,3 +11,7 @@ export function ring(ink:Ink,id:number,n:number,x:number,y:number,r:number,start
     ink(id,x+r*cs(a),y+r*sn(a),cs(a+twist),sn(a+twist),alpha,s);
   }
 }
+/** Beams and needles are drawn from (x, y) along (u, v), all others are points. */
+export const beam=(id:number)=>id>=140&&id<160||id>=190;
+/** Glows, trails and brushes that cannot hit the player */
+export const glow=(id:number)=>id>=80&&id<90;

@@ -2,6 +2,7 @@ import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {decode} from '../../src/lib/th10/engine.ts';
+import {beam,glow} from '../../src/lib/th10/field.ts';
 import {verify} from '../th08/clearance.mjs';
 
 const load=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -10,24 +11,21 @@ const book=load('scripts/th10/windows.json');
 const cards=load('src/data/cards/th10.json');
 assert.equal(cards.length,110);
 assert.equal(Object.keys(index).length,cards.length);
-let frames=0,checks=0,full=0,bytes=0,measured=0;
-const gaps=[];
+let frames=0,checks=0,long=0,bytes=0;
+const gaps=[],models=new Map();
 for(const {no} of cards){
   const buf=readFileSync('public/danmaku/th10/'+no+'.bin');
   const entry=book[no];
-  const {fit,model,stamps,path,hz,spline,no:actual}=decode(new Uint16Array(Uint8Array.from(buf).buffer));
+  const {seconds,full,model,stamps,path,hz,no:actual}=decode(new Uint16Array(Uint8Array.from(buf).buffer));
   const hash=createHash('sha256').update(buf).digest('hex').slice(0,12);
   const cover=index[no][4];
+  models.set(no,model);
   assert.equal(actual,no);
-  if(no===17||no===18)checkAmulet(model,no);
-  assert.deepEqual(index[no],[entry.video,entry.part,entry.start,hash,cover,fit.seconds,fit.full]);
-  assert.equal(fit.seconds,entry.seconds);
-  assert.equal(fit.full,entry.full);
-  assert.ok(fit.full||fit.seconds<=27.5);
-  if([51,52,53,90,91,92,93,94,95,96,97,103,108,109,110].includes(no))assert.ok(fit.full);
-  assert.ok(Math.abs(stamps.at(-1)-fit.seconds*1000)<1);
-  assert.ok(fit.knots.flat().every(Number.isFinite));
-  assert.ok(fit.profiles.flat().every(Number.isFinite));
+  assert.deepEqual(index[no],[entry.video,entry.part,entry.start,hash,cover,entry.seconds,entry.full]);
+  assert.ok(Math.abs(seconds-entry.seconds)<.001);
+  assert.equal(full,entry.full);
+  assert.ok(full||seconds<=27.5);
+  if([51,52,53,90,91,92,93,94,95,96,97,103,108,109,110].includes(no))assert.ok(full);
   assert.ok(cover>=0&&cover<model.horizon);
   assert.equal(stamps.length,entry.window[1]-entry.window[0]);
   assert.ok(stamps.every((ms,i)=>i?ms>stamps[i-1]:ms===0));
@@ -39,8 +37,8 @@ for(const {no} of cards){
     let count=0;
     model.visit(t,(id,x,y,u,v,a,s)=>{
       if(!Number.isFinite(x+y+u+v+a+s)||s<0||a<0||a>1.000001)throw Error('Invalid ink '+no+' '+t);
-      if(id>=80&&id<=82)return;
-      if(a>.21&&(id>=140||x>=0&&x<192&&y>=0&&y<224))count++;
+      if(glow(id))return;
+      if(a>.21&&(beam(id)||x>=0&&x<192&&y>=0&&y<224))count++;
     });
     if(t>3.33)gap=count?0:gap+1;
     if(gap>worst){worst=gap;when=t}
@@ -53,13 +51,50 @@ for(const {no} of cards){
   checks+=Math.ceil(model.horizon*120);
   bytes+=buf.length;
   frames+=stamps.length;
-  if(fit.full)full++;
-  if(spline.length||fit.profiles.length)measured++;
+  if(full)long++;
 }
-console.log({cards:cards.length,frames,measured,full,checks,bytes,gaps});
+for(const no of [15,16,17,18])checkAmulet(models.get(no),no);
+checkRules();
+console.log({cards:cards.length,frames,long,checks,bytes,gaps});
+
+// Frames of the 30 Hz footage, one kind of bullet at a time
+function shown(no,f,...ids){
+  const items=[];
+  models.get(no).visit(f/30,(id,x,y,u,v,a,size)=>{if(ids.includes(id)&&a>.35)items.push({x,y,u,v,size})});
+  return items;
+}
+function away(p,x,y){return Math.hypot(p.x-x,p.y-y)}
+
+// Numbers read off the footage, see docs/th10-demos.md
+function checkRules(){
+  // Sanae's stars: 100 grains, three or five copies from frame 98 on
+  assert.equal(shown(58,96,11).length,100);
+  assert.equal(shown(59,96,11).length,100);
+  assert.equal(new Set(shown(59,140,11).map(p=>Math.round((p.x+p.y*999)*9))).size>300,true);
+  // Guest stars: a needle every two frames, 11.25 degrees apart
+  const needles=shown(62,70,151).filter(p=>p.x<60).map(p=>Math.atan2(p.v,p.u)*180/Math.PI).sort((a,b)=>a-b);
+  assert.ok(needles.some((a,i)=>i&&Math.abs(a-needles[i-1]-11.25)<.01));
+  // The sunflower head: neighbours in time are 137.5 degrees apart
+  const seeds=shown(74,120,11).filter(p=>away(p,96,112)>40),turn=p=>Math.atan2(p.y-112,p.x-96)*180/Math.PI;
+  const step=((turn(seeds.at(-1))-turn(seeds.at(-2)))%360+360)%360;
+  assert.ok(Math.min(Math.abs(step-137.5),Math.abs(step-222.5))<4,'Golden angle '+step);
+  // Porridge bowls: 34 husks on Easy, 50 above, centred 32 units apart
+  for(const [no,n] of [[82,34],[83,50],[85,50]])
+    assert.equal(shown(no,50,130).filter(p=>Math.abs(away(p,112,84)-shown(no,50,130).map(q=>away(q,112,84))[0])<.01).length,n);
+  // Mishaguji: rings of 60
+  const reach=shown(110,60,23).map(p=>away(p,96,64)).sort((a,b)=>a-b);
+  assert.ok(reach[59]-reach[0]<.01&&reach[60]-reach[0]>5);
+  // Moriya's iron hoops: three rings of 42 stand still before they roll
+  for(const q of [24,32,40])assert.equal(shown(103,63.5,18).filter(p=>Math.abs(away(p,96,112)-q)<.05).length,42);
+  // Pillars come down in mirrored pairs
+  const pillars=shown(78,100,152);
+  assert.ok(pillars.length>=4&&pillars.every(p=>pillars.some(q=>Math.abs(p.x+q.x-192)<1e-6)));
+  // The five-lobed wreath
+  assert.equal(shown(94,99,40).length,240);
+}
 
 function checkAmulet(model,no){
-  const first=no===17?70:72,arms=no===17?10:12;
+  const first=[70,69,70,72][no-15],arms=[6,8,10,12][no-15];
   function frame(f,id=18){
     const items=[];
     model.visit(f/30,(kind,x,y,u,v,a)=>{
@@ -81,7 +116,7 @@ function checkAmulet(model,no){
   for(let wave=1;wave<=4;wave++){
     const f=first+180*wave;
     const {x,y}=model.emitter(f/30);
-    assert.ok(frame(f-4).some(p=>p.y>120),'Old wave cut short');
+    assert.ok(frame(f-4).some(p=>p.y>108),'Old wave cut short');
     assert.ok(frame(f+2).filter(p=>Math.hypot(p.x-x,p.y-y)<14).length>=arms*5);
   }
 }

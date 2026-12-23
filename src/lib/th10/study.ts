@@ -48,12 +48,11 @@ export async function windStudy(id:string,rank:Rank,owner:string,poster=false){
   const no=card.no;
   const [video,part,origin,hash,cover]=(index as unknown as Record<number,[string,number,number,string,number,number,boolean]>)[no];
   const raw=await download(no,hash);
-  const {fit,path,model:m,stamps,spline}=decode(raw);
-  const long=fit.full?{duration:Math.ceil(fit.seconds+2.2),clear:fit.seconds}:undefined;
+  const {seconds,full,path,model:m,stamps}=decode(raw);
+  const long=full?{duration:Math.ceil(seconds+2.2),clear:seconds}:undefined;
   const c=timeline(id,rank,path,long);
   c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
-  c.clip={title:card.ja,video,part,start:origin,study:spline.length?'trajectory':'cadence',
-    seconds:m.sourceEnd,frames:[stamps.length,0,1000/30],stamps};
+  c.clip={title:card.ja,video,part,start:origin,study:'rule',seconds,frames:[stamps.length,0,1000/30],stamps};
   c.survival=no>=51&&no<=53||no===108||no===109;
   const volleys=long?Math.floor((c.clear-.7)/.15)+1:175;
   const shots=poster||c.survival?[]:Array.from({length:volleys},(_,k)=>{

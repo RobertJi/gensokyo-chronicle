@@ -10,9 +10,8 @@ const period=180;
 const visible=(x:number,y:number)=>x>=-8&&x<=200&&y>=-8&&y<=232;
 
 export function amulet(no:number,profiles:number[][],horizon:number){
-  const hard=no===17,branches=hard?10:12;
-  const speed=hard?1:1.1,reach=hard?56.55:60.08;
-  const first=hard?70:72;
+  // Six, eight, ten and twelve branches from Easy up to Lunatic
+  const [branches,speed,reach,first]=[[6,1,56.4,70],[8,1,56.4,69],[10,1,56.55,70],[12,1.1,60.08,72]][no-15];
   const bend=35.55;
   // Join the measured launch to the constant-speed flight at frame 8.
   const correction=reach+(8-bend)*speed-launch[8];

@@ -102,6 +102,7 @@ const lake = findImage('th06/scenes/misty-lake');
       : import('../lib/th08/study').then(m => m.nightStudy(entry.id, rank, entry.owner, poster));
   const lazyStudy = (id: string) => /^th(08|10|11|12|13|14|15|16|17)-/.test(id);
   const scopes = {
+    rule: ['规律复原', '出弹时刻、路数、间隔、转向和弹速从原片量出，弹幕按这套规律生成。随机弹的落点与原片不同。'],
     trajectory: ['实机轨迹拟合', '逐帧定位可见弹心，再按轨迹计算位置。重叠、遮蔽区及光束为近似。'],
     activation: ['发动效果示意', '按实机发动时段和亮度变化绘制。'],
     sample: ['实机取样 · 模拟', '逐帧取样，完整周期待核。'],
