@@ -1,17 +1,4 @@
 {
- "06-63": {
-  "video": "BV1wb4y1i78z",
-  "part": 12,
-  "cut": [
-   180,
-   2590
-  ],
-  "start": 6.109,
-  "lead": -0.009,
-  "clear": 80.327,
-  "survival": true,
-  "track": true
- },
  "07-113": {
   "video": "BV1C9xg6TEtq",
   "part": 55,
@@ -452,19 +439,6 @@
   "lead": 1.766688,
   "clear": 37.1937,
   "survival": true,
-  "track": false
- },
- "06-64": {
-  "video": "BV11Pb46xEVB",
-  "part": 1,
-  "cut": [
-   144,
-   1016
-  ],
-  "start": 542.754875,
-  "lead": -0.034875,
-  "clear": 36.3103,
-  "survival": false,
   "track": false
  },
  "07-128": {

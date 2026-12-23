@@ -24,7 +24,7 @@ export function castleFigure(ctx:Pen,owner:string,t:number,poster:boolean,part:'
   ctx.beginPath();ctx.arc(0,0,21,0,tau);ctx.stroke();ctx.setLineDash([3,7]);
   ctx.beginPath();ctx.arc(0,0,18,0,tau);ctx.stroke();ctx.restore();
   if(owner==='cirno'){
-    ctx.scale(.55,.55);createIceFairy(ctx)(t,'blizzard','Lunatic');return;
+    ctx.scale(.55,.55);createIceFairy(ctx)(t);return;
   }
   const [hair,shade,dress,eye]=palette[owner];
   const wave=Math.sin(t*3.7),lift=Math.cos(t*3);

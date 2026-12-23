@@ -1,15 +1,9 @@
-import { extraSamples } from './measuredExtra.ts';
-import { maze } from './measured.ts';
-import { type Script, type Hue, center, pi, tau, inField, towards, polar, rainbow } from './chart.ts';
+import { type Script, pi, inField, towards, polar, rainbow } from './chart.ts';
 
-// https://wikiwiki.jp/thk/紅/EX 与 https://game-logbook.com/touhou_eosd-clear/
-export const stoneColors: Hue[] = ['blue', 'red', 'green', 'gold', 'silver'];
-export const stone = (t: number, i: number) => polar(center, t * 0.91 + i * tau / 5, 66);
-export const labyrinth = { x: 216, y: 248 };
-
-
+// 《新典》追加的三张。原版 64 张在 cards/。
+// https://game-logbook.com/touhou_eosd-clear/
 export function extra(c: Script) {
-  const { no, id, ring, shoot, repeat, spread, motion, target, fan, random } = c;
+  const { id, ring, shoot, repeat, motion, target, random } = c;
   if (id === 'EX1') {
     repeat(1.13, (t, i, p) => {
       const fixed = i % 5 === 4, q = target(t);
@@ -61,45 +55,5 @@ export function extra(c: Script) {
     });
     return;
   }
-  const sample = extraSamples[no];
-  if (sample) return sample(c);
-  switch (no) {
-    case 54:
-      repeat((c.clip?.period ?? 1.96) / 2, (t, i) => {
-        const q = target(t);
-        stoneColors.forEach((color, j) => {
-          const p = stone(t, j);
-          if (j === 0) fan(t, p, 5, towards(p, q), 0.25, 175, color, 'grain', 6);
-          else if (j === 1) for (const v of [94, 116]) ring(t, p, 11, random() * tau, v, color, 'flame', 6);
-          else for (let k = 0; k < 10; k++) {
-            const a = j === 3 ? towards(p, q) + spread(1.9) : k * tau / 10 + i * 0.25;
-            const r = polar(p, a, 81);
-            shoot(t, p, a, 108, color, 'orb', 5, 0.75);
-            if (!inField(r)) continue;
-            const turn = j === 2 ? 2.04 + spread(0.5) : j === 3 ? random() * tau : towards(r, target(t + 0.75));
-            shoot(t + 0.75, r, turn, 105, color, 'orb', 5);
-          }
-        });
-      });
-      break;
-    case 59: return maze(c);
-    case 63: {
-      // 耐久示意分为诱导和边缘包围两段。没有目标、血条或纸鹤射击。
-      repeat(0.81, (t, i) => {
-        const p = target(t);
-        for (let k = 0; k < 3; k++) ring(t + 0.72 + k * 0.18, p, 11 + k, i + 0.18 * k, 76 + k * 22, k === 0 ? 'silver' : 'blue', 'orb', 4.4);
-        shoot(t + 0.24, p, 0, 0, 'silver', 'orb', 7, 0.48);
-      }, 0.3, 13);
-      const colors: Hue[] = ['red', 'blue', 'green', 'orange', 'gold'];
-      repeat(1.74, (t, i) => {
-        for (let j = 0; j < 48; j++) {
-          const a = tau * j / 48 + i * 0.25;
-          const from = polar(labyrinth, a, 313);
-          for (let k = 0; k < 3; k++) shoot(t + 0.14 * k, from, a + pi + 0.29 * Math.sin(4 * a + i), 105 + i % 5 * 8, colors[i % 5], 'orb', 4.7);
-        }
-      }, 14.6);
-      break;
-    }
-    default: throw new Error('未定义的 Extra 演示 ' + id);
-  }
+  throw new Error('未定义的演示 ' + id);
 }

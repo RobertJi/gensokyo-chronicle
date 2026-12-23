@@ -1,4 +1,5 @@
 /** node scripts/check-th06.mjs [--th07 | --orleans] [--plan] [编号 ...]
+ * 默认检查自机 Bomb 与新典追加三张。原版 64 张用 scripts/th06/check.mjs。
  * --plan 从几何轨迹中寻路，写入关键帧。默认只读，在更高采样率下独立检查结果。
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -6,9 +7,7 @@ import assert from 'node:assert/strict';
 import { makeChart as originalChart, along, polar } from '../src/lib/th06/chart.ts';
 import { orleans } from '../src/data/imagined.ts';
 import { orleansScene } from '../src/lib/imagined/orleans.ts';
-import { rhythm, freezeStart, stopped, actionTime, wallTime } from '../src/lib/th06/scarlet.ts';
 import { sources } from '../src/lib/th06/guide.ts';
-import { gate, mazeCenter } from '../src/lib/th06/measured.ts';
 import { humanCage, templeAngle } from '../src/lib/th07/boundaries.ts';
 import { cage, wheel } from '../src/lib/th07/shikigami.ts';
 import { musicians } from '../src/lib/th07/ensemble.ts';
@@ -18,8 +17,7 @@ const pcb = process.argv.includes('--th07');
 const imagined = process.argv.includes('--orleans');
 const makeChart = imagined ? (_id, _rank, path) => orleansScene(path) : originalChart;
 const cards = imagined ? [{ no: orleans.preview, lv: [orleans.rank] }] : pcb ? pcbCases()
-  : read('src/data/cards/th06.json').filter(row => row.no < 4 || row.no > 7);
-if (!pcb && !imagined) for (const no of ['EX1', 'EX2', 'EX3']) cards.push({ no, lv: ['Phantom'] });
+  : ['EX1', 'EX2', 'EX3'].map(no => ({ no, lv: ['Phantom'] }));
 const file = imagined ? 'src/lib/imagined/routes.json' : pcb ? 'src/lib/th07/routes.json' : 'src/lib/th06/routes.json';
 const routes = existsSync(file) ? read(file) : {};
 const plan = process.argv.includes('--plan');
@@ -53,26 +51,6 @@ function testStudy(c) {
   assert.ok(frame.length, '没有弹幕');
   assert.deepEqual(snapshot(c, 3.7), frame, '回拖后位置不一致');
   assert.ok(sources(c).every(([, url]) => url.startsWith('https://') && !url.includes('undefined')));
-  if (c.no >= 35 && c.no <= 40) {
-    const [period, hold] = rhythm(c);
-    for (let start = freezeStart; start + hold < c.clear; start += period) {
-      const a = start + .08, b = start + hold - .08, resumed = start + hold + .04;
-      assert.ok(stopped(c, a) && stopped(c, b) && !stopped(c, resumed));
-      const p = c.point(a), q = c.point(b);
-      assert.ok(Math.hypot(p.x-q.x,p.y-q.y) < 1e-7);
-      assert.ok(Math.abs(actionTime(c, a) - actionTime(c, b)) < 1e-8);
-      assert.ok(Math.abs(wallTime(c, actionTime(c, resumed)) - resumed) < 1e-8);
-    }
-  } else {
-    assert.equal(stopped(c, 2.5), false);
-    assert.equal(actionTime(c, 3), 3);
-  }
-  if (c.no === 56) {
-    for (const t of [.65, 1.25, 4.3, 5.1, 5.9, 8.25, 11.9, 16.45, 23.45]) {
-      const b = snapshot(c, t).find(([k]) => k === 'beam');
-      assert.deepEqual([b[3], b[4]], [c.boss(t).x, c.boss(t).y]);
-    }
-  }
 }
 const start = { x: 216, y: 432 };
 function goal(id, t, boss, rank) {
@@ -103,10 +81,6 @@ function goal(id, t, boss, rank) {
   if (id === 'th07-124') return polar({x:216,y:252}, wheel(t) + 1.01, 105);
   if (id === 'th07-130') return { x: 230+72*Math.sin(t*1.13), y: 244-66*Math.cos(t*1.24) };
   if (id === 'th07-129') return {x: 216 + 115*Math.sin(t*1.6), y: 440};
-  if (id === '59') return polar(mazeCenter, gate(Math.max(0.6, t - 0.8)), 129);
-  if (id === '63' && t < 15) return { x: 216 - 161 * Math.sin(t * 0.89), y: 252 + 179 * Math.cos(t * 0.89) };
-  if (id === '56') return { x: 216 + 121 * Math.sin((t - 1) * Math.PI / 4), y: 234 + 186 * Math.cos(t * Math.PI / 2) };
-  if (id === '62') return { x: 216 + 122 * Math.sin((t + 0.85) * Math.PI / 2.9), y: 417 };
   if (id === 'EX3') return { x: 216, y: 417 + 51 * Math.cos((t - 1.5) * Math.PI / 2.3) };
   return { x: 216 + (boss.x - 216) * 0.73, y: 434 + 11 * Math.sin(t * 1.54) };
 }
@@ -140,7 +114,7 @@ function check(c, hz = 240) {
 const W = 55, H = 64, size = W * H;
 const X = i => (i % W) * 8, Y = i => Math.floor(i / W) * 8;
 function solve(c, margin, prefix, fixed, penalties, hz) {
-  const special = ['56', '59', '62', '63', 'th07-122', 'th07-123', 'th07-124', 'th07-127', 'th07-130', 'th07-132', 'th07-133', 'th07-135', 'th07-136', 'th07-139', 'th07-141'].includes(c.id);
+  const special = ['th07-122', 'th07-123', 'th07-124', 'th07-127', 'th07-130', 'th07-132', 'th07-133', 'th07-135', 'th07-136', 'th07-139', 'th07-141'].includes(c.id);
   const top = special ? 4 : 28, bottom = 60;
   const history = [];
   const moves = [];
@@ -177,7 +151,6 @@ function solve(c, margin, prefix, fixed, penalties, hz) {
   for (let j = fixed + 1; j <= last; j++) {
     const t = j / hz;
     const q = goal(c.id, t, c.boss(t), c.rank);
-    const hold = stopped(c, t) || stopped(c, (j - 1) / hz);
     const next = new Float32Array(size).fill(Infinity);
     const from = new Int16Array(size);
     block.fill(0);
@@ -195,7 +168,6 @@ function solve(c, margin, prefix, fixed, penalties, hz) {
       if (!Number.isFinite(block[i])) continue;
       let min = Infinity, a;
       for (const [di, extra] of moves) {
-        if (hold && di) continue;
         const value = cost[i + di] + extra * 0.55;
         if (value < min) { min = value; a = i + di; }
       }
@@ -291,7 +263,7 @@ if (imagined) {
   assert.equal(cases.length, 139);
   assert.equal(passed, cases.length);
 } else if (!only.length) {
-  assert.equal(cases.length, 124);
+  assert.equal(cases.length, 3);
   assert.equal(passed, cases.length);
   const bombs = ['P1', 'P2', 'P3', 'P4'].map(id => makeChart(id, 'Bomb', [[0, 216, 398]]));
   for (const c of bombs) testStudy(c);

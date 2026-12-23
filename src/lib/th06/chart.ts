@@ -1,8 +1,5 @@
 import { reference } from './reference.ts';
 import { replayClear, replayDuration } from '../replayTiming.ts';
-import { early } from './early.ts';
-import { library } from './library.ts';
-import { scarlet } from './scarlet.ts';
 import { extra } from './extra.ts';
 import { player } from './player.ts';
 import { boundaries } from '../th07/boundaries.ts';
@@ -134,7 +131,6 @@ export function timeline(id: string, rank: Rank, path: Path, oneShot?: {duration
 
 export function makeChart(id: string, rank: Rank, path: Path, oneShot?: {duration:number,clear:number}) {
   const chart = timeline(id, rank, path, oneShot);
-  const n = chart.no;
   if (id.startsWith('th07-') && Number(id.slice(5)) >= 131) boundaries(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 119) shikigami(chart);
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 93) blossoming(chart);
@@ -144,10 +140,6 @@ export function makeChart(id: string, rank: Rank, path: Path, oneShot?: {duratio
   else if (id.startsWith('th07-') && Number(id.slice(5)) >= 11) mayohiga(chart);
   else if (id.startsWith('th07-')) snowfield(chart);
   else if (chart.bomb) player(chart);
-  else if (rank === 'Phantom') extra(chart);
-  else if (n < 15) early(chart);
-  else if (n <= 32) library(chart);
-  else if (n <= 51) scarlet(chart);
   else extra(chart);
   return chart;
 }

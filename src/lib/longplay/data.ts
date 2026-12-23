@@ -3,7 +3,6 @@ import { url } from '../url';
 import index from './index.json';
 
 export function classicKey(id:string,rank:Rank){
-  if(id==='63'||id==='64')return '06-'+id;
   if(!id.startsWith('th07-'))return;
   const n=Number(id.slice(5))+(id==='th07-113'?['Easy','Normal','Hard','Lunatic'].indexOf(rank):0);
   if('07-'+n in index)return '07-'+n;

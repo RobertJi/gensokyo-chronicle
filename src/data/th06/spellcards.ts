@@ -36,22 +36,22 @@ const notes: Record<string, CardNote> = {
     pattern: "蓝、绿、红三色米弹依次减速展开，再沿圆周的切线交叉飞出。露米娅换位时会连发四波瞄准弹。Lunatic 的米弹有内外两层。",
   },
   "氷符「アイシクルフォール」": {
-    zh: "冰符「冰瀑」", origin: "Icicle Fall", motif: "rain", preview: "icicle-fall",
+    zh: "冰符「冰瀑」", origin: "Icicle Fall", motif: "rain", preview: "th06-4",
     meaning: "Icicle Fall，坠落的冰柱。",
     pattern: "冰柱弹从两侧向中间斜着落下。Easy 难度没有正面的那排弹，贴在琪露诺正下方就完全打不到，这是系列里最出名的安全点。",
   },
   "雹符「ヘイルストーム」": {
-    zh: "雹符「冰雹暴风」", origin: "Hailstorm", motif: "rain", preview: "hailstorm",
+    zh: "雹符「冰雹暴风」", origin: "Hailstorm", motif: "rain", preview: "th06-5",
     meaning: "Hailstorm 指冰雹密集降落的风暴。雹是雷雨云中形成的冰块，大小不一，有时能看见一层层的冰壳。",
     pattern: "冰雹向四周成束射出，每束三颗，随后交错落下。Hard 起手八向，Lunatic 起手十三向。每打完八波，琪露诺就换一次位置，下一轮弹路更多、弹速更快。",
   },
   "凍符「パーフェクトフリーズ」": {
-    zh: "冻符「完美冻结」", origin: "Perfect Freeze", motif: "burst", preview: "perfect-freeze",
+    zh: "冻符「完美冻结」", origin: "Perfect Freeze", motif: "burst", preview: "th06-6",
     meaning: "Perfect Freeze，完全冻结。",
     pattern: "琪露诺撒出彩弹，突然把它们冻成白色，悬在半空。趁白弹静止，她又朝自机打出几排扇形蓝弹。解冻时，白弹各自换了方向，和下一轮彩弹交错飞过。",
   },
   "雪符「ダイアモンドブリザード」": {
-    zh: "雪符「钻石风暴」", origin: "Diamond Blizzard", motif: "burst", preview: "diamond-blizzard",
+    zh: "雪符「钻石风暴」", origin: "Diamond Blizzard", motif: "burst", preview: "th06-7",
     meaning: "Diamond Blizzard，钻石般的暴风雪。严寒里空气中的水汽直接结成细小冰晶，在阳光下闪烁，叫做「钻石尘」。",
     pattern: "琪露诺一边换位，一边向四周撒出快慢不一的冰针。后发的快针追上先发的慢针，从不同位置飞来的弹路交错在一起。",
   },

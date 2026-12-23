@@ -1,3 +1,4 @@
+import { createIceFairy } from '../iceFairy.ts';
 // 服饰、头饰与配色依据项目提供的各作 characters/ 同名立绘。
 // 以胸前为原点，头、袖口、裙摆和翼根分别运动。
 const wardrobe: Record<string, [string, string, string, string]> = {
@@ -22,6 +23,13 @@ const ink = '#241535', silk = '#fff8ef', skin = '#ffe1bf';
 const shapes = new Map<string, Path2D>();
 
 export function figure(ctx: CanvasRenderingContext2D, id: string, t: number, swing = 0) {
+  if (id === 'cirno') {
+    ctx.save();
+    ctx.scale(.55, .55);
+    createIceFairy(ctx)(t);
+    ctx.restore();
+    return;
+  }
   const [hair, shade, dress, tie] = wardrobe[id];
   const bat = id === 'remilia', gem = id === 'flandre', book = id === 'patchouli';
   const witch = id === 'marisa', maid = id === 'sakuya', shrine = id === 'reimu';

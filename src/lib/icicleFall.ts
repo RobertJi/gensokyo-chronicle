@@ -1,10 +1,5 @@
-import {
-  bossAt, bulletRadius, craneAt, fanAnglesAt, flight, front, hailWaveAt, isHail, patternAt, stage, type IceLevel, type Section,
-} from './iceTimeline';
-import { freezeBeat, freezePhase } from './cirnoPatterns';
-import { orbColors } from './iceField';
-
-const { width, height, x: x0, y: y0 } = stage;
+// 各作演示共用的部件：纸鹤、光羽、血条、收取画面和柔光。
+const width = 432, height = 504, x0 = width / 2;
 const tau = Math.PI * 2;
 type Pen = CanvasRenderingContext2D;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -20,56 +15,6 @@ export function glow(ctx: Pen, radius: number, color: string) {
   light.addColorStop(1, color.slice(0, 7) + '00');
   ctx.fillStyle = light;
   ctx.fillRect(-radius, -radius, 2 * radius, 2 * radius);
-}
-
-// 轮廓与高光只描一次。蓝弹长轴始终沿当前速度方向。
-function sprite(paint: (ctx: Pen) => void) {
-  const image = document.createElement('canvas');
-  image.width = image.height = 144;
-  const ctx = image.getContext('2d')!;
-  ctx.setTransform(3, 0, 0, 3, 72, 72);
-  paint(ctx);
-  return image;
-}
-
-function ice() {
-  return sprite((ctx) => {
-    const r = bulletRadius.ice;
-    glow(ctx, 10, '#615dff70');
-    const lens = new Path2D(`M0 ${-r}Q7.6 0 0 ${r}Q-7.6 0 0 ${-r}Z`);
-    const edge = ctx.createLinearGradient(-3.8, 0, 3.8, 0);
-    edge.addColorStop(0, '#182cbd');
-    edge.addColorStop(0.27, '#8ebdff');
-    edge.addColorStop(0.48, '#f2faff');
-    edge.addColorStop(0.75, '#aebfff');
-    edge.addColorStop(1, '#2835c0');
-    ctx.fillStyle = edge;
-    ctx.fill(lens);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 1.8, 5.9, 0, 0, tau);
-    ctx.fillStyle = '#fff';
-    ctx.fill();
-  });
-}
-
-function halo(ctx: Pen, t: number, tip: Path2D) {
-  ctx.save();
-  glow(ctx, 83, '#53d8ffbb');
-  ctx.rotate(t * tau / 6);
-  ctx.strokeStyle = '#bbf5ff73';
-  ctx.lineWidth = 0.8;
-  circle(ctx, 48);
-  ctx.stroke();
-  ctx.setLineDash([1, 54 * tau / 72 - 1]);
-  circle(ctx, 54);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#ecffffcf';
-  for (let i = 0; i < 6; i++) {
-    ctx.rotate(tau / 6);
-    ctx.fill(tip);
-  }
-  ctx.restore();
 }
 
 export function crane(ctx: Pen, seconds: number, { x, y }: {x: number, y: number}, prev: {x: number}, after: number) {
@@ -127,7 +72,7 @@ export function crane(ctx: Pen, seconds: number, { x, y }: {x: number, y: number
   ctx.restore();
 }
 
-export function feathers(ctx: Pen, seconds: number, volleys: ReturnType<typeof flight>['volleys']) {
+export function feathers(ctx: Pen, seconds: number, volleys: { x: number, y: number, start: number, hit: number, endX: number, endY: number }[]) {
   let hits = 0;
   ctx.save();
   ctx.lineCap = 'round';
@@ -171,62 +116,6 @@ export function feathers(ctx: Pen, seconds: number, volleys: ReturnType<typeof f
   }
   ctx.restore();
   return 1 - hits / volleys.length;
-}
-
-// 观察模式的标记画在弹幕下方，保留真实弹点和发射角度。
-function guides(ctx: Pen, seconds: number, level: IceLevel) {
-  ctx.save();
-  if (isHail(level)) {
-    const { origin, angles, start } = hailWaveAt(seconds, level);
-    ctx.translate(origin.x, origin.y);
-    ctx.strokeStyle = '#8fe8ff';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([4, 5]);
-    ctx.globalAlpha = 0.65 * clamp(1 - (seconds - start) / 0.85);
-    ctx.beginPath();
-    for (const angle of angles) {
-      const dx = Math.cos(angle), dy = Math.sin(angle);
-      ctx.moveTo(27 * dx, 27 * dy);
-      ctx.lineTo(112 * dx, 112 * dy);
-    }
-    ctx.stroke();
-  } else if (level === 'Normal') {
-    ctx.translate(x0, y0);
-    ctx.strokeStyle = '#ffda75aa';
-    ctx.fillStyle = '#ffe19acf';
-    ctx.lineWidth = 1.1;
-    ctx.setLineDash([5, 5]);
-    for (const a of fanAnglesAt(seconds)) {
-      ctx.save();
-      ctx.rotate(-a);
-      ctx.beginPath();
-      ctx.moveTo(0, 30);
-      ctx.lineTo(0, 137);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-4, 137);
-      ctx.lineTo(0, 147);
-      ctx.lineTo(4, 137);
-      ctx.fill();
-      ctx.restore();
-    }
-  } else {
-    ctx.translate(front.x, front.y);
-    ctx.strokeStyle = '#87ffdf';
-    ctx.lineWidth = 1.6;
-    ctx.fillStyle = '#41ffd32e';
-    ctx.setLineDash([5, 4]);
-    circle(ctx, front.radius);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#baffea';
-    ctx.textAlign = 'center';
-    ctx.font = '600 14px system-ui, sans-serif';
-    ctx.shadowColor = '#001639';
-    ctx.shadowBlur = 4;
-    ctx.fillText('安全区', 0, 42);
-  }
-  ctx.restore();
 }
 
 export function gauge(ctx: Pen, seconds: number, hp: number, limit: number) {
@@ -287,130 +176,4 @@ export function finish(ctx: Pen, after: number, level: string, clear: number, bo
   ctx.fillStyle = '#e1faff';
   ctx.fillText(level + '   ·   ' + clear.toFixed(2) + ' 秒   ·   无伤', 0, 32);
   ctx.restore();
-}
-
-export function createIceScene(canvas: HTMLCanvasElement, ctx: Pen) {
-  const tip = new Path2D('M0 -52 2 -48 0 -44 -2 -48Z');
-  const blue = ice();
-  const gold = sprite((pen) => {
-    glow(pen, 12, '#ffdb0070');
-    circle(pen, bulletRadius.gold);
-    pen.fillStyle = '#a99508';
-    pen.fill();
-    circle(pen, 7.4);
-    pen.fillStyle = '#ffef46';
-    pen.fill();
-    circle(pen, 6);
-    pen.fillStyle = '#fffef4';
-    pen.fill();
-  });
-  function orb(kind: keyof typeof orbColors) {
-    return sprite((pen) => {
-      const color = orbColors[kind], radius = bulletRadius[kind];
-      glow(pen, radius * 1.7, color + 'af');
-      circle(pen, radius);
-      pen.fillStyle = kind === 'frozen' ? '#35435d' : '#181c48';
-      pen.fill();
-      circle(pen, radius - 0.9);
-      pen.fillStyle = color;
-      pen.fill();
-      circle(pen, radius - 2.8);
-      pen.fillStyle = '#fff';
-      pen.fill();
-    });
-  }
-  const images = {
-    ice: blue, hail: blue, needle: blue, gold,
-    red: orb('red'), green: orb('green'), amber: orb('amber'), violet: orb('violet'),
-    frozen: orb('frozen'), blue: orb('blue'),
-  };
-
-  function draw(image: HTMLCanvasElement, x: number, y: number, angle: number, scale = 1) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.scale(scale, scale);
-    ctx.drawImage(image, -24, -24, 48, 48);
-    ctx.restore();
-  }
-
-  return (seconds: number, level: IceLevel, replay: boolean, drawBoss: (time: number, section: Section, level: IceLevel) => void, section: Section) => {
-    const t = seconds / 8; // 背景飘雪与光环的周期
-    const { clear } = flight(level, section);
-    const after = seconds - clear;
-    const boss = bossAt(Math.min(seconds, clear), level, section);
-    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#c1eaff';
-    for (let i = 0; i < 36; i++) {
-      const x = (i * 137.5) % width + 9 * Math.sin(tau * t + i);
-      const y = (i * i * 13.7 + t * height) % height;
-      ctx.globalAlpha = 0.18 + 0.13 * Math.sin(i + t * tau * 3);
-      ctx.fillRect(x, y, i % 3 ? 1.3 : 2, i % 3 ? 1.3 : 2);
-    }
-    ctx.globalAlpha = 1;
-    if (after < 0.3) {
-      ctx.save();
-      ctx.translate(boss.x, boss.y);
-      ctx.scale(0.5, 0.5);
-      ctx.globalAlpha = clamp(1 - after / 0.3);
-      halo(ctx, t, tip);
-      ctx.restore();
-    }
-    const hp = replay ? feathers(ctx, seconds, flight(level, section).volleys) : 1;
-    if (section === 'freeze') {
-      const wave = (freezePhase(seconds, level) - freezeBeat.stop) / 0.48;
-      if (wave >= 0 && wave < 1) {
-        ctx.save();
-        ctx.translate(boss.x, boss.y);
-        ctx.globalAlpha = (1 - wave) * 0.75;
-        circle(ctx, 20 + wave * 490);
-        ctx.fillStyle = '#d8dfff55';
-        ctx.fill();
-        ctx.strokeStyle = '#eceaff';
-        ctx.lineWidth = 7;
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-    if (!replay && after < 0) {
-      if (section === 'opening') guides(ctx, seconds, level);
-      else {
-        // 统一取 0.14 秒的速度向量。冻结期间静止的白弹不画尾迹。
-        ctx.beginPath();
-        patternAt(seconds, level, (_, x, y, angle, scale, speed) => {
-          if (!speed) return;
-          const length = speed * 0.14 * scale;
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + Math.sin(angle) * length, y - Math.cos(angle) * length);
-        }, section);
-        ctx.strokeStyle = '#aff5ff91';
-        ctx.lineWidth = 1.15;
-        ctx.stroke();
-      }
-    }
-    if (after < 1) {
-      patternAt(Math.min(seconds, clear), level, (kind, x, y, angle, scale) => {
-        const fade = after < 0 ? 0 : clamp((after - Math.hypot(x - boss.x, y - boss.y) / 640) / 0.15);
-        if (fade >= 1) return;
-        const image = images[kind];
-        const size = image === blue ? bulletRadius[kind] / bulletRadius.ice : 1;
-        draw(image, x, y, angle, scale * size * (1 - fade));
-      }, section);
-    }
-    // 光环垫底，精灵盖在发射点上。密集出弹时也能看清脸和动作。
-    if (after < 0.3) {
-      ctx.save();
-      ctx.translate(boss.x, boss.y);
-      ctx.scale(0.5, 0.5);
-      ctx.globalAlpha = clamp(1 - after / 0.3);
-      drawBoss(seconds, section, level);
-      ctx.restore();
-    }
-    if (replay) {
-      crane(ctx, seconds, craneAt(seconds, level, section), craneAt(seconds - 0.05, level, section), after);
-      if (after < 0) gauge(ctx, seconds, hp, clear);
-    }
-    if (after >= 0) finish(ctx, after, level, clear, boss);
-  };
 }

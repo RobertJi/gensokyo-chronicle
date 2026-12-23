@@ -2,7 +2,6 @@ import { classic } from '../longplay/classic.ts';
 import type { Sequence } from '../longplay/data.ts';
 import routes from './routes.json';
 import pcbRoutes from '../th07/routes.json';
-import { createIceFairy } from '../iceFairy';
 import { foxLights } from '../th07/shikigami.ts';
 import { boundaryField, gapSeal } from '../th07/boundaryArt.ts';
 import { foxField, foxSeal } from '../th07/foxArt.ts';
@@ -16,9 +15,6 @@ import { phoenixLights } from '../th07/mayohiga.ts';
 import { snowLights } from '../th07/snowfield.ts';
 import { type XY, type Path, type Hue, type Rank, type Shape, type Script, type Brush, makeChart, tau, clamp } from './chart.ts';
 import { figure } from './figures.ts';
-import { actionTime, stopped, wallTime } from './scarlet.ts';
-import { stoneColors, stone, labyrinth } from './extra.ts';
-import { clockCenter, trap, quartet, phaseAt } from './measuredExtra.ts';
 import { marks, user, burstAt } from './player.ts';
 import { crane, feathers, finish, gauge, glow } from '../icicleFall';
 
@@ -173,16 +169,16 @@ function sigil(ctx: Pen, p: XY, angle: number, r: number, tint: string) {
 function shots(c: Script) {
   if (c.bomb || c.survival) return [];
   // 按命中时刻回推，最后一对光羽命中时正好收取。瞬移时也不穿过两个发射点。
-  const clear = actionTime(c, c.clear);
+  const clear = c.clear;
   return Array.from({length: Math.floor((clear - 0.7) / 0.15) + 1}, (_, i) => {
     const hit = clear - i * 0.15;
-    const { x: endX, y: endY } = c.boss(wallTime(c, hit));
+    const { x: endX, y: endY } = c.boss(hit);
     let start = hit;
     for (let k = 0; k < 8; k++) {
-      const from = c.point(wallTime(c, start));
+      const from = c.point(start);
       start = hit - Math.hypot(from.x - endX, from.y - 13 - endY) / 820;
     }
-    const { x, y } = c.point(wallTime(c, start));
+    const { x, y } = c.point(start);
     return { x, y: y - 13, start, hit, endX, endY };
   }).sort((a, b) => a.start - b.start);
 }
@@ -197,7 +193,7 @@ export function study(id: string, rank: Rank, owner: string, poster = false, lon
 type StudyOptions = { poster?: boolean; bulletScale?: Partial<Record<Hue, number>>; rankLabel?: string };
 
 export function studyChart(c: Script, owner: string, { poster, bulletScale, rankLabel = c.rank }: StudyOptions = {}) {
-  const { id, rank, no, clear, bomb, survival } = c;
+  const { id, rank, clear, bomb, survival } = c;
   const phantasm = owner === 'yukari';
   const bonus = phantasm || owner === 'ran';
   const elbows = id==='th07-124' || id==='th07-136';
@@ -303,27 +299,6 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
     });
     if (owner === 'alice') visitDolls(c,t,(p,hue,age,fade) =>
       marionette(ctx,hue,age,p.x,p.y,fade));
-    if (stopped(c, t)) {
-      ctx.fillStyle = '#673e8980';
-      ctx.fillRect(0, 0, 432, 504);
-      sigil(ctx, { x: 216, y: 254 }, -Math.PI / 2, 182, '#ceb2ef');
-    }
-    const phase = phaseAt(no,t);
-    if (no === 62 && phase<4.62) for (const k of [0,1]) sigil(ctx,clockCenter(phase,k),phase*(k ? -1.22 : 1.22),26,'#e6a7cf');
-    if (no === 16 || no === 24) {
-      const period = c.clip?.period ?? 4.1;
-      const start = .32 + Math.floor((t - .32) / period) * period;
-      if (t >= start + .04 && t <= start + period * .68) sigil(ctx, c.boss(start), -t, 17, '#80f4ff');
-    }
-    if (no === 55) for (let j = 0; j < 2; j++) {
-      sigil(ctx, trap(t, j), t, 17, j ? '#80cfff' : '#e8aaff');
-      if (phase >= 6.66) sigil(ctx, trap(t, j, true), -t, 17, '#e8aaff');
-    }
-    if (no === 54) stoneColors.forEach((h, j) => {
-      const p = stone(t, j);
-      sigil(ctx, p, t, 14, palette[h]);
-      ctx.drawImage(tile('gem', h), p.x - 13, p.y - 13, 26, 26);
-    });
     if (bomb) {
       for (const p of marks) sigil(ctx, p, t, 16 + 3 * Math.sin(6 * t), '#ffe3b2');
       if (id === 'P2' && t > burstAt && t < burstAt + 0.84) {
@@ -335,8 +310,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
       }
     }
     ctx.restore();
-    const clock = actionTime(c, seconds);
-    const hp = replay && volleys.length ? feathers(ctx, clock, volleys) : 1;
+        const hp = replay && volleys.length ? feathers(ctx, seconds, volleys) : 1;
     if (observe && after < 0) {
       ctx.strokeStyle = '#d1fbff7f';
       ctx.lineWidth = 1.14;
@@ -357,7 +331,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
     const drawBoss = () => {
       if (after < 0.25 && (!survival || owner === 'yuyuko')) {
         const players=musicians(c,t);
-        const cast = players ?? (no === 57 ? quartet(t) : [boss]);
+        const cast = players ?? [boss];
         cast.forEach((p, i) => {
           ctx.save();
           ctx.globalAlpha = clamp(1 - after * 4) * (i && !players ? 0.85 : 1);
@@ -372,9 +346,6 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
             gapSeal(ctx,t);
           } else if (owner === 'ran') {
             foxSeal(ctx,t);
-          } else if (owner === 'cirno') {
-            ctx.scale(.55, .55);
-            createIceFairy(ctx)(t, 'blizzard', rank === 'Hard' ? 'Hard' : 'Lunatic');
           } else figure(ctx, players?.[i].owner ?? owner, t + i * 0.4, cue?.swing);
           ctx.restore();
         });
@@ -408,7 +379,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
             // 亮带比判定芯宽。P47 稳定段约 20 px，P55 的双色光约 11 px。
             const width=id==='th07-93'?r*1.62:id==='th07-113'?r*1.23:r;
             if (elbows) prismBeam(ctx,x,y,angle,length,color,true);
-            else flares(ctx,x,y,angle,width,length,color,false,clock,false);
+            else flares(ctx,x,y,angle,width,length,color,false,seconds,false);
             if (bonus && r>0) {
               ctx.save();
               ctx.translate(x,y);
@@ -420,7 +391,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
           }
         }
         else if (trails && shape === 'beam') trails.add(x,y,angle,r,length);
-        else flares(ctx, x, y, angle, r, length, color, shape === 'guide', clock, bomb);
+        else flares(ctx, x, y, angle, r, length, color, shape === 'guide', seconds, bomb);
         return;
       }
       if (!poster && owner === 'prismriver' && !bossDrawn) {
@@ -470,7 +441,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
     light(true);
     if (!bossDrawn) drawBoss();
     if (replay && !bomb) {
-      crane(ctx, clock, c.point(t), c.point(t - 0.05), after);
+      crane(ctx, seconds, c.point(t), c.point(t - 0.05), after);
       if (after < 0) {
         if (!survival) {
           ctx.save();
@@ -488,7 +459,7 @@ export function studyChart(c: Script, owner: string, { poster, bulletScale, rank
         }
       }
     }
-    if (!bomb && after >= 0) finish(ctx, after, rankLabel, clear, no === 63 ? labyrinth : boss);
+    if (!bomb && after >= 0) finish(ctx, after, rankLabel, clear, boss);
   }
   return { draw, chart: c };
 }
@@ -517,10 +488,8 @@ export function cover(canvas: HTMLCanvasElement, id: string, rank: Rank, owner: 
     'th07-19': 2.73, 'th07-21': 3.51, 'th07-22': 3.91, 'th07-23': 2.19, 'th07-25': 4.29, 'th07-26': 3.29,
     'th07-27': 1.81, 'th07-29': 3.36, 'th07-32': 4.71, 'th07-33': 2.09, 'th07-35': 2.44,
     'th07-37': 4.18, 'th07-39': 2.28, 'th07-40': 4.71, 'th07-41': 3.52, 'th07-44': 4.78,
-    1: 1.65, 3: 2.65, 8: 2.5, 10: 2.14, 16: 2.9, 24: 2.9, 33: 2.95, 34: 2.95, 42: 2.85, 47: 2.85, 52: 6.6, 53: 2.7, 56: 1.14, 57: 3.45, 58: 4.7, 61: 1.38, 62: 2.7, 64: 5.8, 63: 17,
     P1: 3.76, P2: 3.05, P3: 4.2, P4: 3.15,
   };
-  const n = Number(id);
-  const at = sample[id] ?? (n >= 35 && n <= 40 ? 3.96 : 4.47);
+  const at = sample[id] ?? 4.47;
   study(id, rank, owner, true).draw(ctx, at, false);
 }
