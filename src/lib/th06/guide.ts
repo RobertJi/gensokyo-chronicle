@@ -5,6 +5,12 @@ import { sourceURL } from './reference.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th10-') && c.clip) {
+    const id=Number(c.id.slice(5));
+    const stage=id<=10?1:id<=26?2:id<=42?3:id<=57?4:id<=77?5:id<=97?6:'EX';
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E9%A2%A8/'+stage],
+      ['实机 '+(stage==='EX'?'EX':c.rank[0])+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th17-') && c.clip) {
     const id=Number(c.id.slice(5));
     const stage=id<=8?1:id<=20?2:id<=32?3:id<=44?4:id<=60?5:id<=88?6:'EX';
@@ -135,7 +141,7 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
-  if(id.startsWith('th16-')||id.startsWith('th17-'))return '';
+  if(id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-'))return '';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';

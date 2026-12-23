@@ -327,4 +327,6 @@ const notes: Record<string, CardNote> = {
   },
 };
 
-export const spellcards = buildCards(raw, ranges, notes);
+export const spellcards = buildCards(raw, ranges, notes).map(card => ({
+  ...card, preview: `th10-${card.id}` as const,
+}));

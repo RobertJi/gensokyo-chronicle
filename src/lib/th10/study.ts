@@ -1,0 +1,105 @@
+import {baseName} from '../cards';
+import {type Rank,timeline,clamp} from '../th06/chart.ts';
+import {crane,gauge,feathers,finish} from '../icicleFall';
+import {url} from '../url';
+import {painter} from './art.ts';
+import {windFigure} from './figures.ts';
+import {decode} from './engine.ts';
+import index from './index.json';
+import cards from '../../data/cards/th10.json';
+import {tau} from './field.ts';
+
+type Pen=CanvasRenderingContext2D;
+const cache=new Map<number,Promise<Uint16Array>>();
+function download(no:number,hash:string){
+  const current=cache.get(no);
+  if(current)return current;
+  const data=fetch(url('/danmaku/th10/'+no+'.bin?v='+hash)).then(async res=>{
+    if(!res.ok)throw Error('载入失败 '+no);
+    const values=new Uint16Array(await res.arrayBuffer());
+    if(values[0]!==no)throw Error('符卡编号与难度不符');
+    return values;
+  }).catch(e=>{cache.delete(no);throw e});
+  if(cache.size>=8)cache.delete(cache.keys().next().value!);
+  cache.set(no,data);
+  return data;
+}
+function circle(ctx:Pen,x:number,y:number,t:number){
+  ctx.save();ctx.translate(x,y);ctx.rotate(.31*t);
+  const g=ctx.createRadialGradient(0,0,0,0,0,161);
+  g.addColorStop(0,'#bd569b58');g.addColorStop(.65,'#ac5abf18');g.addColorStop(1,'#81162600');
+  ctx.fillStyle=g;ctx.fillRect(-163,-163,326,326);
+  ctx.strokeStyle='#ffc1d258';ctx.lineWidth=1.2;
+  for(const r of [96,102,140]){
+    ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke();
+  }
+  for(let j=0;j<2;j++){
+    ctx.rotate(tau/6);ctx.beginPath();
+    for(let i=0;i<3;i++)ctx.lineTo(96*Math.cos(tau*i/3),96*Math.sin(tau*i/3));
+    ctx.closePath();ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export async function windStudy(id:string,rank:Rank,owner:string,poster=false){
+  const start=Number(id.slice(5)),first=cards[start-1];
+  const card=cards.find(c=>c.no>=start&&baseName(c.ja)===baseName(first.ja)&&c.stage===first.stage&&c.lv.includes(rank));
+  if(!card)throw Error('未知难度 '+id+' '+rank);
+  const no=card.no;
+  const [video,part,origin,hash,cover]=(index as unknown as Record<number,[string,number,number,string,number,number,boolean]>)[no];
+  const raw=await download(no,hash);
+  const {fit,path,model:m,stamps,spline}=decode(raw);
+  const long=fit.full?{duration:Math.ceil(fit.seconds+2.2),clear:fit.seconds}:undefined;
+  const c=timeline(id,rank,path,long);
+  c.motion(t=>{const p=m.emitter(t);return {x:p.x*2.25,y:p.y*2.25}});
+  c.clip={title:card.ja,video,part,start:origin,study:spline.length?'trajectory':'cadence',
+    seconds:m.sourceEnd,frames:[stamps.length,0,1000/30],stamps};
+  c.survival=no>=51&&no<=53||no===108||no===109;
+  const volleys=long?Math.floor((c.clear-.7)/.15)+1:175;
+  const shots=poster||c.survival?[]:Array.from({length:volleys},(_,k)=>{
+    const hit=c.clear-(volleys-1-k)*.15,target=c.boss(hit),start=hit-.39;
+    return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
+  });
+  function draw(ctx:Pen,time:number,replay:boolean){
+    const t=Math.min(c.clear,time),after=time-c.clear,boss=c.boss(t);
+    ctx.setTransform(ctx.canvas.width/384,0,0,ctx.canvas.height/448,0,0);
+    ctx.clearRect(0,0,384,448);
+    ctx.save();
+    ctx.beginPath();ctx.rect(0,0,384,448);ctx.clip();
+    ctx.fillStyle=no<=10?'#300b13d8':no<=26||no>=78?'#10061ddd':no<=57?'#05132ad9':'#24110fde';ctx.fillRect(0,0,384,448);
+    circle(ctx,boss.x/1.125,boss.y/1.125,t);
+    ctx.save();ctx.scale(1/1.125,1/1.125);
+    const hp=replay&&shots.length?feathers(ctx,t,shots):1;
+    ctx.restore();
+    const fade=clamp(1-after*2.3);
+    if(fade){
+      ctx.save();ctx.globalAlpha=fade;
+      ctx.scale(2,2);
+      m.visit(t,painter(ctx,t));
+      ctx.restore();
+    }
+    ctx.scale(1/1.125,1/1.125);
+    if(after<.25){
+      ctx.save();ctx.globalAlpha=clamp(1-4*after);
+      ctx.translate(boss.x,boss.y);windFigure(ctx,owner,t,poster);ctx.restore();
+    }
+    if(replay){
+      ctx.save();
+      const p=c.point(t);
+      crane(ctx,t,p,c.point(Math.max(0,t-.05)),after);
+      ctx.restore();
+    }
+    ctx.restore();ctx.scale(1/1.125,1/1.125);
+    if(replay){
+      if(after<0&&!c.survival)gauge(ctx,t,hp,c.clear);
+      if(after<0&&c.survival){
+        ctx.save();ctx.fillStyle='#09082ec7';ctx.fillRect(10,9,107,20);
+        ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textBaseline='middle';
+        ctx.fillText('耐久  '+Math.ceil(-after)+' 秒',16,19);
+        ctx.restore();
+      }
+    }
+    if(after>=0)finish(ctx,after,rank,c.clear,boss);
+  }
+  return {draw,chart:c,cover};
+}
