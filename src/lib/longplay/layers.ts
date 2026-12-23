@@ -1,23 +1,5 @@
 import {clip,ease,type Ink} from '../th12/field.ts';
 
-const edges:number[][]=[];
-for(const side of [-1,1])for(const row of [0,55])for(let j=0;j<4;j++)
-  edges.push([j*48,112+side*(row+j%2*27),48,side*(1-2*(j%2))*27]);
-for(const [x,y]of [[48,85],[48,139],[144,85],[144,139],[96,57],[96,167]])
-  edges.push([96,112,x-96,y-112]);
-for(const x of [0,192])for(const y of [57,167])edges.push([x,y,0,112-y]);
-
-export function lattice(t:number,ink:Ink,samples:Uint16Array){
-  const n=edges.length,i=Math.floor(t*10),k=i*n,q=t*10-i;
-  for(let j=0;j<n;j++){
-    const [x,y,u,v]=edges[j];
-    const a=clip(((1-q)*samples[k+j]+q*samples[k+n+j]-200)/760);
-    if(a<.02)continue;
-    ink(140,x,y,u,v,a,50001+j);
-    ink(110,x+u,y+v,0,0,a,50051+j);
-  }
-}
-
 const pulses=[[1.77,3.33],[5.73,7.6],[9.77,11.6],[13.53,15.2],[16.93,18.47],
   [20,21.57],[23.93,25.57],[27.67,29.13],[31.03,32.47],[34.37,35.9],[37.7,39.23],
   [41.03,42.27],[43.53,44.6],[48.3,49.37],[52.97,54.03],[57.6,59.13],[61.8,63.9],[66.37,68.67]];

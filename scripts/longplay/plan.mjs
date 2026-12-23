@@ -3,7 +3,6 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {classic} from '../../src/lib/longplay/classic.ts';
 import {complete} from '../../src/lib/longplay/model.ts';
-import {unpack} from '../../src/lib/th08/motion.ts';
 import {solve} from '../th08/plan.mjs';
 import {verify} from '../th08/clearance.mjs';
 const [root,...keys]=process.argv.slice(2);
@@ -46,14 +45,11 @@ for(const key of keys){
   if(g<8)m=pcb(g,no,config);
   else{
     const raw=read('public/danmaku/th'+key.slice(0,2)+'/'+no+'.bin');
-    if(g===8)m=complete(g,no,unpack(raw.subarray(2+2*raw[1])),config);
-    else{
-      const {field}=await import('../../src/lib/th'+g+'/engine.ts');
-      const {layout}=await import('../th'+g+'/paths.mjs');
-      const source=raw.subarray(4+2*raw[2]+raw[3]);
-      const data=g===15&&no===118?trinityLaunches(source,v.lead):source;
-      m=layout(no,data,complete(g,no,field(no,data),config));
-    }
+    const {field}=await import('../../src/lib/th'+g+'/engine.ts');
+    const {layout}=await import('../th'+g+'/paths.mjs');
+    const source=raw.subarray(4+2*raw[2]+raw[3]);
+    const data=g===15&&no===118?trinityLaunches(source,v.lead):source;
+    m=layout(no,data,complete(g,no,field(no,data),config));
   }
   m.horizon=v.clear;
   m.sight??=()=>null;

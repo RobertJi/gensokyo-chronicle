@@ -54,7 +54,7 @@ function plan(c,unit=3,hz=30,margin=2.1) {
     penalty.fill(0);
     obstacles(c,t,stamp);
     if(hz>=40 && f)obstacles(c,t-.5/hz,stamp);
-    const spot=c.no===222?guide(t+c.start):c.sight(t);
+    const spot=c.no===222?guide(t+3.804):c.sight(t);
     const x=spot?spot.x:96+23*Math.sin(t*.94);
     const y=spot?spot.y:181+8*Math.sin(t*.56);
     const scale=c.no===222?.012:spot ? .055 : .00066;

@@ -1,9 +1,8 @@
-"""Fit secondary light banks and the bright capsule crossings."""
+"""Fit the bright capsule crossings."""
 import cv2 as cv
 import numpy as np
 from pathlib import Path
 import sys,json
-from scipy.ndimage import gaussian_filter1d
 cv.setNumThreads(1)
 root=Path(sys.argv[1])
 sheet=json.loads((Path(__file__).parent/'spans.json').read_text(encoding='utf-8-sig'))
@@ -12,33 +11,6 @@ def fields(k):
     ims=np.load(root/f'field{k}.npy',mmap_mode='r')[slice(*sheet[k]['cut'])]
     ts=np.fromfile(root/f'{k}.pts',dtype='i4')/1000
     return ims,ts
-
-def light_banks():
-    segments=[]
-    for side in (-1,1):
-        for row in (0,55):
-            for j in range(4):
-                segments.append((j*48,112+side*(row+j%2*27),48,side*(1-2*(j%2))*27))
-    for x,y in [(48,85),(48,139),(144,85),(144,139),(96,57),(96,167)]:
-        segments.append((96,112,x-96,y-112))
-    for x in (0,192):
-        for y in (57,167):
-            segments.append((x,y,0,112-y))
-    u=np.linspace(.16,.84,34)
-    x,y=[np.array([np.rint(seg[i]+seg[i+2]*u).astype(int) for seg in segments])for i in (0,1)]
-    for n in range(144,148):
-        key=f'08-{n}'
-        frames,t=fields(key)
-        score=[]
-        for im in frames:
-            b,g,r=cv.split(im)
-            body=cv.addWeighted(cv.min(b,g),.7,b,.3,0).astype('f')
-            v=cv.blur(body,(3,3))[y,x.clip(0,191)]
-            bg=cv.blur(body,(17,17))[y,x.clip(0,191)]
-            score.append(np.clip((np.percentile(v,23,axis=1)-77)/108+(v-bg).mean(1)/134,0,1))
-        val=gaussian_filter1d(np.array(score),1.25,axis=0)
-        data=np.stack([np.interp(np.arange(0,t[-1]+.16,.1),t,line)for line in val.T],1)
-        np.rint(data*1000).astype('<u2').tofile(root/f'{key}.aux')
 
 def capsules():
     key='12-112'
@@ -70,4 +42,3 @@ def capsules():
     np.array(out,dtype='<u2').tofile(root/f'{key}.aux')
 if __name__=='__main__':
     capsules()
-    light_banks()

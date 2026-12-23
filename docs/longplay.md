@@ -2,7 +2,7 @@
 
 [永夜返五段连播](https://gensokyo.robertji.com/th08/spellcards/?demos=1&relay=1#th08-172) 按所选难度从第一段播到第五段。五段共享进度条，只有末段保留收取动画。在连播中切回单张，会停留在正在看的那一段。
 
-[逐档记录](./longplay.csv) 包含八作的 82 档单卡和永夜返 20 档。TH06 No.63、64 改由规则生成，见 th06-demos.md。先前已经按完整时长播放的 TH08 No.222 单独保留。TH13 六面终符的四档为 No.103–106。每档都按录像的宣言、展开和收取时间安排播放。可击破符卡的结束时间取决于样本中自机的输出。画面由网页模拟，站点按需下载时码、轨迹和出弹参数。
+[逐档记录](./longplay.csv) 包含七作的 66 档。TH06 No.63、64 与 TH08 的整张演示（含永夜返和 No.222）改由规则生成，见 th06-demos.md 和 th08-demos.md。TH13 六面终符的四档为 No.103–106。每档都按录像的宣言、展开和收取时间安排播放。可击破符卡的结束时间取决于样本中自机的输出。画面由网页模拟，站点按需下载时码、轨迹和出弹参数。
 
 ## 怎样核对
 
@@ -17,13 +17,12 @@
 
 ## 离线校准
 
-原始录像和中间图像留在工作目录，不随网站发布。输入为按档位裁出的 192 × 224 BGR 数组和对应的浮点秒数向量，例如 `field08-172.npy` 与 `ts08-172.npy`。[片段表](../scripts/longplay/spans.json) 中的 cut 按数组帧号截取，含起点、不含终点。准备好上述数组后，从仓库根目录执行以下命令。
+原始录像和中间图像留在工作目录，不随网站发布。输入为按档位裁出的 192 × 224 BGR 数组和对应的浮点秒数向量，例如 `field07-141.npy` 与 `ts07-141.npy`。[片段表](../scripts/longplay/spans.json) 中的 cut 按数组帧号截取，含起点、不含终点。准备好上述数组后，从仓库根目录执行以下命令。
 
 ```sh
 python scripts/longplay/calibrate.py .astro/longplay
 python scripts/longplay/centres.py .astro/longplay
 python scripts/longplay/layers.py .astro/longplay
-python scripts/longplay/seals.py .astro/longplay
 python scripts/longplay/souls_full.py .astro/longplay
 python scripts/longplay/batch.py .astro/longplay
 node scripts/longplay/plan.mjs .astro/longplay index

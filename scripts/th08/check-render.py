@@ -6,11 +6,12 @@ from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[2]
 index=json.loads((root/'src/lib/th08/index.json').read_text())
+ruled=json.loads((root/'src/lib/th08/rule/index.json').read_text())
 players=json.loads((root/'src/lib/th08/activation.json').read_text())
 url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4321')+'/th08/spellcards/?demos=1'
 # Drive the actual UI. Wait for the requested difficulty to finish loading,
 # including when adjacent difficulties share an article or a source part.
-check=r"""async ([id,rank,part,no,offset])=>{
+check=r"""async ([id,rank,part,no,offset,clear,shown])=>{
   const d=document.querySelector('#ice-player');
   const button=document.querySelector('[data-preview="th08-'+id+'"]');
   const find=s=>d.querySelector(s);
@@ -39,7 +40,7 @@ check=r"""async ([id,rank,part,no,offset])=>{
   find('.step').click();
   if(before===label.textContent||Number(seek.value)!==2)throw Error('step '+id+' '+label.textContent);
   if(part){
-    if(seek.max!==(no===222?'8220':'1800')||Number(ref.searchParams.get('p'))!==part)throw Error('clip '+id);
+    if(Number(seek.max)!==(clear?Math.ceil(clear+2.2)*60:1800)||Number(ref.searchParams.get('p'))!==part)throw Error('clip '+id);
     if(!ref.pathname.includes(part<=50?'BV1QGbz6BEVz':'BV1Bp4y1X7o2'))throw Error('source '+id);
     if(!performance.getEntriesByType('resource').some(r=>r.name.includes('/th08/'+no+'.bin?')))
       throw Error('file '+no);
@@ -49,28 +50,9 @@ check=r"""async ([id,rank,part,no,offset])=>{
   const canvas=find('canvas');
   const ctx=canvas.getContext('2d');
   const pixels=()=>ctx.getImageData(0,0,canvas.width,canvas.height).data;
-  const masked=(no>=22&&no<=32)||no===207;
-  let underMask;
-  if(masked){
-    // These cards obscure the boss with a full-field radial gradient.
-    // Inspect the canvas just before the mask is painted, keeping it enabled.
-    const fill=ctx.fillRect;
-    ctx.fillRect=function(x,y,w,h){
-      if(!x&&!y&&w===384&&h===448&&this.fillStyle instanceof CanvasGradient)underMask=pixels();
-      return fill.call(this,x,y,w,h);
-    };
-  }
-  try{move(part?279:68)}finally{if(masked)delete ctx.fillRect}
+  move(part?279:68);
   const bright=()=>{
     const frame=pixels();
-    if(part){
-      const a=underMask??frame;
-      let face=0;
-      for(let i=0;i<a.length && face<12;i+=4){
-        if(a[i]===255 && a[i+1]===225 && a[i+2]===191 && a[i+3]===255)face++;
-      }
-      if(face<12)throw Error('missing boss sprite '+no);
-    }
     let n=0;
     for(let i=0;i<frame.length;i+=68)if(Math.max(frame[i],frame[i+1],frame[i+2])>143)n++;
     return n;
@@ -93,8 +75,9 @@ check=r"""async ([id,rank,part,no,offset])=>{
     find('.toggle').click();
     await wait(()=>+seek.value<30);
   }else if(part){
+    // Past the last usable frame of the footage the rule simply runs on
     move(1575);
-    if(!label.textContent.includes('延伸'))throw Error('extension '+id+' '+label.textContent);
+    if(!clear&&label.textContent.includes('延伸')!==(shown<=26.25))throw Error('extension '+id+' '+label.textContent);
     move(1710);
   }
   if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+id);
@@ -117,9 +100,9 @@ with sync_playwright() as pw:
     counts={}
     for key,(no,part,digest) in index.items():
         group,rank=key.split('-')
-        counts[key]=page.evaluate(check,[group,rank,part,no,0])
+        counts[key]=page.evaluate(check,[group,rank,part,no,0,ruled[str(no)][5] if ruled[str(no)][6] else 0,ruled[str(no)][5]])
     for j,clip in enumerate(players,1):
-        counts['P'+str(j)]=page.evaluate(check,['P'+str(j),'Bomb',0,0,clip[0][0]//1000])
+        counts['P'+str(j)]=page.evaluate(check,['P'+str(j),'Bomb',0,0,clip[0][0]//1000,0,0])
     print(len(counts),'ranks and activations, dim replays',[(k,v) for k,v in counts.items() if v<5],flush=True)
     page.set_viewport_size({'width':390,'height':844})
     for key,rank in [('3-lunatic','Lunatic'),('p1','Bomb'),('184-hard','Hard'),('199','Extra'),('222','LastWord')]:

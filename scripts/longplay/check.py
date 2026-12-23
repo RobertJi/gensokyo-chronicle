@@ -87,7 +87,7 @@ with sync_playwright() as p:
     page.on('response',lambda r:errors.append(str(r.status)+' '+r.url) if r.status>=400 and r.url.startswith(site) else None)
     for g in ['06','07','08','11','12','13','14','15','16']:
         sub=[key for key in sheet if key[:2]==g and (len(sys.argv)<4 or re.fullmatch(sys.argv[3],key))]
-        if not sub:continue
+        if not sub and g!='08':continue
         cards=json.loads(Path(f'src/data/cards/th{g}.json').read_text('utf8'))
         page.goto(f'{site}/th{g}/spellcards/?demos=1',wait_until='domcontentloaded',timeout=120000)
         page.wait_for_selector('#ice-player',state='attached')

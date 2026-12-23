@@ -1,11 +1,9 @@
-import { hypnosis, exposure } from '../../src/lib/th08/reisen.ts';
 import { reach, halfWidth } from '../../src/lib/th08/motion.ts';
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function obstacles(c,t,fn) {
   if(c.obstacles)return c.obstacles(t,fn);
-  const veil=c.no>=101&&c.no<=119?hypnosis(c.no,t).veil:0;
   c.visit(t,(id,x,y,dx,dy,alpha)=>{
-    if(alpha*exposure(c.no,id,veil)<.35)return;
+    if(alpha<.35)return;
     const type=Math.floor(id/10);
     if(type<14)fn(x,y,reach[type]+.72,0,0);
     else if(type===16) {
