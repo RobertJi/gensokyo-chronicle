@@ -1,10 +1,11 @@
 import {type Ink,clip,dot,ease,tau,rad,edge} from '../th12/field.ts';
 
+// 每轮 Boss 的落点，由录像里白弹的弹道逐轮反推。每轮的方位相同，不另外转角。
 const berries=[
- [96,64,82,71,69,64,58,61,72,64,85,59,98,64,111,71,98,65,85,68],
- [96,64,83,71,69,76,58,77,72,73,86,69,99,76,114,72,102,64,88,71],
- [96,64,110,67,124,70,115,64,102,58,88,63,74,69,86,75,100,70,113,63],
- [96,64,81,64,69,55,76,62,89,67,104,64,116,57,102,62,87,59,73,62]
+ [96,64,82,71,69,64,54,60,68,66,56,74,66,65,51,63,64,68,52,64],
+ [96,64,83,71,69,76,54,77,69,75,57,79,68,73,53,73,66,76,54,72],
+ [96,64,110,67,124,69,111,62,98,69,84,64,95,74,105,63,94,68,106,64],
+ [96,64,81,64,69,55,80,65,93,59,81,49,96,49,82,48,94,54,82,50]
 ];
 function move(path:number[],phase:number){
   const j=2*Math.floor(phase),v=ease((phase-j/2-.51)/.31);
@@ -15,31 +16,26 @@ export function ringoAt(no:number,f:number,data:Uint16Array){
   if(no<=18)return impactAt(no,f);
   return moonAt(no,f);
 }
-// First radial train. Delay, interval, azimuth, initial speed, duration
-// of deceleration, terminal speed, radial speed step and launch lag.
+// 白弹一颗接一颗放满大半轮：出弹点每颗往外挪一点，方位逐颗转、转速匀减，
+// 出手后减速约 45 帧，再匀速飞出。
 const berryTrain=[
-  [.48,1.535,90.04,2.574,42.35,2.008,.0106,.158],
-  [-.17,.561,90.17,3.053,39.43,2.104,.0121,.223],
-  [-.40,.556,90.43,3.007,40.1,2.108,.0126,.226],
-  [.25,.570,.19,3.054,37.94,2.122,.0118,.211]
+  {delay:-.33,dt:2,count:42,start:90.04,step:.75,initial:2.5},
+  {delay:-.3,dt:1.02,count:84,start:90.05,step:.75,initial:3.02},
+  {delay:-.37,dt:1.02,count:84,start:90.13,step:.75,initial:3.02},
+  {delay:.6,dt:1.02,count:84,start:0,step:.75,initial:3.02}
 ];
 function berry(no:number,f:number,ink:Ink,data:Uint16Array){
-  const ways=[4,4,8,10][no-11];
+  const ways=[4,4,8,10][no-11],{delay,dt,count,start,step,initial}=berryTrain[no-11];
   for(let k=Math.max(0,Math.floor((f-254)/100));k<=f/100;k++){
     const t=f-100*k,p=move(berries[no-11],k),y=p.y-4;
-    const [delay,dt,start,initial,duration,terminal,dv,lag]=berryTrain[no-11];
-    for(let i=0;i<(no===11?32:66);i++){
-      // Trailing beads accelerate out of the knot, then settle on
-      // the same terminal speed as the preceding beads.
-      const tau0=t-delay-dt*i;
-      const age=tau0-lag*i*(1-ease(tau0/56));
+    for(let i=0;i<count;i++){
+      const age=t-delay-dt*i;
       if(age<0)break;
-      const v=initial-dv*i;
-      const q=Math.min(duration,age),s=v+(terminal-v)*q/duration;
-      const r=q*(v+s)/2+terminal*(age-q);
-      if(r>238)continue;
+      const q=Math.min(46.6,age),s=initial-(initial-2)*q/46.6;
+      const r=Math.max(0,step*i-1.2)+q*(initial+s)/2+2*(age-q);
+      if(r>250)continue;
       const alpha=clip(age/5);
-      const phi=rad*(start+(no===11?45.496:45.473)*i-1.0028*i*i+13*k);
+      const phi=rad*(start+45.495*i-1.003*i*i);
       for(let j=0;j<ways;j++){
         const a=phi+tau*j/ways,c=Math.cos(a),b=Math.sin(a);
         dot(ink,28,1+k*1500+i*10+j,p.x+r*c,y+r*b,s*c,s*b,alpha);

@@ -152,7 +152,8 @@ function egret(no:number,f:number,ink:Ink){
   const dt=no===55?4:no===58?1.5:2;
   const count=no===55?20:40;
   const speed=no===55?.024:.036,scale=no===55?38:22;
-  const transition=Math.log(9/(speed*scale))/speed;
+  // 出手后指数加速，光束长约 330，伸满之后尾端才离开源头。
+  const top=14,length=332,transition=Math.log(top/(speed*scale))/speed;
   for(let j=Math.max(0,Math.floor((f-222)/period));j<=f/period;j++){
     const sign=j%2?-1:1;
     for(let k=0;k<count;k++){
@@ -161,15 +162,18 @@ function egret(no:number,f:number,ink:Ink){
       if(age<=0||age>145)continue;
       const p=egretAt(no,born);
       const angle=rad*(-180+480*k/count);
-      const far=scale*Math.expm1(Math.min(age,transition)*speed)+9*Math.max(0,age-transition);
-      const tail=Math.max(0,far-215);
+      const far=scale*Math.expm1(Math.min(age,transition)*speed)+top*Math.max(0,age-transition);
+      const tail=Math.max(0,far-length);
       if(tail>316)continue;
       for(let m=0;m<4;m++){
         const normal=m<2?-10:10;
         const a=angle+(m===0?-40:m===3?40:0)*rad;
         const u=sign*Math.cos(a),v=Math.sin(a);
         const x=p.x-sign*normal*Math.sin(angle),y=p.y+normal*Math.cos(angle);
-        ink(153,x+tail*u,y+tail*v,(far-tail)*u,(far-tail)*v,clip(age/5)*clip((316-tail)/35),1+200*j+4*k+m);
+        // 源头的光团，光束离开时熄灭。
+        const flash=clip(age/6)*clip(1-tail/70);
+        if(flash)ink(152,x,y,0,0,flash,100001+200*j+4*k+m);
+        ink(153,x+tail*u,y+tail*v,(far-tail)*u,(far-tail)*v,clip(age/5)*clip((316-tail)/50),1+200*j+4*k+m);
       }
     }
   }

@@ -235,6 +235,16 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     });
     ctx.save();ctx.globalAlpha*=a;ctx.drawImage(tile,x-30,y-30,60,60);ctx.restore();return;
   }
+  if(no>=55&&no<=58&&id===152){
+    const tile=stamp(2552,p=>{
+      const g=p.createRadialGradient(0,0,0,0,0,17);
+      g.addColorStop(0,'#fffff4');g.addColorStop(.36,'#fffee0e8');
+      g.addColorStop(.62,'#f3f08a70');g.addColorStop(1,'#c9e04400');
+      p.fillStyle=g;p.fillRect(-17,-17,34,34);
+    });
+    ctx.save();ctx.globalAlpha*=a;ctx.globalCompositeOperation='lighter';
+    ctx.drawImage(tile,x-30,y-30,60,60);ctx.restore();return;
+  }
   if(no>=55&&no<=58&&id===153){
     const len=Math.hypot(u,v)*2;
     const tile=stamp(2553,p=>{
@@ -245,7 +255,7 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     });
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));
     ctx.globalAlpha*=a;ctx.globalCompositeOperation='lighter';
-    const widening=1+Math.min(1,len/380)*4;
+    const widening=1+Math.min(1,len/600)*2.9;
     for(const [width,colour] of [[1.8,'#f8da3925'],[1.28,'#fff6725a'],[1,'#ffffbde9'],[.66,'#ffffff']] as const){
       const half=width*widening,l=width*1.15;
       ctx.fillStyle=colour;
@@ -253,7 +263,7 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
       ctx.bezierCurveTo(.46*len,-half,.54*len,-half,len,-.35*l);
       ctx.lineTo(len,.35*l);ctx.bezierCurveTo(.54*len,half,.46*len,half,0,l);ctx.fill();
     }
-    ctx.drawImage(tile,len-30,-30,60,60);ctx.restore();return;
+    ctx.drawImage(tile,len-18,-18,36,36);ctx.restore();return;
   }
   if(id===201){
     const tile=stamp(3201,p=>{
