@@ -114,6 +114,9 @@ function stripes(no:number,f:number,ink:Ink,data:Uint16Array){
         const age=f+169-data[i]/50-375*k;
         const v=data[i+2]/1000;
         dot(ink,79,3000+i+k,data[i+1]/100,v*age,0,v,1);
+        // 和激光重叠的星弹数不到，左右翻转、错开半个周期再放一遍补足。
+        const born=f-age-187.5;
+        if(born>0&&(no===66||i%2===0))dot(ink,79,6000+i+k,192-data[i+1]/100,v*(f-born),0,v,1);
       }
     }
   }

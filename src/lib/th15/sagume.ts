@@ -10,13 +10,35 @@ export function sagume(no:number,f:number,ink:Ink,data:Uint16Array){
   if(no<=54)return crown(no,f,ink);
   egret(no,f,ink);
 }
+// 札弹折向的那一刻瞄准的位置，由录像里各张札的方向交汇反推，[帧, x, y]。
+const marks=[
+  [[52,50,205],[76,62,215],[100,72,218],[112,84,205],[124,100,202],[136,124,208],[150,154,213]],
+  [[52,157,212],[76,157,216],[100,150,217],[124,144,216],[148,132,200],[172,132,214]],
+  [[40,190,130],[64,186,122],[100,181,126],[124,182,142],[148,186,162],[172,185,168]],
+  [[0,48,214],[40,5,216],[104,7,218],[124,29,214],[148,50,208],[166,62,212],[186,98,214],[216,133,216],[222,144,214]],
+];
+export function flockTarget(no:number,f:number){
+  const cycle=no===46?222:125,w=Math.max(0,Math.floor(f/cycle)),t=f-w*cycle,list=marks[no-43];
+  const at=(t:number)=>{
+    let i=0;while(i<list.length-2&&t>list[i+1][0])i++;
+    const q=clip((t-list[i][0])/(list[i+1][0]-list[i][0]));
+    return [list[i][1]+q*(list[i+1][1]-list[i][1]),list[i][2]+q*(list[i+1][2]-list[i][2])];
+  };
+  let [x,y]=at(t);
+  if(no!==46&&w&&t<50){
+    const [u,v]=at(t+cycle),q=ease(t/48);
+    x=(192-u)*(1-q)+x*q;y=v*(1-q)+y*q;
+  }
+  return {x:w%2?192-x:x,y};
+}
 function flock(no:number,f:number,ink:Ink,data:Uint16Array){
   if(no!==46)for(let i=0;i<=f/60;i++){
     for(let j=0;j<8;j++)ray(ink,115,1+8*i+j,96,64,tau*j/8,2,f-i*60-3.2);
   }
   for(let i=0;i<9;i++){
-    const reverse=i%2===1;
-    const phase=no===46?Math.floor(i/2)*215+(reverse?64:0):i*125;
+    // 「二重咒」红蓝成对出现，每 222 帧一对，下一对左右镜像、颜色对调。
+    const flip=no===46&&(i>>1)%2===1,side=i%2===1,blue=side!==flip,reverse=side;
+    const phase=no===46?(i>>1)*222+(side?64:0):i*125;
     const age=f-phase;
     if(age<0)break;
     if(age>350)continue;
@@ -24,23 +46,22 @@ function flock(no:number,f:number,ink:Ink,data:Uint16Array){
       const x=16*(reverse?12-k:k),t=age-k*5;
       const key=200+500*i+20*k;
       const yy=3*(t-1.4);
-      dot(ink,reverse?60:67,key,x,yy,0,3,clip((yy+8)/9));
+      dot(ink,blue?60:67,key,flip?192-x:x,yy,0,3,clip((yy+8)/9));
       for(let j=-3;j<14;j++){
         const offset=((17*k+j+3)*3);
         const h=t-19-j*5;
         if(h<0)break;
-        const y=data[offset]/100,turn=data[offset+1]/100;
+        const y=data[offset]/100,turn=no===46?32:data[offset+1]/100;
         if(y<5||y>250)continue;
-        const a=reverse&&no===46
-          ?Math.atan2(215-y+38,Math.max(8,x-20-.5*(t-h)))
-          :data[offset+2]/100*rad;
-        const u=4*Math.cos(a)*(reverse?-1:1),v=4*Math.sin(a);
+        const goal=no===46?flockTarget(no,(side?64:0)+k*5+19+j*5+turn):null;
+        const a=goal?Math.atan2(goal.y-y+38.4,goal.x-x):data[offset+2]/100*rad;
+        const u=4*Math.cos(a)*(reverse&&no!==46?-1:1),v=4*Math.sin(a);
         const q=h-turn;
         const l=q< -2?0:q>2?q:(q+2)**2/8;
         const lift=Math.min(h/34,1);
         const sy=y-38.4*lift*(2-lift);
         const tilt=ease((q+3)/6);
-        dot(ink,reverse?57:55,key+j+4,x+u*l,sy+v*l,u*tilt,v*tilt-2*(1-tilt),clip(h/5));
+        dot(ink,blue?57:55,key+j+4,flip?192-x-u*l:x+u*l,sy+v*l,(flip?-1:1)*u*tilt,v*tilt-2*(1-tilt),clip(h/5));
       }
     }
   }

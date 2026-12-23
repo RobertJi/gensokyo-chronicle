@@ -95,14 +95,15 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     ctx.drawImage(stamp(id,id===45?scale:id===68?pearl:casing),-30,-30,60,60);ctx.restore();return;
   }
   if(no>=11&&no<=21&&(id===25||id===28)){
-    const tile=stamp(1000+id,p=>{
+    const dango=id===28&&no>=15&&no<=18;
+    const tile=stamp(dango?1900:1000+id,p=>{
       const g=p.createRadialGradient(0,0,0,0,0,6);
       if(id===25){
         g.addColorStop(0,'#24173e90');g.addColorStop(.32,'#501337cc');
         g.addColorStop(.46,'#ffd3c7');g.addColorStop(.62,'#e12d4c');
       }else{
         g.addColorStop(0,'white');g.addColorStop(.42,'#fffcfa');
-        g.addColorStop(.58,'#f7dcff');g.addColorStop(.7,'#643cbb8c');
+        g.addColorStop(.58,dango?'#ffe9e2':'#f7dcff');g.addColorStop(.7,dango?'#e58d8a9c':'#643cbb8c');
       }
       g.addColorStop(1,'#ef83c000');
       p.fillStyle=g;p.fillRect(-6,-6,12,12);

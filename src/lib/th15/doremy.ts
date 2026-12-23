@@ -18,10 +18,23 @@ function drift(path:number[],f:number,period:number,delay:number,duration=23){
   const k=Math.floor(f/period),j=2*(k%(path.length/2-1)),w=ease((f-k*period-delay)/duration);
   return {x:path[j]+(path[j+2]-path[j])*w,y:path[j+1]+(path[j+3]-path[j+1])*w};
 }
+// 花环总是围着自机展开。前三轮取录像里的位置，低两档之后跟着自机往下退。
+const retreat=[[100,140],[96,160],[112,176],[127,181],[104,186],[82,184],[98,189],[118,186],[94,182]];
+function ringAt(no:number,k:number){
+  const [x,y,theta,phase]=red[no-23][k%3];
+  if(k<3||no>24)return {x,y,theta,phase};
+  const [cx,cy]=retreat[(k-3)%9];
+  return {x:cx,y:cy,theta:theta+37*Math.sin(k*2.3),phase:phase+11*Math.sin(k*1.7)};
+}
+export function redTarget(no:number,f:number){
+  const t=Math.max(0,f-4)/76,k=Math.floor(t),q=ease((t-k-.2)/.75);
+  const a=ringAt(no,k),b=ringAt(no,k+1);
+  return {x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q};
+}
 function scarlet(no:number,f:number,ink:Ink){
   const ways=[4,8,10,12][no-23],count=no<25?16:32;
   for(let k=Math.max(0,Math.floor((f-370)/76));k<=f/76;k++){
-    const [cx,cy,theta,phase]=red[no-23][k%3];
+    const {x:cx,y:cy,theta,phase}=ringAt(no,k);
     for(let j=0;j<count;j++){
       const a=(theta+(k%2?-1:1)*(11.25*j+(k%2?0:180)))*rad;
       const x=cx+64*Math.cos(a),y=cy+64*Math.sin(a);

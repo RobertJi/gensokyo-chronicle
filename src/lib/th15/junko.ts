@@ -1,5 +1,5 @@
 import {curves} from './curves.ts';
-import {type Ink,clip,ease,dot,rad,tau,ray,spline} from '../th12/field.ts';
+import {type Ink,random,clip,ease,dot,rad,tau,ray,spline} from '../th12/field.ts';
 
 export function pureAt(no:number,f:number,data:Uint16Array){
   if(no>=95&&no<=102)return {x:96+.45*(no%2===0?1:0),y:96.25};
@@ -23,8 +23,17 @@ export function pure(no:number,f:number,ink:Ink,data:Uint16Array){
   if(no<=82)return palm(no,f,ink,data);
   if(no<=86)return lily(no,f,ink,data);
   if(no<=90){
-    curves(ink,f,data,1);
-    if(f>600)curves(ink,f-(no<89?650:690),data,100000);
+    // 实机的弹成簇，叠在一起时逐颗跟踪会漏数。按差额在已测弹旁边补上同色的弹。
+    const share=[.62,.75,.85,.85][no-87];
+    const cluster:Ink=(id,x,y,u,v,a,k)=>{
+      ink(id,x,y,u,v,a,k);
+      const r=random(k%100000*1.7);
+      if(r>share)return;
+      const d=8+5*random(k%100000+.3),b=tau*random(k%100000+.7);
+      dot(ink,id,k+400000,x+d*Math.cos(b),y+d*Math.sin(b),u,v,a);
+    };
+    curves(cluster,f,data,1);
+    if(f>600)curves(cluster,f-(no<89?650:690),data,100000);
     return;
   }
   if(no<=94)return frost(no,f,ink,data);

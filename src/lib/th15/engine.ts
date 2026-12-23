@@ -2,8 +2,8 @@ import {other,otherAt,chase,trianglePath} from './hecatia.ts';
 import {dream,dreamAt} from './extra.ts';
 import {pure,pureAt,anchor} from './junko.ts';
 import {clown,clownAt,grazeTarget} from './clownpiece.ts';
-import {sagume,sagumeAt} from './sagume.ts';
-import {doremy,doremyAt} from './doremy.ts';
+import {sagume,sagumeAt,flockTarget} from './sagume.ts';
+import {doremy,doremyAt,redTarget} from './doremy.ts';
 import {ringo,ringoAt} from './ringo.ts';
 import {seiran,seiranAt} from './seiran.ts';
 import type {Ink} from '../th12/field.ts';
@@ -34,6 +34,8 @@ export function field(no:number,data:Uint16Array){
     throw Error('No pattern '+no);
   }
   function sight(time:number){
+    if(no>=23&&no<=26)return redTarget(no,time*30);
+    if(no>=43&&no<=46)return flockTarget(no,time*30);
     if(no>=67&&no<=70)return grazeTarget(no,time*30,data);
     if(no>=99&&no<=102)return anchor(time*30,data);
     if(no===113)return chase(time*30,data);
