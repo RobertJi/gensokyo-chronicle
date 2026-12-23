@@ -24,9 +24,9 @@ export function golem(no:number,d:Uint16Array){
     dot(ink,19,1,pos.x,pos.y,0,0,clip(f/6));
     for(let r=Math.max(0,current-1);r<=current;r++){
       const h=f-period*r,base=1000+r*4096;
-      for(let j=Math.max(0,Math.floor((h-79)/dt));j*dt<Math.min(h,225);j++){
+      for(let j=Math.max(0,Math.floor((h-103)/dt));j*dt<Math.min(h,225);j++){
         const age=h-j*dt;
-        const alpha=clip(age/4)*clip((76-age)/5);
+        const alpha=clip(age/4)*clip((100-age)/6);
         if(alpha<=0)continue;
         const p=giant(r,Math.max(0,j*dt-[1.5,.8,2.6,3.6][k])),q=Math.min(age,63);
         const radius=[28.25,26.56,28,26.32][k]+speed*(q-q*q/126);

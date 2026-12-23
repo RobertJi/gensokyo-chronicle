@@ -313,7 +313,9 @@ export function mark(ctx:Pen,id:number,x:number,y:number,u:number,v:number,alpha
   if(id===48)ctx.scale(1.57,1.57);
   if(id===37)ctx.scale(1.65,1.65);
   if(id===33)ctx.scale(1.42,1.42);
-  if(id===19)ctx.scale(4,4);
+  if(id===19)ctx.scale(3.5,3.5);
+  if(id===18)ctx.scale(.8,.8);
+  if(id===60)ctx.scale(.8,.8);
   if(id===49||id===61)ctx.rotate(5.7*t+k*2.1);
   else if(id===25||id===28||id===67)ctx.rotate(k*3.61+t*(k%2?-3.6:3.6));
   else if(id!==64&&id!==65&&id!==22&&id!==2&&id!==8&&id!==17&&!(id>=19&&id<=21))ctx.rotate(Math.atan2(v,u));
@@ -349,36 +351,49 @@ export function ribbons(ctx:Pen,lines:Path2D){
   light(7,'#ff75899f');light(5.5,'#ffadb8');light(4.1,'#ffdee0');light(3.4,'#fff');
   ctx.restore();
 }
-export function blades(ctx:Pen,path:Path2D,curved:boolean,alpha:number,paired=false){
-  ctx.save();ctx.globalAlpha*=alpha;
-  ctx.lineJoin='round';ctx.lineCap='round';
-  const light=(width:number,color:string)=>{
-    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(path);
-  };
-  if(paired){
-    light(25,curved?'#fe6bf635':'#9dffad33');
-    light(12,curved?'#ffbeff4a':'#afffbc58');
-    light(8.3,curved?'#ff9dfa8e':'#adffa3a6');
+// 游戏里的激光是一张梭形贴图拉长，两头收尖，不是等宽的长条。
+export type Streak=number[];
+function spindle(lines:Streak[],width:number){
+  const path=new Path2D();
+  for(const p of lines){
+    const n=p.length/2-1,steps=n===1?10:n;
+    const left:number[]=[],right:number[]=[];
+    for(let i=0;i<=steps;i++){
+      const s=i/steps,q=s*n,j=Math.min(n-1,Math.floor(q)),r=q-j;
+      const x=p[2*j]+(p[2*j+2]-p[2*j])*r,y=p[2*j+1]+(p[2*j+3]-p[2*j+1])*r;
+      const l=Math.max(0,j-(r?0:1)),m=Math.min(n,j+1);
+      const dx=p[2*m]-p[2*l],dy=p[2*m+1]-p[2*l+1],d=Math.hypot(dx,dy)||1;
+      const w=width*(.09+.41*(4*s*(1-s))**.62);
+      left.push(x-dy/d*w,y+dx/d*w);right.push(x+dy/d*w,y-dx/d*w);
+    }
+    path.moveTo(left[0],left[1]);
+    for(let i=2;i<left.length;i+=2)path.lineTo(left[i],left[i+1]);
+    for(let i=right.length-2;i>=0;i-=2)path.lineTo(right[i],right[i+1]);
+    path.closePath();
   }
+  return path;
+}
+export function blades(ctx:Pen,lines:Streak[],curved:boolean,alpha:number){
+  ctx.save();ctx.globalAlpha*=alpha;
+  const light=(width:number,color:string)=>{ctx.fillStyle=color;ctx.fill(spindle(lines,width))};
   if(curved){
-    light(18,'#ff42df1c');light(12,'#ff32e13b');light(9.3,'#ed22ec68');light(7.5,'#ed28ea');
-    light(6.2,'#ff75fb');light(4.45,'#ffd7ff');light(paired?3.7:2.7,'#fff');
+    light(17,'#ff42df20');light(12.5,'#ff32e140');light(10,'#ed28eacc');
+    light(8.2,'#ff75fb');light(6.4,'#ffd7ff');light(4.6,'#fff');
   }else{
-    light(15,'#86ffbc25');light(9.5,'#86ffbc43');light(7.7,'#73ff8696');light(6.2,'#afffcd');
-    light(4.35,'#fff');light(2.4,'#ffefff');
+    light(16,'#86ffbc22');light(12,'#86ffbc42');light(9.6,'#73ff86a6');
+    light(8,'#afffcd');light(6,'#f4fff6');light(4,'#fff');
   }
   ctx.restore();
 }
 export function reflected(ctx:Pen,x:number,y:number,u:number,v:number,a:number){
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v,u));
   ctx.globalAlpha*=a;
-  const d=Math.hypot(u,v);
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(d,0);ctx.lineCap='round';
-  const light=(width:number,c:string)=>{ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke()};
-  light(12,'#685eff35');light(8,'#898af772');light(6,'#bcb7f7');light(3.55,'#fff');
+  const d=Math.hypot(u,v),line=[[0,0,d,0]];
+  const light=(width:number,c:string)=>{ctx.fillStyle=c;ctx.fill(spindle(line,width))};
+  light(13,'#685eff35');light(10,'#898af780');light(8,'#bcb7f7');light(5.4,'#fff');
   const g=ctx.createRadialGradient(d,0,0,d,0,9);
-  g.addColorStop(0,'#fff');g.addColorStop(.4,'#cadbff');
-  g.addColorStop(.59,'#8c7aea');g.addColorStop(1,'#6e69fb00');
+  g.addColorStop(0,'#fff');g.addColorStop(.3,'#cadbff');
+  g.addColorStop(.52,'#8c7aea');g.addColorStop(1,'#6e69fb00');
   ctx.fillStyle=g;ctx.fillRect(d-10,-10,20,20);ctx.restore();
 }
 

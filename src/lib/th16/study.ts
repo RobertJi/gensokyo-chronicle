@@ -4,7 +4,7 @@ import {baseName} from '../cards';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
 import {url} from '../url';
-import {sweepLight,curtain,mark,ribbons,blades,reflected} from './art.ts';
+import {sweepLight,curtain,mark,ribbons,blades,reflected,type Streak} from './art.ts';
 import {seasonFigure} from './figures.ts';
 import {field} from './engine.ts';
 import index from './index.json';
@@ -95,7 +95,7 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
         ctx.strokeStyle='#852d4a96';ctx.lineWidth=1.7;ctx.stroke();ctx.restore();
       }
       const beams=no>=27&&no<=30?new Path2D():undefined;
-      const fans=new Map<number,{path:Path2D,alpha:number,curved:boolean}>();
+      const fans=new Map<number,{lines:Streak[],alpha:number,curved:boolean}>();
       let last=0;
       m.visit(t,(id,x,y,u,v,a,k)=>{
         if(id===146)sweepLight(ctx,2*x,2*y,2*u,2*v,a);
@@ -104,17 +104,17 @@ export async function seasonStudy(id:string,rank:Rank,owner:string,poster=false)
         else if(id===141||id===142){
           const curved=id===142,group=Math.floor(k/(curved?100000:100));
           const key=curved?-group:group;
-          if(!fans.has(key))fans.set(key,{path:new Path2D(),alpha:a,curved});
-          const path=fans.get(key)!.path;
-          if(!curved||k%1000===1)path.moveTo(2*x,2*y);
-          path.lineTo(2*(x+u),2*(y+v));
+          if(!fans.has(key))fans.set(key,{lines:[],alpha:a,curved});
+          const lines=fans.get(key)!.lines;
+          if(!curved||k%1000===1)lines.push([2*x,2*y]);
+          lines.at(-1)!.push(2*(x+u),2*(y+v));
         }else if(id===140&&beams){
           const group=Math.floor(k/1000);
           if(group!==last)beams.moveTo(2*x,2*y);
           beams.lineTo(2*(x+u),2*(y+v));last=group;
         }else mark(ctx,id,2*x,2*y,u,v,a,t,k);
       });
-      for(const {path,alpha,curved} of fans.values())blades(ctx,path,curved,alpha,no>=67&&no<=70);
+      for(const {lines,alpha,curved} of fans.values())blades(ctx,lines,curved,alpha);
       if(beams)ribbons(ctx,beams);
       ctx.restore();
     }

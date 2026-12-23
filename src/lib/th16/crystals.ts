@@ -2,7 +2,7 @@ import {type Ink,rad,clip,random,tau,ray,dot} from '../th12/field.ts';
 
 export function crystals(no:number,d:Uint16Array){
   const rank=no-95,gap=[5,5,4.5,4][rank],speed=[2.97,2.97,3.46,3.96][rank];
-  const ends=[[221,520,923],[234,861,1185],[359,881,1209],[336,872,1251]][rank];
+  const ends=[[221,562,906],[233,636,1165],[373,711,1042],[342,672,1086]][rank];
   // Radius grows during the opening third of the first orbit.
   function center(f:number){
     const r=Math.min(47.6,9.5+f*.316),a=(121+f)*rad;

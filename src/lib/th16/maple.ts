@@ -17,14 +17,14 @@ export function maple(no:number,d:Uint16Array){
   }
   function visit(t:number,ink:Ink){
     const f=30*t;
-    const ends=[[450,771,1269],[473,947,1768],[471,776,1273],[456,942,1254]][rank];
+    const ends=[[177,666,1159],[108,888,1756],[206,711,1257],[202,705,1237]][rank];
     const stage=ends.filter(h=>f>=h).length;
-    const fade=stage===3?1:clip((ends[stage]-f)/6);
+    const fade=stage===3||rank===1&&!stage?1:clip((ends[stage]-f)/6);
     const paint:Ink=(id,x,y,u,v,a,k)=>ink(id,x,y,u,v,a*fade,k);
-    const start=stage?ends[stage-1]:0;
+    const start=stage?ends[stage-1]:0,since=rank===1&&stage===1?0:start;
     for(let j=Math.max(0,Math.ceil((f-100)/7.5));j*7.5<=f;j++){
       const at=j*7.5,age=f-at;
-      if(at<start)continue;
+      if(at<since)continue;
       const pos=center(at),cx=j<x.length?x[j]:pos.x,cy=j<x.length?y[j]:pos.y;
       for(let i=0;i<lanes.length;i++){
         const r=lanes[i];

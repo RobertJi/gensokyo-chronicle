@@ -13,7 +13,7 @@ export function aurora(no:number,d:Uint16Array){
   function emitter(t:number){return {x:orbit(t*30-32),y:height(t*30-32)}}
   function visit(t:number,ink:Ink){
     const f=t*30,boss=emitter(t);
-    const ends=[[395,784,1195],[369,786,1215],[368,789,1240],[444,789,1200]][rank];
+    const ends=[[440,810,1176],[425,804,1199],[438,809,1223],[428,806,1185]][rank];
     const stage=ends.filter(h=>f>=h).length;
     const start=stage===0?0:ends[stage-1];
     const fade=stage>=3?1:clip((ends[stage]-f)/6);
@@ -41,13 +41,13 @@ export function aurora(no:number,d:Uint16Array){
     }
     for(let layer=1;layer<=stage&&layer<=3;layer++){
       const gap=layer===1?[10,5,4,3.5][rank]:layer===2?[18,10,8,8][rank]:37;
-      const ways=layer===1?[3,8,8,8][rank]:layer===2?[5,8,8,8][rank]:[5,6,7,9][rank];
+      const ways=layer===1?[3,8,8,8][rank]:layer===2?[12,32,32,32][rank]:[5,6,7,9][rank];
       const speed=layer===1?[2.12,2.15,2.34,2.54][rank]:layer===2&&rank===3?1.98:1.49;
       for(let b=Math.max(0,Math.floor((f-start-202)/gap));start+b*gap<f;b++){
         const at=start+b*gap,x=orbit(at-32);
         const angle=layer===1?-b*gap*[.88,.25,.31,.36][rank]*rad+(b%2&&rank?tau/16:0)
           :layer===2?b*gap*(rank?.32:-.33)*rad+b*tau/(rank?32:15):.37*b;
-        for(let i=0;i<ways;i++)ray(paint,45+layer,5000+stage*10000+layer*2000+b*16+i,
+        for(let i=0;i<ways;i++)ray(paint,45+layer,5000+stage*10000+layer*100000+b*40+i,
           x,height(at-32),angle+i*tau/ways,speed,f-at);
       }
     }

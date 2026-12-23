@@ -20,7 +20,7 @@ function tip(rank:number,h:number){
 }
 export function pinwheel(no:number,d:Uint16Array){
   const k=no-27,m=k?16:12,period=[141.4,145,91.5,82][k],gap=[36.15,39.3,29.7,23.2][k];
-  const first=[2.1,3.2,2.35,2.65][k];
+  const first=[4.6,5.8,2.35,2.65][k],late=k<2?2.5:0,hold=k<2?31:29;
   function centre(round:number){
     const i=round%(d.length-2),j=Math.min(i,d.length-2-i)*2;
     return {x:d[j]+.25,y:d[j+1]+.25};
@@ -41,8 +41,8 @@ export function pinwheel(no:number,d:Uint16Array){
       const c=centre(r);
       for(let side=0;side<2;side++){
         const age=h-side*gap;
-        if(age<=0||age>=limit+29)continue;
-        const tail=Math.max(0,age-29),head=Math.min(limit,age);
+        if(age<=0||age>=limit+hold)continue;
+        const tail=Math.max(0,age-hold),head=Math.min(limit,age);
         const from=Math.floor(tail/step),to=Math.ceil(head/step);
         const back=tip(k,tail),front=tip(k,head);
         for(let j=0;j<m;j++){
@@ -60,7 +60,7 @@ export function pinwheel(no:number,d:Uint16Array){
       }
       const turns=[25,25,45,67][k],spacing=[2,2,1.5,1][k];
       for(let i=0;i<turns;i++){
-        const age=h-[78.5,76.8,80.85,76.45][k]-spacing*i;
+        const age=h-[78.5,76.8,80.85,76.45][k]+late-spacing*i;
         if(age<=0)break;
         const dist=30+age*(k?2.43:1.93);
         if(dist>207)continue;

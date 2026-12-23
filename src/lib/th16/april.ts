@@ -1,4 +1,4 @@
-import {type Ink,clip,dot,ease,rad} from '../th12/field.ts';
+import {type Ink,random,clip,dot,ease,rad} from '../th12/field.ts';
 
 // Correct encoder stalls by spreading the missing time over the nearby slow interval.
 function phase(n:number,f:number){
@@ -8,7 +8,7 @@ function phase(n:number,f:number){
   return f-(n===88?.75:.25);
 }
 export function april(no:number,d:Uint16Array){
-  const period=[405,365,311,315][no-87];
+  const period=[405,365,311,315][no-87],share=[0,0,.15,.34][no-87];
   function visit(t:number,ink:Ink){
     const f=phase(no,t*30);
     for(let wave=0;wave*period<=f+29;wave++){
@@ -23,14 +23,18 @@ export function april(no:number,d:Uint16Array){
         }
       }
       for(let i=1+d[0];i<d.length;i+=4){
-        const q=age-d[i]/100;
-        if(q< -110||q>335)continue;
-        const x=d[i+1]/100-30,v=d[i+2]/50000-.5,g=d[i+3]/2000000;
-        // Round the turning point over five ticks without breaking shot identity.
-        const down=Math.min(q+32,0),up=Math.max(0,q);
-        const y=224+3*q+.016*down*down+g*up*up-5.96*(q< -2.5?0:q>2.5?q:(q+2.5)**2/10);
-        const a=Math.atan2(3+.032*down,flip*v),color=1+ease((q+4)/7);
-        dot(ink,35,1000+wave*5000+i,96+flip*(x+q*v-96),y,Math.cos(a)*color,Math.sin(a)*color,1);
+        // 实机的花瓣成片落下，叠在一起的会漏数，按差额在旁边补上。
+        for(let c=0;c<(random(i+.3)<share?2:1);c++){
+          const q=age-d[i]/100-(c?14*random(i)-7:0);
+          if(q< -110||q>335)continue;
+          const side=c?(random(i+.6)<.5?-1:1)*(12+20*random(i+.8)):0;
+          const x=d[i+1]/100-30+side,v=d[i+2]/50000-.5-side*.0035,g=d[i+3]/2000000;
+          // Round the turning point over five ticks without breaking shot identity.
+          const down=Math.min(q+32,0),up=Math.max(0,q);
+          const y=224+3*q+.016*down*down+g*up*up-5.96*(q< -2.5?0:q>2.5?q:(q+2.5)**2/10);
+          const a=Math.atan2(3+.032*down,flip*v),color=1+ease((q+4)/7);
+          dot(ink,35,1000+wave*5000+i+c*2000,96+flip*(x+q*v-96),y,Math.cos(a)*color,Math.sin(a)*color,1);
+        }
       }
     }
   }
