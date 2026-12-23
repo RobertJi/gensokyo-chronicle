@@ -1,7 +1,7 @@
 import {wake} from './murasa.ts';
 import {extraMark} from './saucer.ts';
-import {perfumeWing,curvedBlade} from './aureole.ts';
-import {gleam,laser} from './light.ts';
+import {perfumeWing,curvedBlade,charm,star} from './aureole.ts';
+import {feather,gleam,laser,rod} from './light.ts';
 import {punch,spike} from './cloud.ts';
 import {beam,bullet} from '../th08/art.ts';
 import {tau} from './field.ts';
@@ -123,6 +123,8 @@ function water(ctx:Pen,x:number,y:number,a:number){
 }
 const drops:HTMLCanvasElement[]=[];
 export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:number,alpha:number,t:number){
+  if(no<=2&&id===147)return rod(ctx,x,y,u*2,v*2,alpha);
+  if(no>=3&&no<=6&&id>=110&&id<120)return feather(ctx,x,y,u,v,alpha,id===113);
   if(no>=101)return extraMark(ctx,no,id,x,y,u,v,alpha,t);
   if(no>=78&&no<=100){
     if(id===6)return pink(ctx,x,y,alpha);
@@ -130,7 +132,8 @@ export function mark(ctx:Pen,no:number,id:number,x:number,y:number,u:number,v:nu
     if(id===163)return curvedBlade(ctx,x,y,u,v,alpha);
     if(id>=140)return laser(ctx,no,id,x,y,u*2,v*2,alpha);
     if(id===0)return gleam(ctx,no,0,x,y,alpha);
-    if(id===57)return bullet(ctx,id,x,y,t*2.3+Math.atan2(v,u),alpha,false,57);
+    if(no>=97)return charm(ctx,id,x,y,u,v,alpha);
+    if(id===130)return star(ctx,x,y,alpha,t);
     if(id===60)return perfumeWing(ctx,x,y,u,v,alpha,12);
     if(id===135)return bullet(ctx,id,x,y,0,alpha,false,0);
     if(id===68)return bullet(ctx,id,x,y,0,alpha,false,68);

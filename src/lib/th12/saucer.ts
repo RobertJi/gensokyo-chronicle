@@ -1,5 +1,5 @@
 import {curl,fog} from './nue.ts';
-import {flash} from './shower.ts';
+import {flash,showerAt} from './shower.ts';
 import {tau,clip,ease} from './field.ts';
 import {gleam,laser} from './light.ts';
 import {bullet} from '../th08/art.ts';
@@ -26,6 +26,15 @@ function disc(c:Pen,id:number,x:number,y:number,u:number,v:number,t:number,a:num
 }
 
 export function sky(c:Pen,n:number,f:number){
+  if(n===101){
+    // Her parasol blazes while the arms pour out.
+    const w=Math.floor((f+3)/123),t=f+3-w*123,a=ease((t-14)/16)*ease((88+6*w-t)/14);
+    if(a>0){
+      const {x,y}=showerAt(n,w*123),g=c.createRadialGradient(2*x,2*y,8,2*x,2*y,74);
+      g.addColorStop(0,'#fff');g.addColorStop(.62,'#f4f3ff');g.addColorStop(.8,'#b9b4ff96');g.addColorStop(1,'#8d88ff00');
+      c.save();c.globalAlpha*=.94*a;c.fillStyle=g;c.beginPath();c.arc(2*x,2*y,74,0,tau);c.fill();c.restore();
+    }
+  }
   if(n===103){
     const {x,y,offset,count}=flash(f);
     for(let i=0;i<count;i++){
@@ -63,6 +72,31 @@ export function sky(c:Pen,n:number,f:number){
     }
   }
 }
+// Snakes are pale at the head and green towards the tail, thin at both ends.
+const skins:HTMLCanvasElement[]=[];
+function serpent(c:Pen,x:number,y:number,u:number,v:number,back:boolean,alpha:number){
+  const k=Number(back);
+  if(!skins[k]){
+    const t=document.createElement('canvas');t.width=288;t.height=112;
+    const g=t.getContext('2d')!;g.translate(144,56);g.scale(4,4);
+    for(const [w,ends,head,tail] of [[4.6,1.05,'#1c5a2c80','#0a3c1480'],[3.3,1,'#a6e39a','#2f8c36'],[2.2,.86,'#ffffff','#9be27a']] as const){
+      const fill=g.createLinearGradient(-28*.5,0,28*.5,0);
+      fill.addColorStop(0,tail);fill.addColorStop(.36,tail);fill.addColorStop(.62,head);fill.addColorStop(1,head);
+      const left:number[][]=[],right:number[][]=[];
+      for(let i=0;i<=24;i++){
+        const p=.5+(i/24-.5)*ends,[ax,ay]=curl(1,0,back,p),[bx,by]=curl(1,0,back,p+.01);
+        const len=Math.hypot(bx-ax,by-ay)||1,h=w*.5*Math.pow(Math.sin(Math.PI*i/24),.6);
+        const nx=-(by-ay)/len*h,ny=(bx-ax)/len*h;
+        left.push([ax+nx,ay+ny]);right.unshift([ax-nx,ay-ny]);
+      }
+      g.beginPath();for(const [px,py] of [...left,...right])g.lineTo(px,py);
+      g.closePath();g.fillStyle=fill;g.fill();
+    }
+    skins[k]=t;
+  }
+  c.save();c.globalAlpha*=alpha;c.translate(x,y);c.rotate(Math.atan2(v,u));
+  c.drawImage(skins[k],-72,-28,144,56);c.restore();
+}
 function greenCurve(c:Pen,id:number,x:number,y:number,u:number,v:number,alpha:number){
   const p=new Path2D();
   if(id===167)p.ellipse(x,y,2*u,2*v,0,0,tau);
@@ -70,6 +104,7 @@ function greenCurve(c:Pen,id:number,x:number,y:number,u:number,v:number,alpha:nu
     const [dx,dy]=curl(u,v,id===166,i/12);
     p.lineTo(x+dx*2,y+dy*2);
   }
+  if(id!==167)return serpent(c,x,y,u,v,id===166,alpha);
   c.save();c.globalAlpha*=alpha;c.lineCap='round';
   for(const [width,color] of [[11,'#80ff6145'],[6.2,id===166?'#7cd254':'#71ff4e'],[3.6,id===166?'#f0ffc2':'#fffefa']] as const){
     c.lineWidth=width;c.strokeStyle=color;c.stroke(p);
@@ -92,7 +127,7 @@ export function extraMark(c:Pen,n:number,id:number,x:number,y:number,u:number,v:
       const q=fog(n,t*30),d=Math.hypot(x-2*q.x,y-2*q.y);
       a*=.16+.84*clip((d-1.45*q.r)/56);
     }
-    return gleam(c,n,id===0&&n!==110?9:id,x,y,a);
+    return gleam(c,n,id,x,y,a);
   }
   const angle=Math.atan2(v,u);
   c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha*=a;

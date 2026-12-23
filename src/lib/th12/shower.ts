@@ -1,5 +1,4 @@
-import {type Ink,beam,clip,dot,ease,rad,spline,tau} from './field.ts';
-import {braids} from '../th08/braids.ts';
+import {type Ink,beam,clip,dot,ease,rad,random,spline,tau} from './field.ts';
 
 // Time of peak brightness, origin and bearing of the first spoke.
 const flashes=[
@@ -22,7 +21,7 @@ export function flash(f:number){
 export function showerAt(n:number,f:number){
   if(n===103)return flash(f);
   if(n===102)return {x:96,y:64};
-  return {x:96+spline([0,4,-1,6,0,3,-1,4],f/125),y:64};
+  return {x:96+spline([0,4,-1,6,0,3,-1,4],f/123),y:64};
 }
 
 function gust(f:number,ink:Ink,data:Uint16Array){
@@ -50,22 +49,31 @@ export function shower(n:number,f:number,ink:Ink,data:Uint16Array){
     }
     return;
   }
-  braids(data,f,390,ink);
-  for(let w=0;w<7;w++){
-    const t=f-w*130;
-    if(t< -2||t>100)continue;
-    const {x,y}=showerAt(n,w*130);
-    // The blue front breaks up from the outside inward.
-    for(let j=0;j<23;j++){
-      const age=t-5-j*2.86;
-      if(age<0||age>52)continue;
-      const r=2+age*3.26;
-      const fade=clip((152-t*1.38-r)/18)*clip(age/5);
-      const offset=(r*.586+t*.175-39+5*w)*rad;
+  // 大粒の涙雨: twenty arms of light burst from her parasol, each row four
+  // degrees behind the last. A front closes in from outside and every orb
+  // it meets becomes a heavy drop that keeps the bearing and slows down.
+  for(let w=0;w*123<f+4;w++){
+    const t=f-w*123+3;
+    if(t>330)continue;
+    const {x,y}=showerAt(n,w*123);
+    for(let j=0;j<39+Math.min(10,2*w);j++){
+      const age=t-j*2.1;
+      if(age<=0)break;
+      const radius=(s:number)=>27+2.55*s;
+      // The front stands at 104 when the first row arrives and closes at .62.
+      const turn=Math.max(5,(104-.62*(j*2.1-30)-27)/3.17);
+      const orb=clip((turn-age)/6+.5),s=age-turn+3;
       for(let i=0;i<20;i++){
-        const a=offset+i*tau/20;
+        const key=51001+w*2400+j*40+i,a=(18*i-5.1*j+13*w)*rad;
         const u=Math.cos(a),v=Math.sin(a);
-        dot(ink,0,51001+w*500+j*20+i,x+r*u,y+r*v,u*3.26,v*3.26,fade);
+        if(orb>0){
+          const r=radius(age);
+          dot(ink,0,key,x+r*u,y+r*v,u*2.55,v*2.55,orb*clip(age/6));
+        }
+        if(s<=0)continue;
+        const speed=1.12+.36*random(key),g=.0032;
+        const r=radius(turn-3)+(2.55-speed)*7*(1-Math.exp(-s/7))+speed*s;
+        dot(ink,11,key+20,x+r*u,y+r*v+g*s*s,u*speed,v*speed+2*g*s,clip(s/6));
       }
     }
   }

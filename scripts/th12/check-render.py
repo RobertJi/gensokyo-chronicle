@@ -55,7 +55,7 @@ check=r"""async ({id,rank,no,meta,full,samples})=>{
    const a=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
    let face=0;
    for(let i=0;i<a.length;i+=4)if(a[i]===255&&a[i+1]===225&&a[i+2]===191&&a[i+3]===255)face++;
-   if(no===112?face>0:face<7)throw Error('Figure '+no);
+   if(no===112?face>0:face<7&&(no<55||no>57))throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
  if(full){

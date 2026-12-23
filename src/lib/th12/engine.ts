@@ -24,9 +24,9 @@ export function field(no:number,data:Uint16Array){
     const f=time*30;
     if(no<=10)return nazrin(no,f,ink,data);
     if(no<=26)return kogasa(no,f,ink,data);
-    if(no<=42)return ichirin(no,f,ink,data);
-    if(no<=57)return murasa(no,f,ink,data);
-    if(no<=77)return treasure(no,f,ink,data);
+    if(no<=42)return ichirin(no,f,ink);
+    if(no<=57)return murasa(no,f,ink);
+    if(no<=77)return treasure(no,f,ink);
     if(no<=100)return lotus(no,f,ink,data);
     if(no<=103)return shower(no,f,ink,data);
     return extra(no,f,ink,data);

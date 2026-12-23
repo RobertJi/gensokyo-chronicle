@@ -1,7 +1,5 @@
-import {braids} from '../th08/braids.ts';
 import {type Ink,beam,clip,dot,ease,rad,random,ray,spline,tau} from './field.ts';
 const beats=[290,290,306,306,290,290,306,306];
-const periods=[580,290,306,918,580,290,306,612,540,270,405,810,780,240,780,540,716,210,420,630];
 
 export function treasureAt(n:number,f:number){
   if(n<62)return {x:96,y:56};
@@ -68,7 +66,41 @@ function jewel(n:number,f:number,ink:Ink){
     }
   }
 }
+// A flash runs across the middle and leaves a row of scales. The row parts
+// into two that climb and sink. It is dense near the flash and breaks into
+// ever smaller tufts towards the walls.
+const scales=[
+  {beat:84,gap:5.2,core:9,tufts:[6,4,4,3,2]},{beat:58,gap:5,core:12,tufts:[6,4,3,2,2]},
+  {beat:41,gap:4.6,core:14,tufts:[6,4,3,2,2]},{beat:29,gap:4.2,core:16,tufts:[6,4,3,2,2,2]},
+];
+function rows(n:number,f:number,ink:Ink){
+  const {beat,gap,core,tufts}=scales[n-66];
+  for(let j=Math.max(0,Math.floor((f-270)/beat));;j++){
+    const h=f-10-beat*j;
+    if(h<=0)break;
+    const middle=96+(random(j*3+5)-.5)*64,alpha=clip(h/6);
+    let z=100001+j*130;
+    const tuft=(from:number,count:number,step:number,lean:number)=>{
+      for(let k=0;k<count;k++){
+        const x=from+k*step,wave=2.6*Math.sin(k/Math.max(1,count-1)*Math.PI)+1.3*Math.sin(k*1.9+j);
+        for(const v of [-.56,.56]){
+          z++;
+          if(x>-6&&x<198)dot(ink,43,z,x,96+v*h+Math.sign(v)*wave*clip(h/14),lean,v,alpha);
+        }
+      }
+    };
+    tuft(middle-gap*(core-1)/2,core,gap,0);
+    for(const side of [-1,1]){
+      let edge=gap*(core-1)/2+11;
+      tufts.forEach((count,q)=>{
+        tuft(middle+side*edge,count,side*gap*.88,side*(q+1)*.028);
+        edge+=gap*.88*(count-1)+10+3*q;
+      });
+    }
+  }
+}
 function justice(n:number,f:number,ink:Ink){
+  rows(n,f,ink);
   const r=n-66;
   for(let i=0;i*135<=f+17;i++){
     const t=f-135*i,key=50001+i*1500;
@@ -81,22 +113,13 @@ function justice(n:number,f:number,ink:Ink){
       beam(ink,150,key+j,x,0,Math.PI/2,224,a);
       dot(ink,110,key+10+j,x,6,0,0,a);
     }
-    // The paired rows close in from above and below the midpoint.
-    const count=[13,16,19,23][r];
-    for(let j=0;j<4;j++)for(let k=0;k<count;k++){
-      const z=key+32+j*count+k,h=t-10-29*j;
-      if(h<0)continue;
-      const x=96+(random(2*z)-.5)*191;
-      const v=k%2?.5:-.5;
-      dot(ink,43,z,x,112+v*(h+random(z)*6),0,v,clip(h/6));
-    }
     if(n===66)continue;
     for(let j=0;j<(n===69?3:2);j++){
       const dt=t-j*59;
       if(dt<0)break;
       for(let k=0;k<9;k++){
         const a=Math.PI*.5+.21*Math.sin(i*2+j)+(k-4)*.2618;
-        ray(ink,68,key+220+10*j+k,p.x,p.y,a,1.65,dt);
+        ray(ink,68,key+900+10*j+k,p.x,p.y,a,1.65,dt);
       }
     }
   }
@@ -171,22 +194,26 @@ function purification(n:number,f:number,ink:Ink){
       const col=flip?2:3;
       beam(ink,150+col,k,flip?0:192,y,flip?0:Math.PI,192,a);
       dot(ink,110+col,k+1,flip?11:181,y,0,0,a);
-      for(let l=0;l<35;l++){
-        const x=5.8*l-2;
+      // Twenty-two drops stay where the light went out. The headings turn by a
+      // little less than a quarter circle from drop to drop, mirrored about
+      // the middle, so a row first ripples and then dissolves evenly.
+      const twist=1.44+.043*j+.03*i;
+      for(let l=0;l<22;l++){
+        const m=Math.abs(l-10.5),x=96+(l-10.5)*8.9;
         const age=dt-51-(flip?x:192-x)/31;
         if(age<0)continue;
-        const phase=l*.39+.42*j+i*1.5;
-        const vx=.89*Math.cos(phase),vy=.89*Math.sin(phase);
+        const phase=-Math.PI/2+(m-.5)*twist+.21*j,side=l<11?-1:1;
+        const speed=.86+.14*Math.cos(m*2.3+j);
+        const vx=side*speed*Math.sin(phase+Math.PI/2),vy=speed*Math.sin(phase);
         const d=age<60?age**2/120:age-30;
         dot(ink,flip?5:0,k+2+l,x+vx*d,y+vy*d,vx,vy,clip(age/6));
       }
     }
   }
 }
-export function treasure(n:number,f:number,ink:Ink,data:Uint16Array){
+export function treasure(n:number,f:number,ink:Ink){
   if(n<=65)jewel(n,f,ink);
   else if(n<=69)justice(n,f,ink);
   else if(n<=73)vajra(n,f,ink);
   else purification(n,f,ink);
-  braids(data,f,periods[n-58],ink);
 }

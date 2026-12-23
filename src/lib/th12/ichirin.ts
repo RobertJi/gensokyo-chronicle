@@ -1,7 +1,5 @@
-import {braids} from '../th08/braids.ts';
 import {type Ink,clip,ray,beam,dot,ease,random,tau,rad} from './field.ts';
 
-const repeats=[720,180,360,432,720,240,240,260,800,320,190,380,690,230,310,420];
 const step=(n:number)=>n===34?130:120;
 export function ichirinAt(n:number,f:number){
   if(n<=30)return {x:96,y:58};
@@ -44,7 +42,7 @@ function dive(n:number,f:number,ink:Ink){
       const cx=x+Math.cos(a)*d,cy=45+Math.sin(a)*d;
       fist(ink,key,cx,cy,a,clip(t/6),x>96?1:-1);
       // Pink grains detach from the hand and keep their own clock.
-      const count=n===27?12:n===28?15:n===29?16:20;
+      const count=n===27?18:n===28?22:n===29?22:28;
       for(let l=0;l<2;l++){
         burst(ink,key+1+l*30,x,45,t-13-l*22,count,w*.17+l*.14);
       }
@@ -64,9 +62,9 @@ function punchingBag(n:number,f:number,ink:Ink){
       const y=116+51*random(114*w+32*l+2);
       const d=drive(time-19);
       fist(ink,key+l,side+sgn*(d-12),y,sgn>0?0:Math.PI,clip(time/8)*clip((58-time)/10),sgn);
-      const width=n<33?14:19;
+      const width=n<33?20:26;
       for(let j=0;j<width;j++){
-        const k=key+30+l*24+j;
+        const k=key+30+l*28+j;
         const age=time-35-random(k+187)*9;
         if(age<0)continue;
         const x=15+162*random(2*k);
@@ -93,13 +91,13 @@ function smash(n:number,f:number,ink:Ink){
         const d=drive(age-(w%2?33-4*j:20),10.6);
         fist(ink,key,x+side*(d-14),y,side>0?0:Math.PI,clip(age/9),side);
         const hit=(w%2?33-4*j:20)+14;
-        burst(ink,key+1,x+side*60,y,age-hit,14,j*.37);
-        if(n===38)burst(ink,key+20,x+side*131,y,age-hit-7,14,j*.37+.15);
+        burst(ink,key+1,x+side*60,y,age-hit,18,j*.37);
+        if(n===38)burst(ink,key+20,x+side*131,y,age-hit-7,20,j*.37+.15);
       }else{
         for(const sign of [-1,1]){
           const r=120-84*ease((age+10)/22);
           fist(ink,key+(sign===1?1:0),96-sign*r,y,sign>0?0:Math.PI,clip(age/6)*clip((26-age)/9),sign);
-          burst(ink,key+(sign===1?30:10),96-sign*44,y,age-13,n===35?6:10,.3*j+sign*.5);
+          burst(ink,key+(sign===1?30:10),96-sign*44,y,age-13,n===35?9:14,.3*j+sign*.5);
         }
       }
     }
@@ -161,10 +159,9 @@ function glare(n:number,f:number,ink:Ink){
     }
   }
 }
-export function ichirin(n:number,f:number,ink:Ink,data:Uint16Array){
+export function ichirin(n:number,f:number,ink:Ink){
   if(n<=30)dive(n,f,ink);
   else if(n<=34)punchingBag(n,f,ink);
   else if(n<=38)smash(n,f,ink);
   else glare(n,f,ink);
-  braids(data,f,repeats[n-27],ink);
 }

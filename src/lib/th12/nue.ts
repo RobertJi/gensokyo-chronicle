@@ -1,5 +1,4 @@
 import {type Ink,beam,clip,dot,ease,rad,random,ray,tau} from './field.ts';
-import {braids} from '../th08/braids.ts';
 
 const charges=[
   [0,96,31],[68,96,31],[103,175,34],[205,175,34],[239,175,111],
@@ -45,8 +44,7 @@ export function fog(n:number,f:number){
   return {...p,r};
 }
 
-function cloud(f:number,ink:Ink,data:Uint16Array){
-  braids(data,f,475,ink);
+function cloud(f:number,ink:Ink){
   for(let i=0;i<7;i++){
     const t=f-i*119;
     if(t<0||t>229)continue;
@@ -61,11 +59,11 @@ function cloud(f:number,ink:Ink,data:Uint16Array){
         beam(ink,143,50002+i*500+j*3+l,x+Math.cos(a)*tail,y+Math.sin(a)*tail,a,head-tail,alpha);
       }
     }
-    for(let j=0;j<64;j++){
+    for(let j=0;j<96;j++){
       const k=55001+i*100+j;
       const age=t-48-29*random(k);
       if(age<0)continue;
-      const a=j*tau/64+i*.38,dx=Math.cos(a),dy=Math.sin(a);
+      const a=j*tau/96+i*.38,dx=Math.cos(a),dy=Math.sin(a);
       const r=71+age*.61;
       dot(ink,18,k,96+r*dx,64+r*dy+.0102*age*age,.61*dx,.61*dy+.0204*age,
         clip(age/6)*clip((229-t)/12));
@@ -73,24 +71,29 @@ function cloud(f:number,ink:Ink,data:Uint16Array){
   }
 }
 
-function invasion(f:number,ink:Ink,data:Uint16Array){
-  braids(data,f,801,ink);
+function invasion(f:number,ink:Ink){
   for(let w=0;w<5;w++){
     const t=f-200*w;
-    if(t<0||t>203)continue;
+    if(t<0||t>236)continue;
     for(let j=0;j<8;j++){
       const a=(j+.5)*tau/8+w*.21;
       const u=Math.cos(a),v=Math.sin(a),r=10+t*1.26;
       const life=[95,109,81,115,128,91,119,124][(w+j)%8];
       const k=50001+w*1100+j*110;
       dot(ink,205,k,96+r*u,96+r*v,u,v,clip(t/9)*clip((life-t)/10));
-      for(let i=0;i<8;i++){
-        const birth=12+i*11;
+      for(let i=0;i<14;i++){
+        const birth=12+i*6.3;
         if(birth>life)break;
         const x=96+(10+birth*1.26)*u,y=96+(10+birth*1.26)*v;
-        const a=Math.atan2(203-y,96-x+42*Math.sin(w+birth*.037));
+        const a=Math.atan2(203-y,96-x+42*Math.sin(w+birth*.037))+(random(k+i*3)-.5)*.34;
         const age=t-birth;
         if(age<=0)continue;
+        if(i%2){
+          // Every other one only drifts away from where it was dropped.
+          const h=(j+.5)*tau/8+w*.21+(random(k+i)-.5)*1.1,s=.62*(age-18*(1-Math.exp(-age/18)));
+          dot(ink,5,k+i+1,x+Math.cos(h)*s,y+Math.sin(h)*s,Math.cos(h),Math.sin(h),clip(age/6)*clip((236-t)/14));
+          continue;
+        }
         const flight=.5*(age-23+Math.hypot(age-23,6)),pause=age-flight;
         const r=1.87*flight+.004*flight*flight;
         const x0=x+v*pause*.57,y0=y-u*pause*.57;
@@ -104,7 +107,7 @@ function invasion(f:number,ink:Ink,data:Uint16Array){
 // Each green pair shares a bearing until one blade folds back inwards.
 export function curl(u:number,v:number,back:boolean,p:number){
   const bend=back?.9:1;
-  const x=(p-.5)*28,y=bend*5.1*Math.sin((p-.12)*Math.PI);
+  const x=(p-.5)*28,y=bend*4.6*Math.sin((p-.5)*Math.PI*1.55);
   return [x*u-y*v,x*v+y*u];
 }
 function serpent(f:number,ink:Ink){
@@ -186,8 +189,7 @@ function chimera(f:number,ink:Ink){
     }
   }
 }
-function green(f:number,ink:Ink,data:Uint16Array){
-  braids(data,f,760,ink);
+function green(f:number,ink:Ink){
   for(let w=0;w<5;w++){
     const t=f-w*190;
     if(t<0||t>266)continue;
@@ -206,10 +208,10 @@ function green(f:number,ink:Ink,data:Uint16Array){
         const y=23+age*3.73;
         inkLoop(ink,k+2+i,x,y,age,t);
       }
-      for(let i=0;i<15;i++){
-        const age=t-13-i*8.83;
+      for(let i=0;i<22;i++){
+        const age=t-13-i*6;
         if(age<0)continue;
-        const a=rad*(90+Math.sin(j*.92+w+i*.32)*(i>10?65:42));
+        const a=rad*(90+Math.sin(j*.92+w+i*.32)*(i>15?65:42));
         ray(ink,12,k+21+i,x,24,a,2.41,age);
       }
     }
@@ -219,13 +221,12 @@ function inkLoop(ink:Ink,k:number,x:number,y:number,age:number,t:number){
   const a=clip(Math.min(age/6,(74-age)/8,(158-t)/10));
   if(a)ink(167,x,y,9,16,a,k);
 }
-function darkness(f:number,ink:Ink,data:Uint16Array){
-  braids(data,f,811,ink);
+function darkness(f:number,ink:Ink){
   for(let j=0;j<charges.length;j+=2){
     const [s,x,y]=charges[j];
     const t=f-s;
     if(t<0||t>241)continue;
-    for(let i=0;i<99;i++){
+    for(let i=0;i<150;i++){
       const k=50001+j*200+i;
       const a=random(k)*tau,age=t-40-39*random(k+222);
       if(age<0)continue;
@@ -236,11 +237,10 @@ function darkness(f:number,ink:Ink,data:Uint16Array){
   }
 }
 const drops=[[61,27,130],[55,158,164],[58,42,121],[137,130,39],[70,51,139],[105,34,144]];
-function rainbow(f:number,ink:Ink,data:Uint16Array){
-  braids(data,f,685,ink);
+function rainbow(f:number,ink:Ink){
   for(let w=0;w<8;w++)for(let j=0;j<3;j++){
     const x=drops[w%drops.length][j],age=f-w*114+20-13*j;
-    if(age<0||age>190)continue;
+    if(age<0||age>290)continue;
     const key=51001+w*1200+j*370;
     const fall=(t:number)=>12+t*1.57+2.46*.5*(t-41+Math.hypot(t-41,6));
     dot(ink,205+(w+j)%3,key,x,fall(age),0,1,clip(age/8));
@@ -251,13 +251,13 @@ function rainbow(f:number,ink:Ink,data:Uint16Array){
       // together for a moment, then break outward into the previous row.
       const a=t*.106-.54;
       const distance=Math.max(0,s-22);
-      const r=1.52*(distance<10?distance*distance/20:distance-5);
+      const r=1.2*(distance<10?distance*distance/20:distance-5);
       for(let l=0;l<2;l++){
         const sign=l?1:-1;
         const u=sign*Math.sin(a),v=Math.cos(a);
-        const life=w>=5?115:42;
+        const life=230;
         dot(ink,13,key+1+2*i+l,x+sign*15*Math.cos(a)+u*r,fall(t)-16+v*r,
-          u,v,clip(s/6)*clip((life-s)/16)*clip((190-age)/11));
+          u,v,clip(s/6)*clip((life-s)/16)*clip((290-age)/14));
       }
     }
   }
@@ -358,14 +358,14 @@ function bow(frame:number,ink:Ink,data:Uint16Array){
 
 export function extra(n:number,f:number,ink:Ink,data:Uint16Array){
   switch(n){
-    case 104:return cloud(f,ink,data);
-    case 105:return invasion(f,ink,data);
+    case 104:return cloud(f,ink);
+    case 105:return invasion(f,ink);
     case 106:return serpent(f,ink);
     case 107:return azure(f,ink,data);
     case 108:return chimera(f,ink);
-    case 109:return green(f,ink,data);
-    case 110:return darkness(f,ink,data);
-    case 111:return rainbow(f,ink,data);
+    case 109:return green(f,ink);
+    case 110:return darkness(f,ink);
+    case 111:return rainbow(f,ink);
     case 112:return nightmare(f,ink);
     case 113:return bow(f,ink,data);
   }

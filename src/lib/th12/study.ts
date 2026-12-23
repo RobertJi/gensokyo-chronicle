@@ -1,7 +1,7 @@
 import { sequence } from '../longplay/data.ts';
 import { complete } from '../longplay/model.ts';
 import {sky} from './saucer.ts';
-import {aureole,scrollGlow} from './aureole.ts';
+import {aureole,scrollGlow,threads} from './aureole.ts';
 import {spirits} from './cloud.ts';
 import {type Rank,timeline,clamp} from '../th06/chart.ts';
 import {crane,gauge,feathers,finish} from '../icicleFall';
@@ -29,30 +29,53 @@ function download(no:number,hash:string){
   cache.set(no,data);
   return data;
 }
+let ward:HTMLCanvasElement|undefined,seal:HTMLCanvasElement|undefined;
+function ringTile(paint:(c:Pen)=>void){
+  const t=document.createElement('canvas');t.width=t.height=720;
+  const c=t.getContext('2d')!;c.translate(360,360);c.scale(2,2);c.lineCap='round';paint(c);return t;
+}
+// The spell declaration's circle: a pale rope of script outside, a red
+// hexagram inside. Both stay dim so that no bullet hides against them.
 function circle(ctx:Pen,x:number,y:number,t:number){
-  ctx.save();ctx.translate(x,y);ctx.rotate(.31*t);
-  const g=ctx.createRadialGradient(0,0,0,0,0,161);
-  g.addColorStop(0,'#ea633558');g.addColorStop(.65,'#df2c1c18');g.addColorStop(1,'#81162600');
-  ctx.fillStyle=g;ctx.fillRect(-163,-163,326,326);
-  ctx.strokeStyle='#ffa47060';ctx.lineWidth=1.2;
-  for(const r of [96,102,140]){
-    ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke();
-  }
-  for(let j=0;j<2;j++){
-    ctx.rotate(tau/6);ctx.beginPath();
-    for(let i=0;i<3;i++)ctx.lineTo(96*Math.cos(tau*i/3),96*Math.sin(tau*i/3));
-    ctx.closePath();ctx.stroke();
-  }
-  ctx.restore();
+  ward??=ringTile(c=>{
+    c.strokeStyle='#8f7ad02e';c.lineWidth=13;c.beginPath();c.arc(0,0,153,0,tau);c.stroke();
+    for(const [r,w,color] of [[147,1.7,'#c9bdf566'],[159.5,1.5,'#b4a5ec5c']] as const){
+      c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,tau);c.stroke();
+    }
+    c.strokeStyle='#d9cffb52';c.lineWidth=1.2;
+    for(let j=0;j<72;j++){
+      c.save();c.rotate(j*tau/72);c.translate(153,0);
+      c.stroke(new Path2D(['M-3 -3L3 3M3 -3L-3 3','M-3.5 0H3.5M0 -3V3','M-3 -3H3M-3 3H3M0 -3V3','M-3 2Q0 -5 3 2'][j*5%7%4]));
+      c.restore();
+    }
+  });
+  seal??=ringTile(c=>{
+    const g=c.createRadialGradient(0,0,0,0,0,118);
+    g.addColorStop(0,'#e14a3a50');g.addColorStop(.6,'#c4202438');g.addColorStop(1,'#7a0f2400');
+    c.fillStyle=g;c.fillRect(-118,-118,236,236);
+    for(const [w,color] of [[6,'#ff3a3a1f'],[1.7,'#ff6a5a80']] as const){
+      c.strokeStyle=color;c.lineWidth=w;
+      for(const r of [84,96]){c.beginPath();c.arc(0,0,r,0,tau);c.stroke()}
+      for(let j=0;j<2;j++){
+        c.beginPath();
+        for(let i=0;i<3;i++)c.lineTo(84*Math.cos(tau*(i/3+j/6)),84*Math.sin(tau*(i/3+j/6)));
+        c.closePath();c.stroke();
+      }
+    }
+  });
+  ctx.save();ctx.translate(x,y);
+  const open=1+.018*Math.sin(t*1.7);
+  ctx.save();ctx.rotate(-.12*t);ctx.scale(open,open);ctx.drawImage(ward,-180,-180,360,360);ctx.restore();
+  ctx.rotate(.31*t);ctx.drawImage(seal,-180,-180,360,360);ctx.restore();
 }
 
-const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:3.8,6:4.2,7:1.85,8:2.3,9:2.18,10:3.1,11:1.57,12:1.8,13:1.62,14:1.95,15:1.94,16:1.54,17:1.47,18:1.8,19:4.76,20:3.48,21:2,22:3.35,23:3.12,24:2.94,25:3,26:2.7,
+const covers:Record<number,number>={1:2.45,2:2.23,3:5.7,4:5.8,5:2.9,6:2.75,7:1.85,8:2.3,9:2.18,10:3.1,11:1.57,12:1.8,13:1.62,14:1.95,15:1.94,16:1.54,17:1.47,18:1.8,19:4.76,20:3.48,21:2,22:3.35,23:3.12,24:2.94,25:3,26:2.7,
   27:1.52,28:1.42,29:1.96,30:2.35,31:2.38,32:2.59,33:2.52,34:2.63,35:3.14,36:3.13,37:2.06,38:3.58,39:3.6,40:3.15,41:4,42:4.34,
-  43:2.23,44:2.39,45:2.62,46:2.45,47:2.63,48:2.96,49:2.56,50:2.43,51:2.85,52:2.95,53:2.61,54:2.38,55:5.56,56:5.51,57:4.62,
-  58:1.91,59:2.07,60:1.84,61:1.57,62:1.73,63:1.95,64:2.1,65:2.05,66:1.9,67:2.21,68:2.13,69:2.03,70:5.74,71:4.9,72:7.35,73:6.79,74:1.87,75:2.35,76:2.42,77:2.55,
-  78:2.1,79:2.2,80:2.45,81:2.53,82:3.44,83:3.97,84:3.81,85:3.52,86:4.35,87:3.25,88:3.68,89:3.99,
-  90:12.95,91:12.23,92:9.36,93:7.4,94:6.86,95:5.6,96:4.7,97:1.76,98:1.83,99:1.34,100:1.5,
-  101:1.91,102:3.1,103:2.43,104:2.25,105:2.75,106:1.2,107:4.12,108:5.53,109:3.27,
+  43:2.23,44:2.39,45:2.62,46:2.45,47:4.9,48:4.9,49:4.7,50:4.7,51:2.85,52:2.95,53:2.61,54:2.38,55:5.56,56:5.51,57:4.62,
+  58:1.91,59:2.07,60:1.84,61:1.57,62:1.73,63:1.95,64:2.1,65:2.05,66:5,67:4.4,68:5.2,69:5.4,70:5.74,71:4.9,72:7.35,73:6.79,74:2,75:3.4,76:3.6,77:4,
+  78:1.15,79:1.45,80:1.6,81:1.25,82:3.44,83:3.97,84:3.81,85:3.52,86:6,87:5.6,88:9.3,89:9.3,
+  90:12.95,91:12.23,92:9.36,93:7.4,94:6.86,95:5.6,96:4.7,97:6,98:19.6,99:6.4,100:16.5,
+  101:1.5,102:3.1,103:2.43,104:5.75,105:2.75,106:1.35,107:9.7,108:5.53,109:3.27,
   110:3.04,111:3.91,112:6.15,113:5.5};
 export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
   const start=Number(id.slice(5)),first=cards[start-1];
@@ -101,6 +124,7 @@ export async function shipStudy(id:string,rank:Rank,owner:string,poster=false){
       ctx.save();ctx.globalAlpha=fade;
       if(no>=101)sky(ctx,no,t*30);
       if(no>=82&&no<=93||no>=97&&no<=100)aureole(ctx,no,t*30);
+      if(no>=97&&no<=100)threads(ctx,no,t*30);
       if(no>=31&&no<=42)spirits(ctx,no,t*30);
       if(!replay&&!poster){
         ctx.beginPath();ctx.strokeStyle='#cbe6ff6b';ctx.lineWidth=.87;

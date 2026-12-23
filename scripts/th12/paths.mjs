@@ -1,5 +1,5 @@
 import {curl} from '../../src/lib/th12/nue.ts';
-import {bladeHalf} from '../../src/lib/th12/lotus.ts';
+import {bladeHalf} from '../../src/lib/th12/maelstrom.ts';
 import {lobe} from '../../src/lib/th12/treasure.ts';
 import {field} from '../../src/lib/th12/engine.ts';
 import {solve} from '../th08/plan.mjs';

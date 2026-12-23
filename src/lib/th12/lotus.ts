@@ -1,53 +1,16 @@
-import {braids} from '../th08/braids.ts';
+import {omen,omenAt} from './omen.ts';
+import {maelstrom} from './maelstrom.ts';
+import {saucers} from './saucers.ts';
 import {type Ink,beam,clip,dot,ease,rad,random,ray,spline,tau} from './field.ts';
 
-const shifts=[[0,-22,2,0],[0,21,-4,30],[0,-30,0],[0,-28,-3,0]];
-const rises=[[0,-16,1,0],[0,-16,0,0],[0,-6,0],[0,0,-14,0]];
-const omenPeriods=[405,532,264,432];
 const split=[11.3,-19.1,20.4,20.5];
 const speeds=[[2],[1.32,1.66],[1.6,2.2,2.8],[1.6,2.2,2.8]];
 const laserOffsets=[[5.5,-3.4,4.2,-6.7],[-1.1,-10.4,1.3,-10.6,7.6,-8,2,-6,5,-8],[1,9,-1,-11],[3.4,-6.9,2.7,-.4,1.6,-1,2,-1.6,9]];
 export function mandala(n:number,f:number){
-  const cy=n<=89?96:n<=93?64+32*(1-ease((f-42)/38)):80;
+  const cy=n<=89?96:n<=93?64+32*(1-ease((f-42)/38)):66.7;
   return [[64,cy-40],[128,cy-40],[39,cy+27],[153,cy+27]];
 }
 
-function omen(n:number,f:number,ink:Ink,data:Uint16Array){
-  const d=n-78,period=omenPeriods[d];
-  braids(data,f,period,ink);
-  // Bright overlapping centres cannot be separated until after the turn.
-  // Wind the inner part continuously while the measured outer tracks open.
-  for(let w=0;w<8;w++){
-    const start=w*136-(d?4:18),age=f-start;
-    if(age<0||age>441)continue;
-    const p=lotusAt(n,start+43);
-    for(let j=0;j<82;j++){
-      const t=age-j*1.46;
-      if(t<0)break;
-      const k=50001+w*2000+j*20;
-      const a=(d?129:122)*rad+9*rad*(j<41?-j:j-41-12);
-      for(let i=0;i<[2,4,4,4][d];i++){
-        const speed=(d?.69:.94)+i*(d?.24:.35)+d*.025;
-        const r=t*speed+26*(1-Math.exp(-t*.078));
-        const full=n===80&&start%period>115;
-        const opacity=clip(t/6)*clip(((full?206:(d?57:45))-r)/22);
-        const u=Math.cos(a),v=Math.sin(a);
-        dot(ink,6,k+i,p.x+u*r,p.y+v*r,u*speed,v*speed,opacity);
-      }
-      if(d>=2){
-        const s=(d===3?1.25:1.04),a2=-a+2.19,r=t*s+14*(1-Math.exp(-t*.16));
-        const u=Math.cos(a2),v=Math.sin(a2);
-        dot(ink,6,k+6,p.x+u*r,p.y+v*r,u*s,v*s,clip(t/4)*clip((61-r)/20));
-      }
-      // Fine diamonds thread the gap in the opposite direction.
-      for(let i=0;i<(d===3?2:1);i++){
-        const angle=-a+i*Math.PI+.38;
-        const s=1.9+d*.16;
-        ray(ink,17,k+i+8,p.x,p.y,angle,s,t);
-      }
-    }
-  }
-}
 function perfume(n:number,f:number,ink:Ink){
   const d=n-82,step=[5,5,4.5,3.5][d],gates=mandala(n,f);
   for(let j=0;j<4;j++){
@@ -66,31 +29,6 @@ function perfume(n:number,f:number,ink:Ink){
     const amp=clip((age+28)/6)*(.21+.79*ease(age/5))*ease((26-age)/6);
     const row=laserOffsets[d],offset=row[w%row.length]*rad;
     for(let i=0;i<16;i++)beam(ink,146,61001+w*16+i,96,96,offset+i*tau/16,224,amp);
-  }
-}
-
-// One circular stroke per blade. The point sent to the renderer is the
-// midpoint and (u,v) is its outward normal multiplied by the radius.
-export const bladeHalf=.237;
-function galaxy(n:number,f:number,ink:Ink,data:Uint16Array){
-  const d=n-86,period=[652,142,180,452][d];
-  for(let w=0;w*period<f+48;w++){
-    for(let i=0;i<data.length;i+=2){
-      const age=f-w*period-data[i];
-      if(age< -36)break;
-      if(age>110)continue;
-      const side=data[i+1]>=500?-1:1,h=data[i+1]%500;
-      const r=126,a=age*4/r,u=-side*r*Math.sin(a),v=side*r*Math.cos(a);
-      const x=(side===1?r:191-r)+u,y=(side===1?h-r:223-h+r)+v;
-      const alpha=clip((age+36)/8)*clip((110-age)/9);
-      if(alpha>0)ink(163,x,y,u,v,alpha,50001+1000*w+i);
-    }
-  }
-  for(let w=0,s=51;w<44&&f>s;w++,s+=Math.max(21,65-8*d-w*1.7)){
-    const a=1.57+.55*Math.sin(w*1.44+d);
-    for(let j=0;j<2+Math.floor(d/2);j++)for(let i=-1;i<=1;i++){
-      ray(ink,70,64002+40*w+j*3+i,96,96,a+i*.111,2.93+.13*d,f-s-j*2.46);
-    }
   }
 }
 
@@ -183,48 +121,8 @@ function scroll(n:number,f:number,ink:Ink){
   }
 }
 
-export function bowls(n:number){
-  const d=n-97;
-  return [
-    [8,151,305,440,575,692,803],
-    [10,157,303,438,575,691,803],
-    [-8,150,303,452,579,710,820],
-    [1,145,300,443,571,681,787]
-  ][d];
-}
-function fantasia(n:number,f:number,ink:Ink,data:Uint16Array){
-  braids(data,f,[691,691,819,786][n-97],ink);
-  const d=n-97,sources=mandala(n,f);
-  let w=0;
-  for(const start of bowls(n)){
-    const age=f-start;
-    if(age<0)break;
-    const qty=[25,27,32,36][d]+Math.floor(w/4)*2;
-    const speed=[1.21,1.22,1.36,1.43][d]+.035*w;
-    for(let j=0;j<4;j++){
-      const [x,y]=sources[j],hand=(j%2?1:-1)*(j<2?-1:1);
-      const offset=(w%4===1||w%4===2?Math.atan2(211-y,91-x):0);
-      const r=age*speed;
-      const extent=w>=5?205:68;
-      const turn=hand*Math.log1p(age/7)*1.018;
-      for(let i=0;i<qty;i++){
-        const a=offset+i*tau/qty+turn;
-        const u=Math.cos(a),v=Math.sin(a),spin=hand*1.018*r/(age+7);
-        dot(ink,57,50001+w*1000+j*100+i,x+r*u,y+r*v,u*speed-v*spin,v*speed+u*spin,clip(age/6)*clip((extent-r)/26));
-      }
-    }
-    w++;
-  }
-}
 export function lotusAt(n:number,f:number){
-  if(n<=81){
-    const d=n-78,x=shifts[d],phase=f%omenPeriods[d];
-    const i=Math.floor(phase/136),k=ease((phase%136-108)/28);
-    const dx=(x[i]||0)*(1-k)+(x[i+1]||0)*k;
-    const y=rises[d],dy=(y[i]||0)*(1-k)+(y[i+1]||0)*k;
-    const reset=ease((omenPeriods[d]-phase)/18);
-    return {x:96+dx*reset,y:64+dy*reset};
-  }
+  if(n<=81)return omenAt(n,f);
   if(n<=89)return {x:96,y:96};
   if(n<=93)return {x:96,y:mandala(n,f)[0][1]+40};
   if(n<=96){
@@ -237,13 +135,13 @@ export function lotusAt(n:number,f:number){
     }
     return {x,y};
   }
-  return {x:96,y:80};
+  return {x:96,y:66.7};
 }
 export function lotus(n:number,f:number,ink:Ink,data:Uint16Array){
-  if(n<=81)return omen(n,f,ink,data);
+  if(n<=81)return omen(n,f,ink);
   if(n<=85)return perfume(n,f,ink);
-  if(n<=89)return galaxy(n,f,ink,data);
+  if(n<=89)return maelstrom(n,f,ink,data);
   if(n<=93)return recitation(n,f,ink,data);
   if(n<=96)return scroll(n,f,ink);
-  return fantasia(n,f,ink,data);
+  return saucers(n,f,ink);
 }

@@ -1,4 +1,3 @@
-import {braids} from '../th08/braids.ts';
 import {type Ink,clip,dot,ease,rad,random,spline,tau} from './field.ts';
 
 const pulses=[
@@ -10,7 +9,6 @@ const pulses=[
    [287.5,41.9,44.6,-2.6],[358,43,160,-2.67],[416,141.6,176.7,-.04],[476,151.1,59.6,2.42],
    [536.5,49.3,43.9,-2.26],[590,36.6,165.2,-3.49],[651,146,185.6,-3.21],[710,158,57,0],[767,49,53,-1],[823,46,188,3]]
 ];
-const periods=[696,464,348,348,660,264,264,528];
 const tours=[
   [[96,64],[66,44],[112,53],[140,63],[107,48],[61,63]],
   [[96,64],[124,48],[96,41],[63,63]],
@@ -154,15 +152,15 @@ function vortex(n:number,f:number,ink:Ink){
   for(let j=0;j*116<=f;j++){
     const t=f-j*116,p=post(n,j);
     if(t>338)continue;
-    const count=[9,10,11,12][n-47]+Math.min(4,j);
+    const count=[30,31,33,34][n-47]+Math.min(4,j);
     for(let i=0;i<count;i++){
       const a=(i+.36)*tau/count+j*.52;
       for(let k=0;k<(n<49?6:7);k++){
         const key=50001+j*1000+16*i+k;
         const h=t-5-.97*k-random(key)*8;
         if(h<0)continue;
-        const radius=37+k*19+random(key+43)*6;
-        const phi=a+.065*Math.sin(.7*k+.4*i)+.11*(random(key)-.5);
+        const radius=30+k*19+random(key+43)*17;
+        const phi=a+.065*Math.sin(.7*k+.4*i)+.21*(random(key)-.5);
         const release=Math.max(0,h-38-22*random(3*key));
         const speed=1.65+1.04*random(key+29);
         const d=release<43?release**2/86:release-21.5;
@@ -233,10 +231,9 @@ function ghost(n:number,f:number,ink:Ink){
     }
   }
 }
-export function murasa(n:number,f:number,ink:Ink,data:Uint16Array){
+export function murasa(n:number,f:number,ink:Ink){
   if(n>=55)return ghost(n,f,ink);
   if(n<=46)return anchor(n,f,ink);
-  braids(data,f,periods[n-47],ink);
   if(n<51)vortex(n,f,ink);
   else harbour(n,f,ink);
 }

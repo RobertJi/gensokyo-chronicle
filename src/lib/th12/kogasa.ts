@@ -1,9 +1,6 @@
-import {braids} from '../th08/braids.ts';
 import {type Ink,clip,dot,ease,rad,random,ray,spline,tau} from './field.ts';
 
 // The clock of a new volley never replaces shots from the previous one.
-// Intervals are in 30 Hz source units, including the weakly observed tails.
-const repeats=[500,250,380,190,510,360,266,266,240,720,240,480];
 const positions=[
   [[96,64],[67,64],[38,64],[56,47]],
   [[96,64],[126,63]],
@@ -126,7 +123,7 @@ export function rainRadius(n:number,f:number){
 }
 function rain(n:number,f:number,ink:Ink){
   const wide=n>=21;
-  const interval=[5.5,3.4,3.3,2.7][n-19];
+  const interval=[3,1.7,2.1,1.9][n-19];
   for(let i=Math.max(0,Math.floor((f-211)/interval));i*interval<f;i++){
     const t=interval*i,age=f-t;
     const r=rainRadius(n,t),h=i*2.4;
@@ -230,8 +227,6 @@ function train(n:number,f:number,ink:Ink){
 
 export function kogasa(n:number,f:number,ink:Ink,data:Uint16Array){
   if(n<=14)return halo(n,f,ink);
-  const split=n<=18?1+3*data[0]:0;
-  braids(data.subarray(split),f,repeats[n-15],ink);
   if(n<=18)return symphony(n,f,ink,data);
   if(n<=22)return rain(n,f,ink);
   return train(n,f,ink);
