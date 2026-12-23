@@ -179,34 +179,52 @@ function vajra(n:number,f:number,ink:Ink){
     }
   }
 }
+// Rows of light from one wall, then from the other. Each goes out from its
+// source and leaves twenty-five drops, all aimed at the player and then
+// turned a tenth of a circle further from one drop to the next.
+const lights=[
+  {rows:5,top:16.7,gap:50,wait:4.5,first:58,every:179},{rows:8,top:13,gap:30,wait:4.8,first:68,every:210},
+  {rows:9,top:16,gap:25,wait:5,first:74,every:210},{rows:12,top:16.7,gap:17.95,wait:4.9,first:73,every:210},
+];
+export function laneAt(f:number){
+  const t=f/30;
+  return {x:96+23*Math.sin(t*.94),y:181+8*Math.sin(t*.56)};
+}
+export function treasureSight(n:number,f:number){
+  if(n<74||n>77)return null;
+  const {rows,wait,first,every}=lights[n-74],i=Math.floor((f-first+12)/every);
+  return i>=0&&f-first-i*every<rows*wait-8?laneAt(first+i*every):null;
+}
+function wander(h:number){
+  if(h<33)return .235*h;
+  const a=Math.min(19,h-33);
+  return 7.755+.235*a+a*a*.625/38+.86*Math.max(0,h-52);
+}
 function purification(n:number,f:number,ink:Ink){
-  const r=n-74,count=[5,8,9,12][r],interval=n===74?179:210;
-  const gap=[50,30,25,18][r],start=[16,13,16,16][r];
-  for(let i=0;i*interval<=f+24;i++){
-    const t=f-i*interval,key=50001+i*1650;
-    if(t>493)continue;
-    const flip=i%2===1;
-    for(let j=0;j<count;j++){
-      const y=start+j*gap+(flip?gap*.43:0),k=key+j*120;
-      const dt=t-j*[4.5,4.5,5,4.9][r]-[-10,2,6,9][r];
-      if(dt< -12)break;
-      const a=clip((dt+12)/7)*(.16+.84*ease((dt-17)/12))*clip((60-dt)/10);
-      const col=flip?2:3;
-      beam(ink,150+col,k,flip?0:192,y,flip?0:Math.PI,192,a);
-      dot(ink,110+col,k+1,flip?11:181,y,0,0,a);
-      // Twenty-two drops stay where the light went out. The headings turn by a
-      // little less than a quarter circle from drop to drop, mirrored about
-      // the middle, so a row first ripples and then dissolves evenly.
-      const twist=1.44+.043*j+.03*i;
-      for(let l=0;l<22;l++){
-        const m=Math.abs(l-10.5),x=96+(l-10.5)*8.9;
-        const age=dt-51-(flip?x:192-x)/31;
-        if(age<0)continue;
-        const phase=-Math.PI/2+(m-.5)*twist+.21*j,side=l<11?-1:1;
-        const speed=.86+.14*Math.cos(m*2.3+j);
-        const vx=side*speed*Math.sin(phase+Math.PI/2),vy=speed*Math.sin(phase);
-        const d=age<60?age**2/120:age-30;
-        dot(ink,flip?5:0,k+2+l,x+vx*d,y+vy*d,vx,vy,clip(age/6));
+  const {rows,top,gap,wait,first,every}=lights[n-74];
+  for(let i=0;first+i*every-90<=f;i++){
+    const flip=i%2===1,key=50001+i*1650,aim=laneAt(first+i*every);
+    if(f-first-i*every>430)continue;
+    for(let j=0;j<rows;j++){
+      const y=top+(j+(flip?.49:0))*gap,k=key+j*120,h=f-first-i*every-wait*j;
+      if(h<-78)break;
+      if(y>222)continue;
+      const source=flip?0:192,to=flip?1:-1,col=flip?2:3;
+      const gone=clip((h+13)/10)*192;
+      if(gone<192){
+        const a=clip((h+76)/8)*(.16+.84*ease((h+38)/9))*clip((192-gone)/80);
+        beam(ink,150+col,k,source+to*gone,y,flip?0:Math.PI,192-gone,a);
+      }
+      const glow=clip((h+76)/9)*clip((-6-h)/8);
+      if(glow>0)dot(ink,110+col,k+1,source-to*2,y,0,0,glow);
+      if(h<-13)continue;
+      const turn=random(k)*tau,d=wander(Math.max(0,h));
+      for(let l=0;l<25;l++){
+        const x=.6+7.97*l,seen=clip((h+13-Math.abs(x-source)/19.2)/4);
+        if(!seen)continue;
+        const phi=Math.atan2(aim.y-y,aim.x-x)+turn+to*l*tau/10;
+        const u=Math.cos(phi),v=Math.sin(phi);
+        dot(ink,flip?5:0,k+2+l,x+u*d,y+v*d,u,v,seen);
       }
     }
   }

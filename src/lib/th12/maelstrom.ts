@@ -32,6 +32,12 @@ export function volleys(no:number,upto:number){
   return out;
 }
 const stars:[number,number][]=[[64,56],[128,56],[39,123],[153,123]];
+// Each volley of stars is thrown at the player's place of that moment.
+const prey=(t:number)=>({x:96+22*Math.sin(t*.0173),y:184});
+export function maelstromSight(no:number,f:number){
+  const t=volleys(no,f+3).find(t=>f>=t-3&&f<=t+1);
+  return t===undefined?null:prey(t);
+}
 export function maelstrom(no:number,f:number,ink:Ink,data:Uint16Array){
   for(const side of [1,-1]){
     const row=blades(no,data,side,f+36);
@@ -47,7 +53,7 @@ export function maelstrom(no:number,f:number,ink:Ink,data:Uint16Array){
   volleys(no,f).forEach((t,i)=>{
     const age=f-t;
     if(age>125)return;
-    const px=96+22*Math.sin(t*.0173),py=184;
+    const {x:px,y:py}=prey(t);
     for(let j=0;j<4;j++){
       const [x,y]=stars[j];
       ray(ink,130,64001+i*4+j,x,y,Math.atan2(py-y,px-x),2.6,age);

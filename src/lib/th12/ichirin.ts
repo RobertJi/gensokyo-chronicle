@@ -25,29 +25,54 @@ function burst(ink:Ink,key:number,x:number,y:number,age:number,ways:number,turn:
   if(age<0||age>350)return;
   for(let j=0;j<ways;j++)ray(ink,6,key+j,x,y,turn+j*tau/ways,speed,age);
 }
-function dive(n:number,f:number,ink:Ink){
-  const hard=n>=29;
-  const interval=[90,90,38,29][n-27];
-  const gap=[0,0,11,8][n-27];
-  const aims=[[49,95,147,101],[96,143,90,49],[98,112,147,125,71,57,112],[106,126,88,42,61,118,158,105]];
-  const list=aims[n-27];
-  for(let w=0;w*interval+gap<=f;w++){
-    const t=f-w*interval-gap;
-    if(t>430)continue;
-    for(let j=0;j<(w?1:2);j++){
-      const x=w?list[(w-1)%list.length]:j?153:39;
-      const a=Math.PI/2+(hard&&w?.47*Math.sin(1.29*w-1.14):0);
-      const key=50001+w*800+j*400;
-      const d=-45*(1-ease(t/18))+drive(t-33,10.7);
-      const cx=x+Math.cos(a)*d,cy=45+Math.sin(a)*d;
-      fist(ink,key,cx,cy,a,clip(t/6),x>96?1:-1);
-      // Pink grains detach from the hand and keep their own clock.
-      const count=n===27?18:n===28?22:n===29?22:28;
-      for(let l=0;l<2;l++){
-        burst(ink,key+1+l*30,x,45,t-13-l*22,count,w*.17+l*.14);
-      }
+// Every fist after the opening pair picks its mark as it comes out of the
+// cloud. On the lower ranks it stops above the player and drops straight. On
+// the higher ones it comes from the side and strikes along the line it took.
+export function bait(f:number){return {x:96+58*Math.sin(f*.0197+.35),y:181+4*Math.sin(f*.031)}}
+type Punch={at:number;x:number;a:number};
+function punches(n:number,until:number){
+  const list:Punch[]=[],down=Math.PI/2;
+  const start=[4,4,7,6][n-27];
+  for(const x of [39,153])list.push({at:start,x,a:down});
+  const strike=(at:number,x:number)=>{
+    const p=bait(at);
+    list.push({at,x,a:Math.atan2(p.y-48,p.x-x)});
+  };
+  if(n<29)for(let at=[84,86][n-27];at<until;at+=60)list.push({at,x:bait(at).x,a:down});
+  else if(n===29){
+    strike(43,64);strike(43,128);
+    for(let i=0;117+62*i<until;i++){strike(117+62*i,43);strike(117+62*i,i%2?132:103)}
+  }else{
+    strike(35,55);strike(35,140);
+    for(let i=0;62+66*i<until;i++){
+      const x=(i+1)%4<2?137:58;
+      strike(62+66*i,x);strike(77+66*i,x);
     }
   }
+  return list;
+}
+export function ichirinSight(n:number,f:number){
+  if(n<27||n>30)return null;
+  return punches(n,f+5).some(p=>p.at>20&&f>=p.at-5&&f<=p.at+2)?bait(f):null;
+}
+function dive(n:number,f:number,ink:Ink){
+  const count=[36,38,30,30][n-27],loose=(t:number)=>-48*(1-ease(t/16))+drive(t-33,5.2);
+  punches(n,f).forEach((p,w)=>{
+    const t=f-p.at;
+    if(t<0||t>400)return;
+    const u=Math.cos(p.a),v=Math.sin(p.a),key=50001+w*80,d=loose(t);
+    // The wind-up comes straight down before the arm turns into its line.
+    const x=p.x+u*Math.max(0,d),y=48+(d<0?d:v*d);
+    fist(ink,key,x,y,p.a,clip(t/6),p.x>96?1:-1);
+    // Grains shake loose while the arm gathers speed.
+    for(let l=0;l<count;l++){
+      const k=key+1+l,birth=37+15*l/count,h=t-birth;
+      if(h<0)continue;
+      const q=loose(birth),phi=(l*.382+.3*random(k))*tau,speed=.68+.4*random(k+7);
+      const du=Math.cos(phi),dv=Math.sin(phi);
+      dot(ink,6,k,p.x+u*q+du*(8+speed*h),48+v*q+dv*(8+speed*h),du,dv,clip(h/6));
+    }
+  });
 }
 function punchingBag(n:number,f:number,ink:Ink){
   const cycle=step(n),count=[2,3,5,7][n-31];

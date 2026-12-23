@@ -39,8 +39,11 @@ function turn(s:number){
   }
   return spin[i]+(spin[i+1]-spin[i])*(q-i);
 }
-// Waves 2 and 3 of every four aim. The lane sits where the crane usually flies.
+// Waves 2 and 3 of every four aim. The player is there when they do.
 const aimed=(w:number)=>w%4===1||w%4===2;
+export function saucerSight(no:number,f:number){
+  return launches[no-97].some(([t],w)=>aimed(w)&&f>=t-3&&f<=t+1)?{x:96,y:178}:null;
+}
 export type Ring={x:number,y:number,r:number,n:number,start:number,rate:number,color:number,
   u:number,v:number,grow:number,alpha:number,key:number};
 export function rings(no:number,f:number,fn:(ring:Ring)=>void){

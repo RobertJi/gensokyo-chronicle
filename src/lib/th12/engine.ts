@@ -1,9 +1,11 @@
 import {extra,nueAt} from './nue.ts';
 import {shower,showerAt} from './shower.ts';
 import {lotus,lotusAt} from './lotus.ts';
-import {treasure,treasureAt} from './treasure.ts';
-import {murasa,murasaAt} from './murasa.ts';
-import {ichirin,ichirinAt} from './ichirin.ts';
+import {treasure,treasureAt,treasureSight} from './treasure.ts';
+import {maelstromSight} from './maelstrom.ts';
+import {saucerSight} from './saucers.ts';
+import {murasa,murasaAt,murasaSight} from './murasa.ts';
+import {ichirin,ichirinAt,ichirinSight} from './ichirin.ts';
 import {kogasa,kogasaAt} from './kogasa.ts';
 import type { Ink } from './field.ts';
 import { nazrin,nazrinAt } from './nazrin.ts';
@@ -31,5 +33,11 @@ export function field(no:number,data:Uint16Array){
     if(no<=103)return shower(no,f,ink,data);
     return extra(no,f,ink,data);
   }
-  return {no,emitter,visit,sight:()=>null};
+  // Where the player waits while a volley takes aim.
+  function sight(time:number){
+    const f=time*30;
+    return no<=42?ichirinSight(no,f):no<=57?murasaSight(no,f):no<=77?treasureSight(no,f):
+      no>=86&&no<=89?maelstromSight(no,f):no>=97&&no<=100?saucerSight(no,f):null;
+  }
+  return {no,emitter,visit,sight};
 }

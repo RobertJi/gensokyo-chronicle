@@ -14,7 +14,7 @@ export function centre(aux:Uint16Array,t:number){
   return {x:at(0),y:at(1)};
 }
 
-type Model={visit:(t:number,ink:Ink)=>void,emitter:(t:number)=>{x:number,y:number}};
+type Model={visit:(t:number,ink:Ink)=>void,emitter:(t:number)=>{x:number,y:number},sight?:(t:number)=>unknown};
 // Keep the original model's other hooks (e.g. sight, screen rotation).
 // All times below are wall seconds from the first frame of the declaration.
 export function complete<M extends Model>(game:number,no:number,m:M,long:Sequence):M{
@@ -45,5 +45,7 @@ export function complete<M extends Model>(game:number,no:number,m:M,long:Sequenc
     }
     tracked(t*30,ink);
   };
+  // The star ship's aims are kept on the clock of the spell itself.
+  if(game===12&&m.sight)return {...m,visit,emitter,sight:(t:number)=>m.sight!(t-lead)};
   return {...m,visit,emitter};
 }
