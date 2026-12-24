@@ -83,6 +83,8 @@ const lake = findImage('th06/scenes/misty-lake');
       ? import('../lib/th09/study').then(m => m.flowerStudy(entry.id, rank, entry.owner, poster))
     : entry.id.startsWith('th10-')
       ? import('../lib/th10/study').then(m => m.windStudy(entry.id, rank, entry.owner, poster))
+    : entry.id.startsWith('th20-')
+      ? import('../lib/th20/study').then(m => m.stoneStudy(entry.id, rank, entry.owner, poster))
     : entry.id.startsWith('th17-')
       ? import('../lib/th17/study').then(m => m.beastStudy(entry.id, rank, entry.owner, poster))
     : entry.id.startsWith('th18-')
@@ -102,7 +104,7 @@ const lake = findImage('th06/scenes/misty-lake');
       : entry.id.startsWith('th12-')
       ? import('../lib/th12/study').then(m => m.shipStudy(entry.id, rank, entry.owner, poster))
       : import('../lib/th08/study').then(m => m.nightStudy(entry.id, rank, entry.owner, poster));
-  const lazyStudy = (id: string) => original(id) || /^th(08|09|10|11|12|13|14|15|16|17|18|19)-/.test(id);
+  const lazyStudy = (id: string) => original(id) || /^th(08|09|10|11|12|13|14|15|16|17|18|19|20)-/.test(id);
   const scopes = {
     rule: ['规律复原', '出弹时刻、路数、间隔、转向和弹速从原片量出，弹幕按这套规律生成。随机弹的落点与原片不同。'],
     remake: ['复刻参考', '没有找到实机画面，按玩家重做的版本量取，再照实机场地的宽度调整。'],

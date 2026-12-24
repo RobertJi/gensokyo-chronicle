@@ -1,6 +1,7 @@
 import { nightLabel, nightSource, record } from '../th08/catalog.ts';
 import { names, type Rank, type Script } from './chart.ts';
 import { sourceURL } from './reference.ts';
+import { stage as stonePage } from '../th20/catalog.ts';
 
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
@@ -16,6 +17,10 @@ export function sources(c: Script) {
     const stage=id<=10?1:id<=26?2:id<=42?3:id<=57?4:id<=77?5:id<=97?6:'EX';
     return [['攻略 ↗','https://wikiwiki.jp/thk/%E9%A2%A8/'+stage],
       ['实机 '+(stage==='EX'?'EX':c.rank[0])+' ↗',sourceURL(c.clip)]];
+  }
+  if (c.id.startsWith('th20-') && c.clip) {
+    const label=c.rank==='Extra'?'EX':c.rank[0]+' · '+['左上','右上','左下','右下'][names.indexOf(c.rank)];
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E9%8C%A6/'+stonePage(c.id)],['实机 '+label+' ↗',sourceURL(c.clip)]];
   }
   if (c.id.startsWith('th17-') && c.clip) {
     const id=Number(c.id.slice(5));
@@ -157,7 +162,7 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
-  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-'))return '';
+  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-')||id.startsWith('th20-'))return '';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';

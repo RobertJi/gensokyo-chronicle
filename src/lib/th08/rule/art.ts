@@ -40,20 +40,31 @@ function light(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:number,w:
 }
 /** Sprites are 40 units wide at size 1. Beams of size 1 are about 5 units across. */
 export function brush(families:Families){
-  const stamps=new Map<number,HTMLCanvasElement>();
+  const stamps=new Map<number,{tile:HTMLCanvasElement,half:number}>();
   function stamp(id:number){
     const cached=stamps.get(id);
     if(cached)return cached;
-    const tile=document.createElement('canvas'),family=families[Math.floor(id/10)],k=id%10;
-    tile.width=tile.height=192;
+    const sheet=document.createElement('canvas'),family=families[Math.floor(id/10)],k=id%10;
+    sheet.width=sheet.height=192;
     // 192 px show 40 units, wide enough for the great ball
-    const g=tile.getContext('2d')!;
+    const g=sheet.getContext('2d',{willReadFrequently:true})!;
     g.translate(96,96);g.scale(4.8,4.8);g.lineJoin='round';
     const [c,p]=family?.tint?.[k]??[colors[k],pastel[k]];
     if(!family)throw Error('没有弹图 '+id);
     family.draw(easel(g,c,p,k));
-    stamps.set(id,tile);
-    return tile;
+    // Most shots fill a small part of the sheet, keep only the square around the centre that has ink
+    const {data}=g.getImageData(0,0,192,192);
+    let half=1;
+    for(let i=3;i<data.length;i+=4)if(data[i]){
+      const n=i>>2,x=n%192,y=Math.floor(n/192);
+      half=Math.max(half,x<96?96-x:x-95,y<96?96-y:y-95);
+    }
+    half=Math.min(96,half+1);
+    const tile=document.createElement('canvas');tile.width=tile.height=2*half;
+    tile.getContext('2d')!.drawImage(sheet,half-96,half-96);
+    const made={tile,half};
+    stamps.set(id,made);
+    return made;
   }
   return (ctx:Pen):Ink=>(id,x,y,u,v,a,size)=>{
     if(a<=0)return;
@@ -62,7 +73,7 @@ export function brush(families:Families){
     ctx.save();ctx.translate(x,y);ctx.globalAlpha*=a;
     if(family?.lighter)ctx.globalCompositeOperation='lighter';
     if(family?.turn)ctx.rotate(Math.atan2(v,u));
-    const r=20*size;ctx.drawImage(stamp(id),-r,-r,2*r,2*r);ctx.restore();
+    const {tile,half}=stamp(id),r=half/4.8*size;ctx.drawImage(tile,-r,-r,2*r,2*r);ctx.restore();
   };
 }
 export const painter=brush(families);

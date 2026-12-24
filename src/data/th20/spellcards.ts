@@ -15,7 +15,7 @@ const card = (
   owner: string, stage: string, diffs: Difficulty[], ja: string, zh: string,
   motif: CardNote['motif'], meaning: string, more: Partial<CardNote> = {},
 ): ExtraCard => ({
-  no: `C${++n}`, owner, ja, zh, motif, meaning, ...more,
+  no: `C${++n}`, preview: `th20-${n}`, owner, ja, zh, motif, meaning, ...more,
   stage, label: stage, group: stage.split(' · ')[0].replace(/道中$/, '').trim(), diffs, place: 'after',
 });
 
