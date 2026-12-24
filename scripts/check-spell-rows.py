@@ -35,21 +35,31 @@ def check(page):
     row(page, 35, 38)
     row(page, 42, 47)
     expect(page.locator('.spell-set #card-55')).to_have_count(0)
-    page.set_viewport_size({'width': 850, 'height': 900})
+    page.set_viewport_size({'width': 390, 'height': 900})
     page.evaluate('document.fonts.ready')
     assert page.locator('#card-20 .variant-rank b').evaluate(
         'b => b.clientHeight <= Math.ceil(parseFloat(getComputedStyle(b).lineHeight))')
 
+    # Single cards and compared ones start on the same line, and so do their notes when two fit side by side.
+    page.goto(site + '/th20/spellcards/', wait_until='domcontentloaded')
+    for width in (1280, 1000, 768, 560):
+        page.set_viewport_size({'width': width, 'height': 900})
+        left = lambda selector: round(page.locator(selector).bounding_box()['x'], 1)
+        assert left('#card-5 .stamp') == left('#card-9 .stamp') == left('#card-61 .stamp'), width
+        if width == 1280:
+            for part in ['.by', 'h3', '.cbody']:
+                assert left('#card-5 ' + part) == left('#card-9 ' + part), part
+
     page.set_viewport_size({'width': 1024, 'height': 900})
     page.goto(site + '/th07/spellcards/#card-69', wait_until='domcontentloaded')
     two = row(page, 77, 79)
-    expect(two.locator('.set-title span')).to_have_text('第五面')
-    expect(two.locator('.cbody .small:visible')).to_have_count(0)
+    expect(two.locator('.set-heading')).to_be_hidden()
+    expect(two.locator('.by a')).to_have_count(2)
     expect(two.locator('.cbody:visible')).to_have_count(2)
     three = row(page, 69, 71, 72)
-    expect(three.locator('.variant-rank b')).to_have_text(['Easy · Normal', 'Hard', 'Lunatic'])
+    expect(three.locator('.by > span:last-child')).to_have_text(['E · N', 'H', 'L'])
     four = row(page, 101, 102, 103, 104)
-    expect(four.locator('.variant-rank b')).to_have_text(['Easy', 'Normal', 'Hard', 'Lunatic'])
+    expect(four.locator('.by > span:last-child')).to_have_text(['E', 'N', 'H', 'L'])
     page.evaluate('document.fonts.ready')
     for group in [two, three, four]:
         expect(group.locator('.set-nav')).to_be_hidden()
@@ -83,7 +93,8 @@ def check(page):
 
     page.goto(site + '/th16/spellcards/?demos=1#card-3', wait_until='domcontentloaded')
     two = row(page, 1, 3)
-    expect(two.locator('.set-nav span')).to_have_text('2 / 2')
+    expect(two.locator('.set-heading')).to_be_hidden()
+    assert len({cover.bounding_box()['y'] for cover in two.locator('.stamp').all()}) == 1
     expect(two.locator('#card-3 .cover-title')).to_be_visible()
     expect(two.locator('#card-3 .cbody')).to_be_hidden()
     page.locator('.demo-toggle').click()

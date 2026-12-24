@@ -45,6 +45,7 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
       <span class="cover-title">
         <span>{s.label} · {owner.name}</span>
         {s.zh}
+        {variant && <small lang="en">{levels.join(' · ')}</small>}
       </span>
     </button>
   )}
@@ -52,7 +53,7 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     <div class="by">
       <b>{s.label}</b>
       {!hideOwner && <a href={url('/' + gameId + '/characters/' + owner.id + '/')}>{owner.name}</a>}
-      {s.stage !== s.label && <span>{s.stage}</span>}
+      {s.stage !== s.label && <span class:list={{ told: s.stage === s.group }}>{s.stage}</span>}
       {levels.length > 0 && <span>{levels.join(' · ')}</span>}
     </div>
     <h3 lang="ja">{s.ja}</h3>
@@ -96,9 +97,10 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     grid-template-columns: var(--stamp-width) minmax(0, 1fr);
     padding-inline: 4px;
   }
-  .entry .preview-heading {
-    align-self: end;
-  }
+  /* 封面与文字顶端对齐，单张和并排的各难度共用左缘。 */
+  .entry:where(:has(.watch:not([hidden]))) { grid-template-rows: auto 1fr; }
+  /* 图鉴页的分组标题已经写了关卡，条目里不再重复。 */
+  :global(.archive) .told { display: none; }
   .entry h3 {
     font-size: 19px;
     line-height: 1.5;
@@ -106,10 +108,14 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     text-wrap: balance;
   }
   .entry h3 + div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
     font-size: 14px;
     line-height: 1.55;
   }
-  .entry i { font-size: 17px; }
+  .entry i { margin-left: 0; font-size: 17px; }
   .entry .cbody p {
     font-size: 16px;
     line-height: 1.92;
@@ -145,6 +151,11 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     margin-bottom: 4px;
     font: 12px/1.5 var(--ui);
     color: var(--red);
+  }
+  .cover-title small {
+    display: block;
+    font: 12px/1.7 var(--ui);
+    color: var(--soft);
   }
   .watch:hover .cover-title { color: var(--red); }
   .sigil:has(+ .watch:not([hidden])) {
@@ -229,17 +240,17 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
       margin-bottom: 18px;
     }
     .watch:not([hidden]) + .preview-heading { text-align: center; }
-    .watch:not([hidden]) + .preview-heading .by { justify-content: center; }
+    .watch:not([hidden]) + .preview-heading :is(.by, h3 + div) { justify-content: center; }
   }
 
-  /* Each variant spans the same five tracks, even when a title wraps. */
+  /* Variants share one set of rows, so titles and notes line up even when a title wraps. */
   :global(.spell-set[data-comparing]) .entry {
     grid-row: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: subgrid;
     min-width: 0;
-    padding: 0;
+    padding-block: 0;
     border: 0;
     scroll-snap-align: start;
     scroll-margin-block-start: 48px;
@@ -248,84 +259,99 @@ const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
     outline: none;
     background: transparent;
   }
-  :global(.spell-set[data-comparing]) .variant-rank {
-    container-type: inline-size;
-    grid-row: 1;
-    display: flex;
-    align-self: end;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 0 12px;
-    color: var(--soft);
-    font: 12px/1.5 var(--body);
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-  }
-  .variant-rank b {
-    color: var(--red);
-    font: italic 500 clamp(17px, 7.5cqi, 19px)/1.25 var(--roman);
-    text-wrap: balance;
-  }
-  .variant-rank b.three-ranks { font-size: clamp(15px, 8.3cqi, 19px); }
-  .variant-rank span {
-    margin-left: clamp(4px, 6cqi - 6px, 10px);
-    padding-left: clamp(4px, 6cqi - 6px, 10px);
-    line-height: 1;
-    border-left: 1px solid var(--line);
-    white-space: nowrap;
-  }
-  :global(.spell-set[data-comparing]) .entry :is(.watch, .sigil) {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: center;
-    width: min(100% - 8px, var(--stamp-width));
-    margin: 5px 0 18px;
-  }
-  :global(.spell-set[data-comparing]) .entry .sigil {
-    width: min(85%, 114px);
-  }
-  :global(.spell-set[data-comparing]) .entry :is(.by, .small) {
-    display: none;
-  }
-  :global(.spell-set[data-comparing]) .spell-heading {
-    display: contents;
-  }
-  :global(.spell-set[data-comparing]) .entry h3 {
-    grid-row: 3;
-    text-align: center;
-    margin: 0 0 4px;
-  }
-  :global(.spell-set[data-comparing]) .entry h3 + div {
-    grid-row: 4;
-    text-align: center;
-  }
-  :global(.spell-set[data-comparing]) .entry i {
-    display: block;
-    margin: 3px 0 0;
-  }
+  :global(.spell-set[data-comparing]) .spell-heading { display: contents; }
+  :global(.spell-set[data-comparing]) .entry h3 { grid-row: 3; }
+  :global(.spell-set[data-comparing]) .entry h3 + div { grid-row: 4; }
   :global(.spell-set[data-comparing]) .cbody {
     grid-column: 1;
     grid-row: 5;
-    justify-self: center;
-    width: 100%;
-    max-width: 23em;
-    font-size: 16px;
   }
-  :global(.spell-set[data-comparing]) .entry .cbody p {
-    text-align: justify;
-  }
-  /* With only one column in view, a longer title offscreen needn't push its caption down. */
-  @container variants (width < 460px) {
-    :global(.spell-set[data-comparing]) .entry {
-      grid-template-rows: repeat(5, auto);
-      align-content: start;
+  @media (min-width: 521px) {
+    /* Same left edge as a single card: cover, then numbers, title and note. */
+    :global(.spell-set[data-comparing]) .entry :is(.watch, .sigil) {
+      grid-column: 1;
+      grid-row: 1;
+      margin-bottom: 14px;
+    }
+    :global(.spell-set[data-comparing]) .by { grid-row: 2; }
+    /* Two variants with room to spare are laid out exactly like single cards. */
+    @container variants (width >= 700px) {
+      :global(.spell-set[data-comparing='2']) .entry {
+        grid-template-columns: var(--stamp-width) minmax(0, 1fr);
+      }
+      :global(.spell-set[data-comparing='2']) .entry :is(.watch, .sigil) {
+        grid-row: 1 / -1;
+        margin-bottom: 0;
+      }
+      :global(.spell-set[data-comparing='2']) .entry :is(.by, h3, h3 + div, .cbody) {
+        grid-column: 2;
+      }
+      :global(.spell-set[data-comparing='2']) .entry .by { grid-row: 1; }
+      :global(.spell-set[data-comparing='2']) .entry h3 { grid-row: 2; }
+      :global(.spell-set[data-comparing='2']) .entry h3 + div { grid-row: 3; }
+      :global(.spell-set[data-comparing='2']) .entry .cbody { grid-row: 4; }
     }
   }
-  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete .spell-set[data-comparing]) .watch {
-    margin: 5px 0 0;
-    text-align: center;
-  }
-  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete .spell-set[data-comparing]) .cover-title span {
-    display: none;
+  /* Phones centre every card and show one variant at a time. */
+  @media (max-width: 520px) {
+    :global(.spell-set[data-comparing]) .entry { padding: 0; }
+    :global(.spell-set[data-comparing]) .variant-rank {
+      container-type: inline-size;
+      grid-row: 1;
+      display: flex;
+      align-self: end;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0 12px;
+      color: var(--soft);
+      font: 12px/1.5 var(--body);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .variant-rank b {
+      color: var(--red);
+      font: italic 500 clamp(17px, 7.5cqi, 19px)/1.25 var(--roman);
+      text-wrap: balance;
+    }
+    .variant-rank b.three-ranks { font-size: clamp(15px, 8.3cqi, 19px); }
+    .variant-rank span {
+      margin-left: clamp(4px, 6cqi - 6px, 10px);
+      padding-left: clamp(4px, 6cqi - 6px, 10px);
+      line-height: 1;
+      border-left: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    :global(.spell-set[data-comparing]) .entry :is(.watch, .sigil) {
+      grid-column: 1;
+      grid-row: 2;
+      justify-self: center;
+      width: min(100% - 8px, var(--stamp-width));
+      margin: 5px 0 18px;
+    }
+    :global(.spell-set[data-comparing]) .entry .sigil { width: min(85%, 114px); }
+    :global(.spell-set[data-comparing]) .entry :is(.by, .small) { display: none; }
+    :global(.spell-set[data-comparing]) .entry h3 {
+      text-align: center;
+      margin: 0 0 4px;
+    }
+    :global(.spell-set[data-comparing]) .entry h3 + div { display: block; text-align: center; }
+    :global(.spell-set[data-comparing]) .entry i {
+      display: block;
+      margin: 3px 0 0;
+    }
+    :global(.spell-set[data-comparing]) .cbody {
+      justify-self: center;
+      width: 100%;
+      max-width: 23em;
+      font-size: 16px;
+    }
+    :global(.spell-set[data-comparing]) .entry .cbody p { text-align: justify; }
+    /* With only one column in view, a longer title offscreen needn't push its caption down. */
+    @container variants (width < 460px) {
+      :global(.spell-set[data-comparing]) .entry {
+        grid-template-rows: repeat(5, auto);
+        align-content: start;
+      }
+    }
   }
 </style>

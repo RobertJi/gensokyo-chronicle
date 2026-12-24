@@ -25,7 +25,7 @@ const stageName = (stage: string) =>
     return <SpellCardItem card={first} owner={owner} gameId={gameId} hideOwner={hideOwner} />;
   }
   return (
-    <div class="spell-set" data-comparing>
+    <div class="spell-set" data-comparing={row.length}>
       <div class="set-heading">
         <div class="set-title">
           <span>{stageName(first.stage)}</span>
@@ -168,8 +168,14 @@ const stageName = (stage: string) =>
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
   }
-  :global(.actions:has(.demo-toggle[aria-pressed='true']) + .archive.complete) .spell-set[data-comparing] {
-    padding: 0 0 8px;
+  @media (min-width: 521px) {
+    .spell-set[data-comparing] {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    /* Each variant names its own number, boss and ranks here. Only the arrows are left. */
+    .set-title, .set-heading:has(.set-nav[hidden]) { display: none; }
+    .set-track { padding-block: 4px; }
   }
   /* Keep whole columns in view, including in the narrower archive sidebar layout. */
   @container variants (width < 700px) {
