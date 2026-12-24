@@ -1,8 +1,8 @@
 import type { CardNote, Difficulty, ExtraCard } from '../types';
 import { buildCards } from '../../lib/cards';
 
-// 锦上京的符卡没有拿到游戏内的编号表。
-// 符名、所在关卡、难度来自日文攻略 wiki 的各关页面，这里按关卡顺序排列，不编号。
+// 符名、所在关卡、难度来自日文攻略 wiki 的各关页面，按游戏内顺序排列。
+// 每个难度占一个编号，从 No. 1 到 No. 113，与实机录像一致。
 // 「弹幕」只写了攻略页上提到的；名字的出处有拿不准的地方，正文里都写了「可能」。
 
 const EN: Difficulty[] = ['E', 'N'];
@@ -10,14 +10,19 @@ const HL: Difficulty[] = ['H', 'L'];
 const ALL: Difficulty[] = ['E', 'N', 'H', 'L'];
 const EX: Difficulty[] = ['EX'];
 
-let n = 0;
+let n = 0, next = 1;
 const card = (
   owner: string, stage: string, diffs: Difficulty[], ja: string, zh: string,
   motif: CardNote['motif'], meaning: string, more: Partial<CardNote> = {},
-): ExtraCard => ({
-  no: `C${++n}`, preview: `th20-${n}`, owner, ja, zh, motif, meaning, ...more,
-  stage, label: stage, group: stage.split(' · ')[0].replace(/道中$/, '').trim(), diffs, place: 'after',
-});
+): ExtraCard => {
+  const first = next, last = first + diffs.length - 1;
+  next = last + 1;
+  return {
+    no: String(first), label: first === last ? `No. ${first}` : `No. ${first}–${last}`,
+    preview: `th20-${++n}`, owner, ja, zh, motif, meaning, ...more,
+    stage, group: stage.split(' · ')[0].replace(/道中$/, '').trim(), diffs, place: 'after',
+  };
+};
 
 const extras: ExtraCard[] = [
   // 1 面 姥芽
