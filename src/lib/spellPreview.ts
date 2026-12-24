@@ -1,5 +1,5 @@
 import type { SpellCard } from '../data/types';
-export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th09-') || id.startsWith('th10-') || id.startsWith('th17-') || id.startsWith('th16-') || id.startsWith('th14-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-'));
+export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th09-') || id.startsWith('th10-') || id.startsWith('th17-') || id.startsWith('th18-') || id.startsWith('th19-') || id.startsWith('th16-') || id.startsWith('th14-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-'));
 export const hasPreview = (card: SpellCard) => isChart(card.preview);
 
 export function backdrop(card: SpellCard) {
@@ -12,6 +12,12 @@ export function backdrop(card: SpellCard) {
     if (card.stage.startsWith('Extra')) return 'beast-realm-wasteland';
     return ['sai-no-kawara','sanzu-river-fish','hell-checkpoint','beast-realm-sky','beast-metropolis','primate-spirit-garden'][Number(card.stage[0])-1];
   }
+  if (card.preview?.startsWith('th18-')) {
+    if (card.stage.startsWith('Extra')) return 'mine-tunnels';
+    return ['mountain-foot-rain','forest-cliff','alpine-snowfield','rainbow-dragon-cave','summit-dusk','lunar-rainbow-market'][Number(card.stage[0])-1];
+  }
+  if (card.preview?.startsWith('th19-'))
+    return ({鬼杰组:'sanctuary-monkeys',劲牙组:'forest-traps',刚欲同盟:'blood-pool-hell',幕后:'yomi-road'} as Record<string,string>)[card.stage] ?? 'ownerless-land';
   if (card.preview?.startsWith('th16-')) {
     if (card.stage.startsWith('Extra')) return 'back-doors-dark';
     return ['summer-sky','autumn-mountain','shrine-cherry-sea','snow-forest','land-of-back-doors','okina-throne'][Number(card.stage[0])-1];

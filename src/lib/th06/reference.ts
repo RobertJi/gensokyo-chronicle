@@ -3,7 +3,7 @@ import type { Rank } from './chart.ts';
 
 // frames 记录帧数、首帧相对零点的毫秒数、帧间隔毫秒数。
 // 仅用于播放器步进。回归测试逐帧检查还原时间与解码 PTS 的偏差。
-type Clip = { title?:string, sourceOffset?: (t:number)=>number, stamps?: Uint16Array | Uint32Array, gap?: number[], study?: 'rule' | 'sample' | 'stop' | 'burst' | 'freeze' | 'cadence' | 'rotation' | 'trajectory' | 'activation', period?: number, video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
+type Clip = { title?:string, sourceOffset?: (t:number)=>number, stamps?: Uint16Array | Uint32Array, gap?: number[], study?: 'rule' | 'remake' | 'guess' | 'sample' | 'stop' | 'burst' | 'freeze' | 'cadence' | 'rotation' | 'trajectory' | 'activation', period?: number, video: string, start: number, seconds: number, part?: number, frames: [number, number, number] };
 
 // 红魔乡的片段随各档数据载入，见 rule.ts。
 const clips: Record<string, Clip> = {};

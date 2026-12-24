@@ -23,6 +23,17 @@ export function sources(c: Script) {
     return [['攻略 ↗','https://wikiwiki.jp/thk/%E9%AC%BC/'+stage],
       ['实机 '+(stage==='EX'?'EX':c.rank[0])+' ↗',sourceURL(c.clip)]];
   }
+  if (c.id.startsWith('th18-') && c.clip) {
+    const id=Number(c.id.slice(5));
+    const stage=id<=8?1:id<=20?2:id<=32?3:id<=44?4:id<=60?5:id<=84?6:'EX';
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E8%99%B9/'+stage],
+      ['实机 '+(stage==='EX'?'EX':c.rank[0])+' ↗',sourceURL(c.clip)]];
+  }
+  if (c.id.startsWith('th19-') && c.clip) {
+    const id=Number(c.id.slice(5));
+    const kind=[9,11].includes(id)?'同人物 L':[5,28,29,35,36].includes(id)?'复刻 L':'实机 L';
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E7%8D%A3'],[kind+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th16-') && c.clip) {
     const id=Number(c.id.slice(5));
     const stage=id<9?1:id<21?2:id<35?3:id<47?4:id<71?5:id<107?6:'EX';
@@ -146,7 +157,7 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
-  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-'))return '';
+  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-'))return '';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';

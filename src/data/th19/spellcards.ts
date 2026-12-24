@@ -1,4 +1,117 @@
-import type { SpellCard } from '../types';
+import type { CardNote, OwnerRange, SpellCard } from '../types';
+import raw from '../cards/th19.json';
+import { buildCards } from '../../lib/cards';
 
-// 兽王园是对战作。本站没有查到可靠的符卡名单，这一作暂时不收符卡。
-export const spellcards: SpellCard[] = [];
+// 符名和用途（对战、强化版、故事模式）来自 THBWiki 的兽王园符卡列表。游戏里没有编号表，
+// src/data/cards/th19.json 按人物顺序自排 1 至 36，只供演示查找，页面上不显示。
+// 演示取自 Lunatic 难度，见 docs/th19-demos.md。
+
+const ranges: OwnerRange[] = [
+  { from: 1, to: 4, owner: 'reimu', stage: '地上' },
+  { from: 5, to: 6, owner: 'marisa', stage: '地上' },
+  { from: 7, to: 8, owner: 'sanae', stage: '地上' },
+  { from: 9, to: 10, owner: 'ran', stage: '地上' },
+  { from: 11, to: 12, owner: 'aunn', stage: '地上' },
+  { from: 13, to: 13, owner: 'nazrin', stage: '地上' },
+  { from: 14, to: 14, owner: 'seiran', stage: '地上' },
+  { from: 15, to: 15, owner: 'rin', stage: '地上' },
+  { from: 16, to: 16, owner: 'tsukasa', stage: '地上' },
+  { from: 17, to: 17, owner: 'mamizou', stage: '地上' },
+  { from: 18, to: 20, owner: 'yachie', stage: '鬼杰组' },
+  { from: 21, to: 23, owner: 'saki', stage: '劲牙组' },
+  { from: 24, to: 26, owner: 'yuuma', stage: '刚欲同盟' },
+  { from: 27, to: 29, owner: 'suika', stage: '地上' },
+  { from: 30, to: 30, owner: 'biten', stage: '鬼杰组' },
+  { from: 31, to: 31, owner: 'enoko', stage: '劲牙组' },
+  { from: 32, to: 32, owner: 'chiyari', stage: '刚欲同盟' },
+  { from: 33, to: 33, owner: 'hisami', stage: '幕后' },
+  { from: 34, to: 36, owner: 'zanmu', stage: '幕后' },
+];
+
+/** 每张符卡在哪里出现 */
+const kinds = [
+  '对战', '对战 · 强化版', '故事模式', '故事模式', '对战', '对战 · 强化版',
+  '对战', '对战 · 强化版', '对战', '对战 · 强化版', '对战', '对战 · 强化版',
+  '对战', '对战', '对战', '对战', '对战', '对战',
+  '故事模式', '故事模式', '对战', '故事模式', '故事模式', '对战',
+  '故事模式', '故事模式', '对战', '故事模式', '故事模式', '对战',
+  '对战', '对战', '对战', '对战', '故事模式', '故事模式',
+];
+
+const notes: Record<string, CardNote> = {
+  '霊符「乱撃陰陽玉」': { zh: '灵符「乱击阴阳玉」', motif: 'ring', preview: 'th19-1',
+    meaning: '「乱击」指不分目标地接连出手。阴阳玉是博丽神社代代相传的宝玉，也是灵梦从旧作起就带在身边的道具。' },
+  '霊符「蹂躙陰陽玉」': { zh: '灵符「蹂躏阴阳玉」', motif: 'ring', preview: 'th19-2',
+    meaning: '「蹂躏」原意是用脚践踏，引申为以强力欺压。比起「乱击」，这一张写的是阴阳玉碾过整个场地的气势。' },
+  '「在庫全ての陰陽玉」': { zh: '「库存的全部阴阳玉」', motif: 'ring', preview: 'th19-3',
+    meaning: '「在库」是日语里的库存。灵梦把神社里存着的阴阳玉一次全搬了出来。' },
+  '「鬼畜生調伏に慈悲は無し」': { zh: '「降伏鬼畜生无须慈悲」', motif: 'burst', preview: 'th19-4',
+    meaning: '「调伏」是佛教用语，指以法力制伏恶灵与怨敌。「鬼畜生」既是骂人的话，也对得上这一作里的鬼和畜生界的野兽。' },
+  '星符「シュート・ザ・ビースト」': { zh: '星符「射击野兽」', origin: 'Shoot the Beast', motif: 'star', preview: 'th19-5',
+    meaning: 'Shoot the Beast，射击野兽。魔理沙的符卡多以星星命名，这一张的靶子换成了闯进地上的动物灵。' },
+  '星符「シュート・ザ・ビーストキング」': { zh: '星符「射击兽王」', origin: 'Shoot the Beast King', motif: 'star', preview: 'th19-6',
+    meaning: 'Shoot the Beast King，射击兽王。名字比普通版多出一个 King，也呼应作品标题里的「兽王」。' },
+  '風符「ウィンドライダー」': { zh: '风符「乘风者」', origin: 'Wind Rider', motif: 'wave', preview: 'th19-7',
+    meaning: 'Wind Rider，乘风而行的人。东风谷早苗是侍奉风神的风祝，能唤来神风。' },
+  '風符「ウィンドマスター」': { zh: '风符「御风者」', origin: 'Wind Master', motif: 'wave', preview: 'th19-8',
+    meaning: 'Wind Master，驾驭风的人。普通版是乘着风走，这一张已经能指挥风了。' },
+  '式神「スティルハンター　チェン」': { zh: '式神「伏击猎人 橙」', origin: 'Still-hunter Chen', motif: 'cross', preview: 'th19-9',
+    meaning: 'still-hunter 指不带猎犬、悄悄跟踪猎物的猎人。橙是八云蓝的式神，本是一只猫，猫捕猎时也是先伏低身子再扑出去。' },
+  '式神「マルチスティルハンター」': { zh: '式神「多重伏击猎人」', origin: 'Multi Still-hunter', motif: 'cross', preview: 'th19-10',
+    meaning: 'Multi 是多重的意思。普通版里的猎人只有橙一个，这一张数目更多。' },
+  '独楽「コマ犬回し」': { zh: '陀螺「旋转狛犬」', motif: 'spiral', preview: 'th19-11',
+    meaning: '「独楽」和「コマ」都读作 koma，意思是陀螺；狛犬读作 komainu，开头两个音也是 koma。符名把转陀螺和转狛犬说成了一件事。' },
+  '独楽「コマ犬大回転」': { zh: '陀螺「狛犬大回旋」', motif: 'spiral', preview: 'th19-12',
+    meaning: '「大回转」是大幅度地旋转。陀螺（koma）与狛犬（komainu）的谐音照旧，这回高丽野阿吽转得更起劲。' },
+  '宝石「ジュエルレイン」': { zh: '宝石「宝石之雨」', origin: 'Jewel Rain', motif: 'rain', preview: 'th19-13',
+    meaning: 'Jewel Rain，宝石落成的雨。娜兹玲擅长用探测棒寻找宝物，从天而降的宝石正合她的本行。' },
+  '弾符「ラビットシューティング」': { zh: '弹符「兔子射击」', origin: 'Rabbit Shooting', motif: 'fan', preview: 'th19-14',
+    meaning: 'Rabbit Shooting，兔子的射击。清兰是月兔，能把子弹从异次元送出来。' },
+  '死霊「フェアリーオブザデッド」': { zh: '死灵「死之妖精」', origin: 'Fairy of the Dead', motif: 'burst', preview: 'th19-15',
+    meaning: 'Fairy of the Dead，死者的妖精。火焰猫燐在地灵殿时期就驱使着一群僵尸妖精，这张符卡叫来的也是她们。' },
+  '管狐「シリンダーフォックス」': { zh: '管狐「圆筒之狐」', origin: 'Cylinder Fox', motif: 'cage', preview: 'th19-16',
+    meaning: 'Cylinder 是圆筒。管狐是日本传说里养在细竹筒中的小狐狸，菅牧典就是这样一只管狐。' },
+  '狸符「強欲な動物霊に紛れよ！」': { zh: '狸符「混进贪婪的动物灵里吧！」', motif: 'burst', preview: 'th19-17',
+    meaning: '「紛れよ」是命令语气，意思是混进去、别让人看出来。二岩猯藏是佐渡的化狸，变化是她的看家本领。' },
+  '亀符「亀甲地獄」': { zh: '龟符「龟甲地狱」', motif: 'cage', preview: 'th19-18',
+    meaning: '「龟甲」是乌龟的甲壳，日语里也指连成一片的六角形纹样。吉吊八千慧背着龟甲，弹幕也沿着六角格子展开。' },
+  '亀符「吉弔大結界」': { zh: '龟符「吉吊大结界」', motif: 'cage', preview: 'th19-19',
+    meaning: '吉吊是中国古书里记载的龙生之物，形状像蛇，头部近似龟。符名取自八千慧自己的种族，用龟甲围成结界。' },
+  '龍符「龍紋弾」': { zh: '龙符「龙纹弹」', motif: 'ring', preview: 'th19-20',
+    meaning: '「龙纹」是龙形的纹样。八千慧在《鬼形兽》里也用过同名的弹幕，那时写作龙符「龍紋弾」。' },
+  '天星馬「ペガサスクロス」': { zh: '天星马「天马十字」', origin: 'Pegasus Cross', motif: 'cross', preview: 'th19-21',
+    meaning: 'Pegasus Cross，天马的十字。骊驹早鬼是传说中圣德太子骑过的甲斐黑驹，长着黑色的翅膀，常被称作天马。' },
+  '天星馬「ペガサススターマイン」': { zh: '天星马「天马连发烟花」', origin: 'Pegasus Star Mine', motif: 'burst', preview: 'th19-22',
+    meaning: '「スターマイン」（star mine）在日本指短时间内接连打上天的连发烟花。' },
+  '「ラストシュート」': { zh: '「最后一射」', origin: 'Last Shoot', motif: 'burst', preview: 'th19-23',
+    meaning: 'Last Shoot，最后一射。早鬼在故事模式里走到绝境时才拿出来。' },
+  '宿怨「ゴージライザー」': { zh: '宿怨「胃袋升腾」', origin: 'Gorge Riser', motif: 'wave', preview: 'th19-24',
+    meaning: '符名没有给出英文原词。「ゴージ」可能来自 gorge，既指峡谷，也有狼吞虎咽、塞满肚子的意思；「ライザー」可能是 riser，上升之物。' },
+  '「アブソーバーファントム」': { zh: '「吸收者幻影」', origin: 'Absorber Phantom', motif: 'beam', preview: 'th19-25',
+    meaning: 'Absorber 是吸收者，Phantom 是幻影。饕餮什么都能吃下去，饕餮尤魔曾在旧血池地狱里吸收石油和怨念。' },
+  '「底辺の暴食」': { zh: '「底层的暴食」', motif: 'burst', preview: 'th19-26',
+    meaning: '「暴食」是基督教七宗罪之一，指没有节制地吃喝。「底边」指社会或世界的最下层，尤魔的地盘正是地底的血池地狱。' },
+  '鬼符「濛々酒鬼」': { zh: '鬼符「蒙蒙酒鬼」', motif: 'ring', preview: 'th19-27',
+    meaning: '「濛濛」形容雾气弥漫。伊吹萃香能把自己化成雾，葫芦里的酒又喝不完，雾和酒都写进了名字里。' },
+  '鬼符「疎音濛々酒鬼」': { zh: '鬼符「疏音蒙蒙酒鬼」', motif: 'ring', preview: 'th19-28',
+    meaning: '「疎」是稀疏、疏远。萃香的能力是操纵疏与密，这一张取了其中的「疏」字。' },
+  '「美しき地獄弾幕夜行」': { zh: '「美丽的地狱弹幕夜行」', motif: 'burst', preview: 'th19-29',
+    meaning: '「夜行」让人想到「百鬼夜行」，也就是鬼怪在夜里列队而行。萃香有过「百鬼夜行」的称号，这回队伍里走的是弹幕。' },
+  '猿撃「モンキーマジック」': { zh: '猿击「猴子魔法」', origin: 'Monkey Magic', motif: 'spiral', preview: 'th19-30',
+    meaning: 'Monkey Magic，猴子的魔法。孙美天是住在圣域的猴妖，名字让人联想到「美猴王」「齐天大圣」孙悟空。' },
+  '三頭「ケルベロスファイア」': { zh: '三头「刻耳柏洛斯之火」', origin: 'Cerberus Fire', motif: 'cross', preview: 'th19-31',
+    meaning: 'Cerberus 是希腊神话里看守冥界大门的三头犬。三头慧之子的姓氏「三头」正是由此而来。' },
+  '呪血「カースドデビル」': { zh: '咒血「被诅咒的恶魔」', origin: 'Cursed Devil', motif: 'burst', preview: 'th19-32',
+    meaning: 'Cursed Devil，被诅咒的恶魔。天火人血枪是吸血的妖怪，主题曲名里提到的卓柏卡布拉是中南美洲传说中吸牲畜血的怪物。' },
+  '執行者「脱獄ストーカー」': { zh: '执行者「越狱跟踪狂」', motif: 'wave', preview: 'th19-33',
+    meaning: '「ストーカー」（stalker）是跟踪者。豫母都日狭美来自黄泉，追着人不放是她的本职，「执行者」和「越狱」放在一起，说的是她去抓逃犯。' },
+  '「純霊弾」': { zh: '「纯灵弹」', motif: 'ring', preview: 'th19-34',
+    meaning: '「纯灵」指不掺杂别的东西的灵。日白残无操纵虚无，符名也只留下最简单的几个字。' },
+  '「無心純霊弾」': { zh: '「无心纯灵弹」', motif: 'ring', preview: 'th19-35',
+    meaning: '「无心」是禅宗用语，指放下一切执着、不起杂念的心境。残无生前曾经是僧人。' },
+  '「亡羊のキングダム」': { zh: '「亡羊的王国」', motif: 'maze', preview: 'th19-36',
+    meaning: '「亡羊」是走丢的羊，见于「亡羊补牢」和「歧路亡羊」。Kingdom 对应残无的主题曲副题 Kingdom of Nothingness。' },
+};
+
+export const spellcards: SpellCard[] = buildCards(raw, ranges, notes)
+  .map((card) => ({ ...card, label: kinds[Number(card.id) - 1] }));
