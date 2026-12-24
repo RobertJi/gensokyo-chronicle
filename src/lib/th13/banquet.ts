@@ -112,3 +112,15 @@ function offerings(n:number,t:number,ink:Ink,data:Uint16Array){
     dot(ink,221,8000+j,data[j+1]/192-64+r*u,data[j+2]/192-64+r*v,u,v,clip(h/4)*clip((510-h)/9));
   }
 }
+
+/** The boat Futo rides on her banquet card */
+export function vessel(ctx:CanvasRenderingContext2D){
+  ctx.save();ctx.scale(-1,1);ctx.translate(0,36);ctx.rotate(.14);
+  const body=new Path2D('M-77 -25 Q-16 5 56 -5 L83 -15 Q69 24 24 25 L-47 19 Q-70 10 -77 -25Z');
+  const g=ctx.createLinearGradient(0,-22,0,25);
+  g.addColorStop(0,'#837941');g.addColorStop(.62,'#302d19');g.addColorStop(1,'#655532');
+  ctx.lineWidth=2.7;ctx.strokeStyle='#39242b';ctx.fillStyle=g;ctx.fill(body);ctx.stroke(body);
+  ctx.strokeStyle='#f4cd82';ctx.lineWidth=2;
+  ctx.stroke(new Path2D('M-73 -20 Q-16 7 56 -2 L79 -11 M-57 10 Q2 24 63 11 M-40 -8 L-31 15 M-13 -4 L-10 17 M24 0 L21 17 M52 -2 L45 13'));
+  ctx.restore();
+}

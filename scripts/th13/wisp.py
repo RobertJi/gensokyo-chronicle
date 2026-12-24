@@ -2,10 +2,19 @@
 using diametrically opposed pairs. Recover one representative curve
 from all visible branches and retain widely spaced spline controls."""
 import numpy as np
-from flames import fire
 from night import neighbours,fetch
 import cv2 as cv
 unit=np.exp(2j*np.pi*np.arange(12)/12)
+def fire(im):
+ b,g,r=im.astype('f').transpose(2,0,1)
+ m=cv.GaussianBlur(b*.78+g*.22,(5,5),1.1)
+ v=m-cv.blur(m,(13,13))
+ y,x=np.where((m==cv.dilate(m,np.ones((7,7),'f')))&(m>185)&(r>214)&(v>34))
+ q=cv.blur(g-b,(11,11))[y,x]
+ u=cv.blur(r-b,(11,11))[y,x]
+ sel=(y>10)&(u>25)&(y<218)
+ return np.c_[x+.5,y+.5,q,u,r[y,x],g[y,x],b[y,x],m[y,x],v[y,x]][sel]
+
 def circles(z,lut,i):
  ia,ib=np.triu_indices(len(z),1)
  c=(z[ia]+z[ib])*.5;r=(z[ia]-z[ib])*.5

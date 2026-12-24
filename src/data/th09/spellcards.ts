@@ -1,4 +1,4 @@
-import type { CardNote, ExtraCard } from '../types';
+import type { CardNote, Difficulty, ExtraCard } from '../types';
 import { buildCards } from '../../lib/cards';
 
 // 花映塚是对战作，符卡没有编号。每个人物有两到三张：
@@ -12,12 +12,15 @@ const levelLabel: Record<Level, string> = {
   Boss: 'Boss 攻击',
 };
 
+// 风神一扇只找到 Lv2 的录像，Lv3 没有演示
+const demos = (no: number, level: Level) => (no === 26 ? ['Lv2'] : level.split('·')) as Difficulty[];
+
 let n = 0;
 const card = (
   owner: string, group: string, level: Level, ja: string, zh: string,
   motif: CardNote['motif'], meaning: string, origin?: string,
 ): ExtraCard => ({
-  no: `C${++n}`, owner, ja, zh, origin, motif, meaning,
+  no: `C${++n}`, preview: `th09-${n}`, diffs: demos(n, level), owner, ja, zh, origin, motif, meaning,
   stage: levelLabel[level], label: levelLabel[level], group, place: 'after',
 });
 

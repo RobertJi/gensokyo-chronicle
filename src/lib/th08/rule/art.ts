@@ -21,21 +21,6 @@ type Pen=CanvasRenderingContext2D;
 //  23 square talisman  30 and up belong to single files in sprites/
 // colours: red, blue, cyan, green, purple, yellow, white, pink, orange, dark red
 export const families:Families={...firefly,...history,...shrine,...magic,...lunar,...medicine,...princess,...returns,...phoenix,...barrier};
-const stamps=new Map<number,HTMLCanvasElement>();
-function stamp(id:number){
-  const cached=stamps.get(id);
-  if(cached)return cached;
-  const tile=document.createElement('canvas'),family=families[Math.floor(id/10)],k=id%10;
-  tile.width=tile.height=192;
-  // 192 px show 40 units, wide enough for the great ball
-  const g=tile.getContext('2d')!;
-  g.translate(96,96);g.scale(4.8,4.8);g.lineJoin='round';
-  const [c,p]=family?.tint?.[k]??[colors[k],pastel[k]];
-  if(!family)throw Error('没有弹图 '+id);
-  family.draw(easel(g,c,p,k));
-  stamps.set(id,tile);
-  return tile;
-}
 const beams=new Map<number,HTMLCanvasElement>();
 function light(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:number,w:number){
   const length=Math.hypot(u,v),wide=id>=210;
@@ -54,8 +39,23 @@ function light(ctx:Pen,id:number,x:number,y:number,u:number,v:number,a:number,w:
   const r=w*5;ctx.drawImage(sprite,0,-r,length,2*r);ctx.restore();
 }
 /** Sprites are 40 units wide at size 1. Beams of size 1 are about 5 units across. */
-export function painter(ctx:Pen):Ink{
-  return (id,x,y,u,v,a,size)=>{
+export function brush(families:Families){
+  const stamps=new Map<number,HTMLCanvasElement>();
+  function stamp(id:number){
+    const cached=stamps.get(id);
+    if(cached)return cached;
+    const tile=document.createElement('canvas'),family=families[Math.floor(id/10)],k=id%10;
+    tile.width=tile.height=192;
+    // 192 px show 40 units, wide enough for the great ball
+    const g=tile.getContext('2d')!;
+    g.translate(96,96);g.scale(4.8,4.8);g.lineJoin='round';
+    const [c,p]=family?.tint?.[k]??[colors[k],pastel[k]];
+    if(!family)throw Error('没有弹图 '+id);
+    family.draw(easel(g,c,p,k));
+    stamps.set(id,tile);
+    return tile;
+  }
+  return (ctx:Pen):Ink=>(id,x,y,u,v,a,size)=>{
     if(a<=0)return;
     if(beam(id))return light(ctx,id,x,y,u,v,a,size);
     const family=families[Math.floor(id/10)];
@@ -65,6 +65,7 @@ export function painter(ctx:Pen):Ink{
     const r=20*size;ctx.drawImage(stamp(id),-r,-r,2*r,2*r);ctx.restore();
   };
 }
+export const painter=brush(families);
 /** Lights and after-images that cannot hit the player */
 export const glow=(id:number)=>!beam(id)&&families[Math.floor(id/10)]?.hit===0;
 export {tau};

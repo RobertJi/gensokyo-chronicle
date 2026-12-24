@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'th13'))
 from souls import falling,pursuit
 root=Path(sys.argv[1])
 sheet=json.loads((Path(__file__).parent/'spans.json').read_text(encoding='utf-8-sig'))
-for n in range(103,107):
+for n in (103,):
     tag='13-'+str(n)
     ims=np.load(root/f'field{tag}.npy',mmap_mode='r')[slice(*sheet[tag]['cut'])]
     data=[]

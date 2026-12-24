@@ -5,6 +5,12 @@ import { sourceURL } from './reference.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  if (c.id.startsWith('th09-') && c.clip) {
+    // 每人两到三张，依次排列。攻略按人物分页。
+    const last=[3,6,8,10,12,14,16,18,20,23,25,27,29,31,33,35].findIndex(k=>Number(c.id.slice(5))<=k);
+    const page=['Reimu','Marisa','Sakuya','Youmu','Reisen','Cirno','Lyrica','Marlin','Lunasa','Mystia','Tewi','Aya','Medicine','Yuka','Komachi','Eiki'][last];
+    return [['攻略 ↗','https://wikiwiki.jp/thk/%E8%8A%B1/'+page],['实机 '+c.rank+' ↗',sourceURL(c.clip)]];
+  }
   if (c.id.startsWith('th10-') && c.clip) {
     const id=Number(c.id.slice(5));
     const stage=id<=10?1:id<=26?2:id<=42?3:id<=57?4:id<=77?5:id<=97?6:'EX';
@@ -83,7 +89,7 @@ export function sources(c: Script) {
   return [['攻略 ↗', wiki + stage]];
 }
 
-const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom', LW: 'LastWord', OD: 'OverDrive' };
+const short: Record<string, Rank> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic', EX: 'Extra', PH: 'Phantom', LW: 'LastWord', OD: 'OverDrive', Lv2: 'Lv2', Lv3: 'Lv3', Boss: 'Boss' };
 export function registration(button: HTMLButtonElement, owner: string) {
   const preview = button.dataset.preview!;
   const id = preview.replace(/^th06-/, '');
@@ -140,7 +146,7 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
-  if(id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-'))return '';
+  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-'))return '';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';

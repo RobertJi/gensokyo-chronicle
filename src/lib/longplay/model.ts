@@ -26,7 +26,7 @@ export function complete<M extends Model>(game:number,no:number,m:M,long:Sequenc
     const s=t-lead;
     if(game===12&&no===112)return divisions(t,ink,aux);
     if(game===11&&no===174)return philosophy(t*30,ink,aux,centre(aux,t));
-    if(game===13&&no<=106)return souls(no,t*30*(no===104?1.195/1.2:no===105?.995:1),ink,aux,16);
+    if(game===13)return souls(no,t*30,ink,aux,16);
     if(!tracked){
       if(s>=0)m.visit(s,ink);
       return;

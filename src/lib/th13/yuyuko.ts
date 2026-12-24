@@ -59,88 +59,14 @@ function dance(n:number,f:number,ink:Ink){
   }
 }
 export function yuyukoAt(n:number,f:number,data:Uint16Array){
-  if(n>=5&&n<=8)return {x:96.25,y:88.25};
   if(n>=9&&n<=12)return {x:96.25,y:96.25};
   if(n>12)return {x:96.25,y:64.25};
   return {x:96,y:72};
 }
 export function yuyuko(n:number,f:number,ink:Ink,data:Uint16Array){
   if(n<=4)return dance(n,f,ink);
-  if(n<=8)return spots(n,f,ink);
   if(n<=12)return night(n,f,ink,data);
   return storm(n,f,ink,data);
-}
-
-const portals=[
-  [[42,79,17.8],[55,79,-2.8],[107,59,28.6],[141,76,-16],[155,51,26.2]],
-  [[42,52,-24.8],[61,61,8.2],[106,55,-2.9],[131,67,10],[150,70,-25]],
-  [[32,57,-12.9],[62,51,-5.7],[94,65,7.4],[136,74,17.3],[157,63,-2.3]],
-  [[31,63,-10.9],[58,64,-4.1],[81,79,5.6],[136,48,6.9],[159,63,0]]
-];
-const rise=[0,7,13.5,17.6,19.6,20,20.6];
-// The opposed spokes share a centre, but their three speeds separate
-// while turning. Radii and angles here use six-tick intervals.
-const flareR=[
-  [21,25.1,30,36,43.3,51.8,61.2,70.9,80.7,90.5,100.6,110.7,120.7,130.7,140.7,150.7,160.7,170.7,180.7],
-  [21,27,34.7,44.5,56.2,70,85.3,101,117,132.8,148.6,164.5,180.5],
-  [21,29,40,53.2,70,88.5,110,132,154,176,198]
-];
-const flareA=[
-  [19.8,32.5,43,51.7,58,62.6,66.5,69,71.2,72.7,74,75,75.9,76.6,77.2,77.7,78,78.5,79],
-  [28,44,58,66.6,73,76.9,79.9,82.2,83.7,84.7,85.5,86.2,86.9],
-  [36,56,72,79.5,85,88.3,91,93,94,95.3,96.5]
-];
-function ramp(t:number,w=2){
-  return t<=-w?0:t>=w?t:(t+w)**2/(4*w);
-}
-function spots(n:number,f:number,ink:Ink){
-  const d=n-5,w=[6,6,10,16][d],branches=[2,4,5,5][d];
-  const clock=f*[1,.991,.997,1][d];
-  for(let g=0;g<=clock/240;g++){
-    const t=clock-240*g-55,base=g*5000;
-    const axis=[14.84,25.6,8.8,2.9][d]+(g?random(g+19)*360:0);
-    const offset=[0,22,26.45,41][d];
-    for(let band=0;band<(n===5?2:3);band++){
-      const time=t-[0,.43,.55,0][d],last=6*(flareA[band].length-1);
-      if(time< -54||time>last)continue;
-      const phase=(h:number)=>(h-ramp(h))*(2.12+.27*band)
-        +spline(flareA[band],ramp(h)/6);
-      const distance=(h:number)=>spline(rise,(h-ramp(h)+54)/10)-spline(rise,5.4)+spline(flareR[band],ramp(h)/6);
-      const r=distance(time),dr=(distance(time+.25)-distance(time-.25))*2;
-      for(const sign of [-1,1]){
-        const a=rad*(axis+sign*(phase(time)-offset)),db=r*sign*rad*(phase(time+.25)-phase(time-.25))*2;
-        for(let i=0;i<w;i++){
-          const b=a+i*tau/w,c=Math.cos(b),s=Math.sin(b),key=base+1+i+band*64+(sign+1)*12;
-          const x=96.25+r*c,y=88.25+r*s,u=dr*c-db*s,v=dr*s+db*c;
-          const blue=clip((-time-3)/12),bright=clip((time+54)/9);
-          dot(ink,110,key,x,y,u,v,blue*bright);
-          dot(ink,115,key+512,x,y,u,v,1-blue);
-        }
-      }
-    }
-    // The five purple circles spin in alternate directions. After
-    // releasing, the initially overlapping speeds draw out into strings.
-    for(let j=0;j<5;j++){
-      const age=t-[93,93,94,93][d]-10*j;
-      if(age<=0||age>=245)continue;
-      const [x,y,p]=portals[d][j],sign=j%2?1:-1;
-      const phase=(p+sign*(2.14*36+2.055*(Math.min(50,age)-36)))*rad;
-      const h=Math.max(0,age-50),r=h>0?20+.094*h:spline(rise,age/10);
-      const l=Math.min(42,h);
-      const along=.74*h+.0092*l*(2*h-l);
-      for(let i=0;i<w;i++){
-        const a=phase+i*tau/w,c=Math.cos(a),s=Math.sin(a);
-        for(let k=0;k<branches;k++){
-          const dt=age-60;
-          const stretch=dt>0?dt*(.28+.0043*(dt-ramp(dt-29))):0;
-          const q=sign*(along+k*stretch);
-          const alpha=k===0?clip(age/7):clip(dt/6);
-          const speed=sign*(.74+.0184*l+(dt>0?k*.41:0));
-          dot(ink,117,base+1000+j*500+i*10+k,x+.5+r*c-q*s,y+.5+r*s+q*c,-speed*s,speed*c,alpha);
-        }
-      }
-    }
-  }
 }
 
 // Time zero for a burst is its crossing of the 55-unit measurement

@@ -14,6 +14,7 @@ from playwright.sync_api import sync_playwright
 
 repo=Path(__file__).resolve().parents[2]
 index=json.loads((repo/'src/lib/th13/index.json').read_text())
+ruled=json.loads((repo/'src/lib/th13/rule/index.json').read_text())
 cards=json.loads((repo/'src/data/cards/th13.json').read_text('utf8'))
 cli=argparse.ArgumentParser()
 cli.add_argument('--site',default='http://127.0.0.1:4321')
@@ -22,10 +23,10 @@ cli.add_argument('--sample',default='.5')
 cli.add_argument('--width',type=int,default=126)
 cli.add_argument('numbers',nargs='*',type=int)
 args=cli.parse_args()
-targets=args.numbers or list(map(int,index))
+targets=args.numbers or sorted(map(int,[*index,*ruled]))
 url=args.site+'/th13/spellcards/?demos=1'
 full_index=json.loads((repo/'src/lib/longplay/index.json').read_text('utf8'))
-check=r"""async ({id,rank,no,meta,full,samples})=>{
+check=r"""async ({id,rank,no,meta,full,ruled,samples})=>{
  const d=document.querySelector('#ice-player'),find=s=>d.querySelector(s);
  const wait=async fn=>{
    const start=performance.now();
@@ -53,7 +54,7 @@ check=r"""async ({id,rank,no,meta,full,samples})=>{
  if(find('#ice-note, .modes')||d.hasAttribute('aria-describedby'))throw Error('obsolete demo controls '+no);
  find('.step').click();
  if(Number(seek.value)!==2)throw Error('step '+no+' '+seek.value);
- if(no===118){
+ if(no===118&&!ruled){
    for(const [f,sec] of [[540,Math.floor(meta[2]+9)],[1020,Math.floor(meta[2]+17)]]){
      move(f);
      const url=new URL(d.querySelectorAll('.references a')[1].href);
@@ -62,13 +63,13 @@ check=r"""async ({id,rank,no,meta,full,samples})=>{
  }
  const visible=[];
  // The boat carries Futo completely off screen. Check the crew on screen at launch.
- const boat=no>=63&&no<=66;
+ const boat=no>=63&&no<=66&&!ruled;
  for(const f of (boat?[6,...samples]:samples)){
    move(f);
    const a=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
    let face=0;
    for(let i=0;i<a.length;i+=4)if(a[i]===255&&a[i+1]===225&&a[i+2]===191&&a[i+3]===255)face++;
-   if(face<7&&!boat||boat&&f===6&&face<7)throw Error('Figure '+no);
+   if(face<7&&!boat&&!ruled||boat&&f===6&&face<7)throw Error('Figure '+no);
    visible.push(canvas.toDataURL().split(',')[1]);
  }
  if(full){
@@ -78,7 +79,7 @@ check=r"""async ({id,rank,no,meta,full,samples})=>{
    if(label.textContent!=='演示收取')throw Error('ending '+no);
  }else{
    move(1644);
-   if(!label.textContent.includes('延伸'))throw Error('extension '+no+' '+label.textContent);
+   if(label.textContent.includes('延伸')!==(!ruled||meta[5]<=27.4))throw Error('extension '+no+' '+label.textContent);
    move(1710);
  }
  const closed=new Promise(r=>d.addEventListener('close',r,{once:true}));
@@ -98,9 +99,10 @@ with sync_playwright() as pw:
     for n in targets:
         card=cards[n-1]
         group=next(c['no'] for c in cards if base(c)==base(card) and c['stage']==card['stage'])
-        meta=index[str(n)]
-        full=full_index.get('13-'+str(n))
-        if full:meta=[*full[1:4],*meta[3:]]
+        row=ruled.get(str(n))
+        meta=row or index[str(n)]
+        full=[0,0,0,0,0,row[5]] if row and row[6] else None if row else full_index.get('13-'+str(n))
+        if full and not row:meta=[*full[1:4],*meta[3:]]
         source=args.site+'/danmaku/th13/'+str(n)+'.bin?v='+meta[3]
         times=[223]
         if args.frames:
@@ -126,7 +128,7 @@ with sync_playwright() as pw:
                         which.append(start+frames(length)[frame-start])
                     else:which.append(frame)
                     times.append(round((ts[frame]-ts[start])*60))
-        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,full=full,samples=times))
+        images=page.evaluate(check,dict(id=group,rank=card['lv'][0],no=n,meta=meta,full=full,ruled=bool(row),samples=times))
         assert source in received and hashlib.sha256(received[source].body()).hexdigest()[:12]==meta[3],n
         if args.frames:
             def small(im):

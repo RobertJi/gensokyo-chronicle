@@ -12,7 +12,7 @@ import { puppetry } from '../th07/puppetry.ts';
 import { mayohiga } from '../th07/mayohiga.ts';
 import { snowfield } from '../th07/snowfield.ts';
 
-export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb', 'Phantasm', 'LastWord', 'OverDrive'] as const;
+export const names = ['Easy', 'Normal', 'Hard', 'Lunatic', 'Extra', 'Phantom', 'Bomb', 'Phantasm', 'LastWord', 'OverDrive', 'Lv2', 'Lv3', 'Boss'] as const;
 export type Rank = typeof names[number];
 export type XY = { x: number, y: number };
 export type Path = number[][]; // 秒、横坐标、纵坐标

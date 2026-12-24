@@ -15,7 +15,7 @@ interface Props {
 const { card: s, owner, gameId, hideOwner = false, variant = false } = Astro.props;
 const rankNames: Record<string, string> = { E: 'Easy', N: 'Normal', H: 'Hard', L: 'Lunatic' };
 const svg = patternSvg(s.id + s.ja, s.motif, 'currentColor');
-const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')));
+const levels = s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')) && !/^(Lv|Boss)/.test(d));
 const playable = hasPreview(s);
 const imagined = imaginedCards.find(item => item.game === gameId && item.preview === s.preview);
 const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));

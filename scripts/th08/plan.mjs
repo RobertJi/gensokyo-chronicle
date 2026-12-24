@@ -24,7 +24,8 @@ function plan(c,unit=3,hz=30,margin=2.1) {
   const base=new Float64Array(size);
   for(let j=0;j<size;j++){
     const x=gx[j]=(j%width+1)*unit, y=gy[j]=(Math.floor(j/width)+1)*unit;
-    base[j]=c.no===222?(x<6||x>186||y<6||y>218?20:0):(x<9||x>183||y>214||y<18?12:0)+(y<72?5:0);
+    const left=c.left??0,right=c.right??192;
+    base[j]=x<left+3||x>right-3?1e6:c.no===222?(x<6||x>186||y<6||y>218?20:0):(x<left+9||x>right-9||y>214||y<18?12:0)+(y<72?5:0);
   }
   function stamp(x,y,r,dx,dy){
     const len=dx*dx+dy*dy;

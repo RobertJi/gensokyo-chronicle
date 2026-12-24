@@ -1,4 +1,4 @@
-export type Difficulty = 'E' | 'N' | 'H' | 'L' | 'EX' | 'PH' | 'LW' | 'OD';
+export type Difficulty = 'E' | 'N' | 'H' | 'L' | 'EX' | 'PH' | 'LW' | 'OD' | 'Lv2' | 'Lv3' | 'Boss';
 
 export interface Track {
   ja: string;
@@ -54,7 +54,7 @@ export interface CardNote {
   /** 弹幕是什么样（有把握才写） */
   pattern?: string;
   /** 有独立演示的符卡才显示播放入口 */
-  preview?: `${'th06' | 'th07' | 'th08' | 'th10' | 'th11' | 'th12' | 'th13' | 'th14' | 'th15' | 'th16' | 'th17'}-${string}`;
+  preview?: `${'th06' | 'th07' | 'th08' | 'th09' | 'th10' | 'th11' | 'th12' | 'th13' | 'th14' | 'th15' | 'th16' | 'th17'}-${string}`;
   motif: Motif;
   /** 图案主色，缺省用角色色 */
   hue?: string;

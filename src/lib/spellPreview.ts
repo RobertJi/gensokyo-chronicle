@@ -1,8 +1,9 @@
 import type { SpellCard } from '../data/types';
-export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th10-') || id.startsWith('th17-') || id.startsWith('th16-') || id.startsWith('th14-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-'));
+export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th09-') || id.startsWith('th10-') || id.startsWith('th17-') || id.startsWith('th16-') || id.startsWith('th14-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-'));
 export const hasPreview = (card: SpellCard) => isChart(card.preview);
 
 export function backdrop(card: SpellCard) {
+  if (card.preview?.startsWith('th09-')) return ({ komachi: 'sanzu-river', eiki: 'muenzuka', yuuka: 'sunflower-field' } as Record<string, string>)[card.owner] ?? 'flower-field';
   if (card.preview?.startsWith('th10-')) {
     if (card.stage.startsWith('Extra')) return 'moriya-shrine-night';
     return ['autumn-foothills','sea-of-trees','ravine','waterfall','moriya-shrine','wind-god-lake'][Number(card.stage[0])-1];
