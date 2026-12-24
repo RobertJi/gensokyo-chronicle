@@ -36,6 +36,8 @@ export interface Character {
   themes?: Track[];
   /** 外貌的文字描述，同时用作图片 alt */
   look: string;
+  /** 站内人物图和 look 对不上时，图片 alt 改用这一段 */
+  portraitAlt?: string;
   /** 本作没有单独立绘时，沿用哪一张图（public/images 下的路径，不含扩展名） */
   image?: string;
 }

@@ -75,20 +75,18 @@ const cast:Record<string,Look>={
     crown:k=>{k.cord('M-10.9 -3.6Q0 -10.2 10.9 -3.6',gold,1.5);k.cord('M-.2 -7.2Q-3.6 -7.4 -3.4 -10.2Q-2.4 -12 -1 -10.4M.2 -7.2Q3.6 -7.4 3.4 -10.2Q2.4 -12 1 -10.4',gold,1.1,.7);
       k.pair(()=>k.paint('M9.4 -3Q14.6 -1 12.6 5.4L9.8 4Z','#b9703a',.6))}},
   // 三头慧之子: white hair, wolf's ears, both hands are bear traps
-  enoko:{hair:'#fbf8ff',shade:'#b9b2cc',eye:'#d2553a',dress:white,skirt:'#574089',hem:'#c9b8f0',sleeve:white,shoe:'#b0342c',arms:[.12,-.5],
+  enoko:{hair:'#fbf8ff',shade:'#b9b2cc',eye:'#d2553a',dress:white,skirt:'#bb6590',hem:white,sleeve:white,shoe:'#b0342c',arms:[.12,-.5],
     behind:k=>k.at(3,8,.13*k.wave,()=>k.paint('M0 1Q10 8 17 2Q21 -4 15.4 -9Q15 -3 9 -3.6L10.4 -1Q5 -2 0 -3Z','#a9a0c4')),
     ears:k=>k.pair(()=>ear(k,'#a9a0c4','#efe6ff',1.2)),
-    dressed:k=>{k.paint('M-6 2.6L6 2.6L7 8Q0 9.4 -7 8Z','#574089',.55);k.paint('M-5.4 -.4Q0 3.6 5.4 -.4L5.6 1.6Q0 5.4 -5.6 1.6Z',red,.5);k.oval(0,3.4,1.2,1.2,gold,.4)},
+    dressed:k=>{k.paint('M-6 2.6L6 2.6L7 8Q0 9.4 -7 8Z','#574089',.55);k.paint('M-5.4 -.4Q0 3.6 5.4 -.4L5.6 1.6Q0 5.4 -5.6 1.6Z',red,.5);k.oval(0,3.4,1.5,1.5,'#7fd04a',.4)},
     front:k=>{k.hand(-1,()=>{k.ctx.scale(-1,1);k.ctx.rotate(.3);k.ctx.scale(.84,.84);trap(k)});k.hand(1,()=>{k.ctx.scale(.84,.84);trap(k)},-.5)}},
-  // 天火人血枪: violet hair, pointed ears, pale green shirt, a sucking tube of a tail and a red lance
-  chiyari:{hair:'#7440b4',shade:'#432070',eye:'#d8262e',dress:'#a8d79a',skirt:'#8cc585',hem:'#4e8a58',sleeve:'#a8d79a',shoe:'#4a2a6a',leg:'#6a3f94',arms:[.5,-.3],long:true,
-    behind:k=>k.at(5,9,.1*k.wave,()=>{k.cord('M0 0Q14 5 16 -4Q17 -11 11.4 -13.4Q9 -16 13 -19.6','#b04ec0',2.5);k.paint('M11.4 -18.4L14.6 -23.6L15 -18.6Z','#f6d8ff',.6)}),
+  // 天火人血枪: violet hair, pointed ears, pale green shirt, a red horn, a long red tail and wisps of red fire
+  chiyari:{hair:'#6a35b0',shade:'#3c1a68',eye:'#d8262e',dress:'#bfe59a',skirt:'#bfe59a',hem:'#1f7a68',sleeve:'#bfe59a',shoe:skin,leg:skin,arms:[.5,-.3],long:true,
+    behind:k=>{k.at(5,9,.1*k.wave,()=>{k.cord('M0 0Q14 5 16 -4Q17 -11 11.4 -13.4','#8e1f34',2.6);k.paint('M9.6 -15.4L15 -16.4L12.6 -11Z','#8e1f34',.6)});
+      for(const [x,y,r] of [[-17,-10,1],[-15.6,5,.85],[18.6,-17,.85]])k.at(x,y+.8*k.lift,0,()=>{k.paint('M0 -6.4Q-.6 -3.4 2.6 -1Q3.8 1.8 0 3.2Q-3.8 1.8 -2.4 -1.2Q-.2 -2.6 0 -6.4Z','#f0384a',.6);k.oval(0,.9,1.3,1.5,'#fff2f0')},r)},
     ears:k=>k.pair(()=>k.paint('M9 -.6L17.6 -5L11.6 4.6Z',skin,.8)),
-    dressed:k=>{k.paint('M-3 -.7L0 2.6L3 -.7Z',white,.4);k.cord('M0 3V7.6','#4e8a58',.7,0);for(const [x,y] of [[-6,11],[0,12],[6,11]])k.at(x,y,0,()=>k.paint('M0 -2.6Q2.4 .6 0 1.8Q-2.4 .6 0 -2.6Z',red,.3))},
-    crown:k=>{k.paint('M-1 -10.6Q-.6 -16 4.6 -17Q3 -13.6 4.4 -10.4Z','#7440b4',.7);k.paint('M.1 5.4L.8 7L1.4 5.3Z',white,.25)},
-    front:k=>k.hand(-1,()=>{k.cord('M0 14V-13','#a8202e',1.6);k.paint('M0 -23L3.4 -14.6L0 -11.6L-3.4 -14.6Z','#f0384a',.85);k.paint('M0 -20.4L1.2 -14.8L0 -13.4Z','#ffc0c0',0);k.oval(0,0,2.2,2,skin,.5);
-      // Blood drops by the point
-      for(const [x,y] of [[-4,-16],[4.4,-19]])k.at(x,y+.8*k.lift,0,()=>k.paint('M0 -2.6Q2.4 .6 0 1.8Q-2.4 .6 0 -2.6Z','#f0384a',.4))},-.2)},
+    dressed:k=>{k.paint('M-3 -.7L0 2.4L3 -.7Z',skin,.4);k.cord('M-4.4 8.6Q-3 7 -2 8.6Q-1 10 0 8.4M-3.4 10.4Q-2 9.6 -.6 10.6','#33502c',.55,0)},
+    crown:k=>{k.paint('M-2.6 -9.8Q-.8 -16.6 5 -19.4Q3.4 -13.6 3 -9.6Z','#d8344a',.8);k.cord('M-1.4 -12.4L3.4 -11.6M.4 -15.2L3.8 -14.4','#7e1424',.6,0);k.paint('M.1 5.4L.8 7L1.4 5.3Z',white,.25)}},
   // 豫母都日狭美: dark dress and hair, vine leaves, grapes, thorny tendrils
   hisami:{hair:'#5b3f98',shade:'#2e1c58',eye:'#9a3fd0',dress:'#3a2350',skirt:'#2c1a3e',hem:'#7a4fa8',sleeve:'#4a2d66',shoe:ink,arms:[.36,-.36],long:true,
     behind:k=>k.pair(side=>k.at(5,7,.07*k.wave*side,()=>{
@@ -98,22 +96,16 @@ const cast:Record<string,Look>={
     })),
     dressed:k=>{k.paint('M-3.4 -.7Q0 2.6 3.4 -.7L2.4 3.4H-2.4Z','#8a5fc0',.4);k.cord('M-6.6 6.6Q0 8.8 6.6 6.6','#5fae5a',1.3,.6);k.at(-4.8,10,0,()=>grapes(k),.62);k.at(4.8,10,0,()=>grapes(k),.62)},
     crown:k=>{k.cord('M-10.8 -4.6Q0 -11.4 10.8 -4.6','#4c8a48',1.3,.7);k.at(-8,-8,-.5,()=>leaf(k));k.at(7.8,-8.4,.5,()=>leaf(k,'#69be62'));k.at(0,-10.6,0,()=>leaf(k,'#69be62'),.86);k.at(11,-2.6,-.1,()=>grapes(k),.78);k.at(-11,-2.6,.1,()=>grapes(k),.78)}},
-  // 日白残无: straight black hair, small horns, green robe trimmed with red and gold, monk's staff
-  zanmu:{hair:'#39343f',shade:'#17131f',eye:'#c0342a',dress:'#2f8f55',skirt:'#2f8f55',hem:'#d23a32',sleeve:'#2f8f55',shoe:'#7a3a26',arms:[.36,-.3],long:true,
-    behind:k=>{glow(k.ctx,30,'#ffd98ac0');k.ctx.strokeStyle='#ffe9ac';k.ctx.lineWidth=1.1;k.ctx.beginPath();k.ctx.arc(0,-5,17.4,0,2*Math.PI);k.ctx.stroke();k.pair(()=>k.paint('M7.6 -10Q13 0 11.6 13L6 12Z','#39343f',.7))},
-    ears:k=>k.pair(()=>{k.paint('M4.6 -8Q6 -14.6 10.8 -17.6Q11.4 -11.6 9.8 -6.6Z','#e8d6a8',.8);k.cord('M6.4 -10.4L9.8 -10M7.8 -13L10.4 -12.8','#a5803c',.6,0)}),
+  // 日白残无: straight dark hair, small horns banded black and yellow, green top, blue breeches, a red skull
+  zanmu:{hair:'#3d3350',shade:'#1c1528',eye:'#c0342a',dress:'#3fa05a',skirt:'#3f78b8',hem:gold,sleeve:'#3fa05a',shoe:'#8a2a26',arms:[.36,-.3],long:true,
+    behind:k=>{glow(k.ctx,30,'#ffd98ac0');k.pair(()=>k.paint('M7.6 -10Q13 0 11.6 13L6 12Z','#3d3350',.7))},
+    ears:k=>k.pair(()=>{k.paint('M8.6 -7.4L17 -9.6L11 -3Z',gold,.8);k.cord('M11.4 -8L12 -4.4M14 -8.8L14 -6.2',ink,1,0);k.cord('M12.6 -4Q14.4 -1 13.4 2.6',red,.8,.4);k.oval(13.3,4,1.3,2,red,.4)}),
     dressed:k=>{
-      k.paint('M-5.4 -.7L.6 6.4L5.4 -.7L3.4 -.7L.4 3.6L-3.2 -.7Z','#d23a32',.45);k.paint('M-7 5.8Q0 7.4 7 5.8V8.2Q0 9.8 -7 8.2Z','#33489a',.45);
-      k.paint('M-1.6 8.6H1.6L2.4 13.8H-2.4Z',gold,.45);k.pair(()=>k.paint('M8 9L10 10L10.6 12L8.8 12.6Z',gold,.3));
+      k.paint('M-3 -.7L0 3L3 -.7Z',skin,.45);k.cord('M-3.4 -.7L0 3.4L3.4 -.7',gold,.9,.4);k.cord('M-7 7Q0 8.8 7 7',gold,1.2,.5);
+      k.cord('M-2.4 1.8L-2.8 5M2.4 1.8L2.8 5',red,.8,.3);
     },
-    crown:k=>{k.pair(()=>{k.paint('M9.6 -3Q12.8 3 11 10L8.4 8.6Q10 2 8 -1.4Z','#39343f',.6);k.oval(10.4,-2.6,1.3,1.3,red,.4);k.cord('M10.6 -1.4V2.4',red,.8,.4)})},
-    front:k=>{
-      k.hand(1,()=>{
-        k.cord('M0 16V-11','#8d5a34',1.6);k.paint('M-.9 -10.6H.9V-13H-.9Z',gold,.5);k.cord('M0 -12.6Q-5.6 -15 -4.2 -19Q-2.8 -21.6 0 -23.4Q2.8 -21.6 4.2 -19Q5.6 -15 0 -12.6Z',gold,1.3);
-        for(const x of [-4.6,4.6])k.at(x,-14.6,.24*k.wave,()=>k.cord('M0 0A1.9 1.9 0 1 1 .1 3.8A1.9 1.9 0 0 1 0 0Z','#fff0b0',.8,.7));
-        k.oval(0,0,2.2,2,skin,.5);
-      },.1);
-    }},
+    crown:k=>{k.paint('M-2.6 -9.8L.4 -17.6L3 -9.8Z',gold,.8);k.cord('M-1.6 -12.2H2.2M-.6 -14.8H1.4',ink,1,0);k.pair(()=>k.paint('M9.6 -3Q12.8 3 11 10L8.4 8.6Q10 2 8 -1.4Z','#3d3350',.6))},
+    front:k=>k.hand(1,()=>{k.oval(.4,-3.6,4,3.7,'#e2434f',.8);k.paint('M-1.8 -1.2H2.6V1.6H-1.8Z','#e2434f',.6);k.oval(-1,-3.6,1,1.2,ink);k.oval(1.9,-3.6,1,1.2,ink);k.oval(0,2.4,2.2,1.6,skin,.5)})},
 };
 export function versusFigure(ctx:Pen,owner:string,t:number,poster:boolean){
   if(cast[owner])return doll(ctx,cast[owner],t,poster);

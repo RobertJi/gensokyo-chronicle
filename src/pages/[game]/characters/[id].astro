@@ -70,7 +70,7 @@ const notes = d.overview;
         )}
       </div>
       {image ? (
-        <ImageSlot src={image} alt={c.name + '，' + c.look} kind="portrait" eager />
+        <ImageSlot src={image} alt={c.name + '，' + (c.portraitAlt ?? c.look)} kind="portrait" eager />
       ) : (
         <div
           class="seal sigil"
