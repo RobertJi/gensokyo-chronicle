@@ -165,7 +165,17 @@ function shipStage(n:number){
 }
 export function badge(id: string, rank: Rank) {
   if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-')||id.startsWith('th20-'))return '';
-  if(id.startsWith('orig-'))return id==='orig-1'?['一手一碗 · 慢','一手一碗','每三碗添一碗','双手齐泼'][names.indexOf(rank)]:'';
+  if(id.startsWith('orig-'))return ({
+    1:['一手一碗 · 慢','一手一碗','每三碗添一碗','双手齐泼'],
+    5:['一次一件','偶尔两件','三次一回两件','两次一回两件'],
+    9:['三路扇弹','五路扇弹','五路 · 换位快','七路 · 五列快弹'],
+    13:['挨六发还一记','挨四发还一记','挨三发还一记','挨两发还一记'],
+    17:['每轮 18 颗','每轮 24 颗','每轮 36 颗','两色 108 颗'],
+    21:['剩 68 × 78','剩 56 × 68','剩 44 × 58','四面墙齐放'],
+    25:['钟隔 11 秒','钟隔 9 秒','钟隔 8 秒','钟隔 7 秒 · 快'],
+    29:['龙身 36 节','龙身 48 节','龙身 60 节','两侧落鳞'],
+    33:['龙身 28 节','龙身 34 节','龙身 40 节','48 节 · 两侧落鳞'],
+  } as Record<string,string[]>)[id.slice(5)]?.[names.indexOf(rank)]??'';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';

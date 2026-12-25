@@ -4,8 +4,8 @@ export const hasPreview = (card: SpellCard) => isChart(card.preview);
 
 /** 自创作品借用旧都和畜生界的场景图，按符卡的首个编号 */
 const borrowed: Record<string, string> = {
-  1: 'th11/scenes/former-capital', 5: 'th11/scenes/former-capital', 6: 'th17/scenes/beast-metropolis', 7: 'th17/scenes/beast-metropolis',
-  8: 'th17/scenes/hell-checkpoint', 9: 'th17/scenes/hell-checkpoint', 10: 'th11/scenes/former-capital', 11: 'th17/scenes/beast-realm-sky', 12: 'th17/scenes/beast-realm-sky',
+  1: 'th11/scenes/former-capital', 5: 'th11/scenes/former-capital', 9: 'th17/scenes/beast-metropolis', 13: 'th17/scenes/beast-metropolis',
+  17: 'th17/scenes/hell-checkpoint', 21: 'th17/scenes/hell-checkpoint', 25: 'th11/scenes/former-capital', 29: 'th17/scenes/beast-realm-sky', 33: 'th17/scenes/beast-realm-sky',
 };
 /** 场景图在 public/images 下的路径，不含扩展名 */
 export const sceneStem = (gameId: string, card: SpellCard) =>

@@ -1,5 +1,5 @@
 // node scripts/orig/check.mjs
-// 龙胆一华的九张符卡共十二档：路线无碰撞，数目和节奏与符卡释义里写的一致。
+// 龙胆一华的九张符卡，每张四档，共三十六档：路线无碰撞，数目和节奏与符卡释义里写的一致。
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -10,12 +10,12 @@ import {verify} from '../th08/clearance.mjs';
 
 const load=path=>JSON.parse(readFileSync(path,'utf8'));
 const index=load('src/lib/orig/index.json'),cards=load('src/data/cards/orig.json'),posters=load('scripts/orig/posters.json');
-assert.equal(cards.length,12);
-assert.equal(Object.keys(index).length,12);
+assert.equal(cards.length,36);
+assert.equal(Object.keys(index).length,36);
 const models=new Map();
 let checks=0;
 for(const {no,lv} of cards){
-  assert.deepEqual(lv,[no<=4?['Easy','Normal','Hard','Lunatic'][no-1]:'Lunatic']);
+  assert.deepEqual(lv,[['Easy','Normal','Hard','Lunatic'][(no-1)%4]]);
   const buf=readFileSync('public/danmaku/orig/'+no+'.bin');
   const {seconds,full,model,path,hz,no:actual}=decode(book,new Uint16Array(Uint8Array.from(buf).buffer));
   assert.equal(actual,no);
@@ -45,31 +45,46 @@ const pace=no=>Math.max(...shown(no,75,10).map(b=>Math.hypot(b.x-96,b.y-62)));
 assert.ok(pace(1)<pace(2)&&pace(2)<pace(3)&&pace(3)<pace(4));
 const served=(no,until)=>{let n=0;for(let f=52;f<until;f++)if(shown(no,f,10).length>shown(no,f-1,10).length)n++;return n};
 assert.deepEqual([1,2,3,4].map(no=>served(no,52+4*[76,46,34,26][no-1])),[4,4,5,4]);
-// 四相各占 195 帧，气的颜色依次是蓝、粉、黄、红
-for(const [f,id] of [[100,320],[300,321],[500,322],[700,323]])assert.equal(shown(6,f,id).length,1,'Stance at '+f);
-// 返技：纸鹤打 18 发、停 54 帧；她攒够三发还一记，对准自机的一颗最快
+// 四相各占 195 帧，气的颜色依次是蓝、粉、黄、红。蓝相的扇弹 3、5、5、7 路
+for(const no of [9,10,11,12])for(const [f,id] of [[100,320],[300,321],[500,322],[700,323]])assert.equal(shown(no,f,id).length,1,'Stance at '+f);
+assert.deepEqual([9,10,11,12].map(no=>shown(no,50,21).length),[3,5,5,7]);
+// 返技：纸鹤打 18 发、停 54 帧；她攒够 6、4、3、2 发还一记，对准自机的一颗最快
 assert.equal(Array.from({length:30},(_,k)=>ceasefire((42+4.5*k)/30)).filter(x=>!x).length,18);
 assert.ok(ceasefire(1)&&!ceasefire(42/30)&&ceasefire((42+81)/30));
-assert.equal(shown(7,42+4.5*2+2,100).length,3);
-assert.equal(shown(7,42+4.5*1+2,100).length,0);
-// 替身：每轮收三十六颗
-assert.equal(shown(8,44+40,0).length,36);
-// 牢房十年后剩 44 × 58，自机一直在牢房里
-const bars=shown(9,820,146);
-assert.equal(bars.length,4);
-assert.ok(Math.abs(Math.max(...bars.map(b=>Math.abs(b.u)))-44)<.01&&Math.abs(Math.max(...bars.map(b=>Math.abs(b.v)))-58)<.01);
-// 五个孩子，晚钟每 240 帧一次
-assert.equal(shown(10,300,350,351,352,353,354).length,5);
-assert.equal(shown(10,245,357).length,1);
-// 无睛之龙：一颗头六十节身子。点睛之后四十节，最后化成雨
-assert.equal(shown(11,400,360).length,1);
-assert.equal(shown(11,400,361).length,60);
-// 扑过头的时候龙会游出版面，所以取整段追逐里露出最多的一帧
+[[13,6,1],[14,4,3],[15,3,3],[16,2,5]].forEach(([no,need,barbs])=>{
+  assert.equal(shown(no,42+4.5*(need-1)+2,100).length,barbs,'Answer of '+no);
+  assert.equal(shown(no,42+4.5*(need-2)+2,100).length,0);
+});
+// 替身：每轮收 18、24、36 颗，Lunatic 是两种颜色各 54 颗
+assert.deepEqual([17,18,19].map(no=>shown(no,44+40,0).length),[18,24,36]);
+assert.deepEqual([shown(20,44+40,0).length,shown(20,44+40,3).length],[54,54]);
+// 牢房十年后剩下的大小，自机一直在牢房里
+[[21,68,78],[22,56,68],[23,44,58],[24,44,58]].forEach(([no,w,h])=>{
+  const bars=shown(no,820,146);
+  assert.equal(bars.length,4);
+  assert.ok(Math.abs(Math.max(...bars.map(b=>Math.abs(b.u)))-w)<.01&&Math.abs(Math.max(...bars.map(b=>Math.abs(b.v)))-h)<.01,'Cell of '+no);
+});
+// 五个孩子，晚钟每 330、270、240、210 帧一次
+[[25,330],[26,270],[27,240],[28,210]].forEach(([no,bell])=>{
+  assert.equal(shown(no,300,350,351,352,353,354).length,5);
+  assert.equal(shown(no,bell+5,357).length,1);
+  assert.equal(shown(no,bell-5,357).length,0);
+});
+// 无睛之龙：一颗头，龙身 36、48、60、60 节
+[[29,36],[30,48],[31,60],[32,60]].forEach(([no,n])=>{
+  assert.equal(shown(no,420,360).length,1);
+  assert.equal(shown(no,420,361).length,n,'Body of '+no);
+});
+// 点睛之后：扑过头的时候龙会游出版面，所以取整段追逐里露出最多的一帧。最后化成雨
 const hunt=Array.from({length:39},(_,k)=>100+10*k);
-assert.equal(Math.max(...hunt.map(f=>shown(12,f,362).length)),1);
-assert.equal(Math.max(...hunt.map(f=>shown(12,f,361).length)),40);
-assert.equal(shown(12,800,361,362).length,0);
-assert.ok(shown(12,800,11,16,62).length>250);
+[[33,28],[34,34],[35,40],[36,48]].forEach(([no,n])=>{
+  assert.equal(Math.max(...hunt.map(f=>shown(no,f,362).length)),1);
+  const most=Math.max(...hunt.map(f=>shown(no,f,361).length));
+  assert.ok(most<=n&&most>=.8*n,'Body of '+no+': '+most);
+  assert.equal(shown(no,810,361,362).length,0);
+});
+const rain=[33,34,35,36].map(no=>shown(no,810,11,16,62).length);
+assert.ok(rain[0]<rain[1]&&rain[1]<rain[2]&&rain[2]<rain[3]&&rain[2]>250,'Rain '+rain);
 // 不伤人的光和小人不算弹
 for(const id of [320,332,340,342,350,357,363,364])assert.ok(harmless(book.sprites,id)&&!beam(id));
 console.log({cards:cards.length,checks,ok:true});

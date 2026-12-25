@@ -75,7 +75,7 @@ const image = findImage('orig/characters/' + c.id);
     </div>
     <section id="cards" class="section">
       <h2>符卡<i lang="en">Spell Cards</i></h2>
-      <p class="info">九张符卡按一场 Boss 战的先后排列。第一张有四档难度，其余八张目前只有 {ichika.rank}。点封面看弹幕演示。</p>
+      <p class="info">九张符卡按一场 Boss 战的先后排列，各有四档难度。点封面看弹幕演示，封面和打开时都是 {ichika.rank}。</p>
       <SpellCardRows cards={spellcards} owners={{ [c.id]: c }} gameId="orig" hideOwner />
     </section>
     <IcicleFall />

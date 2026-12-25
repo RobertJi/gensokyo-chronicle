@@ -52,70 +52,84 @@ export const sprites:Sprites={
   357:{radius:0,half:16,turn:'none',light:true,draw:g=>{g.strokeStyle='#ffe9b0';g.lineWidth=.7;g.beginPath();g.arc(0,0,15,0,tau);g.stroke();g.strokeStyle='#ffe9b055';g.lineWidth=2.2;g.beginPath();g.arc(0,0,14,0,tau);g.stroke()}},
 };
 
-// 罪符「身代わりの科」. Every 78 frames thirty-six small balls of one colour come in
-// from the left, the right and the bottom, twelve from each, and are all at her side
-// 64 frames later. Six frames after that she lets the same thirty-six go again as
-// scales, each colour the way its owner would have: red in six files at the player,
-// blue in two rings turning against each other, green in a spiral 23° a step, purple
-// scattered below, yellow in two sweeps that cross.
-function scapegoat(no:number,end:number):Card{
-  const b=new Barrage(end),r=dice(1062),cycle=78,hues=[0,1,3,4,5];
+// 罪符「身代わりの科」, numbers 17 to 20. Small balls of one colour come in from the
+// left, the right and the bottom, a third from each, and are all at her side at the
+// same moment. Six frames after that she lets the same number go again as scales, each
+// colour the way its owner would have: red in files at the player, blue in two rings
+// turning against each other, green in a spiral 23° a step, purple scattered below,
+// yellow in two sweeps that cross.
+//          a colour every   balls   on the way   pace
+// Easy       110 frames      18       72         ×.75
+// Normal     92              24       68         ×.88
+// Hard       78              36       64
+// Lunatic    62          two colours of 54       56         ×1.18, 108 a time
+const debts=[[110,18,72,.75,1],[92,24,68,.88,1],[78,36,64,1,1],[62,54,56,1.18,2]];
+function scapegoat(d:number,end:number):Card{
+  const [cycle,n,way,pace,owners]=debts[d],b=new Barrage(end),r=dice(1062),hues=[0,1,3,4,5];
   const boss=route(roam(10,[[0,96,60],[40,96,60]],156,end,[70,122,52,68],22),40);
-  for(let c=0,t0=44;t0+70<end;t0+=cycle,c++){
-    const hue=hues[c%5],at=boss(t0+64);
-    for(let i=0;i<36;i++){
+  for(let turn=0,t0=44;t0+way+6<end;t0+=cycle,turn++)for(let own=0;own<owners;own++){
+    // The second colour of a time is the one two places on
+    const c=turn+2*own,hue=hues[c%5],at=boss(t0+way);
+    for(let i=0;i<n;i++){
       const side=i%3,s=t0+r.span(0,26);
       const x=side===0?-5:side===1?197:r.span(12,180),y=side===2?229:r.span(74,222);
-      const d=t0+64-s,dist=Math.hypot(at.x-x,at.y-y),a=Math.atan2(at.y-y,at.x-x);
+      const span=t0+way-s,dist=Math.hypot(at.x-x,at.y-y),a=Math.atan2(at.y-y,at.x-x);
       // Slow at first, at full pace when it reaches her
-      const v0=.45*dist/d,acc=2*(dist-v0*d)/(d*d);
-      b.fire(s,x,y,a,hue,[{v:v0,a:acc}],1,4,d);
+      const v0=.45*dist/span,acc=2*(dist-v0*span)/(span*span);
+      b.fire(s,x,y,a,hue,[{v:v0,a:acc}],1,4,span);
     }
-    const t=t0+70,p=boss(t),id=20+hue,aim=toward(p,lane(t));
-    if(c%5===0)for(let i=0;i<6;i++)for(let j=0;j<6;j++)b.fire(t+3*i,p.x,p.y,aim+(j-2.5)*12*rad,id,3.3-.26*i,1.1,2);
-    if(c%5===1)for(const s of [-1,1])for(let i=0;i<18;i++)
-      b.fire(t,p.x,p.y,i*tau/18+(s>0?0:tau/36),id,[{v:2.6,a:-.1,d:10},{v:1.6,d:26},{v:1.6,turn:s*34*rad}],1.1,2);
-    if(c%5===2)for(let i=0;i<36;i++)b.fire(t+i,p.x,p.y,aim+i*23*rad,id,1.95,1.1,2);
-    if(c%5===3)for(let i=0;i<36;i++)b.fire(t+r.span(0,8),p.x,p.y,(90+r.span(-88,88))*rad,id,r.span(1.15,2.7),1.1,2);
-    if(c%5===4)for(const s of [-1,1])for(let i=0;i<18;i++)b.fire(t+1.6*i,p.x+10*s,p.y,(90-s*(72-8.4*i))*rad,id,2.25,1.1,2);
+    const t=t0+way+6,p=boss(t),id=20+hue,aim=toward(p,lane(t)),m=n/2,rows=n/6;
+    if(c%5===0)for(let i=0;i<rows;i++)for(let j=0;j<6;j++)b.fire(t+18*i/rows,p.x,p.y,aim+(j-2.5)*12*rad,id,(3.3-1.56*i/rows)*pace,1.1,2);
+    if(c%5===1)for(const s of [-1,1])for(let i=0;i<m;i++)
+      b.fire(t,p.x,p.y,i*tau/m+(s>0?0:tau/m/2),id,[{v:2.6,a:-.1,d:10},{v:1.6*pace,d:26},{v:1.6*pace,turn:s*34*rad}],1.1,2);
+    if(c%5===2)for(let i=0;i<n;i++)b.fire(t+36*i/n,p.x,p.y,aim+i*23*rad,id,1.95*pace,1.1,2);
+    if(c%5===3)for(let i=0;i<n;i++)b.fire(t+r.span(0,8),p.x,p.y,(90+r.span(-88,88))*rad,id,r.span(1.15,2.7)*pace,1.1,2);
+    if(c%5===4)for(const s of [-1,1])for(let i=0;i<m;i++)b.fire(t+28.8*i/m,p.x+10*s,p.y,(90-s*(72-143*i/(m-1)))*rad,id,2.25*pace,1.1,2);
   }
   return {visit:b.visit.bind(b),boss};
 }
 
-// 牢獄「十年無言」. Four beams make a cell about the player. Every 76 frames a year
-// is over: the walls come in, 5.6 units from each side and 3.4 from top and bottom,
-// until after ten years 44 by 58 are left. Twice a year the walls themselves let go
-// grains that cross the cell at walking pace, first from left and right, then from
-// top and bottom, set closer every year. She sits outside with her back turned
-// and does nothing at all.
+// 牢獄「十年無言」, numbers 21 to 24. Four beams make a cell about the player. Every 76
+// frames a year is over and the walls come in. Twice a year the walls themselves let go
+// grains that cross the cell at walking pace, first from left and right, then from top
+// and bottom, set closer every year. She sits outside with her back turned and does
+// nothing at all.
+//          walls come in, side and top   left after ten years   grains apart      their pace       
+// Easy          4.4 and 2.4                  68 × 78              24 to 15.9      .5 to .68
+// Normal        5.0 and 2.9                  56 × 68              19 to 11.8      .56 to .83
+// Hard          5.6 and 3.4                  44 × 58              15 to 8.5       .62 to .94
+// Lunatic       5.6 and 3.4                  44 × 58              12.5 to 7.1     .72 to 1.13, and all four walls each time
+const terms=[[4.4,2.4,24,.9,.5,.02,0],[5,2.9,19,.8,.56,.03,0],[5.6,3.4,15,.72,.62,.035,0],[5.6,3.4,12.5,.6,.72,.045,1]];
 const year=76,opening=45;
-const cell=(f:number)=>{
+const cellOf=(d:number)=>(f:number)=>{
   const k=Math.max(0,Math.min(10,Math.floor((f-opening)/year))),s=k+(k<10&&f>opening?ease((f-opening-k*year-year+18)/18):0);
   const q=Math.min(10,s);
-  return {x:96,y:155+2.2*q,w:78-5.6*q,h:63-3.4*q,k};
+  return {x:96,y:155+2.2*q,w:78-terms[d][0]*q,h:63-terms[d][1]*q,k};
 };
-function prison(no:number,end:number):Card{
+function prison(d:number,end:number):Card{
+  const [,,wide,closer,slow,faster,all]=terms[d],cell=cellOf(d);
   const b=new Barrage(end),seat={x:96,y:50};
   // A grain ends at the wall opposite, wherever that wall has got to by then
   const reach=(t:number,x:number,y:number,dx:number,dy:number)=>{
-    for(let d=6;d<600;d++){
-      const c=cell(t+d),px=x+dx*d,py=y+dy*d;
-      if(Math.abs(px-c.x)>c.w-1.5||Math.abs(py-c.y)>c.h-1.5)return d;
+    for(let span=6;span<600;span++){
+      const c=cell(t+span),px=x+dx*span,py=y+dy*span;
+      if(Math.abs(px-c.x)>c.w-1.5||Math.abs(py-c.y)>c.h-1.5)return span;
     }
     return 600;
   };
   for(let k=0;k<10;k++)for(let half=0;half<2;half++){
     const t=opening+k*year+8+half*36;
     if(t>=end-20)break;
-    const c=cell(t),gap=15-.72*k,v=.62+.035*k;
-    if(!half)for(const s of [-1,1]){
-      const n=Math.floor(2*c.h/gap),off=(2*c.h-(n-1)*gap)/2+(s>0?gap/4:-gap/4);
+    const c=cell(t),gap=wide-closer*k,v=slow+faster*k;
+    if(!half||all)for(const s of [-1,1]){
+      const n=Math.floor(2*c.h/gap),off=(2*c.h-(n-1)*gap)/2+(s>0?gap/4:-gap/4)+(half?gap/2:0);
       for(let i=0;i<n;i++){
         const y=c.y-c.h+off+i*gap;
         if(Math.abs(y-c.y)<c.h-3)b.fire(t,c.x-s*(c.w-2),y,s>0?0:tau/2,16,v,1.05,5,reach(t,c.x-s*(c.w-2),y,s*v,0));
       }
-    }else for(const s of [-1,1]){
-      const n=Math.floor(2*c.w/gap),off=(2*c.w-(n-1)*gap)/2+(s>0?gap/4:-gap/4);
+    }
+    if(half||all)for(const s of [-1,1]){
+      const n=Math.floor(2*c.w/gap),off=(2*c.w-(n-1)*gap)/2+(s>0?gap/4:-gap/4)+(half?0:gap/2);
       for(let i=0;i<n;i++){
         const x=c.x-c.w+off+i*gap;
         if(Math.abs(x-c.x)<c.w-3)b.fire(t,x,c.y-s*(c.h-2),s>0?tau/4:-tau/4,14,v,1.05,5,reach(t,x,c.y-s*(c.h-2),0,s*v));
@@ -137,21 +151,26 @@ function prison(no:number,end:number):Card{
   },boss:()=>seat,hidden:()=>true,aim:f=>{const c=cell(f);return {x:c.x,y:c.y+c.h*.2}}};
 }
 
-// 家符「夕顔荘の門限」. Five children stand behind her. Each throws a paper plane every
-// 18 frames, up to 30° wide of the player, that glides at 1.0 to 1.6 and sways as it
-// goes; and an acorn every 11 frames that goes up and comes down where it will. Every
-// 240 frames the evening bell rings and every plane in the air turns for home at 1.9.
-// She herself throws nothing.
-const bell=240;
-function curfew(no:number,end:number):Card{
+// 家符「夕顔荘の門限」, numbers 25 to 28. Five children stand behind her. Each throws
+// paper planes, wide of the player, that glide and sway as they go; and acorns that go
+// up and come down where they will. When the evening bell rings every plane in the air
+// turns for home. She herself throws nothing.
+//          a plane every   wide by   gliding at    an acorn every   the bell every   home at
+// Easy       40 frames      36°      .8 to 1.3        26              330             1.5
+// Normal     26             32°      .9 to 1.45       16              270             1.7
+// Hard       18             30°      1.0 to 1.6       11              240             1.9
+// Lunatic    10             22°      1.55 to 2.5      6               210             2.8
+const evenings=[[40,36,.8,26,330,1.5],[26,32,.9,16,270,1.7],[18,30,1,11,240,1.9],[10,22,1.55,6,210,2.8]];
+function curfew(d:number,end:number):Card{
+  const [plane,wide,pace,acorn,bell,homeward]=evenings[d];
   const b=new Barrage(end,90),r=dice(624);
   const boss=route(roam(9,[[0,96,70],[80,96,70]],130,end,[78,114,66,74],16),50);
   const kids:Point[]=[{x:30,y:50},{x:62,y:36},{x:96,y:28},{x:130,y:36},{x:162,y:50}];
   kids.forEach((kid,j)=>{
-    for(let t=46+3.6*j;t<end;t+=18){
-      const tx=lane(t),a=toward(kid,tx)+r.span(-30,30)*rad,v=r.span(1,1.6),sway=r.span(5,10),beat=r.span(46,70),phase=r()*tau;
+    for(let t=46+plane/5*j;t<end;t+=plane){
+      const tx=lane(t),a=toward(kid,tx)+r.span(-wide,wide)*rad,v=r.span(1,1.6)*pace,sway=r.span(5,10),beat=r.span(46,70),phase=r()*tau;
       const at=(age:number)=>{const side=sway*sn(age*tau/beat+phase)*clip(age/20);return {x:kid.x+v*age*cs(a)-side*sn(a),y:kid.y-3+v*age*sn(a)+side*cs(a)}};
-      const home=bell*Math.ceil((t+1)/bell),out=home-t,turn=at(out),back=Math.hypot(turn.x-kid.x,turn.y-kid.y)/1.9;
+      const home=bell*Math.ceil((t+1)/bell),out=home-t,turn=at(out),back=Math.hypot(turn.x-kid.x,turn.y-kid.y)/homeward;
       const gone=(p:Point)=>p.x< -10||p.x>202||p.y>234;
       b.span(t,Math.min(end,home+10+back),(age,ink)=>{
         if(age<out){
@@ -166,7 +185,7 @@ function curfew(no:number,end:number):Card{
         }
       });
     }
-    for(let t=52+2.6*j;t<end;t+=11){
+    for(let t=52+acorn/5*j;t<end;t+=acorn){
       const a=(-90+r.span(-82,82))*rad;
       b.fire(t+r.span(0,6),kid.x,kid.y-4,a,356,[{v:r.span(.8,1.7),g:[0,.02]}],1.05,2);
     }
@@ -178,4 +197,6 @@ function curfew(no:number,end:number):Card{
     b.visit(f,ink);
   },boss};
 }
-export const table:Table=[[8,8,scapegoat],[9,9,prison],[10,10,curfew]];
+/** Four numbers to a card, Easy to Lunatic */
+const ranks=(from:number,make:(d:number,end:number)=>Card):Table[number]=>[from,from+3,(no,end)=>make(no-from,end)];
+export const table:Table=[ranks(17,scapegoat),ranks(21,prison),ranks(25,curfew)];

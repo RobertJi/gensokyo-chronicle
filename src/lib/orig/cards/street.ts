@@ -94,30 +94,40 @@ function bowl(no:number,end:number):Card{
   return {visit:b.visit.bind(b),boss};
 }
 
-// 喧嘩「手近なものは皆得物」. Every 30 frames she throws what is at hand at the place
-// where the player stands, and every third time a second thing 36 units beside it. A
-// throw takes 34 frames and rises 22 units on the way. Each thing breaks its own way:
-// the sign into two sprays of nine planks, the cask into thirty drops that go up and
-// rain down, the lantern into two rings of eighteen sparks, the bicycle into two wheels
-// of fourteen spokes.
-function brawl(no:number,end:number):Card{
-  const b=new Barrage(end,30),r=dice(271),flight=34;
+// 喧嘩「手近なものは皆得物」, numbers 5 to 8. She throws what is at hand at the place
+// where the player stands, now and then a second thing 36 units beside it. A throw rises
+// 22 units on the way. Each thing breaks its own way: the sign into two sprays of planks,
+// the cask into drops that go up and rain down, the lantern into rings of sparks, the
+// bicycle into two wheels of spokes.
+//          a throw every   in the air   a second thing   planks      drops   sparks      spokes   pace
+// Easy       56 frames        40            never         7          16      14          8        ×.85
+// Normal     42               36          every 4th       9          22      16 + 16     10       ×.93
+// Hard       30               34          every 3rd       9 + 9      30      18 + 18     14
+// Lunatic    21               30          every 2nd       11 × 3     42      22 × 3      18       ×1.15
+const brawls=[[56,40,0,7,1,16,14,1,8,.85],[42,36,4,9,1,22,16,2,10,.93],[30,34,3,9,2,30,18,2,14,1],[21,30,2,11,3,42,22,3,18,1.15]];
+function brawl(d:number,end:number):Card{
+  const [every,flight,nth,planks,layers,drops,sparks,rings,spokes,pace]=brawls[d];
+  const b=new Barrage(end,30),r=dice(271);
   const boss=route(roam(13,[[0,96,60],[50,96,60]],120,end,[66,126,50,68],24),36);
   let bag:number[]=[];
   const shatter=(kind:number,t:number,x:number,y:number)=>{
-    if(kind===0)for(const side of [-1,1])for(let j=0;j<2;j++)for(let i=0;i<9;i++)
-      b.fire(t,x,y,(side>0?0:180)*rad+side*(i-4)*13*rad,45,1.25+.75*j+.07*Math.abs(i-4),1.05,2);
-    if(kind===1)for(let i=0;i<30;i++){
-      const a=(-90+r.span(-72,72))*rad,v=r.span(1.7,3.3);
-      b.fire(t,x,y,a,i%3?62:61,[{v,g:[0,.046]}],1.1,2);
+    if(kind===0)for(const side of [-1,1])for(let j=0;j<layers;j++)for(let i=0;i<planks;i++){
+      const off=i-(planks-1)/2;
+      b.fire(t,x,y,(side>0?0:180)*rad+side*off*104/(planks-1)*rad,45,(1.25+.75*j+.07*Math.abs(off))*pace,1.05,2);
+    }
+    if(kind===1)for(let i=0;i<drops;i++){
+      const a=(-90+r.span(-72,72))*rad,v=r.span(1.7,3.3)*pace;
+      b.fire(t,x,y,a,i%3?62:61,[{v,g:[0,.046*pace*pace]}],1.1,2);
     }
     if(kind===2){
       const start=r()*tau;
-      b.ring(t,x,y,18,start,0,1.55,1,0);b.ring(t,x,y,18,start+tau/36,5,[{v:2.2,a:-.08,d:14},{v:1.05}],1,0);
+      b.ring(t,x,y,sparks,start,0,1.55*pace,1,0);
+      if(rings>1)b.ring(t,x,y,sparks,start+tau/sparks/2,5,[{v:2.2,a:-.08,d:14},{v:1.05*pace}],1,0);
+      if(rings>2)b.ring(t,x,y,sparks,start+tau/sparks/4,0,2.1*pace,1,0);
     }
-    if(kind===3)for(const side of [-1,1])for(let i=0;i<14;i++){
-      const a=i*tau/14,cx=x+7*side;
-      b.fire(t,cx+5*cs(a),y+5*sn(a),a+side*68*rad,121,[{v:1.2,d:9},{v:1.75,turn:-side*30*rad}],1.25,0);
+    if(kind===3)for(const side of [-1,1])for(let i=0;i<spokes;i++){
+      const a=i*tau/spokes,cx=x+7*side;
+      b.fire(t,cx+5*cs(a),y+5*sn(a),a+side*68*rad,121,[{v:1.2,d:9},{v:1.75*pace,turn:-side*30*rad}],1.25,0);
     }
   };
   const hurl=(t:number,kind:number,tx:number,ty:number,hand:number)=>{
@@ -128,11 +138,11 @@ function brawl(no:number,end:number):Card{
     });
     shatter(kind,t+flight,tx,ty);
   };
-  for(let k=0,t=50;t+flight<end;t+=30,k++){
+  for(let k=0,t=50;t+flight<end;t+=every,k++){
     if(!bag.length)bag=[0,1,2,3].sort(()=>r()-.5);
     const goal=lane(t+6),hand=k%2?1:-1;
     hurl(t,bag.pop()!,goal.x,goal.y,hand);
-    if(k%3===2){
+    if(nth&&k%nth===nth-1){
       if(!bag.length)bag=[0,1,2,3].sort(()=>r()-.5);
       const side=goal.x>96?-1:1;
       hurl(t+4,bag.pop()!,goal.x+36*side,goal.y-r.span(8,30),-hand);
@@ -141,44 +151,55 @@ function brawl(no:number,end:number):Card{
   return {visit:b.visit.bind(b),boss};
 }
 
-// 型符「四相巡り」. Four stances, 195 frames each, the time a quarter of her life lasts.
-// Blue: a fan of five scales at the player every 16 frames and a ring of fourteen that
-// steps 11° each time. Pink: she darts to a new spot every 24 frames and lets go three
-// files of five grains, 4.3 a frame and 5° apart, and a ring of twelve. Yellow: every 44 frames ten large balls
-// at 1.05 with twenty middle ones between them. Red: all three at once, a little thinner.
-function stances(no:number,end:number):Card{
+// 型符「四相巡り」, numbers 9 to 12. Four stances, 195 frames each, the time a quarter of
+// her life lasts. Blue: a fan of scales at the player, 14° apart, and a ring that steps
+// 11° each time. Pink: she darts to a new spot and lets go files of grains 5° apart, and
+// a ring. Yellow: large balls at walking pace with middle ones between them. Red: all
+// three at once.
+//          blue: every, fan, ring   pink: every, files × grains, ring   yellow: every, large, middle   red: a beat every   pace
+// Easy        26      3    8           36      1 × 4          –             64      6      –               20              ×.8
+// Normal      20      5    10          30      3 × 4          8             52      8      12              16              ×.9
+// Hard        16      5    14          24      3 × 5          12            44      10     20              13
+// Lunatic     11      7    20          18      5 × 5          16 + 16       26      14     30 + 30         9               ×1.18
+// On Lunatic the red stance has files every third beat and large balls every fourth, with middle ones between them.
+const forms=[[26,3,8,36,1,4,0,64,6,0,20,.8],[20,5,10,30,3,4,8,52,8,12,16,.9],[16,5,14,24,3,5,12,44,10,20,13,1],[11,7,20,18,5,5,16,26,14,30,9,1.18]];
+function stances(d:number,end:number):Card{
+  const [blue,ways,loop,hop,rows,grains,burst,slam,big,mid,beat,pace]=forms[d];
   const b=new Barrage(end),r=dice(179),long=195,first=48;
   const stops=[[0,96,62],[first+long-20,96,62]];
-  for(let t=first+long,k=0;t<first+2*long-8;t+=24,k++)stops.push([t,96+(k%2?-1:1)*r.span(24,58),r.span(48,70)]);
+  for(let t=first+long,k=0;t<first+2*long-8;t+=hop,k++)stops.push([t,96+(k%2?-1:1)*r.span(24,58),r.span(48,70)]);
   stops.push([first+2*long+10,96,58],[first+3*long,96,58]);
   for(let t=first+3*long+60;t<end;t+=110)stops.push([t,96+r.span(-34,34),r.span(52,66)]);
-  const boss=route(stops,14);
+  const boss=route(stops,Math.min(14,hop-11));
   const fan=(t:number,id:number)=>{
     const p=boss(t),aim=toward(p,lane(t));
-    for(let j=-2;j<=2;j++)b.fire(t,p.x,p.y,aim+j*14*rad,id,[{v:3.6,a:-.2,d:6},{v:2.4}],1.1,2);
+    for(let j=0;j<ways;j++)b.fire(t,p.x,p.y,aim+(j-(ways-1)/2)*14*rad,id,[{v:3.6*pace,a:-.2*pace,d:6},{v:2.4*pace}],1.1,2);
   };
   const files=(t:number,id:number,n:number)=>{
     const p=boss(t),aim=toward(p,lane(t));
-    for(let i=0;i<n;i++)for(let j=-1;j<=1;j++)b.fire(t+2*i,p.x,p.y+3,aim+j*5*rad,id,4.3,1,1);
+    for(let i=0;i<n;i++)for(let j=0;j<rows;j++)b.fire(t+2*i,p.x,p.y+3,aim+(j-(rows-1)/2)*5*rad,id,4.3*pace,1,1);
   };
-  const heavy=(t:number,big:number,mid:number)=>{
+  const heavy=(t:number,large:number,middle:number)=>{
     const p=boss(t),start=r()*tau;
-    b.ring(t,p.x,p.y,10,start,big,[{v:2.4,a:-.09,d:15},{v:1.05}],1,4);
-    if(mid)b.ring(t+6,p.x,p.y,20,start+tau/40,mid,[{v:2.6,a:-.08,d:14},{v:1.48}],1,3);
+    b.ring(t,p.x,p.y,big,start,large,[{v:2.4,a:-.09,d:15},{v:1.05*pace}],1,4);
+    if(middle&&mid)b.ring(t+6,p.x,p.y,mid,start+tau/mid/2,middle,[{v:2.6,a:-.08,d:14},{v:1.48*pace}],1,3);
+    if(middle&&mid&&d===3)b.ring(t+12,p.x,p.y,mid,start,middle,[{v:3,a:-.06,d:12},{v:2.05*pace}],1,3);
   };
-  for(let t=first,k=0;t<first+long-10;t+=16,k++){
+  for(let t=first,k=0;t<first+long-10;t+=blue,k++){
     fan(t,21);
-    const p=boss(t);b.ring(t+8,p.x,p.y,14,k*11*rad,1,1.55,1,2);
+    const p=boss(t);b.ring(t+blue/2,p.x,p.y,loop,k*11*rad,1,1.55*pace,1,2);
   }
-  for(let t=first+long+1;t<first+2*long-16;t+=24){
-    files(t,17,5);
-    const p=boss(t);b.ring(t,p.x,p.y,12,r()*tau,17,[{v:2.6,a:-.1,d:12},{v:1.4}],1,2);
+  for(let t=first+long+1;t<first+2*long-16;t+=hop){
+    files(t,17,grains);
+    const p=boss(t);
+    if(burst)b.ring(t,p.x,p.y,burst,r()*tau,17,[{v:2.6,a:-.1,d:12},{v:1.4*pace}],1,2);
+    if(burst&&d===3)b.ring(t+4,p.x,p.y,burst,r()*tau,17,[{v:3.2,a:-.08,d:12},{v:2.15*pace}],1,2);
   }
-  for(let t=first+2*long+14;t<first+3*long-12;t+=44)heavy(t,330,55);
-  for(let t=first+3*long+12,k=0;t<end;t+=13,k++){
+  for(let t=first+2*long+14;t<first+3*long-12;t+=slam)heavy(t,330,55);
+  for(let t=first+3*long+12,k=0;t<end;t+=beat,k++){
     if(k%2===0)fan(t,20);
-    if(k%4===1)files(t,10,6);
-    if(k%5===3)heavy(t,331,0);
+    if(k%(d===3?3:4)===1)files(t,10,grains+1);
+    if(k%(d===3?4:5)===3)heavy(t,331,d===3?50:0);
   }
   return {visit(f,ink){
     const p=boss(f),at=Math.min(3,Math.floor(Math.max(0,f-first)/long)),since=f-first-at*long;
@@ -187,33 +208,40 @@ function stances(no:number,end:number):Card{
   },boss};
 }
 
-// 返技「後の先」. She never moves first. The crane's shots land every 4.5 frames for
-// 81 frames, then it holds its fire for 54. Each blow she takes becomes a light at her
-// side; with the third (from the fourth round on, the second) she gives them back as
-// one: a barb at the player at 5.2 a frame, two more 9° beside it at 4.5, and a ring
-// of ten at 1.6. While the crane holds its fire nothing comes back.
+// 返技「後の先」, numbers 13 to 16. She never moves first. The crane's shots land every
+// 4.5 frames for 81 frames, then it holds its fire for 54. Each blow she takes becomes a
+// light at her side; when she has kept enough she gives them back as one: a barb at the
+// player, more barbs beside it, and a ring. From the fourth round on she needs one blow
+// less. While the crane holds its fire nothing comes back.
+//          blows kept   the barb   barbs beside it   ring
+// Easy       6, then 5    3.6          –             6 at 1.3
+// Normal     4, then 3    4.4        10°             8 at 1.45
+// Hard       3, then 2    5.2         9°             10 at 1.6
+// Lunatic    2, then 1    5.9         7° and 15°     14 at 1.9
+const returns:[number,number,number,number[],number,number][]=[[6,5,3.6,[],6,1.3],[4,3,4.4,[10],8,1.45],[3,2,5.2,[9],10,1.6],[2,1,5.9,[7,15],14,1.9]];
 export const volley={first:42,gap:4.5,round:135,fire:81};
 /** Whether the crane holds its fire at this second of the demonstration */
 export const ceasefire=(seconds:number)=>{
   const f=Math.round((seconds*30-volley.first)*1e4)/1e4;
   return f<0||f%volley.round>=volley.fire;
 };
-function counter(no:number,end:number):Card{
+function counter(d:number,end:number):Card{
+  const [early,late,fast,flank,loop,drift]=returns[d];
   const b=new Barrage(end),x=96,y=62,blows:number[]=[];
   // The same clock as the player's volleys in the study: the last one lands at the end
   for(let f=end-Math.floor((end-volley.first)/volley.gap)*volley.gap;f<=end+1e-6;f+=volley.gap)if(!ceasefire(f/30))blows.push(f);
   let kept=0,turn=0;
   const lights:[number,number,number][]=[];
   blows.forEach((f,i)=>{
-    const round=Math.floor((f-volley.first)/volley.round),need=round>=3?2:3;
+    const round=Math.floor((f-volley.first)/volley.round),need=round>=3?late:early;
     if(i&&f-blows[i-1]>volley.gap+1)kept=0;
     kept++;
     if(kept<need){lights.push([f,f+(need-kept)*volley.gap,kept]);return}
     kept=0;turn++;
     const aim=toward({x,y},lane(f));
-    b.fire(f,x,y+2,aim,100,5.2,1.55,1);
-    for(const s of [-1,1])b.fire(f,x,y+2,aim+s*9*rad,100,4.5,1.15,1);
-    b.ring(f+1,x,y,10,aim+tau/20+turn*.37,0,1.6,1,2);
+    b.fire(f,x,y+2,aim,100,fast,1.55,1);
+    flank.forEach((deg,k)=>{for(const s of [-1,1])b.fire(f,x,y+2,aim+s*deg*rad,100,fast*(.87-.1*k),1.15,1)});
+    b.ring(f+1,x,y,loop,aim+tau/loop/2+turn*.37,0,drift,1,2);
   });
   return {visit(f,ink){
     for(const [s,e,k] of lights)if(f>=s&&f<e){
@@ -223,4 +251,6 @@ function counter(no:number,end:number):Card{
     b.visit(f,ink);
   },boss:()=>({x,y})};
 }
-export const table:Table=[[1,4,bowl],[5,5,brawl],[6,6,stances],[7,7,counter]];
+/** Four numbers to a card, Easy to Lunatic */
+const ranks=(from:number,make:(d:number,end:number)=>Card):Table[number]=>[from,from+3,(no,end)=>make(no-from,end)];
+export const table:Table=[[1,4,bowl],ranks(5,brawl),ranks(9,stances),ranks(13,counter)];
