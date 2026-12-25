@@ -1,4 +1,4 @@
-# 生图 prompt 清单（想象中的人物）
+# 生图 prompt 清单（自创 · 东方任侠传）
 
 规格和上传流程见[插画说明](image-prompts.md)。描述搭配[通用构图和画风](image-prompts.md#其他作品的构图与画风)使用。
 

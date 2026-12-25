@@ -1,17 +1,17 @@
 import type { Character } from '../types';
 
-// 本站自拟的人物，不出自任何一作。写法照各作的 characters.ts。
+// 自创作品《东方任侠传》的人物，不出自任何一作东方 Project。写法照各作的 characters.ts。
 export const characters: Character[] = [
   {
     id: 'ichika', name: '龙胆一华', nameJa: '竜胆 一華', nameEn: 'Rindou Ichika',
     title: '背着无睛之龙的蛟', titleJa: '眼無しの龍を背負う蛟',
     species: '蛟', ability: '替人背负程度的能力', abilityJa: '肩代わりする程度の能力',
     residence: '旧都 · 夕颜庄',
-    role: '本站原创', roleKind: 'extra',
+    role: '自创', roleKind: 'extra',
     color: '#8f2f3a', emblem: '蛟',
     summary: '差一步化龙的蛟，原鬼杰组的打手。替结义姐妹顶罪，在地狱关了十年，如今在旧都收留没人要的动物灵。',
     profile: [
-      '龙胆一华是本站原创的人物，不出自任何一作东方 Project。下面的身世是在原作的世界里另起的一段。',
+      '龙胆一华是本站自创作品《东方任侠传》的人物，不出自任何一作东方 Project。下面的身世是在原作的世界里另起的一段。',
       '蛟是还没有成龙的龙。《述异记》说，水虺五百年化为蛟，蛟千年化为龙。一华修到了最后一步，只差越过龙门。',
       '她出身畜生界，从前是鬼杰组的打手。组里靠算计吃饭，她只会用拳头。话少，不杀人，认准的事不回头。',
       '她的能力是替人背负：罪、伤、弹幕，都能揽到自己身上。背得越多，出手越重。背上纹着一条龙，眼睛一直没有点。',

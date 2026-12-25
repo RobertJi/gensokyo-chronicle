@@ -20,9 +20,11 @@
 - `node scripts/check-th06.mjs --orleans` 按每秒 240 次检查纸鹤与弹幕、敌机的净距。更改弹道后，追加 `--plan` 可重新计算并写入专题路线。
 - `node scripts/check-th07.mjs` 检查原作弹道。启动本地预览后用 `python scripts/check-spell-rows.py` 检查符卡分组。
 
-# 想象中的人物
+# 自创作品：东方任侠传
 
-[龙胆一华](https://gensokyo.robertji.com/imagined/ichika/)是本站原创的人物，有一页人物资料和九张符卡，目前只做了 Lunatic。每张演示 30 秒，27.5 秒时收取。没有原片可对照，播放器里标「原创弹幕」，不显示攻略和实机链接。
+《东方任侠传 ～ Ten Silent Years》是本站自创的作品，不属于东方 Project。首页的年表分成「正传」和「自创」两组，它列在自创里，作品的名字、年份和一句话简介写在 `src/data/imagined.ts` 的 `ownWorks`。
+
+目前只有一位人物。[龙胆一华](https://gensokyo.robertji.com/imagined/ichika/)有一页人物资料和九张符卡，只做了 Lunatic。每张演示 30 秒，27.5 秒时收取。没有原片可对照，播放器里标「原创弹幕」，不显示攻略和实机链接。
 
 ## 文件
 

@@ -151,6 +151,9 @@
 .spring .totals {
   margin-top: 24px;
 }
+.spring .bar.own {
+  margin-top: 58px;
+}
 .spring .bar i {
   font-size: 19px;
   margin-left: 15px;

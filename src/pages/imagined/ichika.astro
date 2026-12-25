@@ -5,21 +5,22 @@ import SpellCardRows from '../../components/SpellCardRows.astro';
 import IcicleFall from '../../components/IcicleFall.astro';
 import { characters } from '../../data/orig/characters';
 import { spellcards } from '../../data/orig/spellcards';
-import { ichika } from '../../data/imagined';
+import { ichika, ownWorks } from '../../data/imagined';
 import { url } from '../../lib/url';
 import { findImage } from '../../lib/images';
 import { patternSvg } from '../../lib/pattern';
 
 // 版式照各作的人物页。她不属于哪一作，所以没有作品导航和主题色。
 const c = characters[0];
+const work = ownWorks[0];
 const image = findImage('orig/characters/' + c.id);
 ---
 
-<Base title={c.name + '（想象中的人物）'} description={c.summary}>
+<Base title={c.name + '（' + work.name + '）'} description={c.summary}>
   <div class="w">
     <div class:list={['person', { 'has-portrait': image }]}>
       <div class="bio">
-        <div class="folio">想象中的人物　／　{c.role}</div>
+        <div class="folio"><a href={url('/#own')}>{work.name}</a>　／　{c.role}</div>
         <h1><span>{c.name}</span></h1>
         <div class="nameplate">
           <span lang="ja">{c.nameJa}</span>
@@ -80,8 +81,8 @@ const image = findImage('orig/characters/' + c.id);
     <IcicleFall />
     <nav class="siblings" aria-label="想象栏目">
       <span></span>
-      <a href={url('/')}>回到首页</a>
-      <a href={url('/imagined/orleans-split/')}>想象中的符卡 →</a>
+      <a href={url('/#own')}>自创作品</a>
+      <span></span>
     </nav>
   </div>
 </Base>

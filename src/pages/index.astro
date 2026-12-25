@@ -9,6 +9,8 @@ import '../styles/home.css';
 import { games } from '../data/games';
 import { content, hasContent } from '../data';
 import { url } from '../lib/url';
+import { ownWorks } from '../data/imagined';
+import { spellcards as ownCards } from '../data/orig/spellcards';
 const ready = games.filter((g) => g.ready && hasContent(g.id));
 const all = Object.values(content);
 const people = new Set(all.flatMap((d) => d.characters.map((c) => c.id))).size;
@@ -23,7 +25,7 @@ const total = all.reduce((n, d) => n + d.spellcards.length, 0);
       <div class="yearbook">
         <div class="bar">
           <h2>
-            作品年表
+            正传
             <i>
               {ready[0].year} — {ready.at(-1)?.year}
             </i>
@@ -93,6 +95,35 @@ const total = all.reduce((n, d) => n + d.spellcards.length, 0);
         </div>
         <p class="info totals">
           目前收录 {ready.length} 部作品，{people} 位人物，{total} 条符卡释义。
+        </p>
+        <div class="bar own" id="own">
+          <h2>
+            自创
+            <i>{ownWorks[0].year} —</i>
+          </h2>
+        </div>
+        <div class="contents">
+          {ownWorks.map((g) => (
+            <a class="work" style={{ '--tone': g.tone }} href={url(g.href)}>
+              <span class="year">{g.year}</span>
+              <span class="work-name">
+                <svg class="mark" viewBox="-24 -24 48 48" aria-hidden="true" fill="currentColor">
+                  <circle r="22" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-width=".85" />
+                  <g set:html={workCrests[g.id]} />
+                </svg>
+                <b>
+                  {g.name}
+                  <small>自创</small>
+                </b>
+                <i lang="en">{g.subtitle}</i>
+              </span>
+              <span class="incident">{g.incident}</span>
+              <em aria-hidden="true">→</em>
+            </a>
+          ))}
+        </div>
+        <p class="info totals">
+          自创的作品不属于东方 Project，人物、故事和符卡由本站撰写。目前 {ownWorks.length} 部，{ownWorks.reduce((n, g) => n + g.people, 0)} 位人物，{ownCards.length} 张符卡。
         </p>
       </div>
       <HomeReading />

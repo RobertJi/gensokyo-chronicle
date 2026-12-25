@@ -2,8 +2,8 @@ import type { CardNote, OwnerRange } from '../types';
 import raw from '../cards/orig.json';
 import { buildCards } from '../../lib/cards';
 
-// 龙胆一华的九张符卡，按一场 Boss 战的先后排。弹幕规则在 src/lib/orig/cards/。
-const ranges: OwnerRange[] = [{ from: 1, to: 9, owner: 'ichika', stage: '原创', group: '龙胆一华' }];
+// 自创作品《东方任侠传》：龙胆一华的九张符卡，按一场 Boss 战的先后排。弹幕规则在 src/lib/orig/cards/。
+const ranges: OwnerRange[] = [{ from: 1, to: 9, owner: 'ichika', stage: '任侠传', group: '龙胆一华' }];
 
 const notes: Record<string, CardNote> = {
   '義符「一宿一飯の恩」': { zh: '义符「一宿一饭之恩」', motif: 'fan', preview: 'orig-1',

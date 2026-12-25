@@ -34,7 +34,12 @@ const rainbow =
 const crystal =
   '<path d="M-17-5L-10-13H10L17-5L0 16Z M-17-5H17 M-10-13L-6-5L0 16L6-5L10-13M-6-5L0-13L6-5" stroke-width="2" stroke-linejoin="round" stroke="currentColor" fill="none"/>';
 
+// 任侠传：盘着的龙，眼睛留着没有点
+const coil =
+  '<path d="M-1 3A4 4 0 1 1 5 3A9.5 9.5 0 1 1 -9 -6A15 15 0 0 1 11 -11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="13.5" cy="-8.5" r="4.4"/><circle cx="14.4" cy="-9.2" r="1.7" fill="#f7f4ec"/>';
+
 export const workCrests: Record<string, string> = {
+  orig: coil,
   th01: yinyang,
   th02: star,
   th03: diamond,
