@@ -2,7 +2,7 @@
 import type { SpellCard, Character } from '../data/types';
 import { patternSvg } from '../lib/pattern';
 import { url } from '../lib/url';
-import { backdrop, hasPreview } from '../lib/spellPreview';
+import { hasPreview, sceneStem } from '../lib/spellPreview';
 import { findImage } from '../lib/images';
 import { imaginedCards } from '../data/imagined';
 interface Props {
@@ -19,7 +19,7 @@ const svg = patternSvg(s.id + s.ja, s.motif, 'currentColor');
 const levels = gameId === 'th19' ? [] : s.diffs.filter((d) => !(d === 'EX' && s.stage.startsWith('Extra')) && !/^(Lv|Boss)/.test(d));
 const playable = hasPreview(s);
 const imagined = imaginedCards.find(item => item.game === gameId && item.preview === s.preview);
-const scene = playable && findImage(gameId + '/scenes/' + backdrop(s));
+const scene = playable && findImage(sceneStem(gameId, s));
 ---
 
 <article class="entry" id={'card-' + s.id} data-person={s.owner}>

@@ -1,6 +1,13 @@
 import type { SpellCard } from '../data/types';
-export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th09-') || id.startsWith('th10-') || id.startsWith('th17-') || id.startsWith('th18-') || id.startsWith('th19-') || id.startsWith('th16-') || id.startsWith('th14-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-') || id.startsWith('th20-'));
+export const isChart = (id?: string) => !!id && (id.startsWith('th06-') || id.startsWith('th07-') || id.startsWith('th08-') || id.startsWith('th09-') || id.startsWith('th10-') || id.startsWith('th17-') || id.startsWith('th18-') || id.startsWith('th19-') || id.startsWith('th16-') || id.startsWith('th14-') || id.startsWith('th13-') || id.startsWith('th15-') || id.startsWith('th11-') || id.startsWith('th12-') || id.startsWith('th20-') || id.startsWith('orig-'));
 export const hasPreview = (card: SpellCard) => isChart(card.preview);
+
+/** 本站原创人物借用旧都和畜生界的场景图 */
+const borrowed = ['th11/scenes/former-capital', 'th11/scenes/former-capital', 'th17/scenes/beast-metropolis', 'th17/scenes/beast-metropolis',
+  'th17/scenes/hell-checkpoint', 'th17/scenes/hell-checkpoint', 'th11/scenes/former-capital', 'th17/scenes/beast-realm-sky', 'th17/scenes/beast-realm-sky'];
+/** 场景图在 public/images 下的路径，不含扩展名 */
+export const sceneStem = (gameId: string, card: SpellCard) =>
+  card.preview?.startsWith('orig-') ? borrowed[Number(card.preview.slice(5)) - 1] : gameId + '/scenes/' + backdrop(card);
 
 export function backdrop(card: SpellCard) {
   if (card.preview?.startsWith('th09-')) return ({ komachi: 'sanzu-river', eiki: 'muenzuka', yuuka: 'sunflower-field' } as Record<string, string>)[card.owner] ?? 'flower-field';

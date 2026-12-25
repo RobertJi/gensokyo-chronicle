@@ -30,6 +30,8 @@
 - 东方兽王园（TH19）：19 位人物，36 条符卡释义
 - 东方锦上京（TH20）：9 位人物，51 条符卡释义
 
+另有「想象」栏目：一张改编符卡的通关演示，和本站原创人物龙胆一华的九张符卡。说明见 `docs/imagined-spellcards.md`。
+
 ## 本地运行
 
 ```bash
@@ -55,6 +57,7 @@ src/data/thXX/             每一作的内容：characters.ts / spellcards.ts / 
 src/data/index.ts          内容登记处
 src/lib/cards.ts           把数据表和解说合成符卡条目，缺解说会让构建失败
 src/lib/pattern.ts         按符名生成的弹幕纹样
+src/data/orig/、src/lib/orig/  本站原创人物的资料和弹幕
 src/pages/                 首页、作品页、人物页、符卡页
 public/images/thXX/        图片的本地存放处（characters/ 和 scenes/），不进仓库
 src/data/images.json       已传到 R2 的图片清单，由上传脚本维护

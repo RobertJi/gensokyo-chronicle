@@ -79,6 +79,8 @@ const lake = findImage('th06/scenes/misty-lake');
   const loadStudy = (entry: Entry, rank: Rank, poster = false) =>
     original(entry.id)
       ? import('../lib/th06/rule').then(m => m.mansionStudy(entry.id, rank, entry.owner, poster))
+    : entry.id.startsWith('orig-')
+      ? import('../lib/orig/study').then(m => m.originalStudy(entry.id, rank, entry.owner, poster))
     : entry.id.startsWith('th09-')
       ? import('../lib/th09/study').then(m => m.flowerStudy(entry.id, rank, entry.owner, poster))
     : entry.id.startsWith('th10-')
@@ -104,11 +106,12 @@ const lake = findImage('th06/scenes/misty-lake');
       : entry.id.startsWith('th12-')
       ? import('../lib/th12/study').then(m => m.shipStudy(entry.id, rank, entry.owner, poster))
       : import('../lib/th08/study').then(m => m.nightStudy(entry.id, rank, entry.owner, poster));
-  const lazyStudy = (id: string) => original(id) || /^th(08|09|10|11|12|13|14|15|16|17|18|19|20)-/.test(id);
+  const lazyStudy = (id: string) => original(id) || /^(th(08|09|10|11|12|13|14|15|16|17|18|19|20)|orig)-/.test(id);
   const scopes = {
     rule: ['规律复原', '出弹时刻、路数、间隔、转向和弹速从原片量出，弹幕按这套规律生成。随机弹的落点与原片不同。'],
     remake: ['复刻参考', '没有找到实机画面，按玩家重做的版本量取，再照实机场地的宽度调整。'],
     guess: ['推定弹幕', '没有找到这张符卡的画面，由同一人物的强化版减量推定。'],
+    original: ['原创弹幕', '本站自拟的符卡，没有原作可以对照。弹幕规则写在符卡释义里。'],
     trajectory: ['实机轨迹拟合', '逐帧定位可见弹心，再按轨迹计算位置。重叠、遮蔽区及光束为近似。'],
     activation: ['发动效果示意', '按实机发动时段和亮度变化绘制。'],
     sample: ['实机取样 · 模拟', '逐帧取样，完整周期待核。'],
@@ -204,16 +207,19 @@ const lake = findImage('th06/scenes/misty-lake');
         const excerpt = chart.survival && !chart.singlePass;
         const transition = relay.length && active !== relay.at(-1);
         const ending = transition ? '换段' : chart.bomb ? '发动结束' : excerpt ? '节选结束' : '演示收取';
-        detail = local >= chart.clear ? ending : clip.study === 'guess' ? scope : !within ? (chart.bomb ? '效果示意' : '延伸模拟') : playing ? tag :
+        const unsourced = clip.study === 'guess' || clip.study === 'original';
+        detail = local >= chart.clear ? ending : unsourced ? scope : !within ? (chart.bomb ? '效果示意' : '延伸模拟') : playing ? tag :
           '原片约 ' + stamp(ms / 1000) + '.' + String(ms % 1000).padStart(3, '0');
-        const coverage = (clip.study === 'guess' ? '' : '对照片段 ' + clip.seconds.toFixed(2) + ' 秒。') + explanation;
+        const coverage = (unsourced ? '' : '对照片段 ' + clip.seconds.toFixed(2) + ' 秒。') + explanation;
         if (referenceLabel.title !== coverage) referenceLabel.title = coverage;
         if (referenceLabel.textContent !== detail) referenceLabel.textContent = detail;
-        const stepLabel = within ? '下一帧（按原片时间步进）' : '下一帧';
+        const stepLabel = within && clip.study !== 'original' ? '下一帧（按原片时间步进）' : '下一帧';
         if (step.title !== stepLabel) step.title = stepLabel;
-        const url = sourceURL(clip, within && !playing ? offset : 0);
-        const link = references[1];
-        if (link.href !== url) link.href = url;
+        if (clip.video) {
+          const url = sourceURL(clip, within && !playing ? offset : 0);
+          const link = references[1];
+          if (link.href !== url) link.href = url;
+        }
       }
       progress.setAttribute('aria-valuetext', seconds.toFixed(3) + ' 秒 ' + detail);
     }
@@ -304,7 +310,7 @@ const lake = findImage('th06/scenes/misty-lake');
       duration = all ? Math.ceil(length) : scene.chart.duration;
       if (seconds >= duration) seconds = 0;
       active = relay.findLast(p=>p.start<=seconds) ?? {entry,scene,start:0};
-      step.title = active.scene.chart.clip ? '下一帧（按原片时间步进）' : '下一帧';
+      step.title = active.scene.chart.clip?.video ? '下一帧（按原片时间步进）' : '下一帧';
       progress.max = String(duration * fps);
       describe(active.entry,active.scene.chart);
       if (all && cards.has(location.hash)) history.replaceState(null,'',active.entry.hash(rank));
@@ -324,7 +330,7 @@ const lake = findImage('th06/scenes/misty-lake');
         if (!value) { button.setAttribute('aria-pressed', 'false'); return; }
         button.disabled = single;
         button.firstChild!.textContent = (value === 'Phantom' ? 'Extra Phantom' : value === 'LastWord' ? 'Last Word' : value) + ' ';
-        const label = single ? (c.bomb ? '自机符卡' : c.survival ? '耐久符卡' : c.id.startsWith('th19-') ? '取自 Lunatic' : '本符卡仅此难度') : badge(c.id, value);
+        const label = single ? (c.bomb ? '自机符卡' : c.survival ? '耐久符卡' : c.id.startsWith('th19-') ? '取自 Lunatic' : c.id.startsWith('orig-') ? '其余难度待补' : '本符卡仅此难度') : badge(c.id, value);
         button.querySelector('span')!.textContent = label;
         button.setAttribute('aria-pressed', String(value === rank));
       });

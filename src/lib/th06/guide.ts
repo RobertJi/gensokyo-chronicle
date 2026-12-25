@@ -6,6 +6,8 @@ import { stage as stonePage } from '../th20/catalog.ts';
 // 图鉴只链接当前难度的原片，缺档时保留攻略。
 export function sources(c: Script) {
   const n = c.no;
+  // 本站原创的符卡没有攻略和实机可链
+  if (c.id.startsWith('orig-')) return [];
   if (c.id.startsWith('th09-') && c.clip) {
     // 每人两到三张，依次排列。攻略按人物分页。
     const last=[3,6,8,10,12,14,16,18,20,23,25,27,29,31,33,35].findIndex(k=>Number(c.id.slice(5))<=k);
@@ -162,7 +164,7 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
-  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-')||id.startsWith('th20-'))return '';
+  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-')||id.startsWith('th20-')||id.startsWith('orig-'))return '';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';

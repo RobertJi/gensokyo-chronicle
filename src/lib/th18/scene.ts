@@ -11,7 +11,9 @@ type Pen=CanvasRenderingContext2D;
 type Theme={game:string,book:Book,cards:RawCard[],index:Record<number,[string,number,number,string,number,number,boolean]>,
   endurance:number[],
   /** How the pattern is known, when not from footage of the game */
-  basis?:(no:number)=>'remake'|'guess'|undefined,figure:(ctx:Pen,owner:string,t:number,poster:boolean)=>void,ground:(no:number)=>[string,string]};
+  basis?:(no:number)=>'remake'|'guess'|'original'|undefined,
+  /** Seconds at which the crane holds its fire */
+  hold?:(no:number)=>((seconds:number)=>boolean)|undefined,figure:(ctx:Pen,owner:string,t:number,poster:boolean)=>void,ground:(no:number)=>[string,string]};
 function circle(ctx:Pen,x:number,y:number,t:number,tint:string){
   ctx.save();ctx.translate(x,y);ctx.rotate(.31*t);
   const g=ctx.createRadialGradient(0,0,0,0,0,161);
@@ -29,7 +31,7 @@ function circle(ctx:Pen,x:number,y:number,t:number,tint:string){
   ctx.restore();
 }
 
-export function studio({game,book,cards,index,endurance,basis,figure,ground}:Theme){
+export function studio({game,book,cards,index,endurance,basis,hold,figure,ground}:Theme){
   const cache=new Map<number,Promise<Uint16Array>>(),side=book.edge*2;
   function download(no:number,hash:string){
     const current=cache.get(no);
@@ -58,10 +60,11 @@ export function studio({game,book,cards,index,endurance,basis,figure,ground}:The
     const volleys=long?Math.floor((c.clear-.7)/.15)+1:175;
     // Nobody to shoot at while the boss stays outside the field
     const absent=m.emitter(8).y<0||m.emitter(8).x<0||m.emitter(8).x>192;
+    const quiet=hold?.(no);
     const shots=poster||c.survival||absent?[]:Array.from({length:volleys},(_,k)=>{
       const hit=c.clear-(volleys-1-k)*.15,target=c.boss(hit),start=hit-.39;
       return {...c.point(start),hit,start,endX:target.x,endY:target.y+8};
-    });
+    }).filter(shot=>!quiet?.(shot.hit));
     const [floor,ring]=ground(no);
     function draw(ctx:Pen,time:number,replay:boolean){
       const t=Math.min(c.clear,time),after=time-c.clear,boss=c.boss(t);

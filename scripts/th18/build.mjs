@@ -1,5 +1,6 @@
-// node scripts/th18/build.mjs th18|th19 [编号…]   重算路线并写入 .bin
-// node scripts/th18/build.mjs th18|th19 index     按现有 .bin 重写 index.json
+// node scripts/th18/build.mjs th18|th19|orig [编号…]   重算路线并写入 .bin
+// node scripts/th18/build.mjs th18|th19|orig index     按现有 .bin 重写 index.json
+// orig 是站内自拟的人物，没有原片：windows.json 里只记时长。
 import {createHash} from 'node:crypto';
 import {strict as assert} from 'node:assert';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {verify} from '../th08/clearance.mjs';
 import {field,decode,beam} from '../../src/lib/th18/engine.ts';
 
 const [game,...keys]=process.argv.slice(2);
-assert(game==='th18'||game==='th19','先写 th18 或 th19');
+assert(['th18','th19','orig'].includes(game),'先写 th18、th19 或 orig');
 const {book:set}=await import('../../src/lib/'+game+'/cards/index.ts');
 mkdirSync('public/danmaku/'+game,{recursive:true});
 const book=JSON.parse(readFileSync('scripts/'+game+'/windows.json'));

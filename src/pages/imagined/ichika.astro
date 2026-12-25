@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import ImageSlot from '../../components/ImageSlot.astro';
+import SpellCardRows from '../../components/SpellCardRows.astro';
+import IcicleFall from '../../components/IcicleFall.astro';
+import { characters } from '../../data/orig/characters';
+import { spellcards } from '../../data/orig/spellcards';
+import { ichika } from '../../data/imagined';
+import { url } from '../../lib/url';
+import { findImage } from '../../lib/images';
+import { patternSvg } from '../../lib/pattern';
+
+// 版式照各作的人物页。她不属于哪一作，所以没有作品导航和主题色。
+const c = characters[0];
+const image = findImage('orig/characters/' + c.id);
+---
+
+<Base title={c.name + '（想象中的人物）'} description={c.summary}>
+  <div class="w">
+    <div class:list={['person', { 'has-portrait': image }]}>
+      <div class="bio">
+        <div class="folio">想象中的人物　／　{c.role}</div>
+        <h1><span>{c.name}</span></h1>
+        <div class="nameplate">
+          <span lang="ja">{c.nameJa}</span>
+          <i lang="en">{c.nameEn}</i>
+        </div>
+        <p>{c.summary}</p>
+        <a class="call" href="#cards">查看她的 {spellcards.length} 张符卡</a>
+      </div>
+      {image ? (
+        <ImageSlot src={image} alt={c.name + '，' + c.look} kind="portrait" eager />
+      ) : (
+        <div class="seal sigil" style={{ '--tone': c.color }} set:html={patternSvg(c.id, 'wave', 'currentColor')} />
+      )}
+    </div>
+    <div class="article">
+      <div>
+        <section class="section">
+          <h2>人物<i lang="en">Profile</i></h2>
+          {c.profile.map((p) => <p>{p}</p>)}
+        </section>
+        <section class="section">
+          <h2>来历<i lang="en">Story</i></h2>
+          {c.story.map((p) => <p>{p}</p>)}
+        </section>
+        <section class="section">
+          <h2>补记<i lang="en">Notes</i></h2>
+          {c.trivia!.map((p) => <p>{p}</p>)}
+        </section>
+      </div>
+      <aside>
+        <dl class="facts">
+          <div>
+            <dt>称号</dt>
+            <dd>{c.title}<span class="soft" lang="ja">{c.titleJa}</span></dd>
+          </div>
+          <div>
+            <dt>种族</dt>
+            <dd>{c.species}</dd>
+          </div>
+          <div>
+            <dt>能力</dt>
+            <dd>{c.ability}<span class="soft" lang="ja">{c.abilityJa}</span></dd>
+          </div>
+          <div>
+            <dt>住处</dt>
+            <dd>{c.residence}</dd>
+          </div>
+        </dl>
+        <h3>外貌</h3>
+        <p class="soft">{c.look}</p>
+      </aside>
+    </div>
+    <section id="cards" class="section">
+      <h2>符卡<i lang="en">Spell Cards</i></h2>
+      <p class="info">九张符卡按一场 Boss 战的先后排列，{ichika.rank} 一档。点封面看弹幕演示。</p>
+      <SpellCardRows cards={spellcards} owners={{ [c.id]: c }} gameId="orig" hideOwner />
+    </section>
+    <IcicleFall />
+    <nav class="siblings" aria-label="想象栏目">
+      <span></span>
+      <a href={url('/')}>回到首页</a>
+      <a href={url('/imagined/orleans-split/')}>想象中的符卡 →</a>
+    </nav>
+  </div>
+</Base>
