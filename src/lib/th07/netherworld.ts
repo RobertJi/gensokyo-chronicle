@@ -83,7 +83,7 @@ export function swordplay(c:Script) {
     // 六面道中的闪白只改变画面，弹速不变。
     for(const {first} of strikes(c.duration)) slows.push([Math.max(4,30*(first-2.17)),30*(first-1.33)]);
   }
-  const score=timeline(c,slows,no<89 ? .25 : 1);
+  const score=timeline(c,slows,no===72 ? .33 : no<89 ? .25 : 1);
   if(no<73) fasting(c,score);
   else if(no<77) crossing(c,score);
   else if(no===77) punishment(c,score);
@@ -116,18 +116,24 @@ function fasting(c:Script,s:Score) {
       const radius=[47,37,66,66][d];
       s.flash(f,p,'blue');
       if(d===3) {
-        // 饿鬼十王的报应分两圈。内圈张到半径 75 左右就停下慢慢漂，外圈继续散开，场上会越积越满。
-        for(let i=0;i<28;i++) {
-          const inner=i<20, angle=i*tau/(inner?20:8)+(j%2)*pi/20;
-          const open=inner?1.75:1.95, reach=inner?75:112, spin=.5;
-          s.span(start,start+open,(t,paint)=>{
-            const k=(t-start)/open;
-            if(k<0||k>=1)return;
-            const a=angle+spin*k, q=at(p,a,reach*k*(1.35-.35*k));
-            paint('arrow','blue',2.9,q.x,q.y,a,reach*unit*(1.35-.7*k)/open,0,.93);
+        // 饿鬼十王的报应：蓝光亮过约 0.4 秒才出弹。内圈 20 颗始终匀速外扩，外圈 8 颗边走边加速。
+        // 每处的起始角各不相同，两圈都不停顿，慢镜一结束就恢复全速冲开。速度量自单屏 Lunatic 录像 1164–1176 秒。
+        const born=s.seconds(f+13), turn=c.random()*tau;
+        for(let i=0;i<20;i++) {
+          const angle=turn+i*tau/20+c.spread(.03);
+          s.bullet(born,p,angle,30+c.spread(1.2),'blue','arrow',14,.96);
+        }
+        for(let i=0;i<8;i++) {
+          const angle=turn+i*tau/8+c.spread(.04);
+          const v=43,push=42,top=101+c.spread(4),open=(top-v)/push;
+          const reach=(age:number)=>v*age+push*age*age/2;
+          s.span(born,born+open,(t,paint)=>{
+            const age=t-born;
+            if(age<0||age>=open)return;
+            const q=at(p,angle,reach(age));
+            paint('arrow','blue',2.9,q.x,q.y,angle,(v+push*age)*unit,0,.96);
           });
-          const a=angle+spin;
-          s.bullet(start+open,at(p,a,reach),a+c.spread(inner?2.6:1.4),inner?7+14*c.random():26+34*c.random(),'blue','arrow',9,.96);
+          s.bullet(born+open,at(p,angle,reach(open)),angle,top,'blue','arrow',9,.96);
         }
         continue;
       }

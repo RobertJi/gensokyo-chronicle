@@ -292,7 +292,18 @@ function verifySwords(c, recorded) {
   if (no < 73) {
     assert.equal(shots(79,'guide')[0].y,[120,120,184,248][c.d]);
     assert.equal(shots(89,'arrow').length,0);
-    assert.equal(shots(108,'arrow').length,17*[14,18,20,28][c.d]);
+    if (c.d===3) {
+      // 边线外的几颗已出场。内圈在慢镜里走约三分之一速，慢镜一结束就恢复每秒约 30 像素。
+      const n=shots(120,'arrow').length;
+      assert.ok(n>=460 && n<=476);
+      const edge=f=>{
+        const reach=shots(f,'arrow').map(o=>254-o.y).filter(y=>y>0 && y<115).sort((a,b)=>b-a);
+        return reach[Math.floor(reach.length*.12)];
+      };
+      const slow=(edge(238)-edge(174))/(64/30), fast=(edge(262)-edge(243))/(19/30);
+      assert.ok(slow>5 && slow<14, c.id+' 慢镜内扩张 '+slow);
+      assert.ok(fast>22 && fast<38, c.id+' 慢镜后没有展开 '+fast);
+    } else assert.equal(shots(108,'arrow').length,17*[14,18,20][c.d]);
     assert.ok((c.boss(2).x-216)*(c.boss(3).x-216)<0);
   } else if (no < 77) {
     const heights = shots(180,'guide').map(p=>p.y);
