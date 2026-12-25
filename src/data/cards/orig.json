@@ -1,11 +1,14 @@
 [
-  { "no": 1, "ja": "義符「一宿一飯の恩」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 2, "ja": "喧嘩「手近なものは皆得物」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 3, "ja": "型符「四相巡り」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 4, "ja": "返技「後の先」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 5, "ja": "罪符「身代わりの科」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 6, "ja": "牢獄「十年無言」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 7, "ja": "家符「夕顔荘の門限」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 8, "ja": "刺青「眼無しの龍」", "stage": "Imagined", "lv": ["Lunatic"] },
-  { "no": 9, "ja": "極「点睛・龍に成らず」", "stage": "Imagined", "lv": ["Lunatic"] }
+  {"no": 1, "ja": "義符「一宿一飯の恩」", "stage": "Imagined", "lv": ["Easy"]},
+  {"no": 2, "ja": "義符「一宿一飯の恩」", "stage": "Imagined", "lv": ["Normal"]},
+  {"no": 3, "ja": "義符「一宿一飯の恩」", "stage": "Imagined", "lv": ["Hard"]},
+  {"no": 4, "ja": "義符「一宿一飯の恩」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 5, "ja": "喧嘩「手近なものは皆得物」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 6, "ja": "型符「四相巡り」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 7, "ja": "返技「後の先」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 8, "ja": "罪符「身代わりの科」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 9, "ja": "牢獄「十年無言」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 10, "ja": "家符「夕顔荘の門限」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 11, "ja": "刺青「眼無しの龍」", "stage": "Imagined", "lv": ["Lunatic"]},
+  {"no": 12, "ja": "極「点睛・龍に成らず」", "stage": "Imagined", "lv": ["Lunatic"]}
 ]

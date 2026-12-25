@@ -59,8 +59,8 @@ export const sprites:Sprites={
 // blue in two rings turning against each other, green in a spiral 23° a step, purple
 // scattered below, yellow in two sweeps that cross.
 function scapegoat(no:number,end:number):Card{
-  const b=new Barrage(end),r=dice(no*211+7),cycle=78,hues=[0,1,3,4,5];
-  const boss=route(roam(no+5,[[0,96,60],[40,96,60]],156,end,[70,122,52,68],22),40);
+  const b=new Barrage(end),r=dice(1062),cycle=78,hues=[0,1,3,4,5];
+  const boss=route(roam(10,[[0,96,60],[40,96,60]],156,end,[70,122,52,68],22),40);
   for(let c=0,t0=44;t0+70<end;t0+=cycle,c++){
     const hue=hues[c%5],at=boss(t0+64);
     for(let i=0;i<36;i++){
@@ -144,8 +144,8 @@ function prison(no:number,end:number):Card{
 // She herself throws nothing.
 const bell=240;
 function curfew(no:number,end:number):Card{
-  const b=new Barrage(end,90),r=dice(no*89+1);
-  const boss=route(roam(no+2,[[0,96,70],[80,96,70]],130,end,[78,114,66,74],16),50);
+  const b=new Barrage(end,90),r=dice(624);
+  const boss=route(roam(9,[[0,96,70],[80,96,70]],130,end,[78,114,66,74],16),50);
   const kids:Point[]=[{x:30,y:50},{x:62,y:36},{x:96,y:28},{x:130,y:36},{x:162,y:50}];
   kids.forEach((kid,j)=>{
     for(let t=46+3.6*j;t<end;t+=18){
@@ -178,4 +178,4 @@ function curfew(no:number,end:number):Card{
     b.visit(f,ink);
   },boss};
 }
-export const table:Table=[[5,5,scapegoat],[6,6,prison],[7,7,curfew]];
+export const table:Table=[[8,8,scapegoat],[9,9,prison],[10,10,curfew]];

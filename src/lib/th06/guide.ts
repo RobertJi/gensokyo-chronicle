@@ -164,7 +164,8 @@ function shipStage(n:number){
   return n>=101?'EX':n>=78?6:n>=58?5:n>=43?4:n>=27?3:n>=11?2:1;
 }
 export function badge(id: string, rank: Rank) {
-  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-')||id.startsWith('th20-')||id.startsWith('orig-'))return '';
+  if(id.startsWith('th09-')||id.startsWith('th10-')||id.startsWith('th16-')||id.startsWith('th17-')||id.startsWith('th18-')||id.startsWith('th19-')||id.startsWith('th20-'))return '';
+  if(id.startsWith('orig-'))return id==='orig-1'?['一手一碗 · 慢','一手一碗','每三碗添一碗','双手齐泼'][names.indexOf(rank)]:'';
   if(id.startsWith('th14-')){
     if(id==='th14-1')return rank==='Hard'?'双列冰弹':'三列冰弹';
     return '';

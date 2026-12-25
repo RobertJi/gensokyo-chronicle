@@ -56,25 +56,39 @@ export const sprites:Sprites={
   332:{radius:0,half:6,turn:'none',light:true,draw:g=>bloom(g,5.6,[[0,'#ffffff'],[.3,'#ffd0c0'],[.6,'#ff4a4ab0'],[1,'#ff2a2a00']])},
 };
 
-// 義符「一宿一飯の恩」. One bowl of rice every 38 frames, from the left hand and the
-// right in turn, thrown at the player. A bowl is 88 grains, the strokes of 米 read
-// as 八十八: thirty red ones for the lacquer, fastest in the middle (3.0) and
-// slowest at the rim (1.9), and 58 white ones heaped inside it. All of a bowl
-// leaves from one point, so it keeps its shape and only grows on the way.
+// 義符「一宿一飯の恩」, numbers 1 to 4. A bowl of rice thrown at the player. A bowl is
+// always 88 grains, the strokes of 米 read as 八十八: thirty red ones for the lacquer,
+// fastest in the middle and slowest at the rim, and 58 white ones heaped inside it.
+// All of a bowl leaves from one point, so it keeps its shape and only grows on the way.
+//          a bowl every   middle   rim    half as wide as
+// Easy       76 frames     2.0     1.25        64°        left and right hand in turn
+// Normal     46            2.5     1.55        56°        the same
+// Hard       34            3.1     1.95        52°        every third bowl a second helping, 10 frames later, other hand
+// Lunatic    26            3.8     2.35        50°        both hands at once; the right bowl has a grain dead on the player
+const bowls=[[76,2,1.25,64],[46,2.5,1.55,56],[34,3.1,1.95,52],[26,3.8,2.35,50]];
 function bowl(no:number,end:number):Card{
-  const b=new Barrage(end),r=dice(no*97+5),half=52*rad;
-  const boss=route(roam(no+3,[[0,96,62],[60,96,62]],152,end,[72,120,54,70],20),44);
-  const rim=(q:number)=>3-1.1*Math.abs(q)**1.6;
-  for(let k=0,t=52;t<end;t+=38,k++){
-    const p=boss(t),x=p.x+(k%2?12:-12),y=p.y+5,aim=toward({x,y},lane(t));
+  const d=no-1,[every,fast,slow,wide]=bowls[d],b=new Barrage(end),r=dice(97+5*d),half=wide*rad;
+  const boss=route(roam(4,[[0,96,62],[60,96,62]],152,end,[72,120,54,70],20),44);
+  const rim=(q:number)=>fast-(fast-slow)*Math.abs(q)**1.6,kick=.5*fast;
+  const serve=(t:number,hand:number,odd:boolean)=>{
+    const p=boss(t),x=p.x+12*hand,y=p.y+5,aim=toward({x,y},lane(t));
     for(let i=0;i<30;i++){
-      const q=(i+.5)/15-1;
-      b.fire(t,x,y,aim+q*half,10,[{v:rim(q)+1.5,a:-.25,d:6},{v:rim(q)}],1.05,3);
+      // An even rim leaves the line to the player open, an odd one closes it
+      const q=odd?i/14.5-1:(i+.5)/15-1;
+      b.fire(t,x,y,aim+q*half,10,[{v:rim(q)+kick,a:-kick/6,d:6},{v:rim(q)}],1.05,3);
     }
     for(let i=0;i<58;i++){
       // Heaped: the middle rises over the rim, the sides stay under it
-      const q=r.span(-.86,.86),floor=1.9-.35*(1-q*q),v=floor+(rim(q)-.14-floor)*r()**.8;
-      b.fire(t+1,x,y,aim+q*half,16,[{v:v+1.5,a:-.25,d:6},{v}],1,3);
+      const q=r.span(-.86,.86),floor=slow-.18*fast*(1-q*q)/1.6,v=floor+(rim(q)-.14-floor)*r()**.8;
+      b.fire(t+1,x,y,aim+q*half,16,[{v:v+kick,a:-kick/6,d:6},{v}],1,3);
+    }
+  };
+  for(let k=0,t=52;t<end;t+=every,k++){
+    const hand=k%2?1:-1;
+    if(d===3){serve(t,-1,false);serve(t,1,true)}
+    else{
+      serve(t,hand,false);
+      if(d===2&&k%3===2)serve(t+10,-hand,false);
     }
   }
   return {visit:b.visit.bind(b),boss};
@@ -87,8 +101,8 @@ function bowl(no:number,end:number):Card{
 // rain down, the lantern into two rings of eighteen sparks, the bicycle into two wheels
 // of fourteen spokes.
 function brawl(no:number,end:number):Card{
-  const b=new Barrage(end,30),r=dice(no*131+9),flight=34;
-  const boss=route(roam(no+11,[[0,96,60],[50,96,60]],120,end,[66,126,50,68],24),36);
+  const b=new Barrage(end,30),r=dice(271),flight=34;
+  const boss=route(roam(13,[[0,96,60],[50,96,60]],120,end,[66,126,50,68],24),36);
   let bag:number[]=[];
   const shatter=(kind:number,t:number,x:number,y:number)=>{
     if(kind===0)for(const side of [-1,1])for(let j=0;j<2;j++)for(let i=0;i<9;i++)
@@ -133,7 +147,7 @@ function brawl(no:number,end:number):Card{
 // files of five grains, 4.3 a frame and 5° apart, and a ring of twelve. Yellow: every 44 frames ten large balls
 // at 1.05 with twenty middle ones between them. Red: all three at once, a little thinner.
 function stances(no:number,end:number):Card{
-  const b=new Barrage(end),r=dice(no*59+2),long=195,first=48;
+  const b=new Barrage(end),r=dice(179),long=195,first=48;
   const stops=[[0,96,62],[first+long-20,96,62]];
   for(let t=first+long,k=0;t<first+2*long-8;t+=24,k++)stops.push([t,96+(k%2?-1:1)*r.span(24,58),r.span(48,70)]);
   stops.push([first+2*long+10,96,58],[first+3*long,96,58]);
@@ -209,4 +223,4 @@ function counter(no:number,end:number):Card{
     b.visit(f,ink);
   },boss:()=>({x,y})};
 }
-export const table:Table=[[1,1,bowl],[2,2,brawl],[3,3,stances],[4,4,counter]];
+export const table:Table=[[1,4,bowl],[5,5,brawl],[6,6,stances],[7,7,counter]];

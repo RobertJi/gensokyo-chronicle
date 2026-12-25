@@ -123,7 +123,7 @@ function eyeless(no:number,end:number):Card{
 // end, four or five drops a frame.
 const climb=500;
 function awakened(no:number,end:number):Card{
-  const b=new Barrage(end,26),r=dice(no*17+3),from=40,o:Body={n:41,gap:4.6,head:362},seat={x:96,y:70},gate={x:96,y:30};
+  const b=new Barrage(end,26),r=dice(156),from=40,o:Body={n:41,gap:4.6,head:362},seat={x:96,y:70},gate={x:96,y:30};
   // Hunter and hunted are worked out together, frame by frame: the route of the
   // crane is laid along the way the hunted takes.
   const tr:Trail={from,x:[],y:[],way:[]},px:number[]=[],py:number[]=[];
@@ -196,4 +196,4 @@ function awakened(no:number,end:number):Card{
     if(f>=top&&f<burst+10){const p=boss(f);ink(364,p.x,p.y-6,0,0,clip((burst+10-f)/10),1.2+.1*(f-top))}
   },boss,aim:hunted};
 }
-export const table:Table=[[8,8,eyeless],[9,9,awakened]];
+export const table:Table=[[11,11,eyeless],[12,12,awakened]];

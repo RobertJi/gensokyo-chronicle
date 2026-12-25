@@ -3,7 +3,7 @@ import { field } from '../lib/th18/engine';
 import { book } from '../lib/orig/cards/index';
 
 // 构建时取「一宿一饭之恩」的一帧：两碗饭正泼向自机。首页只需静态图。
-const scene = field(book, 1, 27.5, false);
+const scene = field(book, 3, 27.5, false); // No. 3 是 Hard
 const time = 9.83;
 const boss = scene.emitter(time);
 let rim = '', rice = '';
