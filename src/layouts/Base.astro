@@ -18,8 +18,11 @@ interface Props {
 }
 const { title, description, game, current, hasCards } = Astro.props;
 const site = '幻想乡年代记';
-const fullTitle = title ? `${title} | ${site}` : `${site} | 东方 Project 人物与符卡`;
+const fullTitle = title ? `${title} | ${site}` : `${site} | 东方 Project 人物介绍与符卡释义`;
 const desc = description ?? '东方 Project 爱好者整理的人物、故事与符卡释义，一作一作收录。';
+const missing = Astro.url.pathname.startsWith('/404');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const cover = new URL(url('/og.jpg'), Astro.site).href;
 const theme = current === 'game' ? game?.theme : undefined;
 const links = game
   ? [
@@ -42,9 +45,36 @@ const links = game
     <meta name="theme-color" content={theme?.bg ?? '#f7f4ec'} />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
+    <meta property="og:image" content={cover} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('/icon-512.png')} />
+    {
+      current === 'home' && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: site,
+            alternateName: ['Gensokyo Chronicle', '东方 Project 资料站'],
+            url: canonical,
+            inLanguage: 'zh-Hans',
+            description: desc,
+          })}
+        />
+      )
+    }
   </head>
   <body>
     <a class="skip" href="#main">

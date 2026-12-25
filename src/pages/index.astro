@@ -15,9 +15,10 @@ const ready = games.filter((g) => g.ready && hasContent(g.id));
 const all = Object.values(content);
 const people = new Set(all.flatMap((d) => d.characters.map((c) => c.id))).size;
 const total = all.reduce((n, d) => n + d.spellcards.length, 0);
+const description = `东方 Project 中文资料站，收录从《${ready[0].name}》到《${ready.at(-1)?.name}》的 ${ready.length} 部作品：${people} 位人物的身份与故事，${total} 条符卡名的含义与出处，还有可以播放的弹幕演示。`;
 ---
 
-<Base current="home">
+<Base current="home" description={description}>
   <div class="spring">
     <SpringCover />
     <ImaginedFeature />
